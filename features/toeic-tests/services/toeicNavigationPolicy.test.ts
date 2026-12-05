@@ -24,8 +24,8 @@ describe('decideToeicNavigation', () => {
     }
   });
 
-  it('allows selecting another question inside the current shared group', () => {
-    expect(decideToeicNavigation({ ...base, action: 'group-question' }).allowed).toBe(true);
+  it('keeps the listening cursor fixed while answering a shared group', () => {
+    expect(decideToeicNavigation({ ...base, action: 'group-question' }).allowed).toBe(false);
   });
 
   it('allows only ended-media auto-advance to the next group', () => {

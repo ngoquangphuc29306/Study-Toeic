@@ -64,7 +64,7 @@ export async function POST(
       testId,
       paths,
       expiresInSeconds: (body as { expiresInSeconds?: number }).expiresInSeconds,
-    });
+    }, supabase);
     return responseBody({ items: result }, 200);
   } catch (error) {
     if (error instanceof ToeicReadError) {

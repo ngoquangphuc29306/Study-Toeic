@@ -61,10 +61,6 @@ export function decideToeicNavigation({
     return targetIsListening ? deny(READING_ONLY_REASON) : allow();
   }
 
-  if (action === 'group-question' && currentMediaGroupKey === targetMediaGroupKey) {
-    return allow();
-  }
-
   if (action === 'auto-advance') {
     if (!mediaHasStarted || !mediaHasEnded) {
       return deny('Hãy nghe hết audio trước khi chuyển câu.');

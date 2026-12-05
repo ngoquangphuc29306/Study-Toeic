@@ -35,6 +35,10 @@ function file(overrides: Record<string, unknown> = {}) {
 }
 
 describe('raw TOEIC validation', () => {
+  it('uses the ETS set year when the source year is null', () => {
+    expect(validateRawToeicTestFile(file({ test: { ...file().test, year: null } })).value?.test.year).toBe(2026);
+  });
+
   it('accepts a valid minimal question file', () => {
     const result = validateRawToeicTestFile(file());
     expect(result.errors).toEqual([]);

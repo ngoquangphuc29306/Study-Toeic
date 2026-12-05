@@ -13,7 +13,7 @@ export interface ParsedVocabularyContent {
   unparsedLineCount: number;
 }
 
-const VOCABULARY_LINE_PATTERN = /^(.+?)\s*\(([^)]+)\)\s*:\s*(.+)$/;
+const VOCABULARY_LINE_PATTERN = /^(.+?)\s*\(([^)]+)\)(?:\s*:\s*|\s+)(.+)$/;
 
 export function parseVocabularyContent(value: string | null | undefined): ParsedVocabularyContent | null {
   const raw = value?.trim() ?? '';
@@ -22,7 +22,7 @@ export function parseVocabularyContent(value: string | null | undefined): Parsed
   const items: ParsedVocabularyItem[] = [];
   let unparsedLineCount = 0;
 
-  for (const block of raw.split(/\r?\n\s*\r?\n+/)) {
+  for (const block of raw.split(/\r?\n\s*\r?\n+|\s*\|\s*(?=[^|\n]+?\([^)]+\))/)) {
     const lines = block
       .split(/\r?\n/)
       .map((line) => line.trim())

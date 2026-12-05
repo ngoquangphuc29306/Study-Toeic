@@ -1,4 +1,5 @@
 import 'server-only';
+import { createR2MediaClient, r2MediaKey } from './r2Media';
 
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { buildToeicMediaPath } from '../mediaPath';
@@ -119,6 +120,16 @@ export function createToeicMediaSigningService(
         throw new ToeicReadError('MEDIA_NOT_FOUND', 'TOEIC media was not found');
       }
 
+      if (process.env.TOEIC_MEDIA_STORAGE === 'r2') {
+        const r2 = createR2MediaClient();
+        const expires = getExpirySeconds(input.expiresInSeconds);
+        return Promise.all(requested.map(async ({ source }) => ({
+          path: source.value,
+          signedUrl: await r2.sign(r2MediaKey(test.media_folder, source.value), expires),
+          expiresAt: new Date(now() + expires * 1000).toISOString(),
+          sourceType: 'storage_path' as const,
+        })));
+      }
       const storagePaths = requested
         .map((item) => item.source)
         .filter((source): source is { type: 'storage_path'; value: string } => source.type === 'storage_path')
@@ -228,7 +239,23 @@ function createDefaultDependencies(client: SupabaseClient): ToeicMediaSigningDep
 let defaultService: ReturnType<typeof createToeicMediaSigningService> | null = null;
 
 /** Server-only entry point. Never import this module from a Client Component. */
-export async function signToeicMediaUrls(input: SignToeicMediaInput): Promise<ReadonlyArray<ToeicSignedMediaResult>> {
+export async function signToeicMediaUrls(input: SignToeicMediaInput, authenticatedClient?: SupabaseClient): Promise<ReadonlyArray<ToeicSignedMediaResult>> {
+  if (process.env.TOEIC_MEDIA_STORAGE === 'r2' && authenticatedClient) {
+    const { data, error } = await authenticatedClient.rpc('get_toeic_media_references', { p_test_id: input.testId });
+    if (error || !data) throw new ToeicReadError('READ_FAILED', 'Unable to read TOEIC media references');
+    if (data.id !== input.testId || data.status !== 'published' || typeof data.media_folder !== 'string' ||
+        !Array.isArray(data.paths) || !data.paths.every((path: unknown) => typeof path === 'string')) {
+      throw new ToeicReadError('INVALID_RESPONSE', 'Invalid TOEIC media references');
+    }
+    return createToeicMediaSigningService({
+      getTest: async () => data,
+      getReferencedPaths: async () => new Set<string>(data.paths.map((path: string) => {
+        const source = validateCanonicalToeicMediaSource(path);
+        return source.type === 'external_url' ? mediaSourceKey(source) : buildToeicMediaPath(data.media_folder, source.value) as string;
+      })),
+      createSignedUrls: async () => [],
+    }, { allowedExternalMediaHosts: getConfiguredToeicExternalMediaHosts() }).sign(input);
+  }
   if (!defaultService) {
     defaultService = createToeicMediaSigningService(
       createDefaultDependencies(getAdminClient()),

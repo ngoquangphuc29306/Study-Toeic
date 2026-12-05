@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronLeft, ChevronRight, History, RefreshCcw } from 'lucide-react';
 import {
@@ -36,7 +36,9 @@ export function ToeicAttemptHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const requestId = useRef(0);
   const load = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     const filters: ToeicAttemptHistoryFilters = {
@@ -47,12 +49,14 @@ export function ToeicAttemptHistoryPage() {
     };
     try {
       const page = await listToeicAttemptHistory(filters);
+      if (id !== requestId.current) return;
       setItems(page.items);
       setTotal(page.total);
     } catch (cause) {
+      if (id !== requestId.current) return;
       setError(cause instanceof Error ? cause : new Error('Không thể tải lịch sử làm bài'));
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [mode, offset, status]);
 
@@ -85,7 +89,7 @@ export function ToeicAttemptHistoryPage() {
         {loading && <div className="mt-6 space-y-3" aria-live="polite">{[1, 2, 3].map((item) => <div key={item} className="h-36 animate-pulse rounded-3xl border border-[#FCE7F3] bg-white" />)}</div>}
         {!loading && error && <div className="mt-6 rounded-3xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-[#9D174D]" role="alert"><p className="font-bold">Không thể tải lịch sử lúc này.</p><button type="button" onClick={() => void load()} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"><RefreshCcw className="h-4 w-4" aria-hidden="true" /> Thử lại</button></div>}
         {!loading && !error && items.length === 0 && <div className="mt-6 rounded-3xl border border-dashed border-[#F9A8D4] bg-white p-10 text-center"><History className="mx-auto h-10 w-10 text-[#F472B6]" aria-hidden="true" /><h2 className="mt-3 text-xl font-extrabold text-[#493B42]">Chưa có lịch sử phù hợp</h2><p className="mt-2 text-sm text-gray-600">Hãy hoàn thành một phiên Practice hoặc Exam để kết quả xuất hiện ở đây.</p></div>}
-        {!loading && !error && items.length > 0 && <section className="mt-6 space-y-3" aria-label="Danh sách lịch sử làm bài">{items.map((item) => <article key={item.attemptId} className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-sm transition hover:shadow-md"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[#F472B6]">{item.setName} · {item.source}</p><h2 className="mt-1 text-lg font-extrabold text-[#493B42]">{item.testName}</h2><p className="mt-1 text-sm text-gray-500">{formatDate(item.startedAt)} · Part {item.selectedParts.join(', ')}</p></div><span className="rounded-full bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#9D174D]">{item.mode === 'exam' ? 'Exam' : 'Practice'} · {statusLabel(item.status)}</span></div><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600"><span className="font-bold text-[#493B42]">{historySummary(item)}</span>{item.answeredQuestions !== null && <span>Đã trả lời {item.answeredQuestions}/{item.totalQuestions}</span>}{item.status === 'submitted' && item.listeningCorrect !== null && <span>Listening {item.listeningCorrect}/{item.listeningTotal}</span>}{item.status === 'submitted' && item.readingCorrect !== null && <span>Reading {item.readingCorrect}/{item.readingTotal}</span>}</div><div className="mt-4 flex flex-wrap gap-2"><Link href={`/app/tests/attempts/${item.attemptId}/result`} className="inline-flex min-h-10 items-center rounded-xl bg-[#F472B6] px-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Xem kết quả</Link>{item.status === 'submitted' && <Link href={`/app/tests/attempts/${item.attemptId}/review`} className="inline-flex min-h-10 items-center rounded-xl border border-[#FBCFE8] px-3 text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Xem lại</Link>}{item.status === 'submitted' && <ToeicWrongQuestionRetryButton sourceAttemptId={item.attemptId} />}</div></article>)}</section>}
+        {!loading && !error && items.length > 0 && <section className="mt-6 space-y-3" aria-label="Danh sách lịch sử làm bài">{items.map((item) => <article key={item.attemptId} className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-sm transition hover:shadow-md"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[#F472B6]">{item.setName} · {item.source}</p><h2 className="mt-1 text-lg font-extrabold text-[#493B42]">{item.testName}</h2><p className="mt-1 text-sm text-gray-500">{formatDate(item.startedAt)} · Part {item.selectedParts.join(', ')}</p></div><span className="rounded-full bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#9D174D]">{item.mode === 'exam' ? 'Exam' : 'Practice'} · {statusLabel(item.status)}</span></div><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600"><span className="font-bold text-[#493B42]">{historySummary(item)}</span>{item.answeredQuestions !== null && <span>Đã trả lời {item.answeredQuestions}/{item.totalQuestions}</span>}{item.status === 'submitted' && item.listeningCorrect !== null && <span>Listening {item.listeningCorrect}/{item.listeningTotal}</span>}{item.status === 'submitted' && item.readingCorrect !== null && <span>Reading {item.readingCorrect}/{item.readingTotal}</span>}</div><div className="mt-4 flex flex-wrap gap-2"><Link href={`/app/tests/${item.testId}`} className="inline-flex min-h-10 items-center px-3 text-sm font-bold underline">Làm lại đề</Link>{item.status === 'submitted' && <Link href={`/app/tests/attempts/${item.attemptId}/result`} className="inline-flex min-h-10 items-center rounded-xl bg-[#F472B6] px-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Xem kết quả</Link>}{item.status === 'submitted' && <Link href={`/app/tests/attempts/${item.attemptId}/review`} className="inline-flex min-h-10 items-center rounded-xl border border-[#FBCFE8] px-3 text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Xem lại</Link>}{item.status === 'submitted' && (item.answeredQuestions ?? 0) > (item.correctQuestions ?? 0) && <ToeicWrongQuestionRetryButton sourceAttemptId={item.attemptId} />}</div></article>)}</section>}
         {!loading && !error && total > PAGE_SIZE && <nav className="mt-6 flex items-center justify-between rounded-2xl border border-[#FCE7F3] bg-white p-3" aria-label="Phân trang lịch sử"><button type="button" disabled={offset === 0} onClick={() => setOffset((value) => Math.max(0, value - PAGE_SIZE))} className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"><ChevronLeft className="h-4 w-4" aria-hidden="true" /> Trước</button><span className="text-sm font-semibold text-gray-500">{offset + 1}–{Math.min(offset + PAGE_SIZE, total)} / {total}</span><button type="button" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset((value) => value + PAGE_SIZE)} className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40">Sau <ChevronRight className="h-4 w-4" aria-hidden="true" /></button></nav>}
       </div>
     </main>

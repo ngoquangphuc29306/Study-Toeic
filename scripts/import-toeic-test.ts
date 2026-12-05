@@ -1,3 +1,5 @@
+import { r2MediaKey } from '../features/toeic-tests/server/r2Media.ts';
+import { validateToeicMediaSource, getConfiguredToeicExternalMediaHosts } from '../features/toeic-tests/mediaSource.ts';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
@@ -206,11 +208,22 @@ async function main(): Promise<void> {
   if (!validation.value) {
     throw new Error(`Validation failed with ${validation.errors.length} error(s).`);
   }
+  const sourceHash = sha256CanonicalJson(parsed);
+  if (process.env.TOEIC_MEDIA_STORAGE === 'r2') {
+    for (const question of validation.value.questions) {
+      for (const field of ['audio_url', 'image_url'] as const) {
+        const source = question[field];
+        if (!source) continue;
+        const validated = validateToeicMediaSource(source, getConfiguredToeicExternalMediaHosts());
+        question[field] = r2MediaKey(validation.value.test.media_folder, validated.value);
+      }
+    }
+  }
   const normalized = normalizeToeicImport(
     validation.value,
     validation.warnings,
     validation.errors,
-    sha256CanonicalJson(parsed)
+    sourceHash
   );
 
   let mediaVerification: ToeicImportReport['mediaVerification'] = null;

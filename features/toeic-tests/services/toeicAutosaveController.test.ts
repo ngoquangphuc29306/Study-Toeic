@@ -25,6 +25,16 @@ describe('TOEIC autosave controller', () => {
     vi.useRealTimers();
   });
 
+  it('persists all batches before exit or submission', async () => {
+    const save = vi.fn().mockResolvedValue({});
+    const controller = createToeicAutosaveController({ attemptId: 'attempt', save });
+    for (let i = 0; i < 51; i++) controller.enqueue({ ...mutation('A'), questionId: String(i) });
+    await controller.flush();
+    expect(save.mock.calls.map(([batch]) => batch.answers.length)).toEqual([50, 1]);
+    expect(controller.getState().status).toBe('saved');
+    controller.dispose();
+  });
+
   it('retries a failed batch with the same mutation key', async () => {
     const save = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({});
     const controller = createToeicAutosaveController({ attemptId: '33333333-3333-4333-8333-333333333333', save, debounceMs: 0, createMutationKey: () => '44444444-4444-4444-8444-444444444444' });

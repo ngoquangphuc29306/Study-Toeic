@@ -38,6 +38,11 @@ const SynonymPractice = dynamic(
   { loading: () => <TabLoadingFallback /> }
 );
 
+const ToeicTestCatalog = dynamic(
+  () => import('../../features/toeic-tests/components/ToeicTestCatalogPage').then(mod => mod.ToeicTestCatalogPage),
+  { loading: () => <TabLoadingFallback /> }
+);
+
 const VocabManager = dynamic(
   () => import('../../components/VocabManager').then((mod) => mod.VocabManager),
   { loading: () => <TabLoadingFallback /> }
@@ -120,7 +125,7 @@ export default function AppPage() {
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   const [authUserId, setAuthUserId] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests'>('dashboard');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('all');
   const [initialFlashcardStatus, setInitialFlashcardStatus] = useState<FlashcardInitialFilter | undefined>(undefined);
   const [defaultModalTopicId, setDefaultModalTopicId] = useState<string | undefined>(undefined);
@@ -1306,6 +1311,8 @@ export default function AppPage() {
             onEditVocabulary={handleUpdateVocabulary}
           />
         )}
+
+        {activeTab === 'toeic-tests' && <ToeicTestCatalog embedded />}
 
         {activeTab === 'synonyms' && (
           <SynonymPractice

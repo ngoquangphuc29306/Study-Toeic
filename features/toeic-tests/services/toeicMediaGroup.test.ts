@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getToeicMediaGroupKey } from './toeicMediaGroup';
+import { getToeicMediaGroupKey, getAdjacentToeicGroupIndex } from './toeicMediaGroup';
 
 const question = {
   ref: { questionId: 'q-1', part: 3 as const, position: 1 },
@@ -30,5 +30,24 @@ describe('getToeicMediaGroupKey', () => {
     });
     expect(first).toBe('audio:https://media.example.com/audio.mp3');
     expect(second).toBe(first);
+  });
+});
+
+
+describe('group navigation', () => {
+  const keys = ['q1', 'group-a', 'group-a', 'group-a', 'group-b', 'group-b', 'q5'];
+  const key = (index: number) => keys[index];
+  it('skips remaining questions of a passage', () => {
+    expect(getAdjacentToeicGroupIndex(1, keys.length, 'next', key)).toBe(4);
+    expect(getAdjacentToeicGroupIndex(2, keys.length, 'next', key)).toBe(4);
+  });
+  it('returns to the first question of the previous passage', () => {
+    expect(getAdjacentToeicGroupIndex(4, keys.length, 'previous', key)).toBe(1);
+    expect(getAdjacentToeicGroupIndex(5, keys.length, 'previous', key)).toBe(1);
+  });
+  it('keeps standalone questions sequential and handles boundaries', () => {
+    expect(getAdjacentToeicGroupIndex(0, keys.length, 'next', key)).toBe(1);
+    expect(getAdjacentToeicGroupIndex(0, keys.length, 'previous', key)).toBe(0);
+    expect(getAdjacentToeicGroupIndex(6, keys.length, 'next', key)).toBe(6);
   });
 });

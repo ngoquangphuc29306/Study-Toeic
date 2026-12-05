@@ -100,3 +100,12 @@ Repository không giả định một CI/CD workflow cụ thể nếu workflow �
 SRS scheduling và review log được thực hiện atomically bởi Supabase RPC `submit_vocabulary_rating`. Client gửi vocabulary, rating và idempotency key; client không tự tính lại interval hoặc `next_review_at`. `success` và `already_processed` đều là mutation success, còn aggregate refresh là best-effort và không được rollback rating.
 
 Chi tiết implementation hiện tại nằm trong [docs/SRS_TARGET_SPEC.md](docs/SRS_TARGET_SPEC.md).
+
+## Media đề thi trên Cloudflare R2
+
+App có thể đọc audio và ảnh từ bucket R2 riêng tư. Supabase vẫn lưu đề, đáp án và lịch sử. Mỗi lần phát, API xác nhận đề đã xuất bản và có tham chiếu đến file rồi mới ký URL đọc có thời hạn.
+
+1. Tạo bucket **R2 Standard**. Điền bốn biến `TOEIC_R2_*` trong `.env.local` theo `.env.example`. Khóa dùng để upload cần quyền ghi bucket. Máy chủ chạy ứng dụng chỉ cần khóa đọc bucket và cấu hình Supabase server hiện có.
+2. Với bộ ETS đã crawl, đặt `TOEIC_EXTERNAL_MEDIA_HOSTS=qfhmnlvgweznzcsoijyr.supabase.co,data.toeicmentors.com`. Danh sách này dùng để nhận diện tham chiếu cũ kể cả khi file được phát từ R2.
+3. Chạy `npm run toeic:r2 -- "<data-ets>" "<media-ets>"` để kiểm kê. Thêm `--upload` để tải các file hiện có. Lệnh báo riêng đường dẫn còn thiếu, giữ nguyên object đã có cùng key và có thể chạy lại sau khi bổ sung file.
+4. Khi đã xác minh các file cần dùng có trong bucket, đặt `TOEIC_MEDIA_STORAGE=r2` cho server và khởi động lại. Đề nhập mới qua `toeic:import` sẽ dùng object key. Đề cũ có URL được chuyển sang key khi đọc. Kiểm tra phát âm thanh, tải ảnh và chuyển đoạn trước khi bật ở production.

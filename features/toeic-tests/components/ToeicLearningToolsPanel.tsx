@@ -68,7 +68,7 @@ import {
 } from "../services/toeicRichNote";
 import { ToeicAnnotatorToolbar } from "./ToeicAnnotatorToolbar";
 
-type Tool = "notes" | "annotation" | "lookup" | "dictation" | "flip";
+type Tool = "notes" | "annotation" | "lookup" | "dictation" | "blanks" | "flip";
 
 function ToolButton({
   active,
@@ -179,7 +179,7 @@ export function ToeicNotesPanel({
   };
   const runFormatCommand = (command: "bold" | "italic" | "strikeThrough" | "insertUnorderedList" | "insertOrderedList") => (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    const editor = document.getElementById("toeic-rich-note-editor");
+    const editor = editorRef.current;
     editor?.focus();
     document.execCommand(command);
     setContent(editor?.textContent ?? "");
@@ -187,7 +187,7 @@ export function ToeicNotesPanel({
   };
   const toggleChecklistFormat = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    const editor = document.getElementById("toeic-rich-note-editor");
+    const editor = editorRef.current;
     if (!editor) return;
     toggleToeicChecklist(editor);
     setContent(editor.textContent ?? "");
@@ -200,7 +200,7 @@ export function ToeicNotesPanel({
     setBusy(true);
     setError(null);
     try {
-      const richDocument = parseToeicNoteHtml(document.getElementById("toeic-rich-note-editor")?.innerHTML ?? editorHtml);
+      const richDocument = parseToeicNoteHtml(editorRef.current?.innerHTML ?? editorHtml);
       if (isToeicRichNoteEmpty(richDocument)) {
         setError("Ghi chú không được để trống.");
         return;
@@ -354,12 +354,13 @@ export function ToeicNotesPanel({
 }
 
 function LookupTool({
-  onSaveVocabulary,
+  vocabulary, onSaveVocabulary,
 }: {
+  vocabulary?: ReadonlyArray<ToeicLearningVocabularyItem>;
   onSaveVocabulary?: (item: ToeicLearningVocabularyItem) => void;
 }) {
   const [term, setTerm] = useState("");
-  const [context, setContext] = useState("");
+
   const [result, setResult] = useState<DictionaryLookupResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -369,7 +370,10 @@ function LookupTool({
     setError(null);
     setResult(null);
     try {
-      setResult(await lookupToeicTerm(term, context));
+      const entry = vocabulary?.find(item => item.word.toLowerCase() === term.trim().toLowerCase() && item.meaningVi);
+      setResult(entry?.meaningVi ? {
+        term: entry.word, partOfSpeech: entry.partOfSpeech, phonetic: null, definitions: [entry.meaningVi], examples: [],
+      } : await lookupToeicTerm(term));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Không thể tra từ.");
     } finally {
@@ -379,9 +383,9 @@ function LookupTool({
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="font-extrabold text-[#493B42]">Tra từ an toàn</h3>
+        <h3 className="font-extrabold text-[#493B42]">Tra từ</h3>
         <p className="text-xs text-gray-500">
-          Yêu cầu đi qua server; không gửi provider hoặc URL từ trình duyệt.
+          Tìm trong từ vựng của câu đang chữa và kho từ cá nhân.
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -414,16 +418,6 @@ function LookupTool({
           Tra từ
         </button>
       </div>
-      <label className="block text-xs font-bold text-gray-600">
-        Ngữ cảnh (tùy chọn)
-        <textarea
-          value={context}
-          onChange={(event) => setContext(event.target.value)}
-          maxLength={500}
-          rows={2}
-          className="mt-1 w-full resize-y rounded-xl border border-[#FBCFE8] p-2 text-sm focus:border-[#F472B6] focus:outline-none"
-        />
-      </label>
       {error && (
         <div
           className="flex items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"
@@ -458,6 +452,7 @@ function LookupTool({
             className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-700"
             aria-label="Định nghĩa"
           >
+            {result.definitions.length === 0 && <li>Chưa có từ này trong kho từ của bạn.</li>}
             {result.definitions.map((definition) => (
               <li key={definition}>{definition}</li>
             ))}
@@ -472,7 +467,7 @@ function LookupTool({
               ))}
             </div>
           )}
-          {onSaveVocabulary && (
+          {onSaveVocabulary && result.definitions.length > 0 && (
             <button
               type="button"
               onClick={() =>
@@ -995,6 +990,26 @@ function FloatingAnnotationToolbar({
   );
 }
 
+function TranscriptBlanks({ transcript }: { transcript?: string | null }) {
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [checked, setChecked] = useState(false);
+  if (!transcript) return <p>Kiểm tra đáp án của câu có transcript để luyện điền từ.</p>;
+  const tokens = transcript.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/);
+  let eligible = 0;
+  return <section aria-label="Điền từ còn thiếu" className="space-y-3">
+    <p>Nghe lại đoạn audio và điền các từ còn thiếu.</p>
+    <div className="leading-loose">{tokens.map((token, index) => {
+      if (index % 2 === 0 || token.length < 2 || eligible++ % 5 !== 0) return token;
+      const correct = evaluateDictation(token, answers[index] ?? "").isMatch;
+      return <span key={index}><input aria-label={`Ô trống ${Math.ceil(eligible / 5)}`}
+        className="w-24 rounded border px-1" value={answers[index] ?? ""} autoComplete="off" spellCheck={false}
+        onChange={event => { setChecked(false); setAnswers({ ...answers, [index]: event.target.value }); }} />
+        {checked && <strong>{correct ? " ✓" : ` → ${token}`}</strong>}</span>;
+    })}</div>
+    <button type="button" className="rounded border px-3 py-2" onClick={() => setChecked(true)}>Kiểm tra từ đã điền</button>
+  </section>;
+}
+
 function DictationTool({
   feedback,
 }: {
@@ -1262,11 +1277,18 @@ export function ToeicLearningToolsPanel({
         >
           <Highlighter className="h-4 w-4" aria-hidden="true" />
         </ToolButton>
+        <ToolButton active={tool === "lookup"} label="Tra từ" onClick={() => setTool(tool === "lookup" ? null : "lookup")}>
+          <Search className="h-4 w-4" aria-hidden="true" />
+        </ToolButton>
         {isPractice && (
           <>
             <ToolButton
+              active={tool === "blanks"} label="Điền ô trống"
+              onClick={() => setTool(tool === "blanks" ? null : "blanks")}
+            ><Type className="h-4 w-4" aria-hidden="true" /></ToolButton>
+            <ToolButton
               active={tool === "dictation"}
-              label="Điền từ"
+              label="Chép chính tả"
               onClick={() => setTool(tool === "dictation" ? null : "dictation")}
             >
               <Clipboard className="h-4 w-4" aria-hidden="true" />
@@ -1321,8 +1343,9 @@ export function ToeicLearningToolsPanel({
             />
           )}
           {tool === "lookup" && (
-            <LookupTool onSaveVocabulary={onSaveVocabulary} />
+            <LookupTool vocabulary={feedback?.vocabulary?.items} onSaveVocabulary={onSaveVocabulary} />
           )}
+          {tool === "blanks" && <TranscriptBlanks key={feedback?.questionId} transcript={feedback?.transcript} />}
           {tool === "dictation" && (
             <DictationTool
               key={feedback?.questionId ?? "dictation-empty"}

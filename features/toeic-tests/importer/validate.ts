@@ -287,7 +287,8 @@ export function validateRawToeicTestFile(
   const id = readUuid(metadata.id, 'test.id', errors);
   const name = readNonEmptyString(metadata.name, 'test.name', errors);
   const setName = readNonEmptyString(metadata.set_name, 'test.set_name', errors);
-  const year = readInteger(metadata.year, 'test.year', errors);
+  const setYear = setName && /^\d{4}$/.test(setName) ? Number(setName) : null;
+  const year = readInteger(metadata.year ?? setYear, 'test.year', errors);
   const source = readNonEmptyString(metadata.source, 'test.source', errors);
   const isFree = readBoolean(metadata.is_free, 'test.is_free', errors);
   const mediaFolder = readNonEmptyString(metadata.media_folder, 'test.media_folder', errors);

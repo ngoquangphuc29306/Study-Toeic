@@ -14,6 +14,11 @@ describe('TOEIC vocabulary normalization', () => {
     expect(result?.unparsedLineCount).toBe(0);
   });
 
+  it('parses inline ETS glossaries without a colon', () => {
+    const parsed = parseVocabularyContent('handbag (n) túi xách | display case (n) tủ trưng bày');
+    expect(parsed?.items.map(item => item.meaningVi)).toEqual(['túi xách', 'tủ trưng bày']);
+  });
+
   it('preserves raw text and reports malformed blocks', () => {
     const result = parseVocabularyContent('Valid (n): hợp lệ\n\nMalformed line');
 

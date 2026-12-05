@@ -29,3 +29,22 @@ export function getToeicMediaGroupKey(
 
   return `question:${item.question.id}`;
 }
+
+
+export function getAdjacentToeicGroupIndex(
+  currentIndex: number,
+  count: number,
+  direction: 'previous' | 'next',
+  groupKey: (index: number) => string | null,
+): number {
+  const currentKey = groupKey(currentIndex);
+  const step = direction === 'next' ? 1 : -1;
+  let index = currentIndex + step;
+  while (index >= 0 && index < count && groupKey(index) === currentKey) index += step;
+  if (index < 0 || index >= count) return currentIndex;
+  if (direction === 'previous') {
+    const targetKey = groupKey(index);
+    while (index > 0 && groupKey(index - 1) === targetKey) index -= 1;
+  }
+  return index;
+}

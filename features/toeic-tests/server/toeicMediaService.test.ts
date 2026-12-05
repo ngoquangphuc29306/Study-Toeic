@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createToeicMediaSigningService, type ToeicMediaSigningDependencies } from './toeicMediaService';
+import { createToeicMediaSigningService, signToeicMediaUrls, type ToeicMediaSigningDependencies } from './toeicMediaService';
 
 // The production module is intentionally protected by `server-only`; this
 // unit test injects all dependencies and does not execute the server boundary.
@@ -93,5 +93,26 @@ describe('TOEIC server-only media signing service', () => {
       testId,
       paths: ['https://media.example.com/test-1/audio.mp3'],
     })).rejects.toMatchObject({ code: 'MEDIA_HOST_NOT_ALLOWED' });
+  });
+});
+
+
+describe('authenticated R2 media signing', () => {
+  it('signs only the published references returned for the logged-in session', async () => {
+    vi.stubEnv('TOEIC_MEDIA_STORAGE', 'r2');
+    vi.stubEnv('TOEIC_R2_ACCOUNT_ID', 'a'.repeat(32));
+    vi.stubEnv('TOEIC_R2_BUCKET', 'toeic-media');
+    vi.stubEnv('TOEIC_R2_ACCESS_KEY_ID', 'test');
+    vi.stubEnv('TOEIC_R2_SECRET_ACCESS_KEY', 'test-only');
+    try {
+      const rpc = vi.fn().mockResolvedValue({ data: { id: testId, status: 'published', media_folder: '2026/t1', paths: ['2026/t1/1.mp3'] }, error: null });
+      const client = { rpc } as unknown as NonNullable<Parameters<typeof signToeicMediaUrls>[1]>;
+      const items = await signToeicMediaUrls({ userId: 'test-user', testId, paths: ['2026/t1/1.mp3'] }, client);
+      expect(rpc).toHaveBeenCalledWith('get_toeic_media_references', { p_test_id: testId });
+      expect(new URL(items[0].signedUrl).pathname).toBe('/toeic-media/2026/t1/1.mp3');
+      await expect(signToeicMediaUrls({ userId: 'test-user', testId, paths: ['private.mp3'] }, client)).rejects.toMatchObject({ code: 'MEDIA_NOT_FOUND' });
+      rpc.mockResolvedValue({ data: null, error: { message: 'denied' } });
+      await expect(signToeicMediaUrls({ userId: 'test-user', testId, paths: ['2026/t1/1.mp3'] }, client)).rejects.toMatchObject({ code: 'READ_FAILED' });
+    } finally { vi.unstubAllEnvs(); }
   });
 });

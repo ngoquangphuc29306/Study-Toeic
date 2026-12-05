@@ -10,14 +10,16 @@
     "clean": "next clean",
     "test": "vitest run",
     "test:watch": "vitest",
-    "toeic:import": "node --experimental-default-type=module --experimental-strip-types scripts/import-toeic-test.ts",
-    "toeic:audit-media": "node --experimental-default-type=module --experimental-strip-types scripts/audit-toeic-media-urls.ts"
+    "toeic:import": "node --experimental-strip-types scripts/import-toeic-test.ts",
+    "toeic:audit-media": "node --experimental-default-type=module --experimental-strip-types scripts/audit-toeic-media-urls.ts",
+    "toeic:r2": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/upload-toeic-r2.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.111.0",
     "@types/canvas-confetti": "^1.9.0",
     "autoprefixer": "^10.4.21",
+    "aws4fetch": "^1.0.20",
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "gsap": "^3.15.0",

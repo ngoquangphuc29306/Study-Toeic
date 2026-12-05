@@ -11,7 +11,6 @@ import {
   LoaderCircle,
   LogOut,
   RefreshCcw,
-  Volume2,
   X,
 } from "lucide-react";
 import type {
@@ -32,7 +31,7 @@ import {
 import { submitToeicAttempt } from "../services/toeicSubmissionService";
 import { ToeicPartContentCache } from "../services/toeicPartContentCache";
 import { createBrowserToeicMediaClient } from "../services/toeicMediaClient";
-import { getToeicMediaGroupKey } from "../services/toeicMediaGroup";
+import { getToeicMediaGroupKey, getAdjacentToeicGroupIndex } from "../services/toeicMediaGroup";
 import {
   decideToeicNavigation,
   type ToeicNavigationAction,
@@ -192,10 +191,10 @@ function Palette({
             onClick={() => onSelect(index)}
             disabled={!selectable}
             className={`relative min-h-10 rounded-xl border text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45 ${current ? "border-[#9D174D] ring-2 ring-[#FBCFE8]" : answer.isFlagged ? "border-amber-400 bg-amber-50 text-amber-700" : answer.selectedAnswer ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-[#FCE7F3] bg-white text-slate-700"}`}
-            aria-label={`Câu ${index + 1}${answer.selectedAnswer ? ", đã trả lời" : ", chưa trả lời"}${answer.isFlagged ? ", đã đánh dấu" : ""}`}
+            aria-label={`Câu ${question.position + 1}${answer.selectedAnswer ? ", đã trả lời" : ", chưa trả lời"}${answer.isFlagged ? ", đã đánh dấu" : ""}`}
             aria-current={current ? "step" : undefined}
           >
-            {index + 1}
+            {question.position + 1}
             {answer.isFlagged && (
               <Flag
                 className="absolute -right-1 -top-1 h-3.5 w-3.5 fill-amber-400 text-amber-500"
@@ -227,7 +226,7 @@ function AnswerOptions({
 }) {
   return (
     <div className="grid gap-3" role="group" aria-label="Các lựa chọn trả lời">
-      {OPTION_KEYS.map((option) => {
+      {OPTION_KEYS.filter(option => (question.ref.part !== 2 || option !== "D") && Boolean(question.question.options[option])).map((option) => {
         const optionStatus = feedback
           ? option === feedback.correctAnswer
             ? "correct"
@@ -267,9 +266,7 @@ function AnswerOptions({
             >
               {option}
             </span>
-            {compact ? (
-              <span className="text-sm font-bold">({option})</span>
-            ) : (
+            {!compact && (
               <span className="text-sm font-semibold">
                 {question.question.options[option]}
               </span>
@@ -384,6 +381,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   const [submitBusy, setSubmitBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [noteScope, setNoteScope] = useState<"question" | "test">("question");
   const [notesPanelOpen, setNotesPanelOpen] = useState(false);
   const [paletteFilter, setPaletteFilter] = useState<ToeicPaletteFilter>("all");
   const submitKeyRef = useRef<string | null>(null);
@@ -442,7 +440,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   }, [loadSession]);
 
   useEffect(() => {
-    if (!session?.testId) return;
+    if (!session?.testId || session.mode !== "practice") return;
     let active = true;
     void listToeicAnnotations(session.testId)
       .then((value) => {
@@ -452,7 +450,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     return () => {
       active = false;
     };
-  }, [session?.testId]);
+  }, [session?.testId, session?.mode]);
 
   const currentRef = session?.questions[currentIndex] ?? null;
   const currentPart = currentRef?.part ?? null;
@@ -534,7 +532,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     handlePlaybackError: markMediaError,
     handleTimeUpdate: trackMediaTime,
   } = mediaController;
-  const autoPlayMediaKeyRef = useRef<string | null>(null);
+
   const groupedContents = useMemo(() => {
     if (
       !currentContent ||
@@ -558,7 +556,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   const paletteSession = useMemo(() => {
     if (!session) return null;
     const questions = filterToeicPaletteQuestions(
-      session.questions,
+      session.mode === "exam" ? session.questions.filter(question => question.part >= 5) : session.questions,
       answers,
       paletteFilter,
     );
@@ -645,7 +643,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   const canMutate =
     session?.status === "in_progress" && (remaining === null || remaining > 0);
   const canSubmit =
-    session?.status === "in_progress" ||
+    (session?.status === "in_progress" && (session.mode === "practice" || remaining === 0 || (currentPart !== null && currentPart >= 5))) ||
     (session?.status === "expired" && session.mode === "exam");
   const serverOffset = useMemo(
     () => (session ? getServerClockOffsetMs(session.serverNow) : 0),
@@ -694,9 +692,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
         void (event.shiftKey ? redoAnnotation() : undoAnnotation());
         return;
       }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (session?.mode === "practice") {
         const annotatorModes: Record<string, ToeicAnnotationTool> = {
-          m: "select", h: "highlight", u: "underline", b: "pen", e: "eraser",
+          m: "select", h: "highlight", u: "underline", p: "pen", e: "eraser",
           t: "text", s: "sticky", r: "rectangle", w: "arrow",
         };
         const nextMode = annotatorModes[event.key.toLowerCase()];
@@ -752,15 +751,16 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
 
   function updateAnswer(option: ToeicOptionKey) {
     if (!currentRef || !canMutate || activePracticeFeedback) return;
-    updateAnswerForQuestion(currentRef.questionId, option, true);
+    updateAnswerForQuestion(currentRef.questionId, option);
   }
 
   function updateAnswerForQuestion(
     questionId: string,
     option: ToeicOptionKey,
-    lockAfterFeedback = false,
   ) {
-    if (!canMutate || (lockAfterFeedback && activePracticeFeedback)) return;
+    if (!canMutate || practiceFeedbackByQuestion[questionId] || (currentPart === 2 && option === "D")) return;
+    const content = currentModel?.questions.find(item => item.ref.questionId === questionId);
+    if (!content?.question.options[option]) return;
     const current = answers[questionId] ?? emptyAnswer();
     const next = {
       ...current,
@@ -959,8 +959,8 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     (answer) => answer.selectedAnswer !== null,
   ).length;
   const isListening = currentContent?.question.section === "listening";
-  const compactExamChoices =
-    session?.mode === "exam" && (currentPart === 1 || currentPart === 2);
+  const compactListeningChoices =
+    currentPart === 1 || currentPart === 2;
   const showLearningContentBesidePassage =
     session?.mode === "practice" &&
     currentPart !== null &&
@@ -970,16 +970,23 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     (index: number) => {
       const question = session?.questions[index];
       if (!question) return null;
-      const content = currentModel?.questions.find(
-        (item) => item.ref.questionId === question.questionId,
-      );
-      return content ? getToeicMediaGroupKey(content) : `question:${question.questionId}`;
+      const payload = cacheRef.current.getCached(session!.testId, question.part);
+      const content = payload?.questions.find(item => item.id === question.questionId);
+      if (!content) return `question:${question.questionId}`;
+      return getToeicMediaGroupKey({
+        ref: question,
+        question: content,
+        passage: payload?.passages.find(item => item.id === content.passageId) ?? null,
+      });
     },
-    [currentModel, session?.questions],
+    [session],
   );
 
+  const navigationContext = useRef({ session, currentIndex });
+  useEffect(() => { navigationContext.current = { session, currentIndex }; }, [session, currentIndex]);
+
   const requestToeicNavigation = useCallback(
-    ({
+    async ({
       action,
       targetIndex,
       targetPart,
@@ -992,9 +999,20 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     }) => {
       if (!session || !currentRef || currentPart === null) return false;
       let nextIndex = targetIndex;
-      if (action === "previous") nextIndex = Math.max(0, currentIndex - 1);
-      if (action === "next")
-        nextIndex = Math.min(session.questions.length - 1, currentIndex + 1);
+      if (action === "previous" || action === "next") {
+        const adjacent = session.questions[currentIndex + (action === "next" ? 1 : -1)];
+        if (adjacent && !cacheRef.current.getCached(session.testId, adjacent.part)) {
+          try {
+            await cacheRef.current.get(session.testId, adjacent.part);
+          } catch {
+            setNotice("Không thể tải nhóm câu. Hãy thử lại.");
+            return false;
+          }
+          if (!mountedRef.current || navigationContext.current.session !== session ||
+              navigationContext.current.currentIndex !== currentIndex) return false;
+        }
+        nextIndex = getAdjacentToeicGroupIndex(currentIndex, session.questions.length, action, getMediaGroupKeyAtIndex);
+      }
       if (action === "part-jump") {
         nextIndex = session.questions.findIndex(
           (question) => question.part === targetPart,
@@ -1027,8 +1045,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
         setNotice(decision.reason);
         return false;
       }
-      if (action === "auto-advance")
-        autoPlayMediaKeyRef.current = getMediaGroupKeyAtIndex(nextIndex);
+
       setCurrentIndex(nextIndex);
       return true;
     },
@@ -1051,10 +1068,9 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   }, [currentPart, markMediaEnded, requestToeicNavigation, session?.mode]);
 
   const handlePlaybackStart = useCallback(() => {
-    if (autoPlayMediaKeyRef.current === currentMediaGroupKey)
-      autoPlayMediaKeyRef.current = null;
+
     markMediaStarted();
-  }, [currentMediaGroupKey, markMediaStarted]);
+  }, [markMediaStarted]);
 
   const handleMediaError = useCallback(
     (mediaError: Error) => {
@@ -1075,7 +1091,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     requestToeicNavigation({ action: "part-jump", targetPart: part });
   };
   const exit = async () => {
-    await autosave.flush();
+    if (!(await autosave.flush())) {
+      setNotice("Đáp án chưa lưu. Hãy kiểm tra kết nối rồi thoát lại.");
+      return;
+    }
     router.push("/app/tests");
   };
   const abandon = async () => {
@@ -1196,6 +1215,49 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
       </main>
     );
 
+  const navigationControls = (
+    <div className="ml-auto flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => requestToeicNavigation({ action: "previous" })}
+        disabled={
+          currentIndex === 0 || (session.mode === "exam" && session.questions[currentIndex - 1]?.part <= 4) ||
+          (session.mode === "exam" && currentPart !== null && currentPart <= 4)
+        }
+        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-blue-500 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
+        aria-label="Câu trước"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setPaletteOpen((open) => !open)}
+        className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-500 px-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+        aria-label={
+          paletteOpen
+            ? "Đóng danh sách câu hỏi"
+            : "Mở danh sách câu hỏi"
+        }
+        aria-expanded={paletteOpen}
+      >
+        <Grid2X2 className="h-4 w-4" aria-hidden="true" />
+        {currentIndex + 1}/{session.totalQuestions}
+      </button>
+      <button
+        type="button"
+        onClick={() => requestToeicNavigation({ action: "next" })}
+        disabled={
+          currentIndex === session.questions.length - 1 ||
+          (session.mode === "exam" && currentPart !== null && currentPart <= 4)
+        }
+        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-blue-500 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
+        aria-label="Câu tiếp"
+      >
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+
   return (
     <main className="min-h-[100dvh] bg-[#F8FAFC] pb-20" id="main-content">
       <header
@@ -1258,21 +1320,13 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               />
             </div>
           )}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {session.mode === "exam" && currentPart !== null && currentPart >= 5 && navigationControls}
             <AutosaveIndicator
               status={autosave.status}
               pendingCount={autosave.pendingCount}
               onRetry={() => void autosave.retry()}
             />
-            <button
-              type="button"
-              disabled
-              title="Điều khiển audio nằm trong vùng nội dung"
-              className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl ${session.mode === "exam" ? "bg-white/10 text-white/70" : "border border-sky-200 bg-sky-50 text-sky-600"} disabled:cursor-not-allowed`}
-              aria-label="Điều khiển âm thanh trong nội dung"
-            >
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
-            </button>
             <span
               className={`rounded-xl px-3 py-2 text-sm font-black ${session.mode === "exam" ? "bg-white text-[#1E3A5F]" : "bg-emerald-50 text-emerald-700"}`}
             >
@@ -1339,7 +1393,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               setSelection(buildSelectionDraft(window.getSelection()))
             }
           >
-            {currentContent && currentRef && (
+            {session.mode === "practice" && currentContent && currentRef && (
               <ToeicAnnotatorOverlay
                 testId={session.testId}
                 questionId={currentRef.questionId}
@@ -1427,6 +1481,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                         alt={`Hình ảnh câu ${currentContent.question.questionNumber}`}
                         mediaClient={mediaClient}
                       />
+                      {session.mode === "exam" && isListening && !currentContent.passage?.audioPath && !currentContent.question.audioPath && <p role="alert">Đề thiếu audio của câu này. Bạn có thể thoát để giữ bài làm.</p>}
                       {(currentContent.passage?.audioPath ||
                         currentContent.question.audioPath) && (
                         <ToeicMediaView
@@ -1442,7 +1497,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           part={currentPart ?? 5}
                           mediaKey={currentMediaGroupKey ?? undefined}
                           autoPlay={
-                            autoPlayMediaKeyRef.current === currentMediaGroupKey
+                            session.mode === "exam" && currentPart !== null && currentPart <= 4
                           }
                           policy={mediaPolicy}
                           onMediaLoading={handleMediaLoading}
@@ -1551,7 +1606,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           />
                         </button>
                       </div>
-                      {groupedContents.length === 1 && !compactExamChoices && (
+                      {groupedContents.length === 1 && !compactListeningChoices && (
                         <h2
                           className="text-lg font-extrabold leading-8 text-[#493B42] sm:text-xl"
                           data-toeic-text-target="question"
@@ -1633,7 +1688,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                                       question.questionId ===
                                       item.ref.questionId,
                                   );
-                                  if (nextIndex >= 0)
+                                  if (nextIndex >= 0 && (session.mode === "practice" || !isListening))
                                     requestToeicNavigation({
                                       action: "group-question",
                                       targetIndex: nextIndex,
@@ -1736,7 +1791,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             disabled={
                               !canMutate || Boolean(activePracticeFeedback)
                             }
-                            compact={compactExamChoices}
+                            compact={compactListeningChoices}
                             feedback={activePracticeFeedback}
                             onSelect={updateAnswer}
                           />
@@ -1765,55 +1820,12 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               </>
             )}
           </div>
-          <div className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-4 py-2 shadow-[0_-6px_18px_rgba(15,23,42,0.06)] backdrop-blur sm:px-6">
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700">
-                Giỏ từ
-              </span>
-              <span className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700">
-                Tra từ trong Công cụ học
-              </span>
-            </div>
-            <div className="ml-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => requestToeicNavigation({ action: "previous" })}
-                disabled={
-                  currentIndex === 0 ||
-                  (session.mode === "exam" && currentPart !== null && currentPart <= 4)
-                }
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-blue-500 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
-                aria-label="Câu trước"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaletteOpen((open) => !open)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-500 px-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
-                aria-label={
-                  paletteOpen
-                    ? "Đóng danh sách câu hỏi"
-                    : "Mở danh sách câu hỏi"
-                }
-                aria-expanded={paletteOpen}
-              >
-                <Grid2X2 className="h-4 w-4" aria-hidden="true" />
-                {currentIndex + 1}/{session.totalQuestions}
-              </button>
-              <button
-                type="button"
-                onClick={() => requestToeicNavigation({ action: "next" })}
-                disabled={
-                  currentIndex === session.questions.length - 1 ||
-                  (session.mode === "exam" && currentPart !== null && currentPart <= 4)
-                }
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-blue-500 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
-                aria-label="Câu tiếp"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+          <div hidden={session.mode === "exam" && currentPart !== null && currentPart >= 5} className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-4 py-2 shadow-[0_-6px_18px_rgba(15,23,42,0.06)] backdrop-blur sm:px-6">
+            {session.mode === "exam" && currentPart !== null && currentPart <= 4 ? (
+              <p className="text-sm font-semibold text-slate-700" role="status">Part {currentPart} · Hết đoạn nghe, bài thi sẽ tự chuyển tiếp.</p>
+            ) : (
+              session.mode === "practice" && navigationControls
+            )}
           </div>
         </section>
         <aside
@@ -1873,14 +1885,14 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                   ? session.questions[nextIndex]?.part >= 5
                   : nextIndex === currentIndex;
               }}
-              onSelect={(index) => {
+              onSelect={async (index) => {
                 const question = (paletteSession ?? session).questions[index];
                 const nextIndex = session.questions.findIndex(
                   (item) => item.questionId === question?.questionId,
                 );
                 if (nextIndex >= 0) {
                   if (
-                    requestToeicNavigation({
+                    await requestToeicNavigation({
                       action: "palette-jump",
                       targetIndex: nextIndex,
                     })
@@ -1935,21 +1947,19 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               </button>
             </header>
             <div className="grid grid-cols-2 gap-1 border-b border-[#FCE7F3] bg-slate-50 p-1">
-              <span className="rounded-lg bg-amber-500 px-2 py-2 text-center text-xs font-bold text-white">
-                Ghi chú
-              </span>
-              <span
-                className="rounded-lg px-2 py-2 text-center text-xs font-bold text-slate-400"
-                title="Chưa có contract tổng hợp từ vựng theo Section"
-              >
-                Từ vựng Section
-              </span>
+              {(["question", "test"] as const).map(scope => (
+                <button key={scope} type="button" aria-pressed={noteScope === scope}
+                  className={`rounded-lg px-2 py-2 text-xs font-bold ${noteScope === scope ? "bg-amber-500 text-white" : "text-slate-700"}`}
+                  onClick={() => setNoteScope(scope)}>
+                  {scope === "question" ? "Ghi chú câu hỏi" : "Ghi chú cả đề"}
+                </button>
+              ))}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <ToeicNotesPanel
-                key={`${session.testId}-${currentContent.question.id}`}
+                key={noteScope === "question" ? currentContent.question.id : session.testId}
                 testId={session.testId}
-                questionId={currentContent.question.id}
+                questionId={noteScope === "question" ? currentContent.question.id : null}
               />
             </div>
           </aside>

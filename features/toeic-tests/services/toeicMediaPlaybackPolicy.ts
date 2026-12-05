@@ -32,7 +32,6 @@ const PRACTICE_POLICY: ToeicMediaPlaybackPolicy = {
 export function getToeicMediaPlaybackPolicy({
   mode,
   part,
-  hasStarted,
   hasEnded,
 }: ToeicMediaPolicyInput): ToeicMediaPlaybackPolicy {
   if (mode === 'practice' || part >= 5) return PRACTICE_POLICY;
@@ -46,9 +45,6 @@ export function getToeicMediaPlaybackPolicy({
     canMute: true,
     forcePlaybackRate: 1,
     autoAdvanceOnEnded: true,
-    // Keep the parameter explicit in the contract: after playback has
-    // started, the same locked policy continues until the media ends.
-    ...(hasStarted ? {} : {}),
   };
 }
 

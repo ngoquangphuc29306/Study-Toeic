@@ -10,8 +10,8 @@ import type { UserProfile } from '@/services/profileService';
 import Image from 'next/image';
 
 interface NavbarProps {
-  activeTab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager';
-  setActiveTab: (tab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager') => void;
+  activeTab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests';
+  setActiveTab: (tab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests') => void;
   stats: StudyStats;
   currentStreak: number | null; // Null until the authoritative aggregate succeeds.
   onOpenSqlModal: () => void;
@@ -113,18 +113,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             Luyện Flashcards
           </button>
 
-          {/* <button
-            onClick={() => router.push('/app/tests')}
+          <button
+            onClick={() => setActiveTab('toeic-tests')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-              pathname.startsWith('/app/tests')
+              activeTab === 'toeic-tests'
                 ? 'bg-white text-[#F472B6] shadow-2xs'
                 : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
             }`}
-            aria-current={pathname.startsWith('/app/tests') ? 'page' : undefined}
+            aria-current={activeTab === 'toeic-tests' ? 'page' : undefined}
           >
             <ClipboardCheck className="w-4 h-4" />
             Luyện đề
-          </button> */}
+          </button>
 
           <button
             onClick={() => setActiveTab('synonyms')}
@@ -242,10 +242,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="text-[10px] sm:text-xs">Flashcard</span>
         </button>
         <button
-          onClick={() => router.push('/app/tests')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${pathname.startsWith('/app/tests') ? 'text-[#F472B6] font-bold' : 'text-gray-500'
+          onClick={() => setActiveTab('toeic-tests')}
+          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${activeTab === 'toeic-tests' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
             }`}
-          aria-current={pathname.startsWith('/app/tests') ? 'page' : undefined}
+          aria-current={activeTab === 'toeic-tests' ? 'page' : undefined}
         >
           <ClipboardCheck className="w-5 h-5 sm:w-4 sm:h-4" />
           <span className="text-[10px] sm:text-xs">Luyện đề</span>

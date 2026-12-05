@@ -113,7 +113,8 @@ function ProgressCard({ test, summary, progressLoading, progressError, onVisibil
   );
 }
 
-export function ToeicTestCatalogPage() {
+export function ToeicTestCatalogPage({ embedded = false }: { embedded?: boolean }) {
+  const Container = embedded ? 'section' : 'main';
   const [tests, setTests] = useState<ReadonlyArray<ToeicTestCatalogItem>>([]);
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
   const [activeTab, setActiveTab] = useState<CatalogTab>('study');
@@ -170,7 +171,7 @@ export function ToeicTestCatalogPage() {
   const totalCompletedParts = new Set(visibleProgress.flatMap((item) => item.completedParts)).size;
 
   return (
-    <main className={`${ui.page} px-4 py-6 sm:px-6 lg:px-8`} id="main-content">
+    <Container className={embedded ? "" : `${ui.page} px-4 py-6 sm:px-6 lg:px-8`} id={embedded ? undefined : "main-content"}>
       <div className="mx-auto max-w-7xl space-y-5">
         <section className="relative overflow-hidden rounded-3xl border border-pink-200 bg-white p-5 shadow-[0_10px_28px_rgba(236,72,153,0.11)] sm:p-7">
           <div className="absolute -right-14 -top-14 h-40 w-40 rounded-full bg-pink-100/70 blur-2xl" aria-hidden="true" />
@@ -221,6 +222,6 @@ export function ToeicTestCatalogPage() {
         </section>}
       </div>
       {startDialog && <StartModeDialog test={startDialog.test} initialMode={startDialog.mode} onClose={() => setStartDialog(null)} />}
-    </main>
+    </Container>
   );
 }
