@@ -1,5 +1,5 @@
-import { ToeicTestCatalogPage } from '@/features/toeic-tests/components/ToeicTestCatalogPage';
+import { redirect } from 'next/navigation';
 
 export default function ToeicTestsPage() {
-  return <ToeicTestCatalogPage />;
+  redirect('/app?tab=toeic-tests');
 }

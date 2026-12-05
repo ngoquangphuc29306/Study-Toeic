@@ -1,7 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { startToeicAttempt, getActiveToeicAttempt } from '../services/toeicAttemptService';
+import { ToeicAttemptError } from '../attemptContracts';
 import {
   BarChart3,
   BookMarked,
@@ -65,20 +68,52 @@ function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalo
   const [selectedParts, setSelectedParts] = useState<ReadonlyArray<ToeicTestPart>>([...ALL_PARTS]);
   const selectedCount = mode === 'exam' ? test.totalQuestions : '—';
   const togglePart = (part: ToeicTestPart) => setSelectedParts((current) => current.includes(part) ? current.filter((item) => item !== part) : [...current, part].sort((a, b) => a - b) as ToeicTestPart[]);
-  const href = `/app/tests/${test.id}?mode=${mode}&parts=${selectedParts.join(',')}`;
+  const router = useRouter();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const actionRef = useRef<{ signature: string; key: string } | null>(null);
 
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm" role="presentation" onMouseDown={onClose}>
+  const start = async () => {
+    if (busyRef.current || selectedParts.length === 0) return;
+    busyRef.current = true;
+    setStarting(true);
+    setStartError(null);
+    const signature = `${mode}:${selectedParts.join(',')}`;
+    if (actionRef.current?.signature !== signature) {
+      actionRef.current = { signature, key: crypto.randomUUID() };
+    }
+    const input = { testId: test.id, mode, selectedParts, idempotencyKey: actionRef.current.key };
+    try {
+      let session;
+      try {
+        session = await startToeicAttempt(input);
+      } catch (cause) {
+        if (!(cause instanceof ToeicAttemptError) || cause.code !== 'DUPLICATE_ACTIVE_ATTEMPT') throw cause;
+        session = await getActiveToeicAttempt(input);
+      }
+      router.push(`/app/tests/attempts/${session.attemptId}`);
+    } catch (cause) {
+      setStartError(cause instanceof Error ? cause.message : 'Không thể bắt đầu bài. Hãy thử lại.');
+      busyRef.current = false;
+      setStarting(false);
+    }
+  };
+  const close = () => { if (!busyRef.current) onClose(); };
+
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm" role="presentation" onMouseDown={close}>
     <section role="dialog" aria-modal="true" aria-labelledby="toeic-start-mode-title" className="w-full max-w-xl overflow-hidden rounded-[1.75rem] border border-pink-100 bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
-      <header className="flex items-start justify-between border-b border-pink-100 px-6 py-5"><div><h2 id="toeic-start-mode-title" className="text-lg font-extrabold text-slate-900">Chọn chế độ</h2><p className="mt-0.5 text-xs font-medium text-slate-500">{test.name}</p></div><button type="button" onClick={onClose} aria-label="Đóng" className={`${ui.iconButton} min-h-9 min-w-9`}><X className="h-4 w-4" aria-hidden="true" /></button></header>
-      <div className="space-y-5 p-6">
+      <header className="flex items-start justify-between border-b border-pink-100 px-6 py-5"><div><h2 id="toeic-start-mode-title" className="text-lg font-extrabold text-slate-900">Chọn chế độ</h2><p className="mt-0.5 text-xs font-medium text-slate-500">{test.name}</p></div><button type="button" onClick={close} disabled={starting} aria-label="Đóng" className={`${ui.iconButton} min-h-9 min-w-9`}><X className="h-4 w-4" aria-hidden="true" /></button></header>
+      <fieldset disabled={starting} className="min-w-0 space-y-5 border-0 p-6">
         <div className="grid grid-cols-2 rounded-2xl bg-pink-50 p-1" role="tablist" aria-label="Chế độ làm đề">
           {(['exam', 'practice'] as const).map((candidate) => <button key={candidate} type="button" role="tab" aria-selected={mode === candidate} onClick={() => { setMode(candidate); if (candidate === 'exam') setSelectedParts([...ALL_PARTS]); }} className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition ${mode === candidate ? 'bg-white text-slate-900 shadow-sm' : 'text-pink-600'}`}>{candidate === 'exam' ? 'Luyện thi' : 'Luyện tập'}</button>)}
         </div>
         <p className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-xs leading-5 text-pink-800">{mode === 'exam' ? `Chế độ Luyện thi: làm toàn bộ đề trong ${formatDuration(test.durationSeconds)}. Thời lượng do server quy định.` : 'Chế độ Luyện tập: chọn một hoặc nhiều Part, không giới hạn thời gian.'}</p>
         {mode === 'exam' && <div><p className="mb-2 text-xs font-extrabold text-slate-800">Thời gian luyện thi</p><div className="grid grid-cols-3 gap-2"><span className="rounded-xl border border-pink-300 bg-pink-50 px-3 py-2 text-center text-xs font-extrabold text-pink-700">{formatDuration(test.durationSeconds)}</span><button type="button" disabled title="Chưa có server contract cho thời lượng tuỳ chỉnh" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-400">60 phút</button><button type="button" disabled title="Chưa có server contract cho thời lượng tuỳ chỉnh" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-400">Tuỳ chỉnh</button></div></div>}
         <fieldset><legend className="text-xs font-extrabold text-slate-800">Chọn Part để luyện tập</legend><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => mode === 'practice' && setSelectedParts(selectedParts.length === ALL_PARTS.length ? [] : [...ALL_PARTS])} disabled={mode === 'exam'} className={`col-span-2 min-h-10 rounded-xl border px-3 text-left text-xs font-bold disabled:cursor-not-allowed ${selectedParts.length === ALL_PARTS.length ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-pink-100 text-slate-600'}`}>✓ Chọn tất cả 7 Part <span className="float-right">{mode === 'exam' ? test.totalQuestions : '—'} câu</span></button>{ALL_PARTS.map((part) => <button key={part} type="button" onClick={() => mode === 'practice' && togglePart(part)} disabled={mode === 'exam'} className={`min-h-10 rounded-xl border px-3 text-left text-xs font-bold disabled:cursor-not-allowed ${selectedParts.includes(part) ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-pink-100 text-slate-600'}`}>✓ Part {part}<span className="float-right text-slate-400">—</span></button>)}</div></fieldset>
-        <div className="flex items-center justify-between gap-4"><p className="text-xs text-slate-500">{selectedCount === '—' ? 'Số câu theo Part sẽ được server xác định khi tạo phiên.' : `${selectedCount} câu`}</p><Link href={href} onClick={onClose} className={`${ui.primaryButton} min-h-10 px-5 text-xs ${selectedParts.length === 0 ? 'pointer-events-none opacity-50' : ''}`}>Bắt đầu</Link></div>
-      </div>
+        <div className="flex items-center justify-between gap-4"><p className="text-xs text-slate-500">{selectedCount === '—' ? 'Số câu theo Part sẽ được server xác định khi tạo phiên.' : `${selectedCount} câu`}</p><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0} className={`${ui.primaryButton} min-h-10 px-5 text-xs disabled:opacity-50`}>{starting ? "Đang mở bài…" : "Bắt đầu"}</button></div>
+        {startError && <p role="alert" className="text-sm text-rose-700">{startError}</p>}
+      </fieldset>
     </section>
   </div>;
 }

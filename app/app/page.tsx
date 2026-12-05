@@ -126,6 +126,15 @@ export default function AppPage() {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests'>('dashboard');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'toeic-tests') {
+      // Restore the tab requested by a return URL from the study workspace.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActiveTab('toeic-tests');
+      router.replace('/app', { scroll: false });
+    }
+  }, [router]);
+
   const [selectedTopicId, setSelectedTopicId] = useState<string>('all');
   const [initialFlashcardStatus, setInitialFlashcardStatus] = useState<FlashcardInitialFilter | undefined>(undefined);
   const [defaultModalTopicId, setDefaultModalTopicId] = useState<string | undefined>(undefined);

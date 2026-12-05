@@ -350,6 +350,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   const [error, setError] = useState<Error | null>(null);
   const [contentError, setContentError] = useState<Error | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [exitOpen, setExitOpen] = useState(false);
+  const [exitBusy, setExitBusy] = useState(false);
+  const [exitError, setExitError] = useState<string | null>(null);
+  const exitLockRef = useRef(false);
   const [abandonOpen, setAbandonOpen] = useState(false);
   const [abandonBusy, setAbandonBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -641,7 +645,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     ? practiceFeedbackLoadingIds.has(currentRef.questionId)
     : false;
   const canMutate =
-    session?.status === "in_progress" && (remaining === null || remaining > 0);
+    !exitOpen && session?.status === "in_progress" && (remaining === null || remaining > 0);
   const canSubmit =
     (session?.status === "in_progress" && (session.mode === "practice" || remaining === 0 || (currentPart !== null && currentPart >= 5))) ||
     (session?.status === "expired" && session.mode === "exam");
@@ -1091,11 +1095,20 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     requestToeicNavigation({ action: "part-jump", targetPart: part });
   };
   const exit = async () => {
-    if (!(await autosave.flush())) {
-      setNotice("Đáp án chưa lưu. Hãy kiểm tra kết nối rồi thoát lại.");
-      return;
+    if (exitLockRef.current) return;
+    exitLockRef.current = true;
+    setExitBusy(true);
+    setExitError(null);
+    try {
+      if (!(await autosave.flush())) {
+        throw new Error("Đáp án chưa lưu. Hãy kiểm tra kết nối và thử lại.");
+      }
+      router.push("/app?tab=toeic-tests");
+    } catch (cause) {
+      setExitError(cause instanceof Error ? cause.message : "Không thể lưu tiến trình.");
+      exitLockRef.current = false;
+      setExitBusy(false);
     }
-    router.push("/app/tests");
   };
   const abandon = async () => {
     setAbandonBusy(true);
@@ -1267,7 +1280,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              onClick={() => void exit()}
+              onClick={() => { setExitError(null); setExitOpen(true); }}
               className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${session.mode === "exam" ? "bg-white/10 text-white" : "text-slate-600 hover:bg-pink-50"}`}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -1965,6 +1978,15 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           </aside>
         )}
       </div>
+      <ToeicAbandonDialog
+        intent="exit"
+        open={exitOpen}
+        busy={exitBusy}
+        isExam={session?.mode === "exam"}
+        errorMessage={exitError}
+        onCancel={() => { if (!exitLockRef.current) setExitOpen(false); }}
+        onConfirm={() => void exit()}
+      />
       <ToeicAbandonDialog
         open={abandonOpen}
         busy={abandonBusy}
