@@ -24,7 +24,8 @@ import {
   Flame,
   Check,
   AlertTriangle,
-  RefreshCw
+  RefreshCw,
+  ClipboardCheck
 } from 'lucide-react';
 import { FlashcardInitialFilter, Topic, StudyStats, Vocabulary } from '../lib/types';
 import { SrsRating } from '../services/vocabService';
@@ -34,7 +35,8 @@ import {
   type RatingResult,
 } from '../services/progressService';
 import {
-  type DashboardMetrics
+  type DashboardMetrics,
+  type WeekActivityPoint
 } from '../services/dashboardService';
 import gsap from 'gsap';
 import { motionTokens } from '../lib/animation/motionTokens';
@@ -47,11 +49,12 @@ interface DashboardProps {
   vocabularies: Vocabulary[];
   stats: StudyStats;
   dashboardMetrics: DashboardMetrics | null; // Phase 9.8: Passed from parent
-  weekActivity: Array<{ date: string; count: number }>; // Phase 9.8: Passed from parent
+  weekActivity: Array<WeekActivityPoint>; // Phase 9.8: Passed from parent
   isLoadingMetrics: boolean; // Phase 9.8: Passed from parent
   isLoadingWeekActivity?: boolean;
   onSelectTopicForFlashcard: (topicId: string, initialStatus?: FlashcardInitialFilter) => void;
   onSelectTopicForSynonyms: (topicId: string) => void;
+  onOpenToeicTests?: () => void;
   onOpenCollectionModal: () => void;
   onUpdateProgress?: (
     vocabId: string,
@@ -70,6 +73,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   isLoadingWeekActivity = isLoadingMetrics,
   onSelectTopicForFlashcard,
   onSelectTopicForSynonyms,
+  onOpenToeicTests,
   onOpenCollectionModal,
   onUpdateProgress,
 }) => {
@@ -384,10 +388,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     const daysName = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-    // Build set of studied dates from weekActivity (real Supabase data)
-    const studyDatesSet = new Set<string>(
-      weekActivity.filter(a => a.count > 0).map(a => a.date)
-    );
+    const activityByDate = new Map<string, WeekActivityPoint>();
+    weekActivity.forEach((a) => activityByDate.set(a.date, a));
 
     const todayStr = getLocalDateKey(now);
 
@@ -396,7 +398,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
       d.setDate(monday.getDate() + i);
       const dateStr = getLocalDateKey(d);
       const isToday = dateStr === todayStr;
-      const isStudied = studyDatesSet.has(dateStr);
+      const entry = activityByDate.get(dateStr);
+      const isStudied = Boolean(entry && entry.count > 0);
       const dayNum = d.getDate();
 
       return {
@@ -405,11 +408,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
         dayNum,
         isToday,
         isStudied,
+        vocabCount: entry?.vocabCount ?? entry?.count ?? 0,
+        toeicCount: entry?.toeicCount ?? 0,
       };
     });
   }, [weekActivity]);
 
   const studiedDaysThisWeekCount = weekDays.filter((d) => d.isStudied).length;
+  const streakCount = dashboardMetrics?.studyStreak || 0;
+  const studiedToday = Boolean(
+    dashboardMetrics?.studiedToday ||
+      (dashboardMetrics?.reviewsToday || 0) > 0 ||
+      (dashboardMetrics?.newVocabularyStudiedToday || 0) > 0 ||
+      (dashboardMetrics?.toeicAttemptsToday || 0) > 0 ||
+      weekDays.some((d) => d.isToday && d.isStudied),
+  );
+  const streakAtRisk = streakCount > 0 && !studiedToday;
+  const toeicTodayCount = dashboardMetrics?.toeicAttemptsToday ?? 0;
+  const greetingText = useMemo(() => {
+    const hour = new Date(nowMs).getHours();
+    if (hour < 12) return 'Chào buổi sáng! Sẵn sàng chinh phục TOEIC hôm nay?';
+    if (hour < 18) return 'Chào buổi chiều! Duy trì đà học tập của bạn nhé!';
+    return 'Chào buổi tối! Ôn nhẹ vài phút để giữ chuỗi học tập nhé!';
+  }, [nowMs]);
 
   return (
     <div ref={dashboardRef} className="space-y-5 sm:space-y-8 pb-8 sm:pb-12">
@@ -417,209 +438,258 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div data-dashboard-entrance className="relative overflow-hidden rounded-[20px] sm:rounded-[36px] bg-gradient-to-r from-[#F472B6] via-[#FF85A1] to-[#FFB6C1] p-5 sm:p-8 lg:p-10 text-white shadow-lg shadow-pink-100">
         <div className="absolute top-10 left-10 w-32 h-32 bg-white/20 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-2 sm:space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold tracking-wider uppercase">
+        <div className="relative z-10 max-w-3xl space-y-1.5 sm:space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold tracking-wider uppercase">
             <Sparkles className="w-3.5 h-3.5 text-yellow-100" />
-            <span>Học Từ Vựng Mỗi Ngày</span>
+            <span>EasyTOEIC · Trung tâm học tập</span>
           </div>
-          <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight">
-            Chào mừng bạn trở lại! 🌸
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
+            {greetingText}
           </h1>
-          <p className="text-sm sm:text-base text-pink-50 font-medium leading-relaxed">
-            Học từ vựng TOEIC chuẩn hóa với Spaced Repetition, Flashcards tương tác và bài kiểm tra phản xạ nhanh.
+          <p className="text-xs sm:text-sm text-pink-50/95 font-medium leading-relaxed">
+            Kết hợp ôn từ vựng Spaced Repetition và luyện đề TOEIC thực tế mỗi ngày.
           </p>
         </div>
 
-        {/* Quick Launch Action Cards */}
-        <div className="relative z-10 mt-5 sm:mt-8 grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+        {/* Quick Launch Action Hub (4 balanced actions including TOEIC Tests) */}
+        <div className="relative z-10 mt-5 sm:mt-6 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <button
-            onClick={() => onSelectTopicForFlashcard('all', 'all')}
-            className="flex items-center justify-between p-3 sm:p-4 rounded-2xl bg-white/95 hover:bg-white text-gray-800 font-semibold text-sm shadow-xs transition-all hover:scale-[1.01] cursor-pointer group"
+            onClick={() => onSelectTopicForFlashcard('all', (dashboardMetrics?.dueVocabulary || 0) > 0 ? 'due' : 'all')}
+            className="flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-white/95 hover:bg-white text-gray-800 font-semibold text-sm shadow-xs transition-all hover:-translate-y-0.5 cursor-pointer group"
           >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF1F2] flex items-center justify-center text-[#F472B6] shrink-0">
-                <Play className="w-4 h-4 fill-[#F472B6]" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF1F2] flex items-center justify-center text-[#ED4F8E] shrink-0">
+                <Play className="w-4 h-4 fill-[#ED4F8E]" />
               </div>
-              <span className="text-gray-800 font-bold text-xs sm:text-sm">Học tất cả từ</span>
+              <div className="text-left min-w-0">
+                <span className="block text-gray-900 font-extrabold text-xs sm:text-sm truncate">
+                  {(dashboardMetrics?.dueVocabulary || 0) > 0 ? 'Ôn từ đến hạn' : 'Học tất cả từ'}
+                </span>
+                {!isLoadingMetrics && (dashboardMetrics?.dueVocabulary || 0) > 0 && (
+                  <span className="text-[11px] font-bold text-[#ED4F8E] tabular-nums">
+                    {dashboardMetrics?.dueVocabulary} từ chờ ôn
+                  </span>
+                )}
+              </div>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F472B6] group-hover:translate-x-1 transition-transform shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#F472B6] group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </button>
+
+          <button
+            onClick={() => onOpenToeicTests?.()}
+            className="flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-white/95 hover:bg-white text-gray-800 font-semibold text-sm shadow-xs transition-all hover:-translate-y-0.5 cursor-pointer group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                <ClipboardCheck className="w-4 h-4" />
+              </div>
+              <div className="text-left min-w-0">
+                <span className="block text-gray-900 font-extrabold text-xs sm:text-sm truncate">Luyện đề TOEIC</span>
+                <span className="text-[11px] font-semibold text-slate-500">Thi thử & Chữa bài</span>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-sky-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
           </button>
 
           <button
             onClick={() => onSelectTopicForSynonyms('all')}
-            className="flex items-center justify-between p-3 sm:p-4 rounded-2xl bg-white/95 hover:bg-white text-gray-800 font-semibold text-sm shadow-xs transition-all hover:scale-[1.01] cursor-pointer group"
+            className="flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-white/95 hover:bg-white text-gray-800 font-semibold text-sm shadow-xs transition-all hover:-translate-y-0.5 cursor-pointer group"
           >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF1F2] flex items-center justify-center text-[#F472B6] shrink-0">
-                <GitCompareArrows className="w-4 h-4 text-[#F472B6]" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 shrink-0">
+                <GitCompareArrows className="w-4 h-4" />
               </div>
-              <span className="text-gray-800 font-bold text-xs sm:text-sm">Luyện Từ Đồng Nghĩa</span>
+              <div className="text-left min-w-0">
+                <span className="block text-gray-900 font-extrabold text-xs sm:text-sm truncate">Từ đồng nghĩa</span>
+                <span className="text-[11px] font-semibold text-slate-500">Phản xạ nhanh</span>
+              </div>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F472B6] group-hover:translate-x-1 transition-transform shrink-0" />
+            <ArrowRight className="w-4 h-4 text-violet-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
           </button>
 
           <button
             onClick={onOpenCollectionModal}
-            className="col-span-2 sm:col-span-1 flex items-center justify-between p-3 sm:p-4 rounded-2xl bg-black/10 hover:bg-black/15 backdrop-blur-md text-white font-semibold text-sm shadow-xs transition-all hover:scale-[1.01] cursor-pointer"
+            className="flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-black/15 hover:bg-black/20 backdrop-blur-md text-white font-semibold text-sm shadow-xs transition-all hover:-translate-y-0.5 cursor-pointer"
           >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <PlusCircle className="w-4 h-4 sm:w-5 sm:h-5 text-pink-100 shrink-0" />
-              <span className="text-xs sm:text-sm">Thêm Bài Học Mới</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <PlusCircle className="w-5 h-5 text-pink-100 shrink-0" />
+              <div className="text-left min-w-0">
+                <span className="block font-extrabold text-xs sm:text-sm truncate">Thêm bộ từ mới</span>
+                <span className="text-[11px] text-pink-100/90">Tạo danh sách riêng</span>
+              </div>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Top Interactive Dashboard Cards: Streak & Daily Goals */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      {/* Top Interactive Dashboard Cards: Unified Streak & Daily Goals */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
 
-        {/* Card 1: Chuỗi Ngày Học Tập (Streak Tracker) */}
-        <div data-dashboard-entrance className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-white border border-[#FCE7F3] shadow-2xs space-y-4 sm:space-y-5 flex flex-col justify-between">
+        {/* Card 1: Chuỗi Ngày Học Tập (Unified Vocab + TOEIC Streak Tracker) */}
+        <div data-dashboard-entrance className="p-5 sm:p-6 rounded-3xl bg-white border border-[#FCE7F3] shadow-[0_6px_20px_rgba(236,72,153,0.06)] space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 sm:gap-2.5 text-gray-900 font-extrabold text-base sm:text-xl">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-orange-100 flex items-center justify-center text-orange-500 shadow-2xs shrink-0">
-                <Flame className="w-4 h-4 sm:w-5 sm:h-5 fill-orange-500 text-orange-500 animate-pulse" />
+            <div className="flex items-center gap-2.5 text-gray-900 font-extrabold text-base sm:text-lg">
+              <div className="w-9 h-9 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500 shrink-0">
+                <Flame className="w-5 h-5 fill-orange-400 text-orange-500" />
               </div>
-              <span className="hidden sm:inline">Chuỗi ngày học tập</span>
-              <span className="sm:hidden">Chuỗi học tập</span>
+              <span>Chuỗi ngày học tập</span>
             </div>
-            <span className={`inline-flex items-center gap-1 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold border whitespace-nowrap ${
-              (dashboardMetrics?.studyStreak || 0) > 0
-                ? 'bg-orange-50 text-orange-600 border-orange-200'
-                : 'bg-gray-50 text-gray-500 border-gray-200'
+            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+              isLoadingMetrics
+                ? 'bg-gray-50 text-gray-400 border-gray-200'
+                : streakAtRisk
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : streakCount > 0
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-slate-50 text-slate-500 border-slate-200'
             }`}>
               {isLoadingMetrics
                 ? <span className="inline-block h-3 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
-                : (dashboardMetrics?.studyStreak || 0) > 0 ? '🔥 Hoạt động' : '❄️ Bắt đầu'}
+                : streakAtRisk
+                ? '⏳ Chưa học hôm nay'
+                : streakCount > 0
+                ? '✓ Đã giữ chuỗi hôm nay'
+                : 'Bắt đầu chuỗi mới'}
             </span>
           </div>
 
-          <div className="flex items-baseline justify-between py-1">
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                {isLoadingMetrics ? (
-                  <div className="h-10 sm:h-14 w-16 sm:w-20 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
-                ) : (
-                  <span className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight">
-                    {dashboardMetrics?.studyStreak || 0}
-                  </span>
-                )}
-                <span className="text-base sm:text-lg font-bold text-gray-500">ngày liên tiếp</span>
-              </div>
-              <p className="text-xs text-gray-500 font-medium leading-relaxed">
-                {isLoadingMetrics
-                  ? <span className="inline-block h-3 w-48 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
-                  : (dashboardMetrics?.studyStreak || 0) > 0
-                  ? `Xuất sắc! Bạn đã duy trì thói quen học tập liên tục ${dashboardMetrics?.studyStreak} ngày.`
-                  : 'Học hoặc ôn từ vựng hôm nay để thắp sáng ngọn lửa học tập!'}
-              </p>
+          <div className="space-y-1.5">
+            <div className="flex items-baseline gap-2">
+              {isLoadingMetrics ? (
+                <div className="h-11 w-16 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
+              ) : (
+                <span className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight tabular-nums">
+                  {streakCount}
+                </span>
+              )}
+              <span className="text-base font-bold text-gray-500">ngày liên tiếp</span>
             </div>
+            <p className="text-xs text-gray-500 font-medium leading-relaxed">
+              {isLoadingMetrics
+                ? <span className="inline-block h-3 w-48 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
+                : streakAtRisk
+                ? `Học ít nhất 1 từ vựng hoặc 1 bài luyện đề hôm nay để giữ vững chuỗi ${streakCount} ngày!`
+                : streakCount > 0
+                ? `Hôm nay: ${(dashboardMetrics?.uniqueVocabularyStudiedToday || 0) + newWordsCount} từ vựng · ${toeicTodayCount} phiên luyện đề TOEIC.`
+                : 'Học từ vựng hoặc nộp 1 bài luyện đề TOEIC hôm nay để bắt đầu chuỗi của bạn!'}
+            </p>
           </div>
 
           {/* Weekly Tracker Strip (Mon -> Sun) */}
           <div className="pt-3 border-t border-[#FCE7F3]" aria-label="Lịch tuần này" aria-busy={isLoadingWeekActivity}>
-            <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-gray-400 mb-2">
-              <span>Lịch tuần này</span>
-              <span className="text-[#ED4F8E] font-semibold">{isLoadingWeekActivity
+            <div className="flex items-center justify-between text-xs font-bold text-gray-400 mb-2">
+              <span>Lịch tuần này (Từ vựng + Luyện đề)</span>
+              <span className="text-[#ED4F8E] font-extrabold tabular-nums">{isLoadingWeekActivity
                 ? <span className="inline-block h-3 w-6 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
                 : `${studiedDaysThisWeekCount}/7`}</span>
             </div>
-            <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
-              {weekDays.map((day) => (
-                <div
-                  key={day.dateStr}
-                  className={`p-1.5 sm:p-2 rounded-xl sm:rounded-2xl flex flex-col items-center justify-between gap-0.5 sm:gap-1 transition-all ${
-                    isLoadingWeekActivity
-                      ? 'bg-gray-200 animate-pulse text-transparent'
-                      : day.isStudied
-                      ? 'bg-gradient-to-b from-orange-400 to-[#ED4F8E] text-white shadow-xs font-bold'
-                      : day.isToday
-                      ? 'bg-[#FFF1F2] border-2 border-[#ED4F8E] text-[#ED4F8E] font-extrabold'
-                      : 'bg-gray-50 text-gray-400 font-medium'
-                  }`}
-                >
-                  <span className="text-[9px] sm:text-[10px] tracking-wider uppercase opacity-80">{day.label}</span>
-                  <div className="my-0.5 flex items-center justify-center">
-                    {isLoadingWeekActivity ? (
-                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
-                    ) : day.isStudied ? (
-                      <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white text-white" />
-                    ) : day.isToday ? (
-                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#ED4F8E] animate-ping" />
-                    ) : (
-                      <span className="text-[10px] sm:text-xs">{day.dayNum}</span>
-                    )}
+            <div className="grid grid-cols-7 gap-1.5 text-center">
+              {weekDays.map((day) => {
+                const tooltip = day.isStudied
+                  ? `${day.label} (${day.dateStr}): ${day.vocabCount} lượt từ vựng · ${day.toeicCount} đề TOEIC`
+                  : `${day.label} (${day.dateStr}): Chưa học`;
+                return (
+                  <div
+                    key={day.dateStr}
+                    title={tooltip}
+                    className={`p-2 rounded-2xl flex flex-col items-center justify-between gap-1 transition-all ${
+                      isLoadingWeekActivity
+                        ? 'bg-gray-200 animate-pulse text-transparent'
+                        : day.isStudied
+                        ? 'bg-gradient-to-b from-orange-400 to-[#ED4F8E] text-white shadow-xs font-bold'
+                        : day.isToday
+                        ? 'bg-[#FFF1F2] border-2 border-[#ED4F8E] text-[#ED4F8E] font-extrabold'
+                        : 'bg-slate-50 text-slate-400 font-medium'
+                    }`}
+                  >
+                    <span className="text-[10px] tracking-wider uppercase opacity-85">{day.label}</span>
+                    <div className="my-0.5 flex items-center justify-center">
+                      {isLoadingWeekActivity ? (
+                        <span className="w-4 h-4" aria-hidden="true" />
+                      ) : day.isStudied ? (
+                        <Flame className="w-4 h-4 fill-white text-white" />
+                      ) : day.isToday ? (
+                        <span className="w-2 h-2 rounded-full bg-[#ED4F8E]" />
+                      ) : (
+                        <span className="text-xs tabular-nums">{day.dayNum}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
         {/* Card 2: Mục Tiêu Hôm Nay Section */}
-        <div data-dashboard-entrance className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-white border border-[#FCE7F3] shadow-2xs space-y-4 sm:space-y-5 flex flex-col justify-between">
-          {/* Card Header */}
+        <div data-dashboard-entrance className="p-5 sm:p-6 rounded-3xl bg-white border border-[#FCE7F3] shadow-[0_6px_20px_rgba(236,72,153,0.06)] space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-2.5 text-gray-900 font-extrabold text-base sm:text-xl">
-              <Target className="w-4 h-4 sm:w-5 sm:h-5 text-[#ED4F8E]" />
+            <div className="flex items-center gap-2.5 text-gray-900 font-extrabold text-base sm:text-lg">
+              <div className="w-9 h-9 rounded-2xl bg-pink-50 flex items-center justify-center text-[#ED4F8E] shrink-0">
+                <Target className="w-5 h-5" />
+              </div>
               <span>Mục tiêu hôm nay</span>
             </div>
             <button
               onClick={handleOpenGoalModal}
               title="Cài đặt mục tiêu hàng ngày"
               aria-label="Cài đặt mục tiêu hàng ngày"
-              className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-[#ED4F8E] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-gray-400 hover:text-[#ED4F8E] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
             >
               <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 
-          {/* 2 Main Sub-cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Ôn tập */}
-            <div
+            <button
+              type="button"
               onClick={() => onSelectTopicForFlashcard('all', 'due')}
-              className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFF5F7] border border-[#FCE7F3] flex flex-col justify-between space-y-2 sm:space-y-3 cursor-pointer hover:border-[#F472B6]/60 transition-all group"
+              className="p-4 rounded-2xl bg-[#FFF5F7] border border-[#FCE7F3] flex flex-col justify-between space-y-2 cursor-pointer hover:border-[#F472B6]/60 transition-all group text-left"
             >
-              <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
-                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ED4F8E]" />
-                <span className="group-hover:text-[#ED4F8E] transition-colors">Ôn tập</span>
+              <div className="flex items-center justify-between text-xs font-bold text-gray-700">
+                <span className="inline-flex items-center gap-1.5 group-hover:text-[#ED4F8E] transition-colors">
+                  <Clock className="w-4 h-4 text-[#ED4F8E]" />
+                  Ôn tập hôm nay
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-pink-400 group-hover:translate-x-0.5 transition-transform" />
               </div>
 
-              <div className="text-center py-1 sm:py-2 space-y-1">
+              <div className="py-1 space-y-1">
                 {isLoadingMetrics ? (
-                  <div className="h-10 sm:h-12 w-32 sm:w-40 mx-auto rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
+                  <div className="h-9 w-28 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
                 ) : (
-                  <div className="text-2xl sm:text-4xl font-extrabold text-gray-900">
+                  <div className="text-3xl font-black text-gray-900 tabular-nums">
                     {unlimitedReview
                       ? `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}`
-                      : `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0} / ${dailyReviewLimit}`
-                    } <span className="text-xs sm:text-sm font-semibold text-gray-500">{unlimitedReview ? 'từ' : ''}</span>
+                      : `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}/${dailyReviewLimit}`
+                    } <span className="text-xs font-semibold text-gray-500">từ</span>
                   </div>
                 )}
-                <div className="text-[10px] sm:text-xs text-[#ED4F8E] font-medium">
-                  {unlimitedReview ? 'Không giới hạn' : 'Đã ôn hôm nay'}
+                <div className="text-[11px] text-[#ED4F8E] font-semibold">
+                  {unlimitedReview ? 'Chế độ ôn không giới hạn' : 'Giới hạn ôn tập/ngày'}
                 </div>
               </div>
-            </div>
+            </button>
 
             {/* Từ mới */}
-            <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFF1F2]/60 border border-[#FCE7F3] flex flex-col justify-between space-y-2 sm:space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-gray-700">
-                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ED4F8E]" />
-                <span>Từ mới</span>
+            <div className="p-4 rounded-2xl bg-[#FFF1F2]/60 border border-[#FCE7F3] flex flex-col justify-between space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                <BookOpen className="w-4 h-4 text-[#ED4F8E]" />
+                <span>Từ mới hôm nay</span>
               </div>
 
-              <div className="text-center py-1 sm:py-2 space-y-1.5 sm:space-y-2" aria-label="Từ mới hôm nay" aria-busy={isLoadingMetrics}>
+              <div className="py-1 space-y-2" aria-label="Từ mới hôm nay" aria-busy={isLoadingMetrics}>
                 {isLoadingMetrics ? (
-                  <div className="h-10 sm:h-12 w-32 sm:w-40 mx-auto rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
-                ) : <div className="text-2xl sm:text-4xl font-extrabold text-gray-900">
-                  {newWordsCount}
-                  <span className="text-sm sm:text-lg font-bold text-gray-400">/{dailyGoal}</span>
-                </div>}
+                  <div className="h-9 w-28 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
+                ) : (
+                  <div className="text-3xl font-black text-gray-900 tabular-nums">
+                    {newWordsCount}
+                    <span className="text-base font-bold text-gray-400">/{dailyGoal}</span>
+                  </div>
+                )}
 
-                {/* Progress Bar */}
-                <div className="w-full h-1.5 sm:h-2 bg-[#FCE7F3] rounded-full overflow-hidden max-w-xs mx-auto">
+                <div className="w-full h-2 bg-[#FCE7F3] rounded-full overflow-hidden">
                   <div
                     data-dashboard-progress
                     style={{ width: isLoadingMetrics ? '100%' : `${newWordsPercent}%` }}
@@ -627,13 +697,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   />
                 </div>
 
-                <div className="text-[10px] sm:text-xs text-gray-500 font-medium">
+                <div className="text-[11px] text-gray-500 font-semibold tabular-nums">
                   {isLoadingMetrics
                     ? <span className="inline-block h-3 w-20 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
-                    : `${newWordsPercent}% hoàn thành`}
+                    : `${newWordsPercent}% mục tiêu`}
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* TOEIC today compact strip */}
+          <div className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-2.5 text-xs">
+            <span className="inline-flex items-center gap-2 font-bold text-sky-900">
+              <ClipboardCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
+              Luyện đề TOEIC hôm nay: <strong className="tabular-nums">{toeicTodayCount} phiên</strong>
+            </span>
+            {onOpenToeicTests && (
+              <button
+                type="button"
+                onClick={onOpenToeicTests}
+                className="font-extrabold text-sky-700 hover:underline cursor-pointer"
+              >
+                Vào phòng đề →
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -904,175 +991,181 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       )}
 
-      {/* Spaced Repetition Overview Section (Image 1 Layout) */}
+      {/* Deduplicated Vocabulary Mastery Overview */}
       {activeDetailView === null && (
-        <div className="space-y-4 sm:space-y-5">
-          {/* Top 4 Mini Stat Summary Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3" role="status" aria-live="polite" aria-busy={isLoadingMetrics}>
-            <div data-dashboard-stat className="p-3 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex items-center justify-between">
-              <div>
-                <p className="text-[10px] sm:text-xs font-semibold text-gray-500">Tổng thể</p>
-                {isLoadingMetrics ? (
-                  <div className="h-7 sm:h-8 w-12 sm:w-16 rounded bg-gray-200 animate-pulse mt-0.5 sm:mt-1" aria-hidden="true" />
-                ) : (
-                  <p className="text-lg sm:text-2xl font-black text-gray-900 mt-0.5 sm:mt-1">
-                    {dashboardMetrics?.totalVocabulary || 0}
+        <section className="space-y-4" role="status" aria-live="polite" aria-busy={isLoadingMetrics}>
+          {/* Compact overall vocabulary bar */}
+          <div className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#ED4F8E]">
+                  <Layers className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-sm sm:text-base font-extrabold text-gray-900">Kho từ vựng của bạn</h2>
+                  <p className="text-xs text-gray-500">
+                    {isLoadingMetrics
+                      ? 'Đang tải thống kê…'
+                      : `Tổng ${dashboardMetrics?.totalVocabulary || 0} từ · ${(dashboardMetrics?.masteredVocabulary || 0) + (dashboardMetrics?.learningVocabulary || 0)} từ đã học`}
                   </p>
-                )}
+                </div>
               </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#FFF1F2] flex items-center justify-center text-[#ED4F8E] shrink-0">
-                <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
+              {!isLoadingMetrics && (
+                <div className="flex flex-wrap items-center gap-3 text-xs font-bold tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    Thành thạo: {dashboardMetrics?.masteredVocabulary || 0}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-pink-700">
+                    <span className="h-2.5 w-2.5 rounded-full bg-pink-400" />
+                    Đang học: {dashboardMetrics?.learningVocabulary || 0}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-slate-500">
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                    Chưa học: {dashboardMetrics?.newVocabulary || 0}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div data-dashboard-stat className="p-3 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex items-center justify-between">
-              <div>
-                <p className="text-[10px] sm:text-xs font-semibold text-gray-500">Đã học</p>
-                {isLoadingMetrics ? (
-                  <div className="h-7 sm:h-8 w-12 sm:w-16 rounded bg-gray-200 animate-pulse mt-0.5 sm:mt-1" aria-hidden="true" />
-                ) : (
-                  <p className="text-lg sm:text-2xl font-black text-gray-900 mt-0.5 sm:mt-1">
-                    {(dashboardMetrics?.masteredVocabulary || 0) + (dashboardMetrics?.learningVocabulary || 0)}
-                  </p>
-                )}
+            {!isLoadingMetrics && (dashboardMetrics?.totalVocabulary || 0) > 0 && (
+              <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full bg-emerald-500 transition-all"
+                  style={{
+                    width: `${Math.round(((dashboardMetrics?.masteredVocabulary || 0) / (dashboardMetrics?.totalVocabulary || 1)) * 100)}%`,
+                  }}
+                />
+                <div
+                  className="h-full bg-pink-400 transition-all"
+                  style={{
+                    width: `${Math.round(((dashboardMetrics?.learningVocabulary || 0) / (dashboardMetrics?.totalVocabulary || 1)) * 100)}%`,
+                  }}
+                />
               </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#FFF5F7] flex items-center justify-center text-[#F472B6] shrink-0">
-                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-            </div>
-
-            <div data-dashboard-stat className="p-3 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex items-center justify-between">
-              <div>
-                <p className="text-[10px] sm:text-xs font-semibold text-gray-500">Thành thạo</p>
-                {isLoadingMetrics ? (
-                  <div className="h-7 sm:h-8 w-12 sm:w-16 rounded bg-gray-200 animate-pulse mt-0.5 sm:mt-1" aria-hidden="true" />
-                ) : (
-                  <p className="text-lg sm:text-2xl font-black text-gray-900 mt-0.5 sm:mt-1">
-                    {dashboardMetrics?.masteredVocabulary || 0}
-                  </p>
-                )}
-              </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#D1FAE5] flex items-center justify-center text-[#059669] shrink-0">
-                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-            </div>
-
-            <div data-dashboard-stat className="p-3 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex items-center justify-between">
-              <div>
-                <p className="text-[10px] sm:text-xs font-semibold text-gray-500">Cần ôn ngay</p>
-                {isLoadingMetrics ? (
-                  <div className="h-7 sm:h-8 w-12 sm:w-16 rounded bg-gray-200 animate-pulse mt-0.5 sm:mt-1" aria-hidden="true" />
-                ) : (
-                  <p className="text-lg sm:text-2xl font-black text-gray-900 mt-0.5 sm:mt-1">
-                    {dashboardMetrics?.dueVocabulary || 0}
-                  </p>
-                )}
-              </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F3E8FF] flex items-center justify-center text-[#A855F7] shrink-0">
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* 4 Status Rows */}
-          <div className="space-y-2 sm:space-y-3">
-            {/* Row 1: Từ cần ôn ngay */}
-            <div className="p-4 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-[#F472B6]/40 transition-all">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F3E8FF] flex items-center justify-center text-[#A855F7] flex-shrink-0">
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
+          {/* Unified 4 Interactive Action Cards (replaces duplicate 4 mini-cards + 4 rows) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {/* Card 1: Cần ôn ngay */}
+            <div
+              data-dashboard-stat
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-purple-300 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-xs sm:text-sm text-gray-900">Từ cần ôn ngay</h3>
+                  <p className="text-xs font-bold text-gray-500">Cần ôn ngay</p>
                   {isLoadingMetrics ? (
-                    <div className="h-5 sm:h-7 w-28 sm:w-32 rounded bg-gray-200 animate-pulse mt-1" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="text-sm sm:text-lg font-black text-[#A855F7]">
-                      {dashboardMetrics?.dueVocabulary || 0} từ đến hạn
+                    <p className="mt-1 text-3xl font-black text-purple-600 tabular-nums">
+                      {dashboardMetrics?.dueVocabulary || 0}
                     </p>
                   )}
+                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đã đến hạn ôn tập</p>
                 </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                  <Clock className="h-5 w-5" />
+                </span>
               </div>
               <button
+                type="button"
                 onClick={() => onSelectTopicForFlashcard('all', 'due')}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] hover:from-[#E13B7D] hover:to-[#EC4899] text-white font-bold text-xs shadow-xs transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] px-3 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
               >
+                <Play className="h-3.5 w-3.5 fill-white" />
                 Ôn tập ngay
               </button>
             </div>
 
-            {/* Row 2: Từ chưa đến hạn */}
-            <div className="p-4 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-[#0284C7]/30 transition-all">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#E0F2FE] flex items-center justify-center text-[#0284C7] flex-shrink-0">
-                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
+            {/* Card 2: Chưa đến hạn */}
+            <div
+              data-dashboard-stat
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-sky-300 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-xs sm:text-sm text-gray-900">Từ chưa đến hạn</h3>
-                  <p className="text-sm sm:text-lg font-black text-[#0284C7]">
-                    {pendingLearningVocabs.length} từ đang chờ
+                  <p className="text-xs font-bold text-gray-500">Chưa đến hạn</p>
+                  <p className="mt-1 text-3xl font-black text-sky-600 tabular-nums">
+                    {pendingLearningVocabs.length}
                   </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đang trong chu kỳ nhớ</p>
                 </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                  <Calendar className="h-5 w-5" />
+                </span>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveDetailView('pending')}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white hover:bg-[#FFF1F2] border border-[#FCE7F3] text-gray-800 font-bold text-xs transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
               >
                 Xem chi tiết
               </button>
             </div>
 
-            {/* Row 3: Từ đã thành thạo */}
-            <div className="p-4 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-[#059669]/30 transition-all">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#D1FAE5] flex items-center justify-center text-[#059669] flex-shrink-0">
-                  <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
+            {/* Card 3: Đã thành thạo */}
+            <div
+              data-dashboard-stat
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-emerald-300 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-xs sm:text-sm text-gray-900">Từ đã thành thạo</h3>
+                  <p className="text-xs font-bold text-gray-500">Đã thành thạo</p>
                   {isLoadingMetrics ? (
-                    <div className="h-5 sm:h-7 w-24 sm:w-28 rounded bg-gray-200 animate-pulse mt-1" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="text-sm sm:text-lg font-black text-[#059669]">
-                      {dashboardMetrics?.masteredVocabulary || 0} từ
+                    <p className="mt-1 text-3xl font-black text-emerald-600 tabular-nums">
+                      {dashboardMetrics?.masteredVocabulary || 0}
                     </p>
                   )}
+                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đã thuộc vững</p>
                 </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-5 w-5" />
+                </span>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveDetailView('mastered')}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white hover:bg-[#FFF1F2] border border-[#FCE7F3] text-gray-800 font-bold text-xs transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
               >
                 Xem chi tiết
               </button>
             </div>
 
-            {/* Row 4: Từ vựng khó nhớ */}
-            <div className="p-4 sm:p-5 rounded-[20px] sm:rounded-[24px] bg-white border border-[#FCE7F3] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-[#E11D48]/30 transition-all">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#FFE4E6] flex items-center justify-center text-[#E11D48] flex-shrink-0">
-                  <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
+            {/* Card 4: Từ khó nhớ */}
+            <div
+              data-dashboard-stat
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-rose-300 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-xs sm:text-sm text-gray-900">Từ vựng khó nhớ</h3>
+                  <p className="text-xs font-bold text-gray-500">Từ vựng khó nhớ</p>
                   {isLoadingMetrics ? (
-                    <div className="h-5 sm:h-7 w-36 sm:w-40 rounded bg-gray-200 animate-pulse mt-1" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="text-sm sm:text-lg font-black text-[#E11D48]">
-                      {dashboardMetrics?.difficultVocabulary || 0} từ bạn thường quên
+                    <p className="mt-1 text-3xl font-black text-rose-600 tabular-nums">
+                      {dashboardMetrics?.difficultVocabulary || 0}
                     </p>
                   )}
+                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ thường hay quên</p>
                 </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                  <Brain className="h-5 w-5" />
+                </span>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveDetailView('difficult')}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white hover:bg-[#FFF1F2] border border-[#FCE7F3] text-gray-800 font-bold text-xs transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
               >
                 Xem chi tiết
               </button>
             </div>
           </div>
-        </div>
+        </section>
       )}
 
 

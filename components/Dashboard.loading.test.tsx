@@ -57,3 +57,13 @@ it('keeps the Navbar streak unknown until loaded and displays a real zero after 
   expect(container.querySelector('[aria-label="Chuỗi ngày học tập"]')?.getAttribute('aria-busy')).toBe('false');
   expect(container.querySelector('[aria-label="Chuỗi ngày học tập"]')?.textContent).toBe('0');
 });
+
+it('shows distinct streak badges for studied today vs streak at risk', () => {
+  const activeToday = dashboard({ ...metrics, studyStreak: 4, studiedToday: true, toeicAttemptsToday: 1 }, false);
+  expect(activeToday.textContent).toContain('✓ Đã giữ chuỗi hôm nay');
+  expect(activeToday.textContent).toContain('1 phiên');
+
+  const atRisk = dashboard({ ...metrics, studyStreak: 4, studiedToday: false, toeicAttemptsToday: 0 }, false);
+  expect(atRisk.textContent).toContain('⏳ Chưa học hôm nay');
+  expect(atRisk.textContent).toContain('giữ vững chuỗi 4 ngày');
+});

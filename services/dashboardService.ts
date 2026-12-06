@@ -18,6 +18,7 @@ import {
   getLocalDayStart,
   getRecentLocalDateKeys,
 } from '@/lib/date/localDate';
+import { listToeicAttemptHistory } from '@/features/toeic-tests/services/toeicHistoryService';
 
 export interface DashboardMetrics {
   totalVocabulary: number;
@@ -30,6 +31,15 @@ export interface DashboardMetrics {
   newVocabularyStudiedToday: number; // Unique new words studied today (previous_interval_hours = 0)
   studyStreak: number;
   difficultVocabulary: number;
+  studiedToday?: boolean; // True when user completed any vocab review OR TOEIC test today
+  toeicAttemptsToday?: number; // Submitted TOEIC practice/exam sessions today
+}
+
+export interface WeekActivityPoint {
+  date: string;
+  count: number;
+  vocabCount?: number;
+  toeicCount?: number;
 }
 
 export interface RecentActivity {
@@ -115,7 +125,7 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
     const progressData = progressResult.data;
     const todayReviews = todayReviewsResult.data;
     const todayNewWords = todayNewWordsResult.data;
-    const streak = streakResult;
+    const { streak, studiedToday, toeicAttemptsToday } = streakResult;
 
     // Calculate status counts and due count
     const progressMap = new Map<LearningStatus, number>();
@@ -167,6 +177,8 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
       newVocabularyStudiedToday: newWordsStudiedToday,
       studyStreak: streak,
       difficultVocabulary: difficultCount,
+      studiedToday: studiedToday || reviewsToday > 0 || newWordsStudiedToday > 0 || toeicAttemptsToday > 0,
+      toeicAttemptsToday,
     };
   } catch (err) {
     if (isUnauthorizedError(err)) throw err;
@@ -176,44 +188,68 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
 }
 
 /**
- * Calculate study streak: consecutive days with at least one review
- * Uses ONE bounded query to fetch all review timestamps, then calculates streak client-side
+ * Calculate unified study streak: consecutive local days with at least one
+ * vocabulary review OR submitted TOEIC test attempt.
+ * Orders newest-first so PostgREST row caps never truncate today/yesterday.
  */
 async function calculateStudyStreak(
   supabase: ReturnType<typeof createClient>,
   referenceDate: Date = new Date()
-): Promise<number> {
+): Promise<{ streak: number; studiedToday: boolean; toeicAttemptsToday: number }> {
   const today = new Date(referenceDate);
+  const todayKey = getLocalDateKey(today);
 
-  // Bounded query: fetch last 365 days of review timestamps in ONE request
   const maxDaysBack = 365;
   const boundaryDate = new Date(today);
   boundaryDate.setDate(boundaryDate.getDate() - maxDaysBack);
   const startBoundary = getLocalDayStart(boundaryDate);
 
-  const { data: reviews, error } = await supabase
-    .from('review_logs')
-    .select('reviewed_at')
-    .gte('reviewed_at', startBoundary.toISOString());
+  const [reviewsResult, toeicHistory] = await Promise.all([
+    supabase
+      .from('review_logs')
+      .select('reviewed_at')
+      .gte('reviewed_at', startBoundary.toISOString())
+      .order('reviewed_at', { ascending: false })
+      .limit(2000),
+    listToeicAttemptHistory({ status: 'submitted', limit: 50, offset: 0 }).catch(() => ({
+      items: [],
+      limit: 50,
+      offset: 0,
+      total: 0,
+    })),
+  ]);
 
-  if (error) {
-    throwIfUnauthorized(error);
-    throw error;
+  if (reviewsResult.error) {
+    throwIfUnauthorized(reviewsResult.error);
+    throw reviewsResult.error;
   }
 
-  // No reviews in last 365 days = streak is 0
-  if (!reviews || reviews.length === 0) {
-    return 0;
-  }
-
-  // Convert timestamps to local date keys and deduplicate
   const studiedDates = new Set<string>();
-  (reviews as Array<{ reviewed_at: string }>).forEach((review) => {
-    studiedDates.add(getLocalDateKey(new Date(review.reviewed_at)));
-  });
+  const reviews = reviewsResult.data as Array<{ reviewed_at: string }> | null;
+  if (reviews) {
+    reviews.forEach((review) => {
+      studiedDates.add(getLocalDateKey(new Date(review.reviewed_at)));
+    });
+  }
 
-  // Calculate streak using pure function
-  return getConsecutiveLocalStreak(studiedDates, today);
+  let toeicAttemptsToday = 0;
+  for (const attempt of toeicHistory.items) {
+    const ts = attempt.submittedAt ?? attempt.startedAt;
+    if (!ts) continue;
+    const dateKey = getLocalDateKey(new Date(ts));
+    studiedDates.add(dateKey);
+    if (dateKey === todayKey) toeicAttemptsToday += 1;
+  }
+
+  if (studiedDates.size === 0) {
+    return { streak: 0, studiedToday: false, toeicAttemptsToday: 0 };
+  }
+
+  return {
+    streak: getConsecutiveLocalStreak(studiedDates, today),
+    studiedToday: studiedDates.has(todayKey),
+    toeicAttemptsToday,
+  };
 }
 
 /**
@@ -261,13 +297,12 @@ export async function getRecentActivity(limit: number = 10): Promise<RecentActiv
 }
 
 /**
- * Get study dates for week visualization
- * Returns array of { date: 'YYYY-MM-DD', count: number } for last 7 days
+ * Get unified study dates for week visualization (vocabulary reviews + TOEIC attempts)
+ * Covers the full current Mon-Sun week AND the last 7 rolling days.
  */
-export async function getWeekActivity(authenticatedUserId?: string): Promise<Array<{ date: string; count: number }>> {
+export async function getWeekActivity(authenticatedUserId?: string): Promise<WeekActivityPoint[]> {
   const supabase = createClient();
 
-  // Verify authentication
   if (!authenticatedUserId) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
@@ -278,36 +313,58 @@ export async function getWeekActivity(authenticatedUserId?: string): Promise<Arr
   const today = new Date();
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-  const startOfWeek = getLocalDayStart(sevenDaysAgo);
+  const startOfWindow = getLocalDayStart(sevenDaysAgo);
 
   try {
-    // Get all reviews from last 7 days
-    const { data, error } = await supabase
-      .from('review_logs')
-      .select('reviewed_at')
-      .gte('reviewed_at', startOfWeek.toISOString());
+    const [reviewsResult, toeicHistory] = await Promise.all([
+      supabase
+        .from('review_logs')
+        .select('reviewed_at')
+        .gte('reviewed_at', startOfWindow.toISOString())
+        .order('reviewed_at', { ascending: false })
+        .limit(2000),
+      listToeicAttemptHistory({ status: 'submitted', limit: 50, offset: 0 }).catch(() => ({
+        items: [],
+        limit: 50,
+        offset: 0,
+        total: 0,
+      })),
+    ]);
 
-    if (error) throw error;
+    if (reviewsResult.error) throw reviewsResult.error;
 
-    // Group by local date
-    const countsByDate = new Map<string, number>();
-
-    // Initialize all 7 local calendar days with 0.
+    const buckets = new Map<string, { vocabCount: number; toeicCount: number }>();
     getRecentLocalDateKeys(7, today).forEach((dateKey) => {
-      countsByDate.set(dateKey, 0);
+      buckets.set(dateKey, { vocabCount: 0, toeicCount: 0 });
     });
 
-    // Count reviews per day
-    if (data) {
-      (data as Array<{ reviewed_at: string }>).forEach((review) => {
+    if (reviewsResult.data) {
+      (reviewsResult.data as Array<{ reviewed_at: string }>).forEach((review) => {
         const localDateStr = getLocalDateKey(new Date(review.reviewed_at));
-        countsByDate.set(localDateStr, (countsByDate.get(localDateStr) || 0) + 1);
+        const cur = buckets.get(localDateStr) ?? { vocabCount: 0, toeicCount: 0 };
+        cur.vocabCount += 1;
+        buckets.set(localDateStr, cur);
       });
     }
 
-    // Convert to array
-    return Array.from(countsByDate.entries())
-      .map(([date, count]) => ({ date, count }))
+    for (const attempt of toeicHistory.items) {
+      const ts = attempt.submittedAt ?? attempt.startedAt;
+      if (!ts) continue;
+      const attemptDate = new Date(ts);
+      if (attemptDate < startOfWindow) continue;
+      const localDateStr = getLocalDateKey(attemptDate);
+      const cur = buckets.get(localDateStr) ?? { vocabCount: 0, toeicCount: 0 };
+      cur.toeicCount += 1;
+      buckets.set(localDateStr, cur);
+    }
+
+    return Array.from(buckets.entries())
+      .map(([date, b]) => ({
+        date,
+        count: b.vocabCount + b.toeicCount,
+        vocabCount: b.vocabCount,
+        toeicCount: b.toeicCount,
+      }))
       .sort((a, b) => a.date.localeCompare(b.date));
   } catch (err) {
     if (isUnauthorizedError(err)) throw err;

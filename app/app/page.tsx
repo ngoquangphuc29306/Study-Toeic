@@ -1307,6 +1307,7 @@ export default function AppPage() {
             isLoadingWeekActivity={isLoadingWeekActivity}
             onSelectTopicForFlashcard={handleSelectTopicForFlashcard}
             onSelectTopicForSynonyms={handleSelectTopicForSynonyms}
+            onOpenToeicTests={() => setActiveTab('toeic-tests')}
             onOpenCollectionModal={() => {
               setCollectionModalMode('collection');
               setCollectionModalDefaultId(undefined);
