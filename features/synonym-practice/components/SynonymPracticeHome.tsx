@@ -70,6 +70,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   const [sessionKey, setSessionKey] = useState(0);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   const [coverageByScope, setCoverageByScope] = useState<Record<string, SessionCoverage>>({});
+  const [showAllMissing, setShowAllMissing] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion || !rootRef.current) return;
@@ -101,7 +102,13 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   const eligibleItems = useMemo(() => getEligibleSynonymItems(mode, filteredItems), [mode, filteredItems]);
   const collectionItems = getFilteredSynonymItems(items, filters.collectionId, 'all');
   const matchingTopics = topics.filter((topic) => filters.collectionId === 'all' || topic.collection_id === filters.collectionId);
-  const missingSynonyms = vocabularies.filter((vocabulary) => !items.some((item) => item.vocabularyId === vocabulary.id));
+  const matchingTopicIds = useMemo(() => new Set(matchingTopics.map((topic) => topic.id)), [matchingTopics]);
+  const missingSynonyms = vocabularies.filter((vocabulary) => {
+    if (items.some((item) => item.vocabularyId === vocabulary.id)) return false;
+    if (filters.topicId !== 'all') return vocabulary.topic_id === filters.topicId;
+    if (filters.collectionId !== 'all') return matchingTopicIds.has(vocabulary.topic_id);
+    return true;
+  });
   const sectionsWithSynonyms = new Set(items.map((item) => item.topicId).filter(Boolean)).size;
   const synonymCount = items.reduce((total, item) => total + item.synonyms.length, 0);
 
@@ -117,21 +124,24 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
     setView('session');
   };
 
-  const startSession = () => {
-    const scope = { mode, ...filters };
+  const startSession = (overrideMode?: SynonymPracticeMode) => {
+    const activeMode = overrideMode ?? mode;
+    if (overrideMode) setMode(overrideMode);
+    const activeEligible = overrideMode ? getEligibleSynonymItems(activeMode, filteredItems) : eligibleItems;
+    const scope = { mode: activeMode, ...filters };
     const key = scopeKey(scope);
-    const plan = planSessionTargets(eligibleItems, mode === 'matching' ? eligibleItems.length : questionCount, coverageByScope[key] ?? emptyCoverage, scope);
+    const plan = planSessionTargets(activeEligible, activeMode === 'matching' ? activeEligible.length : questionCount, coverageByScope[key] ?? emptyCoverage, scope);
     if (!plan.targets.length) { showToast('Chưa có vocabulary đủ điều kiện cho mode này.', 'error'); return; }
-    const matching = mode === 'matching' ? buildMatchingQuestion(filteredItems, 8, { targets: plan.targets }) : undefined;
-    if (mode === 'matching' && !matching) { showToast('Cần ít nhất 2 vocabulary có synonym để tạo round nối cặp.', 'error'); return; }
+    const matching = activeMode === 'matching' ? buildMatchingQuestion(filteredItems, 8, { targets: plan.targets }) : undefined;
+    if (activeMode === 'matching' && !matching) { showToast('Cần ít nhất 2 vocabulary có synonym để tạo round nối cặp.', 'error'); return; }
     const targetIds = new Set(plan.targets.map(item => item.vocabularyId));
     openSession({
-      mode,
+      mode: activeMode,
       items: matching ? matching.pairs.map(pair => pair.item) : plan.targets,
       matching: matching ?? undefined,
-      multipleChoice: mode === 'multiple-choice' ? buildMultipleChoiceQuestions(filteredItems, plan.targets.length, { targets: plan.targets }) : undefined,
-      selectAll: mode === 'select-all' ? buildSelectAllQuestions(filteredItems, plan.targets.length, { targets: plan.targets }) : undefined,
-      coverage: { scope: key, cycle: plan.cycle, orderIds: plan.orderIds, eligibleIds: eligibleItems.map(item => item.vocabularyId),
+      multipleChoice: activeMode === 'multiple-choice' ? buildMultipleChoiceQuestions(filteredItems, plan.targets.length, { targets: plan.targets }) : undefined,
+      selectAll: activeMode === 'select-all' ? buildSelectAllQuestions(filteredItems, plan.targets.length, { targets: plan.targets }) : undefined,
+      coverage: { scope: key, cycle: plan.cycle, orderIds: plan.orderIds, eligibleIds: activeEligible.map(item => item.vocabularyId),
         targetIds: matching ? matching.pairs.map(pair => pair.item.vocabularyId).filter(id => targetIds.has(id)) : [...targetIds] },
     });
   };
@@ -217,23 +227,128 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
       </section>
 
       <section className="synonym-filter space-y-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-sm sm:p-6">
-        <div><h2 className="flex items-center gap-2 text-lg font-bold text-[#4A4544]"><Filter className="h-5 w-5 text-[#F472B6]" aria-hidden="true" /> Chọn Section muốn ôn</h2><p className="mt-1 text-xs text-[#77716F]">Lọc trước để các mode phía dưới tập trung đúng nhóm từ bạn cần luyện.</p></div>
-        <div className="grid gap-3 md:grid-cols-12 md:items-center">
-          <label className="relative block md:col-span-5"><span className="sr-only">Chọn bộ sưu tập</span><select value={filters.collectionId} onChange={(event) => setFilters({ collectionId: event.target.value, topicId: 'all' })} className="w-full appearance-none rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-3 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100"><option value="all">Tất cả bộ sưu tập</option>{collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}</select></label>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 md:col-span-7" aria-label="Chọn học phần nhanh"><button type="button" onClick={() => setFilters((current) => ({ ...current, topicId: 'all' }))} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold transition ${filters.topicId === 'all' ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>Tất cả <span className="ml-1 rounded-md bg-black/5 px-1.5 py-0.5">{collectionItems.length}</span></button>{matchingTopics.slice(0, 6).map((topic) => <button type="button" key={topic.id} onClick={() => setFilters((current) => ({ ...current, topicId: topic.id }))} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold transition ${filters.topicId === topic.id ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>{topic.title} <span className={`ml-1 rounded-md px-1.5 py-0.5 ${filters.topicId === topic.id ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{collectionItems.filter((item) => item.topicId === topic.id).length}</span></button>)}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-extrabold text-[#4A4544] sm:text-lg">
+              <Filter className="h-4 w-4 text-[#F472B6]" aria-hidden="true" /> Chọn Section muốn ôn
+            </h2>
+            <p className="mt-0.5 text-xs text-[#77716F]">Lọc trước để các mode phía dưới tập trung đúng nhóm từ bạn cần luyện.</p>
+          </div>
+          <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-extrabold text-pink-700 tabular-nums">
+            {filteredItems.length} từ sẵn sàng
+          </span>
         </div>
-        <label className="block text-xs font-extrabold text-[#4A4544]">Chọn từ tất cả học phần
-          <select value={filters.topicId} onChange={(event) => setFilters((current) => ({ ...current, topicId: event.target.value }))} className="mt-2 w-full rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-3 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100">
-            <option value="all">Tất cả học phần ({collectionItems.length})</option>
-            {matchingTopics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title} ({collectionItems.filter((item) => item.topicId === topic.id).length})</option>)}
-          </select>
-        </label>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-xs font-extrabold text-[#4A4544]">
+            <span>Bộ sưu tập</span>
+            <select
+              aria-label="Chọn bộ sưu tập"
+              value={filters.collectionId}
+              onChange={(event) => setFilters({ collectionId: event.target.value, topicId: 'all' })}
+              className="mt-1.5 w-full rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-2.5 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100"
+            >
+              <option value="all">Tất cả bộ sưu tập</option>
+              {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}
+            </select>
+          </label>
+          <label className="block text-xs font-extrabold text-[#4A4544]">
+            <span>Chọn từ tất cả học phần</span>
+            <select
+              value={filters.topicId}
+              onChange={(event) => setFilters((current) => ({ ...current, topicId: event.target.value }))}
+              className="mt-1.5 w-full rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-2.5 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100"
+            >
+              <option value="all">Tất cả học phần ({collectionItems.length})</option>
+              {matchingTopics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title} ({collectionItems.filter((item) => item.topicId === topic.id).length})</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Chọn học phần nhanh">
+          <button type="button" onClick={() => setFilters((current) => ({ ...current, topicId: 'all' }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === 'all' ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>Tất cả <span className="ml-1 rounded-md bg-black/5 px-1.5 py-0.5 tabular-nums">{collectionItems.length}</span></button>
+          {matchingTopics.slice(0, 6).map((topic) => <button type="button" key={topic.id} onClick={() => setFilters((current) => ({ ...current, topicId: topic.id }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === topic.id ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>{topic.title} <span className={`ml-1 rounded-md px-1.5 py-0.5 tabular-nums ${filters.topicId === topic.id ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{collectionItems.filter((item) => item.topicId === topic.id).length}</span></button>)}
+        </div>
         {filteredItems.length === 0 && <p role="status" className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-4 text-xs text-[#77716F]">Chưa có từ đồng nghĩa trong bộ lọc này. Hãy bổ sung synonym hoặc chọn học phần khác.</p>}
       </section>
 
-      <section className="space-y-4"><div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-bold text-[#4A4544]"><Sparkles className="h-5 w-5 text-[#F472B6]" aria-hidden="true" /> Chọn mode luyện tập</h2><span className="hidden text-xs font-semibold text-[#77716F] sm:inline">4 cách học</span></div><div className="grid gap-4 md:grid-cols-2">{modes.map(({ id, title, description, icon: Icon, iconClass, badgeClass, tone }) => <article key={id} className="synonym-mode-card group flex flex-col justify-between rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><div><div className="mb-3 flex items-center justify-between"><span className={`rounded-2xl p-3 ${iconClass}`}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${badgeClass}`}>{eligibleCounts[id] > 0 ? 'Có dữ liệu' : 'Chưa đủ dữ liệu'}</span></div><h3 className="text-base font-bold text-[#4A4544] transition group-hover:text-[#F472B6]">{title}</h3><p className="mt-1 text-xs leading-relaxed text-[#77716F]">{description}</p><div className="mt-4 flex items-center gap-3 text-xs font-medium text-[#A39A98]"><span>{eligibleCounts[id]} từ theo bộ lọc</span><span aria-hidden="true">•</span><span>Trộn một lần</span></div></div><button type="button" onClick={() => startSetup(id)} className={`mt-6 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 ${tone === 'indigo' ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white' : tone === 'amber' ? 'bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white' : 'bg-[#FFF1F2] text-[#F472B6] hover:bg-[#F472B6] hover:text-white'}`}>Thiết lập {title}</button></article>)}</div></section>
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[#4A4544]"><Sparkles className="h-5 w-5 text-[#F472B6]" aria-hidden="true" /> Chọn mode luyện tập</h2>
+          <span className="hidden text-xs font-semibold text-[#77716F] sm:inline">Bấm Luyện ngay hoặc tùy chỉnh câu hỏi</span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {modes.map(({ id, title, description, icon: Icon, iconClass, badgeClass, tone }) => {
+            const canQuickStart = id === 'matching' ? eligibleCounts[id] >= 2 : eligibleCounts[id] > 0;
+            return (
+              <article key={id} className="synonym-mode-card group flex flex-col justify-between rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className={`rounded-2xl p-3 ${iconClass}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                    <span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${badgeClass}`}>{canQuickStart ? 'Có dữ liệu' : 'Chưa đủ dữ liệu'}</span>
+                  </div>
+                  <h3 className="text-base font-extrabold text-[#4A4544] transition group-hover:text-[#F472B6]">{title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#77716F]">{description}</p>
+                  <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#A39A98] tabular-nums">
+                    <span>{eligibleCounts[id]} từ theo bộ lọc</span>
+                    <span aria-hidden="true">•</span>
+                    <span>{id === 'matching' ? '4–8 cặp/vòng' : `${Math.min(questionCount, eligibleCounts[id])} câu mặc định`}</span>
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startSetup(id)}
+                    className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${tone === 'indigo' ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white' : tone === 'amber' ? 'bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white' : 'bg-[#FFF1F2] text-[#F472B6] hover:bg-[#F472B6] hover:text-white'}`}
+                  >
+                    Thiết lập {title}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canQuickStart}
+                    onClick={() => startSession(id)}
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] px-3 text-xs font-extrabold text-white shadow-xs transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    Luyện ngay
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
-      {missingSynonyms.length > 0 && <section className="synonym-missing rounded-3xl border border-dashed border-[#F1BFC8] bg-white/80 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-[#4A4544]">Các từ chưa có synonym</h2><p className="mt-1 text-sm text-[#77716F]">Bổ sung trực tiếp bằng modal sửa vocabulary hiện tại.</p></div><span className="rounded-full border border-[#FCE7F3] bg-[#FFF1F2] px-3 py-1.5 text-xs font-extrabold text-[#D95476]">{missingSynonyms.length} từ</span></div><div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{missingSynonyms.slice(0, 6).map((vocabulary) => <div key={vocabulary.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FFF9FA] px-3 py-2.5"><span className="min-w-0 truncate text-sm font-bold text-[#5C635D]">{vocabulary.word}</span><button type="button" onClick={() => onOpenEditVocabulary(vocabulary)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[#D95476] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thêm synonym</button></div>)}</div></section>}
+      {missingSynonyms.length > 0 && (
+        <section className="synonym-missing rounded-3xl border border-dashed border-[#F1BFC8] bg-white/80 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-[#4A4544]">Các từ chưa có synonym</h2>
+              <p className="mt-1 text-xs text-[#77716F]">Bổ sung trực tiếp bằng modal sửa từ vựng để tăng kho luyện tập.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full border border-[#FCE7F3] bg-[#FFF1F2] px-3 py-1 text-xs font-extrabold text-[#D95476] tabular-nums">{missingSynonyms.length} từ</span>
+              {missingSynonyms.length > 6 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllMissing((v) => !v)}
+                  className="rounded-xl border border-[#FCE7F3] bg-white px-3 py-1 text-xs font-bold text-[#5C635D] hover:bg-[#FFF9FA]"
+                >
+                  {showAllMissing ? 'Thu gọn' : `Xem thêm (${missingSynonyms.length - 6})`}
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {(showAllMissing ? missingSynonyms : missingSynonyms.slice(0, 6)).map((vocabulary) => (
+              <div key={vocabulary.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FFF9FA] px-3 py-2.5">
+                <span className="min-w-0 truncate text-sm font-bold text-[#5C635D]">{vocabulary.word}</span>
+                <button type="button" onClick={() => onOpenEditVocabulary(vocabulary)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[#D95476] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thêm synonym</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

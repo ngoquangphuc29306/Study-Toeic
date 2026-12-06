@@ -21,7 +21,8 @@ import {
   ChevronDown,
   Layers,
   Sparkles,
-  Download
+  Download,
+  GitCompareArrows
 } from 'lucide-react';
 import { Collection, Vocabulary, Topic, LearningStatus } from '../lib/types';
 import type { VocabularyExportScope } from '../lib/excelUtils';
@@ -75,6 +76,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
   onUpdateTopic,
   onUpdateCollection,
   onSelectTopicForFlashcard,
+  onSelectTopicForSynonyms,
   onOpenAddModalWithTopic,
   onOpenExcelModalWithTopic,
   onOpenCollectionModal,
@@ -102,6 +104,14 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
 
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
   const [newTopicTitle, setNewTopicTitle] = useState<string>('');
+  const [globalSearch, setGlobalSearch] = useState<string>('');
+  const [collapsedCollectionIds, setCollapsedCollectionIds] = useState<ReadonlySet<string>>(new Set());
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    kind: 'collection' | 'topic';
+    id: string;
+    title: string;
+  } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const wordsModalRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
@@ -122,6 +132,14 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
     if (!match) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHighlightedTopicId(match.id);
+    if (match.collection_id) {
+      setCollapsedCollectionIds((current) => {
+        if (!current.has(match.collection_id!)) return current;
+        const next = new Set(current);
+        next.delete(match.collection_id!);
+        return next;
+      });
+    }
     const scrollTimer = window.setTimeout(() => {
       const card = document.querySelector<HTMLElement>(`[data-vocab-topic-id="${match.id}"]`);
       card?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
@@ -258,14 +276,15 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
     <div className="bg-white text-gray-800 rounded-[32px] p-4 sm:p-6 lg:p-8 space-y-8 font-sans shadow-sm border border-[#FCE7F3]">
 
       {/* Top Bar Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#FCE7F3]">
+      <div className="space-y-4 pb-6 border-b border-[#FCE7F3]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         
         {/* Navigation / Filter Badges */}
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <div className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#FFF1F2] text-[#F472B6] border border-[#FCE7F3]">
             <BookOpen className="w-4 h-4" />
             <span>Bộ từ vựng</span>
-            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#F472B6]/20 text-[#F472B6] text-[10px] font-extrabold">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#F472B6]/20 text-[#F472B6] text-[10px] font-extrabold tabular-nums">
               {collections.length}
             </span>
           </div>
@@ -273,7 +292,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
           <div className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
             <Layers className="w-4 h-4 text-blue-500" />
             <span>Tổng Học Phần</span>
-            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold tabular-nums">
               {topics.length}
             </span>
           </div>
@@ -281,7 +300,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
           <div className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-amber-50 text-amber-700 border border-amber-100">
             <Sparkles className="w-4 h-4 text-amber-500" />
             <span>Tổng Từ Vựng</span>
-            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold tabular-nums">
               {vocabularies.length}
             </span>
           </div>
@@ -361,39 +380,98 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
             </div>
           )}
         </div>
+        </div>
+
+        {/* Global Quick Search Bar */}
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+          <input
+            type="search"
+            value={globalSearch}
+            onChange={(e) => setGlobalSearch(e.target.value)}
+            aria-label="Tìm nhanh bộ từ, học phần hoặc từ vựng"
+            placeholder="Tìm nhanh bộ từ, học phần hoặc từ vựng..."
+            className="w-full pl-10 pr-9 py-2.5 bg-[#FFF9FB] border border-[#FCE7F3] rounded-2xl text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:bg-white transition-all"
+          />
+          {globalSearch && (
+            <button
+              type="button"
+              onClick={() => setGlobalSearch('')}
+              aria-label="Xóa từ khóa tìm kiếm"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-pink-50 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Collections List Rendering */}
-      <div className="space-y-10">
+      <div className="space-y-8">
         {collections.map((col) => {
-          const colTopics = collectionGroupMap.get(col.id) || [];
+          const normalizedQuery = globalSearch.trim().toLowerCase();
+          const allColTopics = collectionGroupMap.get(col.id) || [];
+          const colMatchesQuery = normalizedQuery.length > 0 && col.title.toLowerCase().includes(normalizedQuery);
+          const colTopics = normalizedQuery
+            ? colMatchesQuery
+              ? allColTopics
+              : allColTopics.filter((t) => {
+                  if (t.title.toLowerCase().includes(normalizedQuery)) return true;
+                  return vocabularies.some(
+                    (v) =>
+                      v.topic_id === t.id &&
+                      (v.word.toLowerCase().includes(normalizedQuery) ||
+                        v.meaning.toLowerCase().includes(normalizedQuery)),
+                  );
+                })
+            : allColTopics;
+
+          if (normalizedQuery && !colMatchesQuery && colTopics.length === 0) return null;
+
+          const isCollapsed = !normalizedQuery && collapsedCollectionIds.has(col.id);
+          const toggleCollapse = () => {
+            setCollapsedCollectionIds((current) => {
+              const next = new Set(current);
+              if (next.has(col.id)) next.delete(col.id);
+              else next.add(col.id);
+              return next;
+            });
+          };
           
           // Calculate total words and mastered words for collection
-          const colTopicIds = new Set(colTopics.map((t) => t.id));
+          const colTopicIds = new Set(allColTopics.map((t) => t.id));
           const colVocabs = vocabularies.filter((v) => colTopicIds.has(v.topic_id));
           const colMasteredCount = colVocabs.filter((v) => v.status === 'mastered').length;
 
           return (
             <div key={col.id} className="space-y-4">
               
-              {/* Collection Header Row */}
+              {/* Collection Header Row (Collapsible) */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 flex items-center gap-2 min-w-0">
-                    <span className="truncate">{col.title}</span>
+                <button
+                  type="button"
+                  onClick={toggleCollapse}
+                  aria-expanded={!isCollapsed}
+                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left group/col cursor-pointer"
+                >
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF1F2] text-[#ED4F8E] transition-transform">
+                    {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 group-hover/col:text-[#ED4F8E] transition-colors truncate">
+                    {col.title}
                   </h3>
 
                   {/* Privacy Badge */}
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[11px] font-medium border border-gray-200">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[11px] font-medium border border-gray-200 shrink-0">
                     <Lock className="w-3 h-3 text-gray-400" />
                     <span>Riêng tư</span>
                   </span>
 
                   {/* Collection Meta Stats */}
-                  <span className="text-xs text-gray-500 font-medium hidden sm:inline-block">
-                    {colTopics.length} học phần · {colVocabs.length} từ · {colMasteredCount} đã thuộc
+                  <span className="text-xs text-gray-500 font-medium hidden sm:inline-block shrink-0 tabular-nums">
+                    {allColTopics.length} học phần · {colVocabs.length} từ · {colMasteredCount} đã thuộc
                   </span>
-                </div>
+                </button>
 
                 {/* Collection '...' Menu Button */}
                 <div className="relative prevent-close-menu">
@@ -456,16 +534,9 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                       </button>
 
                       <button
-                        onClick={async () => {
+                        onClick={() => {
                           setActiveCollectionMenu(null);
-                          if (confirm(`Bạn có chắc chắn muốn xóa bộ từ vựng "${col.title}" và toàn bộ bài học bên trong?`)) {
-                            try {
-                              await onDeleteCollection(col.id);
-                            } catch (err) {
-                              // Error is handled in parent component
-                              console.error('Delete collection failed:', err);
-                            }
-                          }
+                          setDeleteConfirm({ kind: 'collection', id: col.id, title: col.title });
                         }}
                         className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 cursor-pointer border-t border-rose-100"
                       >
@@ -478,7 +549,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
               </div>
 
               {/* Grid of Section Cards under this collection */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {!isCollapsed && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 
                 {colTopics.map((topic) => {
                   const topicVocabs = vocabularies.filter((v) => v.topic_id === topic.id);
@@ -562,11 +633,9 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                               </button>
 
                               <button
-                                onClick={async () => {
+                                onClick={() => {
                                   setActiveSectionMenu(null);
-                                  if (confirm(`Bạn có chắc chắn muốn xóa học phần "${topic.title}"?`)) {
-                                    await onDeleteTopic(topic.id);
-                                  }
+                                  setDeleteConfirm({ kind: 'topic', id: topic.id, title: topic.title });
                                 }}
                                 className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer border-t border-rose-100"
                               >
@@ -654,12 +723,24 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                               <button
                                 onClick={() => {
                                   setActiveManageDropdown(null);
+                                  setModalSearch(globalSearch.trim());
                                   setViewWordsTopic(topic);
                                 }}
                                 className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#FFF1F2] text-gray-700 font-semibold cursor-pointer transition-colors border-t border-[#FCE7F3]"
                               >
                                 <BookOpen className="w-4 h-4 text-purple-500" />
                                 <span>Xem danh sách từ</span>
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setActiveManageDropdown(null);
+                                  onSelectTopicForSynonyms(topic.id);
+                                }}
+                                className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-violet-50 text-violet-700 font-semibold cursor-pointer transition-colors border-t border-[#FCE7F3]"
+                              >
+                                <GitCompareArrows className="w-4 h-4 text-violet-500" />
+                                <span>Luyện từ đồng nghĩa</span>
                               </button>
                             </div>
                           )}
@@ -700,7 +781,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                   </span>
                 </button>
 
-              </div>
+              </div>}
             </div>
           );
         })}
@@ -1151,6 +1232,84 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* MODAL: Xác nhận Xóa Collection / Section */}
+      {deleteConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!isDeleting) setDeleteConfirm(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xóa"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                  <Trash2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-base font-extrabold text-gray-900">
+                    {deleteConfirm.kind === 'collection' ? 'Xóa bộ từ vựng?' : 'Xóa học phần?'}
+                  </h3>
+                  <p className="text-xs font-medium text-gray-500 truncate max-w-[260px]">
+                    {deleteConfirm.title}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteConfirm(null)}
+                aria-label="Đóng"
+                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm leading-6 text-gray-600">
+              {deleteConfirm.kind === 'collection'
+                ? `Bạn có chắc chắn muốn xóa bộ từ vựng "${deleteConfirm.title}" cùng toàn bộ học phần và từ vựng bên trong?`
+                : `Bạn có chắc chắn muốn xóa học phần "${deleteConfirm.title}" cùng toàn bộ từ vựng bên trong?`}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteConfirm(null)}
+                className="min-h-10 rounded-xl border border-gray-200 px-4 text-xs font-bold text-gray-600 hover:bg-gray-50 cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  setIsDeleting(true);
+                  try {
+                    if (deleteConfirm.kind === 'collection') {
+                      await onDeleteCollection(deleteConfirm.id);
+                    } else {
+                      await onDeleteTopic(deleteConfirm.id);
+                    }
+                    setDeleteConfirm(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="min-h-10 rounded-xl bg-rose-600 px-4 text-xs font-extrabold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+              >
+                {isDeleting ? 'Đang xóa…' : 'Xác nhận xóa'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
