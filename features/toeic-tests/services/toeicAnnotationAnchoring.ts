@@ -43,15 +43,16 @@ export function buildSelectionDraft(selection: Selection | null): ToeicTextSelec
   const anchorElement = selection.anchorNode.nodeType === Node.ELEMENT_NODE ? selection.anchorNode as Element : selection.anchorNode.parentElement;
   const element = anchorElement?.closest<HTMLElement>('[data-toeic-text-target]');
   if (!element || !element.contains(selection.focusNode)) return null;
-  const quote = selection.toString().trim();
+  const range = selection.getRangeAt(0);
+  const rawQuote = range.toString();
+  const quote = rawQuote.trim();
   if (!quote) return null;
   const target = element.dataset.toeicTextTarget;
   const targetId = element.dataset.toeicTextTargetId;
   if (!targetId || (target !== 'question' && target !== 'passage')) return null;
-  const range = selection.getRangeAt(0);
   const before = document.createRange();
   before.selectNodeContents(element);
   before.setEnd(range.startContainer, range.startOffset);
-  const startOffset = before.toString().length;
+  const startOffset = before.toString().length + rawQuote.length - rawQuote.trimStart().length;
   return { questionId: target === 'question' ? targetId : null, passageId: target === 'passage' ? targetId : null, documentIndex: target === 'passage' ? Number(element.dataset.toeicDocumentIndex ?? 0) : null, startOffset, endOffset: startOffset + quote.length, quote };
 }

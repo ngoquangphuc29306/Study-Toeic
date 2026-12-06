@@ -7,10 +7,12 @@ import { listToeicVocabularyCollections, listToeicVocabularySections, saveToeicV
 
 export function ToeicVocabularySaveDialog({
   item,
+  testId,
   open,
   onClose,
 }: {
   item: ToeicLearningVocabularyItem | null;
+  testId?: string;
   open: boolean;
   onClose: () => void;
 }) {
@@ -81,7 +83,7 @@ export function ToeicVocabularySaveDialog({
     setBusy(true);
     setError(null);
     try {
-      const saved = await saveToeicVocabulary({ word: item.word, meaningVi: item.meaningVi, partOfSpeech: item.partOfSpeech, collectionId, sectionId });
+      const saved = await saveToeicVocabulary({ word: item.word, meaningVi: item.meaningVi, partOfSpeech: item.partOfSpeech, collectionId, sectionId, testId });
       setResult(saved.status);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không thể lưu từ vựng.');

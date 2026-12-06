@@ -3,6 +3,8 @@ import type { ToeicTextAnnotation } from "../toolContracts";
 import { normalizeToeicPassageText } from "../passageText";
 import { ToeicAnnotatedText } from "./ToeicAnnotatedText";
 
+import { ToeicReadingDocument } from "./ToeicReadingDocument";
+
 export function ToeicPassageRenderer({
   passage,
   annotations = [],
@@ -10,6 +12,20 @@ export function ToeicPassageRenderer({
   passage: ToeicTestTakingPassage;
   annotations?: ReadonlyArray<ToeicTextAnnotation>;
 }) {
+  if (passage.part >= 6) return (
+    <section aria-labelledby={`passage-${passage.id}`}>
+      <h2 id={`passage-${passage.id}`} className="mb-4 text-base font-bold text-[#493B42]">{passage.title || "Đoạn đọc"}</h2>
+      <div className="divide-y divide-pink-200 rounded-xl border border-pink-100 bg-white px-4 sm:px-5">
+        {passage.content.documents.map((doc, index) => <article key={index} className="py-4">
+          {doc.title && doc.title.trim() !== passage.title?.trim() && <h3 className="mb-3 font-bold">{doc.title}</h3>}
+          <div lang="en" data-toeic-text-target="passage" data-toeic-text-target-id={passage.id} data-toeic-document-index={index}
+            className="mx-auto max-w-[78ch] break-words text-[15px] leading-[1.65] text-[#493B42]">
+            <ToeicReadingDocument body={doc.body} annotations={annotations.filter(a => a.passageId === passage.id && a.documentIndex === index)} />
+          </div>
+        </article>)}
+      </div>
+    </section>
+  );
   return (
     <section
       className="rounded-2xl border border-[#FCE7F3] bg-[#FFF8FA] p-4 sm:p-5"

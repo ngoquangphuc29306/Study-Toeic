@@ -88,6 +88,8 @@ export interface CreateToeicAnnotatorAnnotationInput {
 }
 
 export interface DictionaryLookupResult {
+  lesson?: import("./wordLesson").ToeicWordLesson;
+  definitionLanguage?: 'en';
   term: string;
   phonetic: string | null;
   partOfSpeech: string | null;

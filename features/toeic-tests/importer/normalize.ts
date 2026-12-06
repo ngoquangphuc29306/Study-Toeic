@@ -249,6 +249,7 @@ export function normalizeToeicImport(
         D: typeof question.options.D === 'string' ? question.options.D.trim() : null,
       },
       explanation_en: question.explanation_en ?? null,
+      listening_translation: question.part <= 2 ? question.dich_nghia ?? null : null,
       explanation_vi: question.explanation_vi ?? null,
       ai_explanation: question.ai_explanation ?? null,
       vocabulary_content: toVocabularyContent(question.tu_vung),

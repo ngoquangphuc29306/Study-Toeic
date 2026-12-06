@@ -56,11 +56,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 border-b border-[#FCE7F3] shadow-2xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="w-full px-3 sm:px-5 lg:px-7 h-12 flex items-center justify-between gap-2 lg:h-14 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         {/* Brand Logo */}
         <div
           onClick={() => setActiveTab('dashboard')}
-          className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group shrink-0"
+          className="flex items-center gap-2 cursor-pointer justify-self-start shrink-0"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -71,31 +71,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           aria-label="Về trang tổng quan"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] p-0.5 shadow-md shadow-pink-100 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-              <Image src="/logo.svg" alt="EasyTOEIC" width={20} height={20} className="object-contain" />
-            </div>
-          </div>
-          <div className="hidden min-[375px]:block sm:block">
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-[#F472B6] to-[#FF85A1] bg-clip-text text-transparent">
-                EasyTOEIC
-              </span>
-              <span className="hidden sm:inline-block text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#F472B6]">
-                Master
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 font-medium hidden sm:block">Học Từ Vựng TOEIC Thông Minh</p>
-          </div>
+          <Image src="/logo.svg" alt="" width={30} height={30} />
+          <span className="text-lg font-extrabold text-pink-600">EasyTOEIC</span>
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="hidden md:flex items-center gap-1.5 bg-[#FFF1F2] p-1.5 rounded-2xl border border-[#FCE7F3]">
+        <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${activeTab === 'dashboard'
-                ? 'bg-white text-[#F472B6] shadow-2xs'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeTab === 'dashboard'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
               }`}
           >
             <Home className="w-4 h-4" />
@@ -104,9 +90,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('flashcard')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${activeTab === 'flashcard'
-                ? 'bg-white text-[#F472B6] shadow-2xs'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeTab === 'flashcard'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
               }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -115,10 +101,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('toeic-tests')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'toeic-tests'
-                ? 'bg-white text-[#F472B6] shadow-2xs'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
             }`}
             aria-current={activeTab === 'toeic-tests' ? 'page' : undefined}
           >
@@ -128,9 +114,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('synonyms')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${activeTab === 'synonyms'
-                ? 'bg-white text-[#F472B6] shadow-2xs'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeTab === 'synonyms'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
               }`}
           >
             <GitCompareArrows className="w-4 h-4" />
@@ -139,9 +125,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('vocab-manager')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${activeTab === 'vocab-manager'
-                ? 'bg-white text-[#F472B6] shadow-2xs'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-white/60'
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeTab === 'vocab-manager'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
               }`}
           >
             <Layers className="w-4 h-4" />
@@ -150,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Action Badges & Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-self-end">
           {/* Daily Streak Badge */}
           <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-[#FFF1F2] border border-[#FCE7F3] rounded-2xl text-[11px] sm:text-xs font-bold text-[#F472B6]">
             <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F472B6] fill-[#F472B6] animate-pulse shrink-0" />
@@ -207,9 +193,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {profile?.displayName?.[0]?.toUpperCase() || profile?.email?.[0]?.toUpperCase() || 'U'}
                 </div>
               )}
-              <span className="text-sm font-medium hidden lg:block max-w-[120px] truncate">
-                {profile?.displayName || profile?.email?.split('@')[0] || 'Tài khoản'}
-              </span>
             </button>
 
             {/* Sign Out Button */}
@@ -220,7 +203,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Navigation Row - Single instance */}
       <nav
-        className="flex md:hidden items-center justify-around border-t border-[#FCE7F3] py-2 bg-white px-2 text-xs"
+        className="flex lg:hidden items-center justify-around border-t border-[#FCE7F3] py-1 bg-white px-1 text-xs"
         aria-label="Mobile navigation"
       >
         <button

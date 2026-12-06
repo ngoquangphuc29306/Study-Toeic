@@ -77,7 +77,8 @@ export function ToeicAnnotatorOverlay({
     if (event.button !== 0 || !surfaceRef.current) return;
     const point = pointFromEvent(event, surfaceRef.current);
     if (tool === 'eraser') {
-      const target = [...shapeAnnotations].reverse().find((annotation) => annotation.geometry && hitTest(annotation.geometry, point));
+      const mark = document.elementsFromPoint(event.clientX, event.clientY).map(element => element.closest<HTMLElement>('[data-toeic-annotation-id]')).find(Boolean);
+      const target = [...shapeAnnotations].reverse().find((annotation) => annotation.geometry && hitTest(annotation.geometry, point)) ?? annotations.find(annotation => annotation.id === mark?.dataset.toeicAnnotationId);
       if (target) void deleteToeicAnnotation(target.id).then(() => onDeleted(target.id)).catch((cause) => onError(cause instanceof Error ? cause.message : 'Không thể xóa annotator.'));
       return;
     }
@@ -122,22 +123,32 @@ export function ToeicAnnotatorOverlay({
             const geometry = annotation.geometry;
             if (!geometry) return null;
             if (geometry.kind === 'freehand') return <polyline key={annotation.id} points={geometry.points.map((point) => `${point.x},${point.y}`).join(' ')} fill="none" stroke={annotation.color} strokeWidth={annotation.strokeWidth / 500} strokeLinecap="round" strokeLinejoin="round" />;
-            if (geometry.kind === 'box') return <g key={annotation.id}><rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill={annotation.annotationType === 'sticky' ? `${annotation.color}33` : 'transparent'} stroke={annotation.color} strokeWidth={annotation.strokeWidth / 500} rx="0.01" /><foreignObject x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} className="pointer-events-none overflow-visible"><div className="h-full w-full p-1 text-left text-[12px] font-semibold" style={{ color: annotation.color }}>{annotation.textContent}</div></foreignObject></g>;
+            if (geometry.kind === 'box') return <g key={annotation.id}><rect x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} fill={annotation.annotationType === 'sticky' ? `${annotation.color}33` : 'transparent'} stroke={annotation.annotationType === 'text' ? 'transparent' : annotation.color} strokeWidth={annotation.strokeWidth / 500} rx="0.01" /></g>;
             return <line key={annotation.id} x1={geometry.x1} y1={geometry.y1} x2={geometry.x2} y2={geometry.y2} stroke={annotation.color} strokeWidth={annotation.strokeWidth / 500} markerEnd="url(#toeic-annotator-arrow)" />;
           })}
           <defs><marker id="toeic-annotator-arrow" markerWidth="0.04" markerHeight="0.04" refX="0.035" refY="0.02" orient="auto"><path d="M 0 0 L 0.04 0.02 L 0 0.04 z" fill="context-stroke" /></marker></defs>
           {points.length > 1 && tool === 'pen' && <polyline points={points.map((point) => `${point.x},${point.y}`).join(' ')} fill="none" stroke={color} strokeWidth={strokeWidth / 500} strokeLinecap="round" />}
         </svg>
       )}
+      {shapeAnnotations.map(annotation => annotation.geometry?.kind === 'box' && annotation.textContent && (
+        <div key={annotation.id} className="pointer-events-none absolute whitespace-pre-wrap break-words text-sm"
+          style={{ left: `${annotation.geometry.x * 100}%`, top: `${annotation.geometry.y * 100}%`,
+            width: `${annotation.geometry.width * 100}%`, color: annotation.annotationType === 'sticky' ? '#493B42' : annotation.color,
+            backgroundColor: annotation.annotationType === 'sticky' ? '#FEF3C7' : undefined,
+            padding: annotation.annotationType === 'sticky' ? 12 : 0, borderRadius: 8 }}>
+          {annotation.textContent}
+        </div>
+      ))}
       {draftText && (
         <form
-          className="absolute z-30 w-64 rounded-xl border border-sky-300 bg-white p-2 shadow-xl"
+          className={`absolute z-30 w-64 rounded-lg border border-pink-300 p-2 shadow-lg ${draftText.kind === 'sticky' ? 'bg-amber-100' : 'bg-white'}`}
           style={{ left: `${draftText.x * 100}%`, top: `${draftText.y * 100}%` }}
+          onPointerDown={event => event.stopPropagation()}
           onSubmit={(event) => { event.preventDefault(); if (text.trim()) void create({ kind: 'box', x: draftText.x, y: draftText.y, width: draftText.width, height: draftText.height }, draftText.kind, text.trim()); }}
         >
           <label className="sr-only" htmlFor="toeic-annotator-text">Nội dung annotator</label>
-          <input id="toeic-annotator-text" autoFocus value={text} onChange={(event) => setText(event.target.value)} maxLength={500} placeholder={draftText.kind === 'sticky' ? 'Nội dung ghi chú' : 'Văn bản'} className="w-full rounded-lg border border-slate-200 px-2 py-1 text-sm outline-none focus:border-sky-400" />
-          <div className="mt-2 flex justify-end gap-2 text-xs font-bold"><button type="button" className="rounded-lg px-2 py-1 text-[#493B42]" onClick={() => setDraftText(null)}>Hủy</button><button type="submit" className="rounded-lg bg-sky-500 px-2 py-1 text-white">Lưu</button></div>
+          <input id="toeic-annotator-text" autoFocus value={text} onChange={(event) => setText(event.target.value)} maxLength={500} onKeyDown={event => { if (event.key === 'Escape') { setDraftText(null); event.stopPropagation(); } }} placeholder={draftText.kind === 'sticky' ? 'Ghi chú rồi Enter…' : 'Nhập văn bản rồi Enter…'} className="w-full rounded-lg border border-slate-200 px-2 py-1 text-sm outline-none focus:border-sky-400" />
+          <div className="mt-2 flex justify-end gap-2 text-xs font-bold"><button type="button" className="rounded-lg px-2 py-1 text-[#493B42]" onClick={() => setDraftText(null)}>Hủy</button><button type="submit" className="rounded-lg bg-[#F472B6] px-2 py-1 text-white">Lưu</button></div>
         </form>
       )}
     </div>

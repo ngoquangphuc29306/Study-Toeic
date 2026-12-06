@@ -1,9 +1,13 @@
 const HTML_TAG_PATTERN = /<\/?[a-z][^>]*>/i;
 
-function decodeHtmlEntities(value: string): string {
+export function decodePassageEntities(value: string): string {
   return value
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
+    .replace(/&rsquo;/gi, "’").replace(/&lsquo;/gi, "‘")
+    .replace(/&ldquo;/gi, "“").replace(/&rdquo;/gi, "”")
+    .replace(/&mdash;/gi, "—").replace(/&ndash;/gi, "–")
+    .replace(/&hellip;/gi, "…")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
@@ -26,11 +30,11 @@ export function normalizeToeicPassageText(value: string): string {
     ? value
         .replace(/<\s*br\s*\/?\s*>/gi, "\n")
         .replace(/<\/(?:p|div|h[1-6]|li|tr|blockquote)\s*>/gi, "\n")
-        .replace(/<\s*li\b[^>]*>/gi, "• ")
+        .replace(/<\s*li\b[^>]*>/gi, "â€¢ ")
         .replace(/<[^>]*>/g, "")
     : value;
 
-  return decodeHtmlEntities(normalizedSource)
+  return decodePassageEntities(normalizedSource)
     .replace(/\r\n?/g, "\n")
     .replace(/[\t ]+\n/g, "\n")
     .replace(/\n{2,}/g, "\n")

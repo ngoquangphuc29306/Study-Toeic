@@ -93,11 +93,13 @@ export function mapToeicAnnotationsResponse(value: unknown): ReadonlyArray<Toeic
   return value.map(mapAnnotation);
 }
 
+import { isWordLesson } from "../wordLesson";
+
 export function mapDictionaryLookupResponse(value: unknown): DictionaryLookupResult {
   const row = object(value, 'Invalid dictionary response');
   const list = (item: unknown, field: string): ReadonlyArray<string> => {
     if (!Array.isArray(item) || !item.every((entry) => typeof entry === 'string')) throw new ToeicToolError('INVALID_RESPONSE', `Invalid dictionary ${field}`);
     return item as string[];
   };
-  return { term: text(row.term, 'lookup term') as string, phonetic: text(row.phonetic, 'phonetic', true), partOfSpeech: text(row.partOfSpeech, 'part of speech', true), definitions: list(row.definitions, 'definitions'), examples: list(row.examples, 'examples') };
+  return { ...(isWordLesson(row.lesson) && {lesson:row.lesson}), ...(row.definitionLanguage === 'en' && { definitionLanguage: 'en' as const }), term: text(row.term, 'lookup term') as string, phonetic: text(row.phonetic, 'phonetic', true), partOfSpeech: text(row.partOfSpeech, 'part of speech', true), definitions: list(row.definitions, 'definitions'), examples: list(row.examples, 'examples') };
 }

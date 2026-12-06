@@ -18,6 +18,8 @@ import {
   RefreshCcw,
   RotateCcw,
   StickyNote,
+  Trash2,
+  Headphones,
   X,
 } from 'lucide-react';
 import { listPublishedToeicTests } from '../services/toeicTestReadService';
@@ -26,6 +28,8 @@ import { ToeicReadError } from '../readContracts';
 import { getToeicTestProgress, setToeicTestProgressVisibility } from '../services/toeicHistoryService';
 import type { ToeicTestProgressSummary } from '../historyContracts';
 import type { ToeicTestMode, ToeicTestPart } from '../types';
+import { ToeicTestToolsDialog, type ToeicCardAction } from './ToeicTestToolsDialog';
+import { getPublishedToeicTestPart } from '../services/toeicTestReadService';
 import { toeicPrototype as ui } from '../styles/toeicPrototypeTokens';
 
 type CatalogTab = 'study' | 'progress';
@@ -45,28 +49,31 @@ function ProgressPlaceholder({ title, description }: { title: string; descriptio
   return <section className={`${ui.surface} rounded-3xl p-5`}><h2 className="text-sm font-extrabold text-slate-900">{title}</h2><div className="mt-4 space-y-4">{ALL_PARTS.map((part) => <div key={part}><div className="flex items-center justify-between text-xs font-bold text-slate-600"><span>{title.includes('Kỹ năng') ? (part === 1 ? 'Listening (Part 1–4)' : part === 2 ? 'Reading (Part 5–7)' : null) : `Part ${part}`}</span><span>{title.includes('Kỹ năng') && part > 2 ? null : '—'}</span></div>{(!title.includes('Kỹ năng') || part < 3) && <div className="mt-2 h-2 rounded-full bg-pink-50" />}</div>)}</div><p className="mt-5 rounded-xl border border-dashed border-pink-200 bg-pink-50/50 p-3 text-xs leading-5 text-slate-500">{description}</p></section>;
 }
 
-function CardToolActions({
-  hidden,
-  busy,
-  onVisibilityChange,
-}: {
-  hidden: boolean;
-  busy: boolean;
-  onVisibilityChange: (hidden: boolean) => void;
-}) {
-  return <div className="flex flex-row-reverse items-center gap-1" aria-label="Công cụ của đề">
-    <button type="button" title={hidden ? 'Hiện lại tiến độ' : 'Ẩn tiến độ'} aria-label={hidden ? 'Hiện lại tiến độ' : 'Ẩn tiến độ'} onClick={() => onVisibilityChange(!hidden)} disabled={busy} className={`${ui.iconButton} min-h-8 min-w-8 rounded-lg disabled:opacity-50`}><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /></button>
-    <Link href="/app/tests/history" title="Xem lịch sử làm đề" aria-label="Xem lịch sử làm đề" className={`${ui.iconButton} min-h-8 min-w-8 rounded-lg`}><History className="h-3.5 w-3.5" aria-hidden="true" /></Link>
-    <span title="Chọn một attempt đã nộp trong Lịch sử để làm lại câu sai" aria-label="Làm lại câu sai: chọn attempt trong Lịch sử" className="inline-flex min-h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400"><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /></span>
-    <span title="Ghi chú chỉ mở trong phiên làm bài" aria-label="Ghi chú trong phiên làm bài" className="inline-flex min-h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400"><StickyNote className="h-3.5 w-3.5" aria-hidden="true" /></span>
-    <span title="Từ vựng đã lưu được xem trong Review/Practice; chưa có tổng hợp theo đề" aria-label="Từ vựng theo đề chưa có tổng hợp" className="inline-flex min-h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400"><BookMarked className="h-3.5 w-3.5" aria-hidden="true" /></span>
+function CardToolActions({ onAction }: { onAction: (action: ToeicCardAction) => void }) {
+  return <div className="flex shrink-0 items-center gap-0.5" aria-label="Công cụ của đề">
+    {([{ action: 'delete', label: 'Xóa lịch sử luyện tập', Icon: Trash2 }, { action: 'history', label: 'Xem lịch sử', Icon: History }, { action: 'wrong', label: 'Làm lại câu sai', Icon: RotateCcw }, { action: 'notes', label: 'Xem ghi chú', Icon: StickyNote }, { action: 'vocabulary', label: 'Xem từ vựng', Icon: BookMarked }] as const).map(({ action, label, Icon }) => <button key={action} type="button" onClick={() => onAction(action)} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-pink-50 hover:text-pink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"><Icon className="h-4 w-4" aria-hidden="true" /></button>)}
   </div>;
 }
 
 function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalogItem; initialMode: ToeicTestMode; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
   const [mode, setMode] = useState<ToeicTestMode>(initialMode);
   const [selectedParts, setSelectedParts] = useState<ReadonlyArray<ToeicTestPart>>([...ALL_PARTS]);
-  const selectedCount = mode === 'exam' ? test.totalQuestions : '—';
+  const [partCounts, setPartCounts] = useState<Partial<Record<ToeicTestPart, number>>>({});
+  const [countError, setCountError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void Promise.all(ALL_PARTS.map(part => getPublishedToeicTestPart(test.id, part))).then(parts => {
+      if (active) setPartCounts(Object.fromEntries(parts.map(part => [part.part, part.questions.length])));
+    }).catch(() => { if (active) setCountError(true); });
+    return () => { active = false; };
+  }, [test.id]);
+  const selectedCount = selectedParts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0);
   const togglePart = (part: ToeicTestPart) => setSelectedParts((current) => current.includes(part) ? current.filter((item) => item !== part) : [...current, part].sort((a, b) => a - b) as ToeicTestPart[]);
   const router = useRouter();
   const [starting, setStarting] = useState(false);
@@ -101,21 +108,28 @@ function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalo
   };
   const close = () => { if (!busyRef.current) onClose(); };
 
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm" role="presentation" onMouseDown={close}>
-    <section role="dialog" aria-modal="true" aria-labelledby="toeic-start-mode-title" className="w-full max-w-xl overflow-hidden rounded-[1.75rem] border border-pink-100 bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
+  return <dialog ref={dialogRef} aria-labelledby="toeic-start-mode-title" onCancel={event => { event.preventDefault(); close(); }} className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-slate-900/45 p-4 backdrop-blur-sm" onMouseDown={close}>
+    <section className="w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-[1.75rem] border border-pink-100 bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
       <header className="flex items-start justify-between border-b border-pink-100 px-6 py-5"><div><h2 id="toeic-start-mode-title" className="text-lg font-extrabold text-slate-900">Chọn chế độ</h2><p className="mt-0.5 text-xs font-medium text-slate-500">{test.name}</p></div><button type="button" onClick={close} disabled={starting} aria-label="Đóng" className={`${ui.iconButton} min-h-9 min-w-9`}><X className="h-4 w-4" aria-hidden="true" /></button></header>
       <fieldset disabled={starting} className="min-w-0 space-y-5 border-0 p-6">
         <div className="grid grid-cols-2 rounded-2xl bg-pink-50 p-1" role="tablist" aria-label="Chế độ làm đề">
           {(['exam', 'practice'] as const).map((candidate) => <button key={candidate} type="button" role="tab" aria-selected={mode === candidate} onClick={() => { setMode(candidate); if (candidate === 'exam') setSelectedParts([...ALL_PARTS]); }} className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition ${mode === candidate ? 'bg-white text-slate-900 shadow-sm' : 'text-pink-600'}`}>{candidate === 'exam' ? 'Luyện thi' : 'Luyện tập'}</button>)}
         </div>
-        <p className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-xs leading-5 text-pink-800">{mode === 'exam' ? `Chế độ Luyện thi: làm toàn bộ đề trong ${formatDuration(test.durationSeconds)}. Thời lượng do server quy định.` : 'Chế độ Luyện tập: chọn một hoặc nhiều Part, không giới hạn thời gian.'}</p>
-        {mode === 'exam' && <div><p className="mb-2 text-xs font-extrabold text-slate-800">Thời gian luyện thi</p><div className="grid grid-cols-3 gap-2"><span className="rounded-xl border border-pink-300 bg-pink-50 px-3 py-2 text-center text-xs font-extrabold text-pink-700">{formatDuration(test.durationSeconds)}</span><button type="button" disabled title="Chưa có server contract cho thời lượng tuỳ chỉnh" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-400">60 phút</button><button type="button" disabled title="Chưa có server contract cho thời lượng tuỳ chỉnh" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-400">Tuỳ chỉnh</button></div></div>}
-        <fieldset><legend className="text-xs font-extrabold text-slate-800">Chọn Part để luyện tập</legend><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => mode === 'practice' && setSelectedParts(selectedParts.length === ALL_PARTS.length ? [] : [...ALL_PARTS])} disabled={mode === 'exam'} className={`col-span-2 min-h-10 rounded-xl border px-3 text-left text-xs font-bold disabled:cursor-not-allowed ${selectedParts.length === ALL_PARTS.length ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-pink-100 text-slate-600'}`}>✓ Chọn tất cả 7 Part <span className="float-right">{mode === 'exam' ? test.totalQuestions : '—'} câu</span></button>{ALL_PARTS.map((part) => <button key={part} type="button" onClick={() => mode === 'practice' && togglePart(part)} disabled={mode === 'exam'} className={`min-h-10 rounded-xl border px-3 text-left text-xs font-bold disabled:cursor-not-allowed ${selectedParts.includes(part) ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-pink-100 text-slate-600'}`}>✓ Part {part}<span className="float-right text-slate-400">—</span></button>)}</div></fieldset>
-        <div className="flex items-center justify-between gap-4"><p className="text-xs text-slate-500">{selectedCount === '—' ? 'Số câu theo Part sẽ được server xác định khi tạo phiên.' : `${selectedCount} câu`}</p><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0} className={`${ui.primaryButton} min-h-10 px-5 text-xs disabled:opacity-50`}>{starting ? "Đang mở bài…" : "Bắt đầu"}</button></div>
+        {mode === 'exam' && <div className="grid gap-3 sm:grid-cols-3">
+          {([{ label: 'Full Test', parts: [...ALL_PARTS], minutes: test.durationSeconds / 60, Icon: FileText }, { label: 'Thi Listening', parts: [1,2,3,4] as ToeicTestPart[], minutes: 45, Icon: Headphones }, { label: 'Thi Reading', parts: [5,6,7] as ToeicTestPart[], minutes: 75, Icon: BookOpen }]).map(scope => <button key={scope.label} type="button" aria-pressed={selectedParts.join(',') === scope.parts.join(',')} onClick={() => setSelectedParts(scope.parts)} className={`rounded-2xl border p-5 text-left ${selectedParts.join(',') === scope.parts.join(',') ? 'border-pink-400 bg-pink-50' : 'border-pink-100 bg-white'}`}><scope.Icon className="mb-3 h-6 w-6 text-pink-500" /><strong>{scope.label}</strong><p className="mt-3 text-xs text-slate-500">{scope.minutes} phút · {scope.parts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0) || '…'} câu</p></button>)}
+        </div>}
+        {mode === 'practice' && <p className="rounded-xl border border-pink-200 bg-pink-50 p-4 text-sm text-pink-800">Chọn đáp án rồi kiểm tra từng câu hoặc nhóm câu để xem giải thích.</p>}
+        <div className="rounded-2xl border border-pink-100 bg-[#FFFCFD] p-5">
+          <div className="mb-4 flex items-center justify-between"><h3 className="font-bold">{mode === 'exam' ? 'Thi theo Part' : 'Chọn Part để luyện tập'}</h3><span className="text-sm text-pink-700">{Object.keys(partCounts).length ? selectedCount + ' câu' : 'Đang tải số câu…'}</span></div>
+          <button type="button" aria-pressed={selectedParts.length === ALL_PARTS.length} onClick={() => setSelectedParts(selectedParts.length === ALL_PARTS.length ? [] : [...ALL_PARTS])} className="mb-4 flex min-h-10 w-full items-center gap-3 rounded-xl border border-pink-200 px-3 text-left text-sm font-semibold"><span className={`h-4 w-4 rounded-full border ${selectedParts.length === ALL_PARTS.length ? 'border-pink-500 bg-pink-500' : 'border-slate-300'}`} />Chọn tất cả 7 Part</button>
+          {([{ label: 'LISTENING', parts: ALL_PARTS.slice(0,4) }, { label: 'READING', parts: ALL_PARTS.slice(4) }]).map(section => <div key={section.label} className="mt-4"><p className="mb-2 text-xs font-bold text-slate-500">{section.label}</p><div className="grid gap-2 sm:grid-cols-2">{section.parts.map(part => <button type="button" key={part} aria-pressed={selectedParts.includes(part)} onClick={() => togglePart(part)} className={`flex min-h-10 items-center justify-between rounded-xl border px-3 text-sm ${selectedParts.includes(part) ? 'border-pink-400 bg-pink-50 text-pink-700' : 'border-pink-100'}`}><span>{selectedParts.includes(part) ? '●' : '○'} Part {part}</span><span className="text-xs text-slate-500">{partCounts[part] ?? '…'} câu</span></button>)}</div></div>)}
+        </div>
+        {countError && <p role="alert" className="text-sm text-rose-700">Không thể tải số câu. Hãy đóng và mở lại hộp chọn chế độ.</p>}
+        <div className="flex justify-end"><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0 || Object.keys(partCounts).length !== 7} className={`${ui.primaryButton} min-h-11 px-7 disabled:opacity-50`}>{starting ? 'Đang mở bài…' : 'Bắt đầu'}</button></div>
         {startError && <p role="alert" className="text-sm text-rose-700">{startError}</p>}
       </fieldset>
     </section>
-  </div>;
+  </dialog>;
 }
 
 function ProgressCard({ test, summary, progressLoading, progressError, onVisibilityChange, busy }: {
@@ -154,6 +168,7 @@ export function ToeicTestCatalogPage({ embedded = false }: { embedded?: boolean 
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
   const [activeTab, setActiveTab] = useState<CatalogTab>('study');
   const [progressView, setProgressView] = useState<ProgressView>('practice');
+  const [toolDialog, setToolDialog] = useState<{ test: ToeicTestCatalogItem; action: ToeicCardAction } | null>(null);
   const [startDialog, setStartDialog] = useState<{ test: ToeicTestCatalogItem; mode: ToeicTestMode } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -232,16 +247,16 @@ export function ToeicTestCatalogPage({ embedded = false }: { embedded?: boolean 
           {years.map((year) => <button key={year} type="button" onClick={() => setSelectedYear(year)} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${selectedYear === year ? ui.activeTab : ui.inactiveTab} ${ui.focusRing}`}>{year} ({tests.filter((test) => test.year === year).length})</button>)}
         </div>
 
-        {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">{[1, 2, 3, 4].map((item) => <div key={item} className="h-60 animate-pulse rounded-2xl border border-pink-100 bg-white" />)}</div>}
+        {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-live="polite">{[1, 2, 3, 4].map((item) => <div key={item} className="h-60 animate-pulse rounded-2xl border border-pink-100 bg-white" />)}</div>}
         {!loading && error && <section className="rounded-3xl border border-pink-200 bg-white p-6 text-pink-800" role="alert"><p className="font-bold">{error instanceof ToeicReadError && error.code === 'UNAUTHENTICATED' ? 'Phiên đăng nhập đã hết.' : 'Không thể tải danh sách đề lúc này.'}</p><p className="mt-1 text-sm">Hãy thử lại sau giây lát.</p><button type="button" onClick={() => void load()} className={`mt-4 ${ui.secondaryButton}`}><RefreshCcw className="h-4 w-4" aria-hidden="true" />Thử lại</button></section>}
         {!loading && !error && filteredTests.length === 0 && <section className="rounded-3xl border border-dashed border-pink-300 bg-white p-10 text-center"><ClipboardCheck className="mx-auto h-10 w-10 text-pink-500" aria-hidden="true" /><h2 className="mt-3 text-xl font-extrabold text-slate-900">Chưa có đề phù hợp</h2><p className="mt-2 text-sm text-slate-600">Thử chọn năm khác hoặc quay lại khi đề được phát hành.</p></section>}
 
-        {!loading && !error && activeTab === 'study' && <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Danh sách đề TOEIC">{filteredTests.map((test) => {
+        {!loading && !error && activeTab === 'study' && <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Danh sách đề TOEIC">{filteredTests.map((test) => {
           const summary = progressByTest.get(test.id);
           const hasProgress = Boolean(summary?.totalAttempts);
           const progressLabel = summary?.latestCorrectQuestions !== null && summary?.latestCorrectQuestions !== undefined && summary?.latestTotalQuestions !== null && summary?.latestTotalQuestions !== undefined ? `${summary.latestCorrectQuestions}/${summary.latestTotalQuestions}` : 'Chưa luyện tập';
-          return <article key={test.id} className="group flex min-h-64 flex-col justify-between space-y-4 rounded-2xl border border-pink-200 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-[0_10px_24px_rgba(236,72,153,0.14)] motion-reduce:transform-none">
-            <div className="space-y-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-bold text-pink-600">{test.year}</p><h2 className="mt-1 text-base font-extrabold text-slate-900 group-hover:text-pink-600">{test.name}</h2></div><CardToolActions hidden={summary?.hiddenFromProgress ?? false} busy={visibilityBusy.has(test.id)} onVisibilityChange={(hidden) => void toggleProgressVisibility(test.id, hidden)} /></div>
+          return <article key={test.id} className="group flex min-h-48 flex-col justify-between space-y-4 rounded-2xl border border-pink-200 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-[0_10px_24px_rgba(236,72,153,0.14)] motion-reduce:transform-none">
+            <div className="space-y-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-bold text-pink-600">{test.year}</p><h2 className="mt-1 text-base font-extrabold text-slate-900 group-hover:text-pink-600">{test.name}</h2></div><CardToolActions onAction={action => setToolDialog({ test, action })} /></div>
               <div className="flex items-center gap-3 text-xs font-medium text-slate-500"><span className="inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{test.totalQuestions} câu</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{formatDuration(test.durationSeconds)}</span></div>
               {hasProgress ? <div className="flex items-center gap-2 text-xs"><span className="font-extrabold text-emerald-600">{progressLabel}</span><span className="font-bold text-slate-500">{summary?.totalAttempts} lần làm</span></div> : <p className="text-xs font-medium text-slate-400">Chưa luyện tập</p>}
               {summary?.hasActiveAttempt && <Link href={`/app/tests/${test.id}`} className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] font-bold text-amber-800"><RotateCcw className="h-3 w-3" aria-hidden="true" />Tiếp tục phiên đang làm</Link>}
@@ -252,10 +267,11 @@ export function ToeicTestCatalogPage({ embedded = false }: { embedded?: boolean 
 
         {!loading && !error && activeTab === 'progress' && <section className="space-y-5" aria-label="Tiến độ luyện đề">
           <div className="flex flex-wrap gap-2 border-b border-pink-200 pb-3"><button type="button" onClick={() => setProgressView('practice')} className={`rounded-full px-4 py-2 text-xs font-extrabold ${progressView === 'practice' ? ui.activeTab : ui.inactiveTab}`}>◎ Tiến độ Luyện tập</button><button type="button" onClick={() => setProgressView('exam')} className={`rounded-full px-4 py-2 text-xs font-extrabold ${progressView === 'exam' ? ui.activeTab : ui.inactiveTab}`}>♕ Tiến độ Luyện thi</button></div>
-          {progressView === 'practice' ? <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Tổng lần làm" value={totalAttempts} /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Tỉ lệ đúng" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<RotateCcw className="h-6 w-6 text-rose-600" />} label="Tổng câu sai" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Part" description={`Dữ liệu hiện có: ${totalCompletedParts}/7 Part từng được hoàn thành. Tỉ lệ đúng theo Part cần aggregate server-authoritative.`} /></> : <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Số đề đã thi" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<ClipboardCheck className="h-6 w-6 text-amber-600" />} label="Điểm cao nhất" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Điểm trung bình" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Kỹ năng" description="Listening/Reading theo từng đề cần aggregate server-authoritative." /></>}
+          {progressView === 'practice' ? <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Tổng lần làm" value={totalAttempts} /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Tỉ lệ đúng" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<RotateCcw className="h-6 w-6 text-rose-600" />} label="Tổng câu sai" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Part" description={`Dữ liệu hiện có: ${totalCompletedParts}/7 Part từng được hoàn thành. Tỉ lệ đúng theo Part cần aggregate server-authoritative.`} /></> : <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Số đề đã thi" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<ClipboardCheck className="h-6 w-6 text-amber-600" />} label="Điểm cao nhất" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Điểm trung bình" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Kỹ năng" description="Listening/Reading theo từng đề cần aggregate server-authoritative." /></>}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{filteredTests.map((test) => <ProgressCard key={test.id} test={test} summary={progressByTest.get(test.id)} progressLoading={progressLoading} progressError={progressError} busy={visibilityBusy.has(test.id)} onVisibilityChange={(hidden) => void toggleProgressVisibility(test.id, hidden)} />)}</div>
         </section>}
       </div>
+      {toolDialog && <ToeicTestToolsDialog key={toolDialog.test.id + toolDialog.action} testId={toolDialog.test.id} name={toolDialog.test.name} action={toolDialog.action} onClose={() => setToolDialog(null)} onDeleted={() => { void load(); }} />}
       {startDialog && <StartModeDialog test={startDialog.test} initialMode={startDialog.mode} onClose={() => setStartDialog(null)} />}
     </Container>
   );

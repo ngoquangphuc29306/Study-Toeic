@@ -48,9 +48,7 @@ function validateStartInput(input: StartToeicAttemptInput): void {
     throw new ToeicAttemptError('INVALID_INPUT', 'Invalid TOEIC attempt mode');
   }
   validateParts(input.selectedParts);
-  if (input.mode === 'exam' && input.selectedParts.join(',') !== ALL_TOEIC_PARTS.join(',')) {
-    throw new ToeicAttemptError('INVALID_INPUT', 'Exam attempts require all TOEIC parts');
-  }
+
 }
 
 function validateActiveAttemptInput(input: GetActiveToeicAttemptInput): void {
@@ -59,9 +57,7 @@ function validateActiveAttemptInput(input: GetActiveToeicAttemptInput): void {
     throw new ToeicAttemptError('INVALID_INPUT', 'Invalid TOEIC attempt mode');
   }
   validateParts(input.selectedParts);
-  if (input.mode === 'exam' && input.selectedParts.join(',') !== ALL_TOEIC_PARTS.join(',')) {
-    throw new ToeicAttemptError('INVALID_INPUT', 'Exam attempts require all TOEIC parts');
-  }
+
 }
 
 function validateSaveInput(input: SaveToeicAttemptAnswersInput): void {

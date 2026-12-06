@@ -107,6 +107,7 @@ export interface NormalizedToeicQuestionRow {
   question_number: number;
   question_text: string | null;
   options: { A: string | null; B: string | null; C: string | null; D: string | null };
+  listening_translation: string | null;
   explanation_en: string | null;
   explanation_vi: string | null;
   ai_explanation: string | null;

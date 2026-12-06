@@ -644,6 +644,7 @@ export function ToeicAttemptReviewPage({ attemptId }: { attemptId: string }) {
         </section>
       </div>
       <ToeicVocabularySaveDialog
+        testId={review.testId}
         item={vocabularyToSave}
         open={vocabularyToSave !== null}
         onClose={() => setVocabularyToSave(null)}

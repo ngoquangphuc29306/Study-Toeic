@@ -30,12 +30,12 @@ function clientFor(data: unknown, error: { message: string } | null = null): Toe
 }
 
 describe('TOEIC attempt service', () => {
-  it('validates exam part selection before the RPC', async () => {
+  it('rejects empty exam part selection before the RPC', async () => {
     const service = createToeicAttemptService(clientFor(session));
     await expect(service.startToeicAttempt({
       testId,
       mode: 'exam',
-      selectedParts: [5],
+      selectedParts: [],
       idempotencyKey: key,
     })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
   });
@@ -113,4 +113,14 @@ describe('TOEIC attempt service', () => {
     expect(calls[0].args.p_mutation_key).toBe(key);
     expect(calls[0].args.p_answers).toHaveLength(1);
   });
+});
+
+
+it('supports exam scopes using server-owned deadlines', async () => {
+  for (const parts of [[1,2,3,4], [5,6,7], [6]] as const) {
+    const calls: string[] = [];
+    const service = createToeicAttemptService({ rpc: async name => { calls.push(name); return { data: { ...session, mode: 'exam', selectedParts: parts, deadlineAt: '2026-08-05T01:00:00Z' }, error: null }; } });
+    await service.startToeicAttempt({ testId, mode: 'exam', selectedParts: [...parts], idempotencyKey: key });
+    expect(calls).toEqual(['start_toeic_attempt']);
+  }
 });
