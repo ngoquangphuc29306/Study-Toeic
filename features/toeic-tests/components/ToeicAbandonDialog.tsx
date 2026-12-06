@@ -49,8 +49,8 @@ export function ToeicAbandonDialog({ open, busy = false, intent = 'abandon', err
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#321C2B]/45 p-4" role="presentation">
-      <div className="w-full max-w-md rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={`${intent}-title`} aria-describedby={`${intent}-description`}>
+    <div className="toeic-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#321C2B]/45 p-4" role="presentation">
+      <div className="toeic-modal-panel w-full max-w-md rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={`${intent}-title`} aria-describedby={`${intent}-description`}>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F472B6]">Thoát phiên luyện đề</p>
         <h2 id={`${intent}-title`} className="mt-2 text-xl font-extrabold text-[#493B42]">{intent === 'exit' ? 'Lưu tiến trình và thoát?' : 'Bạn muốn bỏ bài?'}</h2>
         <p id={`${intent}-description`} className="mt-2 text-sm leading-6 text-gray-600">{intent === 'exit'

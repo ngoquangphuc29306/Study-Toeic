@@ -16,7 +16,7 @@
   }
 }
 
-/* Custom Soft Pastel Palette Customizations for Clean Minimalism Theme */
+/* Custom Soft Pastel Palette & Motion Easing Tokens */
 :root {
   --pastel-pink-bg: #FFF9FA;
   --pastel-pink-card: #FFFFFF;
@@ -25,6 +25,11 @@
   --pastel-pink-light: #FCE7F3;
   --pastel-pink-border: #FCE7F3;
   --pastel-cream: #FFF1F2;
+
+  /* Emil Design Eng custom easing curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 body {
@@ -34,30 +39,140 @@ body {
   min-height: 100vh;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Clean Minimalism Soft Card Effect */
+/* Clean Minimalism Soft Card Effect (explicit property transitions) */
 .soft-card {
   background: #ffffff;
   border: 1px solid #FCE7F3;
   box-shadow: 0 4px 20px -2px rgba(244, 114, 182, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
   border-radius: 2rem;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms ease;
 }
 
-.soft-card:hover {
-  box-shadow: 0 12px 28px -4px rgba(244, 114, 182, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
-  border-color: #F472B6;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .soft-card:hover {
+    box-shadow: 0 12px 28px -4px rgba(244, 114, 182, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
+    border-color: #F472B6;
+    transform: translateY(-2px);
+  }
+}
+
+/* TOEIC Operate-Mode Motion Primitives (GPU transform/opacity only) */
+.toeic-pressable {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.toeic-pressable:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.toeic-option {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.toeic-option:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.985);
+}
+
+.toeic-backdrop {
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+
+@starting-style {
+  .toeic-backdrop {
+    opacity: 0;
+  }
+}
+
+.toeic-modal-panel {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+@starting-style {
+  .toeic-modal-panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.toeic-drawer-right {
+  transform: translateX(0);
+  transition: transform 260ms var(--ease-drawer);
+}
+
+@starting-style {
+  .toeic-drawer-right {
+    transform: translateX(100%);
+  }
+}
+
+.toeic-popover {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+@starting-style {
+  .toeic-popover {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
+@keyframes toeicFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toeic-feedback-enter {
+  animation: toeicFadeSlideUp 200ms var(--ease-out) both;
+}
+
+@keyframes toeicResultCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toeic-result-stagger {
+  animation: toeicResultCardIn 240ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .toeic-feedback-enter,
+  .toeic-result-stagger {
+    animation: none !important;
+  }
+
+  .toeic-pressable:active,
+  .toeic-option:active,
+  .soft-card:hover {
+    transform: none !important;
+  }
 }
 
 /* Custom Soft Scrollbar */

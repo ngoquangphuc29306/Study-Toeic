@@ -5,7 +5,15 @@ import { X } from "lucide-react";
 import type { ToeicAttemptSession, ToeicAttemptAnswerState } from "../attemptContracts";
 import type { ToeicPracticeFeedback } from "../learningContracts";
 
-const partNames = ["Photographs", "Question-Response", "Conversations", "Talks", "Incomplete Sentences", "Text Completion", "Reading Comprehension"];
+const partNames = [
+  "Photographs",
+  "Question-Response",
+  "Conversations",
+  "Talks",
+  "Incomplete Sentences",
+  "Text Completion",
+  "Reading Comprehension",
+];
 const styles = {
   current: "border-pink-600 bg-pink-600 text-white",
   correct: "border-emerald-400 bg-emerald-100 text-emerald-800",
@@ -14,24 +22,46 @@ const styles = {
   flagged: "border-amber-400 bg-amber-100 text-amber-900",
   answered: "border-pink-300 bg-pink-100 text-pink-900",
 };
-const labels = { current: "Đang xem", correct: "Đúng", incorrect: "Sai", unanswered: "Chưa làm", flagged: "Đánh dấu", answered: "Đã trả lời" };
-type Status = keyof typeof styles;
+const labels = {
+  current: "Đang xem",
+  correct: "Đúng",
+  incorrect: "Sai",
+  unanswered: "Chưa làm",
+  flagged: "Đánh dấu",
+  answered: "Đã trả lời",
+};
+export type ToeicQuestionDrawerFilter = keyof typeof styles;
+type Status = ToeicQuestionDrawerFilter;
 
-export function ToeicQuestionDrawer({ session, answers, feedback, reveal, currentIndex, onSelect, onClose, children }: {
+export function ToeicQuestionDrawer({
+  session,
+  answers,
+  feedback,
+  reveal,
+  currentIndex,
+  initialFilter = null,
+  onSelect,
+  onClose,
+  children,
+}: {
   session: ToeicAttemptSession;
   answers: Record<string, Pick<ToeicAttemptAnswerState, "selectedAnswer" | "isFlagged">>;
   feedback: Record<string, ToeicPracticeFeedback>;
   reveal: boolean;
   currentIndex: number;
+  initialFilter?: ToeicQuestionDrawerFilter | null;
   onSelect: (index: number) => void;
   onClose: () => void;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [filter, setFilter] = useState<Status | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [filter, setFilter] = useState<Status | null>(initialFilter);
+
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
+    closeButtonRef.current?.focus();
     node.querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
     return () => node.close();
   }, []);
@@ -41,45 +71,151 @@ export function ToeicQuestionDrawer({ session, answers, feedback, reveal, curren
     if (session.mode === "exam" && q.part < 5) return [];
     const answer = answers[q.questionId];
     const result = graded && feedback[q.questionId];
-    const status = !answer?.selectedAnswer ? "unanswered" :
-      result && result.selectedAnswer === answer.selectedAnswer ? (result.isCorrect ? "correct" : "incorrect") : "answered";
+    const status = !answer?.selectedAnswer
+      ? "unanswered"
+      : result && result.selectedAnswer === answer.selectedAnswer
+        ? result.isCorrect
+          ? "correct"
+          : "incorrect"
+        : "answered";
     return [{ ...q, index, status, current: index === currentIndex, flagged: Boolean(answer?.isFlagged) }] as const;
   });
+
   const totals: Status[] = graded ? ["correct", "incorrect", "unanswered"] : ["answered", "unanswered"];
-  if (graded && items.some(item => item.status === "answered")) totals.push("answered");
+  if (graded && items.some((item) => item.status === "answered")) totals.push("answered");
   const legend: Status[] = ["current", ...totals, "flagged"];
+
+  const countFor = (status: Status) =>
+    status === "flagged"
+      ? items.filter((q) => q.flagged).length
+      : status === "current"
+        ? items.filter((q) => q.current).length
+        : items.filter((q) => q.status === status).length;
+
   return (
-    <dialog ref={dialog} aria-modal="true" aria-labelledby="toeic-question-list" onCancel={onClose}
-      onClick={event => { if (event.target === dialog.current && event.clientX < dialog.current.getBoundingClientRect().left) onClose(); }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-72 max-w-full overflow-hidden border-0 border-l border-[#FBCFE8] bg-[#FFFCFD] p-0 text-[#493B42] shadow-xl backdrop:bg-slate-950/50">
+    <dialog
+      ref={dialog}
+      aria-modal="true"
+      aria-labelledby="toeic-question-list"
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === dialog.current && event.clientX < dialog.current.getBoundingClientRect().left) {
+          onClose();
+        }
+      }}
+      className="toeic-drawer-right fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-hidden border-0 border-l border-[#FBCFE8] bg-[#FFFCFD] p-0 text-[#493B42] shadow-xl backdrop:bg-slate-950/50"
+    >
       <div className="flex h-full flex-col">
-        <header className="flex min-h-[54px] shrink-0 items-center justify-between bg-[#FFF1F2] px-4 text-[#9D174D] border-b border-[#FBCFE8]">
-          <h2 id="toeic-question-list" className="text-base font-bold">Danh sách câu hỏi</h2>
-          <button autoFocus aria-label="Đóng bảng câu hỏi" onClick={onClose} className="grid size-8 place-items-center rounded hover:bg-pink-100"><X size={15} /></button>
+        <header className="flex min-h-[54px] shrink-0 items-center justify-between border-b border-[#FBCFE8] bg-[#FFF1F2] px-4 text-[#9D174D]">
+          <h2 id="toeic-question-list" className="text-base font-bold">
+            Danh sách câu hỏi
+          </h2>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            aria-label="Đóng bảng câu hỏi"
+            onClick={onClose}
+            className="grid size-9 place-items-center rounded-lg hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </header>
-        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 py-2 text-xs font-semibold" aria-label="Thống kê câu hỏi">
-          {totals.map(status => <span key={status} className="inline-flex items-center gap-1"><i aria-hidden="true" className={`size-3.5 rounded-sm border ${styles[status]}`} />{items.filter(q => q.status === status).length} {labels[status]}</span>)}
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-x-2.5 gap-y-2 border-y border-[#FCE7F3] bg-[#FFF7FA] px-3 py-2.5">
-          {legend.map(status => <button key={status} type="button" aria-pressed={filter === status} onClick={() => setFilter(filter === status ? null : status)}
-            className="inline-flex items-center gap-1.5 rounded text-[11px] font-semibold aria-pressed:underline"><i aria-hidden="true" className={`size-5 rounded-sm border ${styles[status]}`} />{labels[status]}</button>)}
+        <div
+          className="flex shrink-0 flex-wrap gap-1.5 border-b border-[#FCE7F3] bg-[#FFF7FA] px-3 py-2.5"
+          aria-label="Lọc danh sách câu hỏi"
+        >
+          {legend.map((status) => {
+            const active = filter === status;
+            const count = countFor(status);
+            return (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(active ? null : status)}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                  active
+                    ? "border-pink-600 bg-pink-600 text-white shadow-sm"
+                    : "border-[#FCE7F3] bg-white text-[#493B42] hover:bg-pink-50"
+                }`}
+              >
+                <i
+                  aria-hidden="true"
+                  className={`size-3 rounded-sm border ${active ? "border-white/60 bg-white/25" : styles[status]}`}
+                />
+                <span>{labels[status]}</span>
+                <span className={`tabular-nums ${active ? "text-white/95" : "text-pink-900/70"}`}>
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-4 [scrollbar-width:thin]">
-          {partNames.map((name, i) => {
-            const group = items.filter(q => q.part === i + 1);
-            const visible = group.filter(q => filter === "flagged" ? q.flagged : filter === "current" ? q.current : !filter || q.status === filter);
-            if (!visible.length) return null;
-            return <section key={name}>
-              <h3 className="mb-1.5 text-[13px] font-bold">Part {i + 1} - {name} ({group.length} câu)</h3>
-              <div className="grid grid-cols-6 justify-items-start gap-y-1.5">
-                {visible.map(q => <button key={q.questionId} type="button" onClick={() => onSelect(q.index)}
-                  aria-label={`Câu ${q.position + 1}, ${labels[q.status]}${q.flagged ? ", đánh dấu" : ""}`} aria-current={q.current ? "step" : undefined}
-                  className={`size-8 rounded-sm border text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 ${styles[q.current ? "current" : q.status]} ${q.flagged ? "ring-2 ring-amber-400" : ""}`}>{q.position + 1}</button>)}
-              </div>
-            </section>;
-          })}
-          {children}
+          {items.some((q) =>
+            filter === "flagged"
+              ? q.flagged
+              : filter === "current"
+                ? q.current
+                : !filter || q.status === filter,
+          ) ? (
+            partNames.map((name, i) => {
+              const group = items.filter((q) => q.part === i + 1);
+              const visible = group.filter((q) =>
+                filter === "flagged"
+                  ? q.flagged
+                  : filter === "current"
+                    ? q.current
+                    : !filter || q.status === filter,
+              );
+              if (!visible.length) return null;
+              return (
+                <section key={name}>
+                  <h3 className="mb-2 text-[13px] font-bold text-[#493B42]">
+                    Part {i + 1} - {name} ({group.length} câu)
+                  </h3>
+                  <div className="grid grid-cols-5 justify-items-start gap-2">
+                    {visible.map((q) => (
+                      <button
+                        key={q.questionId}
+                        type="button"
+                        onClick={() => onSelect(q.index)}
+                        aria-label={`Câu ${q.position + 1}, ${labels[q.status]}${q.flagged ? ", đánh dấu" : ""}`}
+                        aria-current={q.current ? "step" : undefined}
+                        className={`toeic-pressable h-10 w-10 rounded-lg border text-xs font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 ${styles[q.current ? "current" : q.status]} ${q.flagged ? "ring-2 ring-amber-400" : ""}`}
+                      >
+                        {q.position + 1}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })
+          ) : (
+            <div className="rounded-2xl border border-[#FCE7F3] bg-white p-5 text-center" role="status">
+              <p className="text-sm font-semibold text-[#493B42]">
+                Không có câu hỏi nào khớp bộ lọc.
+              </p>
+              {filter && (
+                <button
+                  type="button"
+                  onClick={() => setFilter(null)}
+                  className="toeic-pressable mt-3 inline-flex min-h-9 items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-3 text-xs font-bold text-pink-800 hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                >
+                  Xem tất cả
+                </button>
+              )}
+            </div>
+          )}
         </div>
+        {children && (
+          <footer
+            data-toeic-drawer-footer
+            className="shrink-0 border-t border-[#FCE7F3] bg-[#FFFCFD] p-3.5"
+          >
+            {children}
+          </footer>
+        )}
       </div>
     </dialog>
   );

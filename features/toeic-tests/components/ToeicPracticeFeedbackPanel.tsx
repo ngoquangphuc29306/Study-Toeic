@@ -67,7 +67,7 @@ export function ToeicPracticeFeedbackPanel({
 
   return (
     <section
-      className={`mt-4 rounded-2xl border p-4 ${feedback.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-rose-200 bg-rose-50/60"}`}
+      className={`toeic-feedback-enter mt-4 rounded-2xl border p-4 ${feedback.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-rose-200 bg-rose-50/60"}`}
       aria-label="Phản hồi đáp án"
       aria-live="polite"
     >

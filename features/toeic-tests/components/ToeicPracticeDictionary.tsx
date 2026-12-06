@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, ShoppingBasket, Volume2, X } from 'lucide-react';
 import type { ToeicLearningVocabularyItem } from '../learningContracts';
@@ -53,14 +53,17 @@ function LookupPopup({ anchor, onClose, onSave, test, testId, onDisable }: {
     return () => { current = false; };
   }, [anchor.term, anchor.context, attempt]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const popup = ref.current;
     if (!popup) return;
     const position = () => {
       const rect = anchor.range.getBoundingClientRect();
+      const fitsBelow = rect.bottom + popup.offsetHeight + 14 <= window.innerHeight;
       popup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - popup.offsetWidth - 8)) + 'px';
-      popup.style.top = (rect.bottom + popup.offsetHeight + 14 <= window.innerHeight
-        ? rect.bottom + 6 : Math.max(8, Math.min(rect.top - popup.offsetHeight - 6, window.innerHeight - popup.offsetHeight - 8))) + 'px';
+      popup.style.top = (fitsBelow
+        ? rect.bottom + 6
+        : Math.max(8, Math.min(rect.top - popup.offsetHeight - 6, window.innerHeight - popup.offsetHeight - 8))) + 'px';
+      popup.style.transformOrigin = fitsBelow ? 'top left' : 'bottom left';
     };
     position();
     const observer = new ResizeObserver(position);
@@ -76,7 +79,7 @@ function LookupPopup({ anchor, onClose, onSave, test, testId, onDisable }: {
 
   const needsMeaning = result?.definitionLanguage === 'en' || !result?.definitions.length;
   const definition = needsMeaning ? meaning.trim() : result.definitions[0];
-  return <div ref={ref} data-toeic-lookup-popup role="dialog" aria-label="Tra từ" className="fixed z-50 flex flex-col max-h-[min(76dvh,36rem)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-pink-200 bg-white p-4 text-left text-sm text-slate-800 shadow-xl">
+  return <div ref={ref} data-toeic-lookup-popup role="dialog" aria-label="Tra từ" className="toeic-popover fixed z-50 flex flex-col max-h-[min(76dvh,36rem)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-pink-200 bg-white p-4 text-left text-sm text-slate-800 shadow-xl">
     <div className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2"><strong className="break-words text-lg">{anchor.term}</strong>{result?.lesson && <small className="rounded-full bg-pink-50 px-2 text-pink-800">Gemini</small>}
         {typeof window.SpeechSynthesisUtterance === 'function' && window.speechSynthesis &&

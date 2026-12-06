@@ -155,49 +155,82 @@ export function ToeicMediaView({
     }
   }, [effectivePolicy.canPlay, effectivePolicy.canPause]);
 
-  const seekBack = useCallback((seconds?: number) => {
+  const seekBy = useCallback((deltaSeconds: number) => {
     const audio = audioRef.current;
     if (!audio || !effectivePolicy.canSeek) return;
-    audio.currentTime = seconds ? Math.max(0, audio.currentTime - seconds) : 0;
-    if (!seconds && audio.paused) void toggle();
+    const maxTime = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Infinity;
+    audio.currentTime = Math.max(0, Math.min(maxTime, audio.currentTime + deltaSeconds));
+  }, [effectivePolicy.canSeek]);
+
+  const restart = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !effectivePolicy.canSeek) return;
+    audio.currentTime = 0;
+    if (audio.paused) void toggle();
   }, [effectivePolicy.canSeek, toggle]);
 
   const practiceControls = kind === 'audio' && mode === 'practice' && part <= 4;
   useEffect(() => {
     if (!practiceControls || !url) return;
-    let modifier = '';
-    const blocked = (event: KeyboardEvent) => event.defaultPrevented || document.querySelector('[aria-modal="true"]:not(dialog), dialog[open]') ||
-      (event.target instanceof Element && event.target.closest('textarea, input:not([type="range"]), select, [contenteditable="true"], [role="dialog"], [data-toeic-interactive-editor]'));
-    const down = (event: KeyboardEvent) => {
-      if (event.repeat) return;
-      modifier = '';
-      if (blocked(event) || event.altKey || event.metaKey || (event.ctrlKey && event.shiftKey)) return;
-      if (event.key === 'Control' || event.key === 'Shift') modifier = event.key;
-      if (event.key === '0' && !event.ctrlKey && !event.shiftKey) {
+    const blocked = (event: KeyboardEvent) =>
+      event.defaultPrevented ||
+      document.querySelector('[aria-modal="true"]:not(dialog), dialog[open]') ||
+      (event.target instanceof Element &&
+        event.target.closest('textarea, input:not([type="range"]), select, [contenteditable="true"], [role="dialog"], [data-toeic-interactive-editor]'));
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || blocked(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === ' ' || event.code === 'Space') {
+        if (event.target instanceof Element && event.target.closest('button, a, summary')) return;
         event.preventDefault();
-        seekBack();
+        void toggle();
+        return;
+      }
+      if (event.key === '[') {
+        event.preventDefault();
+        seekBy(-5);
+        return;
+      }
+      if (event.key === ']') {
+        event.preventDefault();
+        seekBy(5);
+        return;
+      }
+      if (event.key === '0') {
+        event.preventDefault();
+        restart();
       }
     };
-    const up = (event: KeyboardEvent) => {
-      if (modifier === event.key && !blocked(event)) {
-        if (modifier === 'Control') void toggle();
-        else seekBack(3);
-      }
-      modifier = '';
-    };
-    const reset = () => { modifier = ''; };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    window.addEventListener('blur', reset);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-      window.removeEventListener('blur', reset);
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [practiceControls, seekBack, toggle, url]);
+  }, [practiceControls, restart, seekBy, toggle, url]);
 
   if (!path) return null;
-  if (state === 'loading' || state === 'idle') return <div className="rounded-xl border border-[#FCE7F3] bg-[#FFF8FA] p-3 text-sm text-gray-500" aria-live="polite">Đang tải media…</div>;
+  if (state === 'loading' || state === 'idle') {
+    return kind === 'audio' ? (
+      <div
+        data-toeic-media-skeleton="audio"
+        className="min-h-[88px] animate-pulse rounded-2xl border border-[#FCE7F3] bg-[#FFF8FA] p-3"
+        aria-live="polite"
+      >
+        <span className="sr-only">Đang tải media…</span>
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 shrink-0 rounded-xl bg-pink-100" />
+          <div className="h-4 flex-1 rounded-md bg-pink-100" />
+          <div className="h-4 w-20 rounded bg-pink-100" />
+        </div>
+      </div>
+    ) : (
+      <div
+        data-toeic-media-skeleton="image"
+        className="flex min-h-48 animate-pulse items-center justify-center rounded-xl border border-[#FCE7F3] bg-[#FFF8FA] p-3 text-sm text-pink-900/70"
+        aria-live="polite"
+      >
+        Đang tải hình ảnh…
+      </div>
+    );
+  }
   if (state === 'error') return <div className="flex items-center justify-between gap-3 rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] p-3 text-sm text-[#9D174D]" role="alert"><span>Không thể tải media của câu hỏi.</span><button type="button" onClick={() => { mediaClient.clear(); void load(); }} className="min-h-9 rounded-lg bg-white px-3 font-bold text-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thử lại</button></div>;
   if (!url) return null;
 
@@ -227,14 +260,15 @@ export function ToeicMediaView({
         <button type="button" onClick={cycleSpeed} disabled={!effectivePolicy.canChangeSpeed} className="min-h-9 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50" aria-label="Đổi tốc độ audio">{effectivePolicy.forcePlaybackRate ?? speed}x</button>
         <button type="button" onClick={() => { if (effectivePolicy.canMute) setMuted((value) => !value); }} disabled={!effectivePolicy.canMute} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-pink-900/80 hover:bg-pink-50 hover:text-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>{muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}</button>
       {practiceControls && <>
-        <div className="flex w-full gap-2 border-t border-pink-100 pt-2">
-          {[3, 5].map(seconds => <button key={seconds} type="button" onClick={() => seekBack(seconds)} className="rounded-lg px-2 py-1 text-sm font-semibold text-pink-800 hover:bg-pink-50">↶ {seconds}s</button>)}
-          <button type="button" onClick={() => seekBack()} className="rounded-lg px-2 py-1 text-sm font-semibold text-pink-800 hover:bg-pink-50">Nghe lại từ đầu</button>
+        <div className="flex w-full flex-wrap gap-2 border-t border-pink-100 pt-2">
+          {[3, 5].map(seconds => <button key={seconds} type="button" onClick={() => seekBy(-seconds)} className="rounded-lg px-2 py-1 text-sm font-semibold text-pink-800 hover:bg-pink-50">↶ {seconds}s</button>)}
+          <button type="button" onClick={() => seekBy(5)} className="rounded-lg px-2 py-1 text-sm font-semibold text-pink-800 hover:bg-pink-50">↷ 5s</button>
+          <button type="button" onClick={() => restart()} className="rounded-lg px-2 py-1 text-sm font-semibold text-pink-800 hover:bg-pink-50">Nghe lại từ đầu</button>
         </div>
-        <p className="w-full text-xs text-slate-600"><kbd>Ctrl</kbd> Phát/dừng · <kbd>Shift</kbd> Tua lại 3s · <kbd>0</kbd> Nghe lại · <kbd>{part === 2 ? '1–3' : '1–4'}</kbd> Chọn đáp án</p>
+        <p className="w-full text-xs text-slate-600"><kbd>Space</kbd> Phát/dừng · <kbd>[</kbd>/<kbd>]</kbd> Tua ±5s · <kbd>0</kbd> Nghe lại · <kbd>{part === 2 ? '1–3' : '1–4'}</kbd> Chọn đáp án</p>
       </>}
     </section>;
   }
 
-  return <><figure className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl"><img src={url} alt={alt} onError={() => setState('error')} className="max-h-[min(44dvh,25rem)] w-full rounded-xl object-contain" /><button type="button" onClick={() => setZoomed(true)} className="absolute right-4 top-4 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm backdrop-blur hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Phóng to hình ảnh"><Maximize2 className="h-4 w-4" aria-hidden="true" /></button></figure>{zoomed && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4" role="dialog" aria-modal="true" aria-label="Hình ảnh phóng to" onClick={() => setZoomed(false)}><div className="relative max-h-[88dvh] max-w-full" onClick={(event) => event.stopPropagation()}><button type="button" onClick={() => setZoomed(false)} className="absolute right-3 top-3 z-10 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/95 text-slate-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Đóng hình ảnh phóng to"><X className="h-4 w-4" aria-hidden="true" /></button><img src={url} alt={alt} className="max-h-[88dvh] max-w-full rounded-2xl object-contain shadow-2xl" /></div></div>}</>;
+  return <><figure className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl"><img src={url} alt={alt} onError={() => setState('error')} className="max-h-[min(44dvh,25rem)] w-full rounded-xl object-contain" /><button type="button" onClick={() => setZoomed(true)} className="toeic-pressable absolute right-4 top-4 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm backdrop-blur hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Phóng to hình ảnh"><Maximize2 className="h-4 w-4" aria-hidden="true" /></button></figure>{zoomed && <div className="toeic-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4" role="dialog" aria-modal="true" aria-label="Hình ảnh phóng to" onClick={() => setZoomed(false)}><div className="toeic-modal-panel relative max-h-[88dvh] max-w-full" onClick={(event) => event.stopPropagation()}><button type="button" onClick={() => setZoomed(false)} className="toeic-pressable absolute right-3 top-3 z-10 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/95 text-slate-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Đóng hình ảnh phóng to"><X className="h-4 w-4" aria-hidden="true" /></button><img src={url} alt={alt} className="max-h-[88dvh] max-w-full rounded-2xl object-contain shadow-2xl" /></div></div>}</>;
 }
