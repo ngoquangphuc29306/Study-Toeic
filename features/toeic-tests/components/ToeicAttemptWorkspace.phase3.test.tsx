@@ -15,10 +15,16 @@ const mockGetSession = vi.fn<() => Promise<ToeicAttemptSession>>();
 const mockSaveAnswers = vi.fn();
 const mockGetPart = vi.fn<(testId: string, part: number) => Promise<ToeicTestPartPayload>>();
 const mockCreateAnnotation = vi.fn();
+const mockCheckPracticeAnswer = vi.fn();
+
+vi.mock('../services/toeicLearningService', () => ({
+  checkToeicPracticeAnswer: (...args: unknown[]) => mockCheckPracticeAnswer(...args),
+}));
 
 vi.mock('../services/toeicAttemptService', () => ({
   getToeicAttemptSession: (...args: unknown[]) => mockGetSession(...(args as [])),
   abandonToeicAttempt: vi.fn(),
+  recordToeicActiveDuration: vi.fn(),
   saveToeicAttemptAnswers: (...args: unknown[]) => mockSaveAnswers(...args),
 }));
 
@@ -237,6 +243,113 @@ it('highlights text directly on an answer option with RPC-safe documentIndex nul
     expect(optionRowA.getAttribute('aria-pressed')).toBe('false');
   } finally {
     window.getSelection()?.removeAllRanges();
+    await dom.unmount();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('holds feedback, transcript and translation in combo Parts (3, 4, 6, 7) until all group questions are answered', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  mockCheckPracticeAnswer.mockReset();
+  mockCheckPracticeAnswer.mockImplementation(async ({ questionId }: { questionId: string }) => ({
+    questionId,
+    selectedAnswer: 'A',
+    correctAnswer: 'A',
+    isCorrect: true,
+    explanationEn: null,
+    explanationVi: `Giải thích ${questionId}`,
+    aiExplanation: null,
+    transcript: 'M: Hello from transcript.',
+    translation: 'Bản dịch đầy đủ của đoạn.',
+    vocabulary: null,
+  }));
+  mockGetSession.mockResolvedValue({
+    attemptId: 'a-combo',
+    testId: 't1',
+    mode: 'practice',
+    status: 'in_progress',
+    selectedParts: [6],
+    startedAt: new Date().toISOString(),
+    deadlineAt: null,
+    totalQuestions: 2,
+    questions: [
+      { questionId: 'q131', part: 6, position: 131 },
+      { questionId: 'q132', part: 6, position: 132 },
+    ],
+    answers: [],
+    serverNow: new Date().toISOString(),
+    remainingSeconds: null,
+  });
+  mockGetPart.mockResolvedValue({
+    test: { id: 't1', name: 'ETS Test 1', setName: 'ETS', year: 2024, source: 'ETS', durationSeconds: 7200 },
+    part: 6,
+    passages: [
+      {
+        id: 'p131',
+        part: 6,
+        section: 'reading',
+        title: 'Questions 131-132',
+        passageType: 'announcement',
+        content: { documents: [{ title: 'Notice', body: 'Hello ____131____ world ____132____.' }] },
+        audioPath: null,
+        imagePath: null,
+        position: 1,
+      },
+    ],
+    questions: [
+      {
+        id: 'q131',
+        passageId: 'p131',
+        part: 6,
+        section: 'reading',
+        questionNumber: 131,
+        questionText: '131.',
+        options: { A: 'opt1', B: 'opt2', C: 'opt3', D: 'opt4' },
+        audioPath: null,
+        imagePath: null,
+        position: 131,
+      },
+      {
+        id: 'q132',
+        passageId: 'p131',
+        part: 6,
+        section: 'reading',
+        questionNumber: 132,
+        questionText: '132.',
+        options: { A: 'optA', B: 'optB', C: 'optC', D: 'optD' },
+        audioPath: null,
+        imagePath: null,
+        position: 132,
+      },
+    ],
+  });
+
+  const dom = await mount(<ToeicAttemptWorkspace attemptId="a-combo" />);
+  try {
+    await flushUi();
+    // Answer only the first question (q131)
+    const groups = Array.from(dom.container.querySelectorAll<HTMLElement>('[role="group"]'));
+    expect(groups).toHaveLength(2);
+    const q131OptA = groups[0]!.querySelector<HTMLElement>('[role="button"]')!;
+    await click(q131OptA);
+    await flushUi();
+
+    // Must NOT grade or reveal translation yet while q132 is unanswered
+    expect(mockCheckPracticeAnswer).not.toHaveBeenCalled();
+    expect(dom.container.textContent).not.toContain('Bản dịch đầy đủ của đoạn.');
+    expect(dom.container.textContent).toContain('Đã chọn 1/2');
+
+    // Now answer the second question (q132) to complete the combo
+    const q132OptA = groups[1]!.querySelector<HTMLElement>('[role="button"]')!;
+    await click(q132OptA);
+    await flushUi();
+
+    // Now both questions are graded and translation + explanations are revealed
+    expect(mockCheckPracticeAnswer).toHaveBeenCalledTimes(2);
+    expect(dom.container.textContent).toContain('Bản dịch đầy đủ của đoạn.');
+    expect(dom.container.textContent).toContain('Giải thích q131');
+    expect(dom.container.textContent).toContain('Giải thích q132');
+  } finally {
     await dom.unmount();
     vi.unstubAllGlobals();
   }

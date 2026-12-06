@@ -66,7 +66,7 @@ function ToolButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] sm:flex-none ${active ? "bg-[#FFF1F2] text-[#9D174D]" : "text-gray-600 hover:bg-[#FFF8FA]"}`}
+      className={`toeic-pressable inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] sm:flex-none ${active ? "border-[#F9A8D4] bg-[#FCE7F3] text-[#9D174D] shadow-2xs" : "border-transparent text-[#6D5561] hover:bg-white hover:text-[#9D174D]"}`}
     >
       {children}
       <span>{label}</span>
@@ -522,7 +522,7 @@ export function ToeicLearningToolsPanel({
   useEffect(() => () => onAnnotationModeChange?.('select'), [questionId, onAnnotationModeChange]);
   return (
     <section
-      className="rounded-xl bg-white p-1"
+      className="rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] p-1"
       aria-label="Công cụ học"
     >
       <div className="flex flex-wrap items-center gap-1">

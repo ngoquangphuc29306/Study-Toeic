@@ -287,7 +287,10 @@ export function ToeicTestCatalogPage({
   const [progress, setProgress] = useState<ReadonlyArray<ToeicTestProgressSummary>>([]);
   const [cardMetaByTest, setCardMetaByTest] = useState<ReadonlyMap<string, CardMeta>>(new Map());
   const [activeSessionByTest, setActiveSessionByTest] = useState<
-    ReadonlyMap<string, { attemptId: string; mode: ToeicTestMode; totalQuestions: number }>
+    ReadonlyMap<
+      string,
+      { attemptId: string; mode: ToeicTestMode; totalQuestions: number; answeredCount: number }
+    >
   >(new Map());
   const [abandonTarget, setAbandonTarget] = useState<{ testName: string; attemptId: string; label: string } | null>(null);
   const [abandonBusy, setAbandonBusy] = useState(false);
@@ -365,13 +368,18 @@ export function ToeicTestCatalogPage({
               return { testId: item.testId, session };
             }),
           );
-          const sessionMap = new Map<string, { attemptId: string; mode: ToeicTestMode; totalQuestions: number }>();
+          const sessionMap = new Map<
+            string,
+            { attemptId: string; mode: ToeicTestMode; totalQuestions: number; answeredCount: number }
+          >();
           for (const { testId, session } of resolvedSessions) {
             if (session && session.status === 'in_progress') {
+              const answeredCount = session.answers.filter((a) => a.selectedAnswer !== null).length;
               sessionMap.set(testId, {
                 attemptId: session.attemptId,
                 mode: session.mode,
                 totalQuestions: session.totalQuestions,
+                answeredCount,
               });
             }
           }
@@ -442,58 +450,83 @@ export function ToeicTestCatalogPage({
         {!loading && !error && activeTab === 'study' && <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Danh sách đề TOEIC">{filteredTests.map((test) => {
           const summary = progressByTest.get(test.id);
           const meta = cardMetaByTest.get(test.id);
+          const activeSession = activeSessionByTest.get(test.id);
+          const attemptIdToResume =
+            activeSession?.attemptId ?? (summary?.hasActiveAttempt ? summary.latestAttemptId : null);
+          const hasActive = Boolean(summary?.hasActiveAttempt && attemptIdToResume);
+          const submittedAttempts = summary?.submittedAttempts ?? 0;
           const hasHistory = Boolean(summary?.totalAttempts);
-          const answered = meta?.answered ?? summary?.latestCorrectQuestions ?? 0;
-          const correct = meta?.correct ?? summary?.latestCorrectQuestions ?? 0;
+          const latestCorrect = summary?.latestCorrectQuestions ?? meta?.correct ?? 0;
+          const latestTotal = summary?.latestTotalQuestions ?? meta?.total ?? test.totalQuestions;
           const wrong = meta?.wrong ?? 0;
-          const total = meta?.total ?? summary?.latestTotalQuestions ?? test.totalQuestions;
           const noteCount = meta?.noteCount ?? 0;
           const vocabCount = meta?.vocabCount ?? 0;
+          const activeAnswered = activeSession?.answeredCount ?? 0;
+          const activeTotal = activeSession?.totalQuestions ?? test.totalQuestions;
+          const activeModeText =
+            activeSession?.mode === 'exam'
+              ? 'Thi thử'
+              : activeSession?.mode === 'practice'
+                ? 'Luyện tập'
+                : 'Đang làm';
           return <article key={test.id} className="group flex min-h-48 flex-col justify-between space-y-4 rounded-2xl border border-pink-200 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-[0_10px_24px_rgba(236,72,153,0.14)] motion-reduce:transform-none">
             <div className="space-y-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-bold text-pink-600">{test.year}</p><h2 className="mt-1 text-base font-extrabold text-slate-900 group-hover:text-pink-600">{test.name}</h2></div><CardToolActions hasHistory={hasHistory} wrongCount={wrong} noteCount={noteCount} vocabCount={vocabCount} onAction={action => setToolDialog({ test, action })} /></div>
               <div className="flex items-center gap-3 text-xs font-medium text-slate-500"><span className="inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{test.totalQuestions} câu</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{formatDuration(test.durationSeconds)}</span></div>
-              {hasHistory ? (
-                <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
-                  <span className="font-extrabold text-emerald-600">{answered}/{total}</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-emerald-600" aria-label={`${correct} câu đúng`}>✓ {correct}</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-rose-500" aria-label={`${wrong} câu sai`}>× {wrong}</span>
-                </div>
-              ) : (
-                <p className="text-xs font-medium text-slate-400">Chưa luyện tập</p>
-              )}
-              {(() => {
-                const activeSession = activeSessionByTest.get(test.id);
-                const attemptIdToResume = activeSession?.attemptId ?? (summary?.hasActiveAttempt ? summary.latestAttemptId : null);
-                if (!summary?.hasActiveAttempt || !attemptIdToResume) return null;
-                const modeLabel =
-                  activeSession?.mode === 'exam'
-                    ? 'Tiếp tục Thi thử'
-                    : activeSession?.mode === 'practice'
-                      ? activeSession.totalQuestions < test.totalQuestions
-                        ? `Tiếp tục Luyện tập (${activeSession.totalQuestions} câu)`
-                        : 'Tiếp tục Luyện tập'
-                      : 'Tiếp tục phiên đang làm';
-                return (
-                  <div className="flex items-stretch overflow-hidden rounded-lg border border-amber-200 bg-amber-50">
+
+              {hasActive && attemptIdToResume && (
+                <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/75 p-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-extrabold text-amber-900 tabular-nums">
+                      Đang làm ({activeModeText}) · {activeAnswered}/{activeTotal} câu đã trả lời
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
+                    <div
+                      className="h-full rounded-full bg-amber-500 transition-all"
+                      style={{
+                        width: `${activeTotal > 0 ? Math.min(100, Math.round((activeAnswered / activeTotal) * 100)) : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-stretch overflow-hidden rounded-lg border border-amber-300 bg-white">
                     <Link
                       href={`/app/tests/attempts/${attemptIdToResume}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 px-2 py-1.5 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100/70"
                     >
-                      <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{modeLabel}</span>
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                      <span>Tiếp tục làm bài</span>
                     </Link>
                     <button
                       type="button"
-                      onClick={() => setAbandonTarget({ testName: test.name, attemptId: attemptIdToResume, label: modeLabel })}
+                      onClick={() =>
+                        setAbandonTarget({
+                          testName: test.name,
+                          attemptId: attemptIdToResume,
+                          label: `Đang làm (${activeModeText}) · ${activeAnswered}/${activeTotal} câu`,
+                        })
+                      }
                       aria-label={`Hủy phiên đang làm của ${test.name}`}
                       title="Hủy phiên đang làm"
-                      className="inline-flex w-7 shrink-0 items-center justify-center border-l border-amber-200 text-amber-700/80 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="inline-flex w-8 shrink-0 items-center justify-center border-l border-amber-200 text-amber-700/80 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
-                );
-              })()}
+                </div>
+              )}
+
+              {submittedAttempts > 0 ? (
+                <div className="rounded-xl border border-pink-100 bg-[#FFF9FB] px-2.5 py-2 text-[11px] leading-5 text-slate-600 tabular-nums">
+                  <p className="font-bold text-slate-700">
+                    Đã nộp <span className="text-pink-700">{submittedAttempts} lần</span>
+                    {summary?.latestCorrectQuestions !== null && summary?.latestTotalQuestions !== null && (
+                      <> · Lần gần nhất đúng <span className="text-emerald-700">{latestCorrect}/{latestTotal} câu</span></>
+                    )}
+                  </p>
+                </div>
+              ) : !hasActive ? (
+                <p className="text-xs font-medium text-slate-400">Chưa luyện tập</p>
+              ) : null}
             </div>
             <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3"><button type="button" onClick={() => setStartDialog({ test, mode: 'exam' })} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl bg-slate-900 px-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"><Play className="h-3 w-3 fill-pink-400 text-pink-400" aria-hidden="true" />Thi thử</button><button type="button" onClick={() => setStartDialog({ test, mode: 'practice' })} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-pink-200 bg-pink-50 px-2 text-xs font-bold text-pink-700 transition-colors hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" />Luyện tập</button></div>
           </article>;
@@ -507,8 +540,11 @@ export function ToeicTestCatalogPage({
             progressError={progressError}
             visibilityBusy={visibilityBusy}
             onVisibilityChange={(testId, hidden) => void toggleProgressVisibility(testId, hidden)}
-            onPracticeWeakPart={(part) => {
-              const targetTest = filteredTests[0] ?? tests[0];
+            onPracticeWeakPart={(part, testId) => {
+              const targetTest =
+                (testId ? filteredTests.find((t) => t.id === testId) ?? tests.find((t) => t.id === testId) : null) ??
+                filteredTests[0] ??
+                tests[0];
               if (targetTest) {
                 setStartDialog({ test: targetTest, mode: 'practice', initialParts: [part] });
               }

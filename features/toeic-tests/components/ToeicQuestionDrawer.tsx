@@ -92,6 +92,9 @@ export function ToeicQuestionDrawer({
         ? items.filter((q) => q.current).length
         : items.filter((q) => q.status === status).length;
 
+  const answeredTotal = items.filter((q) => q.status !== "unanswered").length;
+  const progressPercent = items.length > 0 ? Math.round((answeredTotal / items.length) * 100) : 0;
+
   return (
     <dialog
       ref={dialog}
@@ -106,19 +109,32 @@ export function ToeicQuestionDrawer({
       className="toeic-drawer-right fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-hidden border-0 border-l border-[#FBCFE8] bg-[#FFFCFD] p-0 text-[#493B42] shadow-xl backdrop:bg-slate-950/50"
     >
       <div className="flex h-full flex-col">
-        <header className="flex min-h-[54px] shrink-0 items-center justify-between border-b border-[#FBCFE8] bg-[#FFF1F2] px-4 text-[#9D174D]">
-          <h2 id="toeic-question-list" className="text-base font-bold">
-            Danh sách câu hỏi
-          </h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            aria-label="Đóng bảng câu hỏi"
-            onClick={onClose}
-            className="grid size-9 place-items-center rounded-lg hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
+        <header className="shrink-0 border-b border-[#FBCFE8] bg-[#FFF1F2] px-4 py-3 text-[#9D174D]">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="toeic-question-list" className="text-base font-extrabold">
+                Danh sách câu hỏi
+              </h2>
+              <p className="text-[11px] font-semibold text-[#9D174D]/80 tabular-nums">
+                Đã trả lời {answeredTotal}/{items.length} câu ({progressPercent}%)
+              </p>
+            </div>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              aria-label="Đóng bảng câu hỏi"
+              onClick={onClose}
+              className="grid size-9 place-items-center rounded-lg hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+            <div
+              className="h-full origin-left bg-gradient-to-r from-[#EC4899] to-[#F472B6] transition-transform duration-300"
+              style={{ transform: `scaleX(${items.length > 0 ? answeredTotal / items.length : 0})` }}
+            />
+          </div>
         </header>
         <div
           className="flex shrink-0 flex-wrap gap-1.5 border-b border-[#FCE7F3] bg-[#FFF7FA] px-3 py-2.5"
@@ -169,11 +185,17 @@ export function ToeicQuestionDrawer({
                     : !filter || q.status === filter,
               );
               if (!visible.length) return null;
+              const partAnswered = group.filter((q) => q.status !== "unanswered").length;
               return (
                 <section key={name}>
-                  <h3 className="mb-2 text-[13px] font-bold text-[#493B42]">
-                    Part {i + 1} - {name} ({group.length} câu)
-                  </h3>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-[13px] font-bold text-[#493B42]">
+                      Part {i + 1} - {name}
+                    </h3>
+                    <span className="rounded-md bg-[#FFF1F2] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#9D174D]">
+                      {partAnswered}/{group.length}
+                    </span>
+                  </div>
                   <div className="grid grid-cols-5 justify-items-start gap-2">
                     {visible.map((q) => (
                       <button

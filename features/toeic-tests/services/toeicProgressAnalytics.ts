@@ -8,8 +8,22 @@ export interface ToeicPartProgressStat {
   part: ToeicTestPart;
   totalQuestions: number;
   answeredQuestions: number;
+  checkedQuestions: number;
   correctQuestions: number;
+  practiceReps: number;
+  isCompleted: boolean;
   accuracyPercent: number | null;
+}
+
+export interface ToeicInProgressSummary {
+  attempts: number;
+  answeredQuestions: number;
+  totalQuestions: number;
+  remainingQuestions: number;
+  checkedQuestions: number;
+  correctQuestions: number;
+  latestAttemptId: string | null;
+  latestTestId: string | null;
 }
 
 export interface ToeicDailyProgressPoint {
@@ -27,12 +41,17 @@ export interface ToeicProgressAnalytics {
   days: ToeicProgressTimeRange;
   source: 'server' | 'fallback';
   totalAttempts: number;
+  inProgressAttempts: number;
+  inProgress: ToeicInProgressSummary | null;
   distinctTests: number;
   totalAnswered: number;
+  checkedAnswered: number;
   totalCorrect: number;
   totalWrong: number;
+  totalUnanswered: number;
   accuracyPercent: number | null;
-  totalDurationMinutes: number;
+  hasMeasuredDuration: boolean;
+  totalDurationMinutes: number | null;
   listeningCorrect: number;
   listeningTotal: number;
   listeningAccuracy: number | null;
@@ -105,10 +124,10 @@ export function computeStudyStreak(activeDaysIso: ReadonlyArray<string>, todayIs
 }
 
 export function findWeakestPart(parts: ReadonlyArray<ToeicPartProgressStat>): ToeicPartProgressStat | null {
-  const eligible = parts.filter((p) => p.answeredQuestions > 0 && p.accuracyPercent !== null);
+  const eligible = parts.filter((p) => p.checkedQuestions > 0 && p.accuracyPercent !== null);
   if (eligible.length === 0) return null;
   return [...eligible].sort(
-    (a, b) => (a.accuracyPercent ?? 100) - (b.accuracyPercent ?? 100) || b.answeredQuestions - a.answeredQuestions,
+    (a, b) => (a.accuracyPercent ?? 100) - (b.accuracyPercent ?? 100) || b.checkedQuestions - a.checkedQuestions,
   )[0];
 }
 
@@ -130,16 +149,24 @@ export function buildFallbackProgressAnalytics(
   days: ToeicProgressTimeRange,
   hiddenTestIds: ReadonlySet<string> = new Set(),
   todayIso?: string,
+  scopedTestIds?: ReadonlyArray<string>,
 ): ToeicProgressAnalytics {
   const nowMs = todayIso ? new Date(`${todayIso}T23:59:59`).getTime() : Date.now();
   const cutoffMs = days ? nowMs - days * 86_400_000 : null;
+  const allowedSet = scopedTestIds ? new Set(scopedTestIds) : null;
 
   const allSubmittedDays = items
-    .filter((i) => i.status === 'submitted' && i.submittedAt)
+    .filter(
+      (i) =>
+        i.status === 'submitted' &&
+        i.submittedAt &&
+        (!allowedSet || allowedSet.has(i.testId)),
+    )
     .map((i) => formatLocalDay(i.submittedAt!));
 
   const scoped = items.filter((item) => {
     if (item.status !== 'submitted' || item.mode !== mode) return false;
+    if (allowedSet && !allowedSet.has(item.testId)) return false;
     if (hiddenTestIds.has(item.testId)) return false;
     if (cutoffMs !== null && item.submittedAt) {
       if (new Date(item.submittedAt).getTime() < cutoffMs) return false;
@@ -150,7 +177,7 @@ export function buildFallbackProgressAnalytics(
   let totalAnswered = 0;
   let totalCorrect = 0;
   let totalWrong = 0;
-  let totalDurationSec = 0;
+  let totalUnanswered = 0;
   let listeningCorrect = 0;
   let listeningTotal = 0;
   let readingCorrect = 0;
@@ -180,9 +207,7 @@ export function buildFallbackProgressAnalytics(
     const correct = item.correctQuestions ?? 0;
     const answered = item.answeredQuestions ?? correct;
     const wrong = Math.max(0, answered - correct);
-    const durSec = item.submittedAt
-      ? Math.max(0, Math.round((new Date(item.submittedAt).getTime() - new Date(item.startedAt).getTime()) / 1000))
-      : 0;
+    const unanswered = Math.max(0, item.totalQuestions - answered);
     const lC = item.listeningCorrect ?? 0;
     const lT = item.listeningTotal ?? 0;
     const rC = item.readingCorrect ?? 0;
@@ -191,7 +216,7 @@ export function buildFallbackProgressAnalytics(
     totalAnswered += answered;
     totalCorrect += correct;
     totalWrong += wrong;
-    totalDurationSec += durSec;
+    totalUnanswered += mode === 'exam' ? unanswered : 0;
     listeningCorrect += lC;
     listeningTotal += lT;
     readingCorrect += rC;
@@ -200,13 +225,13 @@ export function buildFallbackProgressAnalytics(
     const est = estimateToeicTotalScore(lC, lT, rC, rT);
     if (est !== null) estimatedScores.push(est);
 
-    // Single-part practice gives exact per-part accuracy even in fallback mode
+    // Single-part practice gives per-part stats in fallback mode
     if (item.selectedParts.length === 1) {
       const part = item.selectedParts[0];
       const bucket = partAcc.get(part)!;
-      bucket.total += item.totalQuestions;
-      bucket.answered += answered;
-      bucket.correct += correct;
+      bucket.total = Math.max(bucket.total, item.totalQuestions);
+      bucket.answered = Math.min(bucket.total || answered, Math.max(bucket.answered, answered));
+      bucket.correct = Math.min(bucket.answered, Math.max(bucket.correct, correct));
     }
 
     if (item.submittedAt) {
@@ -228,7 +253,6 @@ export function buildFallbackProgressAnalytics(
       cur.lTotal += lT;
       cur.rCorrect += rC;
       cur.rTotal += rT;
-      cur.durationSec += durSec;
       dailyAcc.set(dayKey, cur);
     }
   }
@@ -239,7 +263,10 @@ export function buildFallbackProgressAnalytics(
       part,
       totalQuestions: b.total,
       answeredQuestions: b.answered,
+      checkedQuestions: b.answered,
       correctQuestions: b.correct,
+      practiceReps: b.answered,
+      isCompleted: b.total > 0 && b.answered >= b.total,
       accuracyPercent: b.answered > 0 ? Math.round((b.correct / b.answered) * 100) : null,
     };
   });
@@ -253,7 +280,7 @@ export function buildFallbackProgressAnalytics(
       correctQuestions: d.correct,
       accuracyPercent: d.answered > 0 ? Math.round((d.correct / d.answered) * 100) : 0,
       estimatedScore: estimateToeicTotalScore(d.lCorrect, d.lTotal, d.rCorrect, d.rTotal),
-      durationMinutes: Math.round(d.durationSec / 60),
+      durationMinutes: 0,
     }));
 
   const bestEstimatedScore = estimatedScores.length > 0 ? Math.max(...estimatedScores) : null;
@@ -267,12 +294,17 @@ export function buildFallbackProgressAnalytics(
     days,
     source: 'fallback',
     totalAttempts: scoped.length,
+    inProgressAttempts: 0,
+    inProgress: null,
     distinctTests: distinctTests.size,
     totalAnswered,
+    checkedAnswered: totalAnswered,
     totalCorrect,
     totalWrong,
+    totalUnanswered,
     accuracyPercent: totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : null,
-    totalDurationMinutes: Math.round(totalDurationSec / 60),
+    hasMeasuredDuration: false,
+    totalDurationMinutes: null,
     listeningCorrect,
     listeningTotal,
     listeningAccuracy: listeningTotal > 0 ? Math.round((listeningCorrect / listeningTotal) * 100) : null,
@@ -292,21 +324,48 @@ export async function getToeicProgressAnalytics(
   mode: ToeicTestMode,
   days: ToeicProgressTimeRange,
   hiddenTestIds: ReadonlySet<string> = new Set(),
+  scopedTestIds?: ReadonlyArray<string>,
 ): Promise<ToeicProgressAnalytics> {
+  if (scopedTestIds && scopedTestIds.length === 0) {
+    return buildFallbackProgressAnalytics([], mode, days, hiddenTestIds, undefined, []);
+  }
   try {
     const { createClient } = await import('@/lib/supabase/client');
-    const { data, error } = await createClient().rpc('get_toeic_progress_analytics', {
+    const rpcParams: { p_mode: ToeicTestMode; p_days: ToeicProgressTimeRange; p_test_ids?: string[] } = {
       p_mode: mode,
       p_days: days,
-    });
+    };
+    if (scopedTestIds) {
+      rpcParams.p_test_ids = [...scopedTestIds];
+    }
+    const { data, error } = await createClient().rpc('get_toeic_progress_analytics', rpcParams);
     if (!error && data && typeof data === 'object') {
       const payload = data as {
         summary?: Record<string, number>;
+        inProgress?: {
+          attempts?: number;
+          total_questions?: number;
+          answered_questions?: number;
+          checked_questions?: number;
+          correct_questions?: number;
+          latest_attempt_id?: string | null;
+          latest_test_id?: string | null;
+        } | null;
+        examSubmissions?: Array<{
+          listening_correct?: number;
+          listening_total?: number;
+          reading_correct?: number;
+          reading_total?: number;
+        }>;
         parts?: Array<{
           part: number;
-          total_questions: number;
-          answered_questions: number;
-          correct_questions: number;
+          scope_total_questions?: number;
+          total_questions?: number;
+          unique_answered_questions?: number;
+          answered_questions?: number;
+          checked_questions?: number;
+          correct_questions?: number;
+          practice_reps?: number;
         }>;
         daily?: Array<{
           day: string;
@@ -323,22 +382,38 @@ export async function getToeicProgressAnalytics(
       };
 
       const s = payload.summary ?? {};
-      const partMap = new Map<number, { total: number; answered: number; correct: number }>();
+      const partMap = new Map<
+        number,
+        {
+          total: number;
+          answered: number;
+          checked: number;
+          correct: number;
+          reps: number;
+        }
+      >();
       for (const row of payload.parts ?? []) {
+        const answered = row.unique_answered_questions ?? row.answered_questions ?? 0;
+        const checked = row.checked_questions ?? answered;
         partMap.set(row.part, {
-          total: row.total_questions ?? 0,
-          answered: row.answered_questions ?? 0,
+          total: row.scope_total_questions ?? row.total_questions ?? 0,
+          answered,
+          checked,
           correct: row.correct_questions ?? 0,
+          reps: row.practice_reps ?? answered,
         });
       }
       const parts: ToeicPartProgressStat[] = ALL_PARTS.map((part) => {
-        const b = partMap.get(part) ?? { total: 0, answered: 0, correct: 0 };
+        const b = partMap.get(part) ?? { total: 0, answered: 0, checked: 0, correct: 0, reps: 0 };
         return {
           part,
           totalQuestions: b.total,
           answeredQuestions: b.answered,
+          checkedQuestions: b.checked,
           correctQuestions: b.correct,
-          accuracyPercent: b.answered > 0 ? Math.round((b.correct / b.answered) * 100) : null,
+          practiceReps: b.reps,
+          isCompleted: b.total > 0 && b.answered >= b.total,
+          accuracyPercent: b.checked > 0 ? Math.round((b.correct / b.checked) * 100) : null,
         };
       });
 
@@ -360,38 +435,78 @@ export async function getToeicProgressAnalytics(
         durationMinutes: Math.round((d.duration_seconds ?? 0) / 60),
       }));
 
-      const dailyScores = daily
-        .map((d) => d.estimatedScore)
+      // Prefer per-submission exam scores (accurate per submission); fall back to daily scores for older RPC payloads
+      const submissionScores = (payload.examSubmissions ?? [])
+        .map((sub) =>
+          estimateToeicTotalScore(
+            sub.listening_correct ?? 0,
+            sub.listening_total ?? 0,
+            sub.reading_correct ?? 0,
+            sub.reading_total ?? 0,
+          ),
+        )
         .filter((score): score is number => score !== null);
+      const scoreSeries =
+        submissionScores.length > 0
+          ? submissionScores
+          : daily
+              .map((d) => d.estimatedScore)
+              .filter((score): score is number => score !== null);
 
       const totalAnswered = s.total_answered ?? 0;
+      const checkedAnswered = s.checked_answered ?? totalAnswered;
       const totalCorrect = s.total_correct ?? 0;
       const lC = s.listening_correct ?? 0;
       const lT = s.listening_total ?? 0;
       const rC = s.reading_correct ?? 0;
       const rT = s.reading_total ?? 0;
+      const measuredActiveSec = s.total_active_duration_seconds ?? 0;
+      const hasMeasuredDuration = measuredActiveSec > 0;
+
+      const rawInProg = payload.inProgress;
+      const inProgress: ToeicInProgressSummary | null =
+        rawInProg && (rawInProg.attempts ?? 0) > 0
+          ? {
+              attempts: rawInProg.attempts ?? 0,
+              answeredQuestions: rawInProg.answered_questions ?? 0,
+              totalQuestions: rawInProg.total_questions ?? 0,
+              remainingQuestions: Math.max(
+                0,
+                (rawInProg.total_questions ?? 0) - (rawInProg.answered_questions ?? 0),
+              ),
+              checkedQuestions: rawInProg.checked_questions ?? 0,
+              correctQuestions: rawInProg.correct_questions ?? 0,
+              latestAttemptId: rawInProg.latest_attempt_id ?? null,
+              latestTestId: rawInProg.latest_test_id ?? null,
+            }
+          : null;
 
       return {
         mode,
         days,
         source: 'server',
-        totalAttempts: s.total_attempts ?? 0,
+        totalAttempts: s.submitted_attempts ?? s.total_attempts ?? 0,
+        inProgressAttempts: s.in_progress_attempts ?? inProgress?.attempts ?? 0,
+        inProgress,
         distinctTests: s.distinct_tests ?? 0,
         totalAnswered,
+        checkedAnswered,
         totalCorrect,
         totalWrong: s.total_wrong ?? 0,
-        accuracyPercent: totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : null,
-        totalDurationMinutes: Math.round((s.total_duration_seconds ?? 0) / 60),
+        totalUnanswered: s.total_unanswered ?? 0,
+        accuracyPercent: checkedAnswered > 0 ? Math.round((totalCorrect / checkedAnswered) * 100) : null,
+        hasMeasuredDuration,
+        totalDurationMinutes: hasMeasuredDuration ? Math.max(1, Math.round(measuredActiveSec / 60)) : null,
         listeningCorrect: lC,
         listeningTotal: lT,
         listeningAccuracy: lT > 0 ? Math.round((lC / lT) * 100) : null,
         readingCorrect: rC,
         readingTotal: rT,
         readingAccuracy: rT > 0 ? Math.round((rC / rT) * 100) : null,
-        bestEstimatedScore: dailyScores.length > 0 ? Math.max(...dailyScores) : null,
+        bestEstimatedScore: scoreSeries.length > 0 ? Math.max(...scoreSeries) : null,
         avgEstimatedScore:
-          dailyScores.length > 0
-            ? Math.round(dailyScores.reduce((sum, v) => sum + v, 0) / dailyScores.length / 5) * 5
+          scoreSeries.length > 0
+            ? Math.round(scoreSeries.reduce((sum, v) => sum + v, 0) / scoreSeries.length / 5) * 5
             : null,
         streakDays: computeStudyStreak(payload.activeDays ?? []),
         parts,
@@ -403,11 +518,69 @@ export async function getToeicProgressAnalytics(
     // RPC not deployed yet -> fall through to client-side history aggregation
   }
 
-  const page = await listToeicAttemptHistory({ status: 'submitted', limit: 50, offset: 0 }).catch(() => ({
+  const submittedPage = await listToeicAttemptHistory({ status: 'submitted', limit: 200, offset: 0 }).catch(() => ({
     items: [],
-    limit: 50,
+    limit: 200,
     offset: 0,
     total: 0,
   }));
-  return buildFallbackProgressAnalytics(page.items, mode, days, hiddenTestIds);
+
+  const fallback = buildFallbackProgressAnalytics(
+    submittedPage.items,
+    mode,
+    days,
+    hiddenTestIds,
+    undefined,
+    scopedTestIds,
+  );
+
+  // Enrich fallback with active in-progress sessions via getToeicTestProgress (zero double-counting)
+  if (scopedTestIds && scopedTestIds.length > 0) {
+    try {
+      const [{ getToeicTestProgress }, { getToeicAttemptSession }] = await Promise.all([
+        import('./toeicHistoryService'),
+        import('./toeicAttemptService'),
+      ]);
+      const summaries = await getToeicTestProgress(scopedTestIds);
+      const activeTargets = summaries.filter(
+        (s) => s.hasActiveAttempt && s.latestAttemptId && !hiddenTestIds.has(s.testId),
+      );
+      if (activeTargets.length > 0) {
+        const sessions = await Promise.all(
+          activeTargets.slice(0, 10).map((item) => getToeicAttemptSession(item.latestAttemptId!).catch(() => null)),
+        );
+        const matchingSessions = sessions.filter(
+          (s): s is NonNullable<typeof s> => Boolean(s && s.status === 'in_progress' && s.mode === mode),
+        );
+        if (matchingSessions.length > 0) {
+          let activeAnswered = 0;
+          let activeTotal = 0;
+          for (const s of matchingSessions) {
+            activeTotal += s.totalQuestions;
+            activeAnswered += s.answers.filter((a) => a.selectedAnswer !== null).length;
+          }
+          const inProgress: ToeicInProgressSummary = {
+            attempts: matchingSessions.length,
+            answeredQuestions: activeAnswered,
+            totalQuestions: activeTotal,
+            remainingQuestions: Math.max(0, activeTotal - activeAnswered),
+            checkedQuestions: 0,
+            correctQuestions: 0,
+            latestAttemptId: matchingSessions[0]?.attemptId ?? null,
+            latestTestId: matchingSessions[0]?.testId ?? null,
+          };
+          return {
+            ...fallback,
+            inProgressAttempts: matchingSessions.length,
+            inProgress,
+            totalAnswered: mode === 'practice' ? fallback.totalAnswered + activeAnswered : fallback.totalAnswered,
+          };
+        }
+      }
+    } catch {
+      return fallback;
+    }
+  }
+
+  return fallback;
 }

@@ -20,6 +20,7 @@ const mockListAnnotations = vi.fn();
 vi.mock('../services/toeicAttemptService', () => ({
   getToeicAttemptSession: (...args: unknown[]) => mockGetSession(...(args as [])),
   abandonToeicAttempt: vi.fn(),
+  recordToeicActiveDuration: vi.fn(),
   saveToeicAttemptAnswers: (...args: unknown[]) => mockSaveAnswers(...args),
 }));
 

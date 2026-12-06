@@ -1,7 +1,10 @@
 "use client";
 
 import { CheckCircle2, LoaderCircle, RefreshCcw, XCircle } from "lucide-react";
-import type { ToeicPracticeFeedback } from "../learningContracts";
+import type {
+  ToeicLearningVocabularyItem,
+  ToeicPracticeFeedback,
+} from "../learningContracts";
 import { ToeicLearningContentPanel } from "./ToeicLearningContentPanel";
 
 export function ToeicPracticeFeedbackPanel({
@@ -11,6 +14,9 @@ export function ToeicPracticeFeedbackPanel({
   onRetry,
   onReset,
   onSaveVocabulary,
+  onSaveAllVocabulary,
+  savedWords,
+  savingAllVocabulary = false,
   showTranscript = true,
   showTranslation = true,
   showVocabulary = true,
@@ -20,11 +26,10 @@ export function ToeicPracticeFeedbackPanel({
   error: Error | null;
   onRetry: () => void;
   onReset: () => void;
-  onSaveVocabulary?: (item: {
-    word: string;
-    partOfSpeech: string | null;
-    meaningVi: string | null;
-  }) => void;
+  onSaveVocabulary?: (item: ToeicLearningVocabularyItem) => void;
+  onSaveAllVocabulary?: (items: ReadonlyArray<ToeicLearningVocabularyItem>) => void;
+  savedWords?: ReadonlySet<string>;
+  savingAllVocabulary?: boolean;
   /** Lets the workspace place authorized listening content beside the audio player. */
   showTranscript?: boolean;
   /** Lets the workspace place authorized listening content beside the audio player. */
@@ -35,12 +40,12 @@ export function ToeicPracticeFeedbackPanel({
   if (loading)
     return (
       <div
-        className="mt-4 flex items-center gap-2 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-4 text-sm text-gray-600"
+        className="mt-3 flex items-center gap-2 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-3.5 text-sm text-[#6D5561]"
         role="status"
         aria-live="polite"
       >
         <LoaderCircle
-          className="h-5 w-5 animate-spin text-[#F472B6]"
+          className="h-4 w-4 animate-spin text-[#EC4899]"
           aria-hidden="true"
         />{" "}
         Đang kiểm tra đáp án…
@@ -49,7 +54,7 @@ export function ToeicPracticeFeedbackPanel({
   if (error)
     return (
       <div
-        className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+        className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800"
         role="alert"
       >
         <p className="font-bold">Không thể tải phản hồi cho câu này.</p>
@@ -57,9 +62,9 @@ export function ToeicPracticeFeedbackPanel({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+          className="mt-2.5 inline-flex min-h-9 items-center gap-2 rounded-xl bg-white px-3 text-xs font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
         >
-          <RefreshCcw className="h-4 w-4" aria-hidden="true" /> Thử lại
+          <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Thử lại
         </button>
       </div>
     );
@@ -67,64 +72,62 @@ export function ToeicPracticeFeedbackPanel({
 
   return (
     <section
-      className={`toeic-feedback-enter mt-4 rounded-2xl border p-4 ${feedback.isCorrect ? "border-emerald-200 bg-emerald-50/60" : "border-rose-200 bg-rose-50/60"}`}
+      className="toeic-feedback-enter mt-3.5 space-y-2.5"
       aria-label="Phản hồi đáp án"
       aria-live="polite"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {feedback.isCorrect ? (
-            <CheckCircle2
-              className="h-6 w-6 text-emerald-600"
-              aria-hidden="true"
-            />
-          ) : (
-            <XCircle className="h-6 w-6 text-rose-600" aria-hidden="true" />
-          )}
-          <p
-            className={`text-lg font-black ${feedback.isCorrect ? "text-emerald-700" : "text-rose-700"}`}
-          >
-            {feedback.isCorrect ? "Chính xác" : "Chưa chính xác"}
-          </p>
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 ${
+          feedback.isCorrect
+            ? "border-emerald-200 bg-emerald-50/70"
+            : "border-rose-200 bg-rose-50/70"
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            {feedback.isCorrect ? (
+              <CheckCircle2
+                className="h-5 w-5 text-emerald-600"
+                aria-hidden="true"
+              />
+            ) : (
+              <XCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
+            )}
+            <p
+              className={`text-sm font-black sm:text-base ${
+                feedback.isCorrect ? "text-emerald-700" : "text-rose-700"
+              }`}
+            >
+              {feedback.isCorrect ? "Chính xác" : "Chưa chính xác"}
+            </p>
+          </div>
+          <dl className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
+                feedback.isCorrect
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-rose-200 bg-rose-50 text-rose-800"
+              }`}
+            >
+              <dt className="font-semibold opacity-80">Bạn chọn</dt>
+              <dd className="font-black">({feedback.selectedAnswer})</dd>
+            </div>
+            {!feedback.isCorrect && (
+              <div className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                <dt className="font-semibold opacity-80">Đáp án đúng</dt>
+                <dd className="font-black">({feedback.correctAnswer})</dd>
+              </div>
+            )}
+          </dl>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#FBCFE8] px-3 text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+          className="toeic-pressable inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-2.5 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
         >
-          <RefreshCcw className="h-4 w-4" aria-hidden="true" /> Thử lại câu này
+          <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Làm lại
         </button>
       </div>
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-        <div
-          className={`rounded-xl border p-3 ${
-            feedback.isCorrect
-              ? "border-emerald-200 bg-emerald-50"
-              : "border-rose-200 bg-rose-50"
-          }`}
-        >
-          <dt
-            className={
-              feedback.isCorrect ? "text-emerald-800/80" : "text-rose-800/80"
-            }
-          >
-            Bạn chọn
-          </dt>
-          <dd
-            className={`mt-1 font-black ${
-              feedback.isCorrect ? "text-emerald-800" : "text-rose-800"
-            }`}
-          >
-            {feedback.selectedAnswer}
-          </dd>
-        </div>
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-          <dt className="text-emerald-800/80">Đáp án đúng</dt>
-          <dd className="mt-1 font-black text-emerald-800">
-            {feedback.correctAnswer}
-          </dd>
-        </div>
-      </dl>
       <ToeicLearningContentPanel
         explanationEn={feedback.explanationEn}
         explanationVi={feedback.explanationVi}
@@ -133,6 +136,9 @@ export function ToeicPracticeFeedbackPanel({
         translation={showTranslation ? feedback.translation : null}
         vocabulary={showVocabulary ? feedback.vocabulary : null}
         onSaveVocabulary={onSaveVocabulary}
+        onSaveAllVocabulary={onSaveAllVocabulary}
+        savedWords={savedWords}
+        savingAllVocabulary={savingAllVocabulary}
       />
     </section>
   );

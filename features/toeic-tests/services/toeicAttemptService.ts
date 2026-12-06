@@ -200,3 +200,21 @@ export async function getToeicAttemptSession(attemptId: string): Promise<ToeicAt
 export async function abandonToeicAttempt(attemptId: string): Promise<ToeicAttemptSession> {
   return (await getBrowserAttemptService()).abandonToeicAttempt(attemptId);
 }
+
+/**
+ * Safely records active study seconds for an in-progress attempt.
+ * Silently no-ops if the v2 migration has not been applied yet.
+ */
+export async function recordToeicActiveDuration(attemptId: string, deltaSeconds: number): Promise<void> {
+  const rounded = Math.floor(deltaSeconds);
+  if (rounded <= 0 || !UUID_PATTERN.test(attemptId)) return;
+  try {
+    const { createClient } = await import('@/lib/supabase/client');
+    await createClient().rpc('record_toeic_active_duration', {
+      p_attempt_id: attemptId,
+      p_delta_seconds: Math.min(rounded, 300),
+    });
+  } catch {
+    // Non-blocking: never interrupt active study if RPC is unavailable
+  }
+}

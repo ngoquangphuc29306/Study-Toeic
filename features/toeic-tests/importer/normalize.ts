@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { normalizeToeicMediaSource } from '../mediaPath.ts';
 import { getConfiguredToeicExternalMediaHosts, ToeicMediaSourceError } from '../mediaSource.ts';
-import { toVocabularyContent, parseVocabularyContent } from './vocabulary.ts';
+import { questionVocabulary } from './vocabulary.ts';
 import type {
   ImportValidationIssue,
   JsonValue,
@@ -226,7 +226,7 @@ export function normalizeToeicImport(
       errors,
       allowedExternalMediaHosts,
     );
-    const parsedVocabulary = parseVocabularyContent(question.tu_vung);
+    const parsedVocabulary = questionVocabulary(question, sortedQuestions[index - 1]);
     if (parsedVocabulary && parsedVocabulary.unparsedLineCount > 0) {
       addIssue(warnings, 'warning', 'vocabulary_partial_parse', `questions.${question.question_number}.tu_vung`, `${parsedVocabulary.unparsedLineCount} vocabulary line(s) were preserved in raw only.`);
     }
@@ -252,7 +252,7 @@ export function normalizeToeicImport(
       listening_translation: question.part <= 2 ? question.dich_nghia ?? null : null,
       explanation_vi: question.explanation_vi ?? null,
       ai_explanation: question.ai_explanation ?? null,
-      vocabulary_content: toVocabularyContent(question.tu_vung),
+      vocabulary_content: parsedVocabulary ? { raw: parsedVocabulary.raw, items: parsedVocabulary.items } : null,
       audio_path: sharedMedia?.audio === audioPath ? null : audioPath,
       image_path: sharedMedia?.image === imagePath ? null : imagePath,
       position: index,

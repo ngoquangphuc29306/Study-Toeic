@@ -264,12 +264,28 @@ export function ToeicProgressDashboard({
   progressError: Error | null;
   visibilityBusy: ReadonlySet<string>;
   onVisibilityChange: (testId: string, hidden: boolean) => void;
-  onPracticeWeakPart?: (part: ToeicTestPart) => void;
+  onPracticeWeakPart?: (part: ToeicTestPart, testId?: string) => void;
 }) {
   const [mode, setMode] = useState<ToeicTestMode>('practice');
   const [days, setDays] = useState<ToeicProgressTimeRange>(30);
+  const [selectedTestId, setSelectedTestId] = useState<string>('all');
+  const [weakPartTestOverride, setWeakPartTestOverride] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<ToeicProgressAnalytics | null>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);
+
+  const effectiveSelectedTestId = useMemo(() => {
+    if (selectedTestId === 'all') return 'all';
+    return tests.some((t) => t.id === selectedTestId) ? selectedTestId : 'all';
+  }, [selectedTestId, tests]);
+
+  const scopedTestIds = useMemo(
+    () =>
+      effectiveSelectedTestId === 'all'
+        ? tests.map((t) => t.id)
+        : [effectiveSelectedTestId],
+    [effectiveSelectedTestId, tests],
+  );
+  const scopedTestIdsKey = scopedTestIds.join(',');
 
   const hiddenTestIds = useMemo(() => {
     const hidden = new Set<string>();
@@ -281,10 +297,11 @@ export function ToeicProgressDashboard({
 
   useEffect(() => {
     let active = true;
+    const ids = scopedTestIdsKey ? scopedTestIdsKey.split(',') : [];
     queueMicrotask(() => {
       if (!active) return;
       setLoadingAnalytics(true);
-      void getToeicProgressAnalytics(mode, days, hiddenTestIds)
+      void getToeicProgressAnalytics(mode, days, hiddenTestIds, ids)
         .then((result) => {
           if (active) setAnalytics(result);
         })
@@ -295,7 +312,36 @@ export function ToeicProgressDashboard({
     return () => {
       active = false;
     };
-  }, [mode, days, hiddenTestIds]);
+  }, [mode, days, hiddenTestIds, scopedTestIdsKey]);
+
+  const weakestPartNumber = analytics?.weakestPart?.part ?? null;
+  const recommendedWeakTestId = useMemo(() => {
+    if (tests.length === 0) return undefined;
+    if (effectiveSelectedTestId !== 'all') return effectiveSelectedTestId;
+    if (weakestPartNumber !== null) {
+      const unfinished = tests.find((t) => {
+        const summary = progressByTest.get(t.id);
+        return !summary?.completedParts.includes(weakestPartNumber);
+      });
+      if (unfinished) return unfinished.id;
+    }
+    return tests[0]?.id;
+  }, [effectiveSelectedTestId, progressByTest, tests, weakestPartNumber]);
+
+  const selectedWeakTestId = useMemo(() => {
+    if (weakPartTestOverride && tests.some((t) => t.id === weakPartTestOverride)) {
+      return weakPartTestOverride;
+    }
+    return recommendedWeakTestId;
+  }, [recommendedWeakTestId, tests, weakPartTestOverride]);
+
+  const visibleTests = useMemo(
+    () =>
+      effectiveSelectedTestId === 'all'
+        ? tests
+        : tests.filter((t) => t.id === effectiveSelectedTestId),
+    [effectiveSelectedTestId, tests],
+  );
 
   const timeRanges: ReadonlyArray<{ value: ToeicProgressTimeRange; label: string }> = [
     { value: 7, label: '7 ngày' },
@@ -333,6 +379,21 @@ export function ToeicProgressDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {tests.length > 1 && (
+            <select
+              aria-label="Lọc tiến độ theo đề"
+              value={effectiveSelectedTestId}
+              onChange={(event) => setSelectedTestId(event.target.value)}
+              className="min-h-9 rounded-xl border border-pink-200 bg-white px-3 text-xs font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+            >
+              <option value="all">Cả bộ đề ({tests.length} đề)</option>
+              {tests.map((test) => (
+                <option key={test.id} value={test.id}>
+                  {test.name}
+                </option>
+              ))}
+            </select>
+          )}
           {analytics && analytics.streakDays > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-extrabold text-orange-700 tabular-nums">
               <Flame className="h-3.5 w-3.5 fill-orange-400 text-orange-500" aria-hidden="true" />
@@ -359,6 +420,55 @@ export function ToeicProgressDashboard({
         </div>
       </div>
 
+      {/* Active In-Progress Banner (Mode-aware) */}
+      {!loadingAnalytics && analytics?.inProgress && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs"
+          role="status"
+        >
+          <div className="space-y-0.5">
+            {mode === 'practice' ? (
+              <>
+                <p className="font-extrabold text-amber-900 tabular-nums">
+                  Đang luyện tập · Đã trả lời {analytics.inProgress.answeredQuestions}/
+                  {analytics.inProgress.totalQuestions} câu
+                  {analytics.inProgress.checkedQuestions > 0 && (
+                    <>
+                      {' '}·{' '}
+                      <span className="text-emerald-700">
+                        {analytics.inProgress.correctQuestions}/{analytics.inProgress.checkedQuestions} câu đã kiểm tra trả lời đúng
+                      </span>
+                    </>
+                  )}
+                </p>
+                <p className="text-[11px] font-medium text-amber-800/85">
+                  Các câu đã làm trong phiên này chỉ được tính một lần khi bạn nộp bài.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-extrabold text-amber-900 tabular-nums">
+                  Đang thi thử · Đã trả lời {analytics.inProgress.answeredQuestions}/
+                  {analytics.inProgress.totalQuestions} câu · Còn {analytics.inProgress.remainingQuestions} câu
+                </p>
+                <p className="text-[11px] font-medium text-amber-800/85">
+                  Điểm số và đáp án đúng/sai sẽ được tổng hợp sau khi bạn nộp bài thi.
+                </p>
+              </>
+            )}
+          </div>
+          {analytics.inProgress.latestAttemptId && (
+            <Link
+              href={`/app/tests/attempts/${analytics.inProgress.latestAttemptId}`}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-amber-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              {mode === 'exam' ? 'Tiếp tục thi' : 'Tiếp tục làm bài'}
+            </Link>
+          )}
+        </div>
+      )}
+
       {/* 4 Real KPI Cards */}
       {loadingAnalytics ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Đang tải thống kê">
@@ -373,14 +483,18 @@ export function ToeicProgressDashboard({
             iconBg="bg-pink-50"
             label="Phiên luyện đã nộp"
             value={analytics?.totalAttempts ?? 0}
-            sublabel={`${analytics?.totalAnswered ?? 0} câu đã làm`}
+            sublabel={`${analytics?.totalAnswered ?? 0} câu đã trả lời`}
           />
           <KpiCard
             icon={<BarChart3 className="h-6 w-6 text-emerald-600" aria-hidden="true" />}
             iconBg="bg-emerald-50"
             label="Tỉ lệ đúng trung bình"
-            value={analytics?.accuracyPercent !== null && analytics?.accuracyPercent !== undefined ? `${analytics.accuracyPercent}%` : '0%'}
-            sublabel={`${analytics?.totalCorrect ?? 0} câu đúng`}
+            value={analytics?.accuracyPercent !== null && analytics?.accuracyPercent !== undefined ? `${analytics.accuracyPercent}%` : '—'}
+            sublabel={
+              (analytics?.checkedAnswered ?? 0) > 0
+                ? `${analytics?.totalCorrect ?? 0}/${analytics?.checkedAnswered ?? 0} câu đã kiểm tra đúng`
+                : 'Chưa có câu đã kiểm tra'
+            }
           />
           <KpiCard
             icon={<RotateCcw className="h-6 w-6 text-rose-600" aria-hidden="true" />}
@@ -389,13 +503,23 @@ export function ToeicProgressDashboard({
             value={analytics?.totalWrong ?? 0}
             sublabel="Có thể ôn lại ngay ở từng đề"
           />
-          <KpiCard
-            icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-            iconBg="bg-sky-50"
-            label="Thời gian luyện"
-            value={formatStudyMinutes(analytics?.totalDurationMinutes ?? 0)}
-            sublabel={`${analytics?.distinctTests ?? 0} đề đã luyện`}
-          />
+          {analytics?.hasMeasuredDuration && analytics.totalDurationMinutes !== null ? (
+            <KpiCard
+              icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
+              iconBg="bg-sky-50"
+              label="Thời gian luyện"
+              value={formatStudyMinutes(analytics.totalDurationMinutes)}
+              sublabel="Đo thực tế, tự dừng khi thoát"
+            />
+          ) : (
+            <KpiCard
+              icon={<Target className="h-6 w-6 text-sky-600" aria-hidden="true" />}
+              iconBg="bg-sky-50"
+              label="Câu khác nhau đã làm"
+              value={(analytics?.parts ?? []).reduce((sum, p) => sum + p.answeredQuestions, 0)}
+              sublabel={`${analytics?.distinctTests ?? 0} đề đã luyện`}
+            />
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -404,14 +528,14 @@ export function ToeicProgressDashboard({
             iconBg="bg-pink-50"
             label="Số bài đã thi"
             value={analytics?.totalAttempts ?? 0}
-            sublabel={`Trên ${analytics?.distinctTests ?? 0} đề khác nhau`}
+            sublabel={`${analytics?.totalCorrect ?? 0} đúng · ${analytics?.totalWrong ?? 0} sai · ${analytics?.totalUnanswered ?? 0} bỏ trống`}
           />
           <KpiCard
             icon={<Award className="h-6 w-6 text-amber-600" aria-hidden="true" />}
             iconBg="bg-amber-50"
             label="Điểm cao nhất (ước lượng)"
             value={analytics?.bestEstimatedScore ?? '—'}
-            sublabel="Thang 10–990 quy đổi ước lượng"
+            sublabel="Tính theo từng lần nộp bài"
           />
           <KpiCard
             icon={<BarChart3 className="h-6 w-6 text-emerald-600" aria-hidden="true" />}
@@ -424,13 +548,23 @@ export function ToeicProgressDashboard({
                 : 'Chưa có bài thi đã nộp'
             }
           />
-          <KpiCard
-            icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-            iconBg="bg-sky-50"
-            label="Tổng thời gian thi"
-            value={formatStudyMinutes(analytics?.totalDurationMinutes ?? 0)}
-            sublabel={`${analytics?.totalAnswered ?? 0} câu đã trả lời`}
-          />
+          {analytics?.hasMeasuredDuration && analytics.totalDurationMinutes !== null ? (
+            <KpiCard
+              icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
+              iconBg="bg-sky-50"
+              label="Thời gian thi thực tế"
+              value={formatStudyMinutes(analytics.totalDurationMinutes)}
+              sublabel={`${analytics.totalAnswered} câu đã trả lời`}
+            />
+          ) : (
+            <KpiCard
+              icon={<FileText className="h-6 w-6 text-sky-600" aria-hidden="true" />}
+              iconBg="bg-sky-50"
+              label="Tổng câu đã trả lời"
+              value={analytics?.totalAnswered ?? 0}
+              sublabel={`Trên ${analytics?.distinctTests ?? 0} đề khác nhau`}
+            />
+          )}
         </div>
       )}
 
@@ -506,13 +640,36 @@ export function ToeicProgressDashboard({
                     {analytics.weakestPart.answeredQuestions} câu).
                   </p>
                   {onPracticeWeakPart && (
-                    <button
-                      type="button"
-                      onClick={() => onPracticeWeakPart(analytics.weakestPart!.part)}
-                      className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
-                    >
-                      Luyện ngay Part {analytics.weakestPart.part}
-                    </button>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      {tests.length > 1 && (
+                        <select
+                          aria-label={`Chọn đề để luyện Part ${analytics.weakestPart.part}`}
+                          value={selectedWeakTestId ?? ''}
+                          onChange={(event) => setWeakPartTestOverride(event.target.value)}
+                          className="min-h-8 max-w-[200px] rounded-xl border border-rose-200 bg-white px-2.5 text-xs font-bold text-rose-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                        >
+                          {tests.map((test) => {
+                            const donePart = progressByTest
+                              .get(test.id)
+                              ?.completedParts.includes(analytics.weakestPart!.part);
+                            return (
+                              <option key={test.id} value={test.id}>
+                                {test.name} {donePart ? '(Đã làm)' : '(Gợi ý)'}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onPracticeWeakPart(analytics.weakestPart!.part, selectedWeakTestId)
+                        }
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                      >
+                        Luyện ngay Part {analytics.weakestPart.part}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -529,9 +686,9 @@ export function ToeicProgressDashboard({
       <section className="rounded-3xl border border-pink-100 bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">Độ chính xác theo từng Part (1–7)</h2>
+            <h2 className="text-sm font-extrabold text-slate-900">Tiến độ & độ chính xác theo từng Part (1–7)</h2>
             <p className="text-xs text-slate-500">
-              Xanh ≥ 80% · Vàng 60–79% · Đỏ &lt; 60%
+              Đếm theo số câu khác nhau đã trả lời · Chỉ đánh dấu hoàn thành khi trả lời đủ 100% câu trong phạm vi
             </p>
           </div>
           {analytics?.source === 'fallback' && (
@@ -543,6 +700,10 @@ export function ToeicProgressDashboard({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(analytics?.parts ?? []).map((stat) => {
             const tone = accuracyBarTone(stat.accuracyPercent);
+            const coveragePercent =
+              stat.totalQuestions > 0
+                ? Math.min(100, Math.round((stat.answeredQuestions / stat.totalQuestions) * 100))
+                : 0;
             return (
               <div
                 key={stat.part}
@@ -556,16 +717,40 @@ export function ToeicProgressDashboard({
                     {stat.accuracyPercent !== null ? `${stat.accuracyPercent}%` : '—'}
                   </span>
                 </div>
-                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-pink-100/70">
+                <p className="mt-1.5 text-[11px] font-bold tabular-nums">
+                  {stat.isCompleted ? (
+                    <span className="text-emerald-700">
+                      ✓ Hoàn thành {stat.answeredQuestions}/{stat.totalQuestions} câu
+                    </span>
+                  ) : stat.totalQuestions > 0 ? (
+                    <span className="text-pink-700">
+                      Đã trả lời {stat.answeredQuestions}/{stat.totalQuestions} câu
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">Chưa có dữ liệu</span>
+                  )}
+                </p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-pink-100/70">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${tone.bar}`}
-                    style={{ width: `${stat.accuracyPercent ?? 0}%` }}
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      stat.isCompleted ? 'bg-emerald-500' : 'bg-pink-500'
+                    }`}
+                    style={{ width: `${coveragePercent}%` }}
                   />
                 </div>
                 <p className="mt-2 text-[11px] font-medium text-slate-500 tabular-nums">
-                  {stat.answeredQuestions > 0
-                    ? `${stat.correctQuestions}/${stat.answeredQuestions} câu đúng`
-                    : 'Chưa có dữ liệu'}
+                  {stat.checkedQuestions > 0 ? (
+                    <>
+                      Đúng {stat.correctQuestions}/{stat.checkedQuestions} câu
+                      {stat.practiceReps > stat.answeredQuestions && (
+                        <> · {stat.practiceReps} lượt luyện</>
+                      )}
+                    </>
+                  ) : stat.answeredQuestions > 0 ? (
+                    'Chưa kiểm tra đáp án'
+                  ) : (
+                    'Chưa làm câu nào'
+                  )}
                 </p>
               </div>
             );
@@ -577,7 +762,7 @@ export function ToeicProgressDashboard({
       <div className="space-y-3">
         <h2 className="text-sm font-extrabold text-slate-900">Tiến độ theo từng đề thi</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {tests.map((test) => {
+          {visibleTests.map((test) => {
             const summary = progressByTest.get(test.id);
             const busy = visibilityBusy.has(test.id);
             const bestCorrect =

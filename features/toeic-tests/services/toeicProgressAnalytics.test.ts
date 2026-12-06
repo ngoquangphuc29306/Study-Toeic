@@ -89,7 +89,8 @@ describe('toeicProgressAnalytics', () => {
     expect(analytics.totalCorrect).toBe(37);
     expect(analytics.totalWrong).toBe(18);
     expect(analytics.accuracyPercent).toBe(67);
-    expect(analytics.totalDurationMinutes).toBe(25);
+    expect(analytics.hasMeasuredDuration).toBe(false);
+    expect(analytics.totalDurationMinutes).toBeNull();
     expect(analytics.streakDays).toBe(2);
     expect(analytics.weakestPart?.part).toBe(5);
     expect(analytics.weakestPart?.accuracyPercent).toBe(50);

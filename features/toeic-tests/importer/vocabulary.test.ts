@@ -35,3 +35,14 @@ describe('TOEIC vocabulary normalization', () => {
     expect(toVocabularyContent('   ')).toBeNull();
   });
 });
+
+it('separates consecutive entries, optional tags and parenthesized headwords', () => {
+  const result = parseVocabularyContent('* Cover an event: đưa tin sự kiện\nHuman Resources (HR) (n): nhân sự\n"subject (n): chủ đề"');
+  expect(result?.items).toEqual([
+    { word: 'Cover an event', partOfSpeech: null, meaningVi: 'đưa tin sự kiện' },
+    { word: 'Human Resources (HR)', partOfSpeech: 'n', meaningVi: 'nhân sự' },
+    { word: 'subject', partOfSpeech: 'n', meaningVi: 'chủ đề' },
+  ]);
+  expect(result?.unparsedLineCount).toBe(0);
+  expect(parseVocabularyContent('M: Xin chào\nTừ: Camille Patel')?.items).toEqual([]);
+});

@@ -22,6 +22,7 @@ const mockGetPart = vi.fn<(testId: string, part: number) => Promise<ToeicTestPar
 vi.mock('../services/toeicAttemptService', () => ({
   getToeicAttemptSession: (...args: unknown[]) => mockGetSession(...(args as [])),
   abandonToeicAttempt: vi.fn(),
+  recordToeicActiveDuration: vi.fn(),
   saveToeicAttemptAnswers: (...args: unknown[]) => mockSaveAnswers(...args),
 }));
 
