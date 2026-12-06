@@ -1,7 +1,7 @@
 'use client';
 
 import type { Ref } from 'react';
-import { RotateCw, Volume2 } from 'lucide-react';
+import { RotateCw, StickyNote, Volume2 } from 'lucide-react';
 import type { Vocabulary } from '../../lib/types';
 
 interface FlashcardExerciseProps {
@@ -50,10 +50,11 @@ export function FlashcardExercise({
                     )}
                   </div>
 
-                  {/* Pronunciation phonetics */}
+                  {/* Pronunciation phonetics (always expose a speaker button even if IPA is missing) */}
                   <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                     {currentVocab.phonetic_uk && (
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onPlayPronunciation(currentVocab.word, 'en-GB');
@@ -67,6 +68,7 @@ export function FlashcardExercise({
 
                     {currentVocab.phonetic_us && (
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onPlayPronunciation(currentVocab.word, 'en-US');
@@ -77,13 +79,28 @@ export function FlashcardExercise({
                         <span>US  {currentVocab.phonetic_us} </span>
                       </button>
                     )}
+
+                    {!currentVocab.phonetic_uk && !currentVocab.phonetic_us && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPlayPronunciation(currentVocab.word);
+                        }}
+                        aria-label="Nghe phát âm từ vựng"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FFF1F2] border border-[#FCE7F3] text-[#ED4F8E] hover:bg-[#FFE4E6] text-xs font-bold transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>Nghe phát âm</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <p className="text-xs text-gray-400 font-semibold flex items-center justify-center gap-1.5 animate-pulse bg-white/80 px-3.5 py-1.5 rounded-full border border-[#FCE7F3]">
+                  <p className="text-xs text-gray-500 font-semibold flex items-center justify-center gap-1.5 bg-white/90 px-3.5 py-1.5 rounded-full border border-[#FCE7F3]">
                     <RotateCw className="w-3 h-3 text-[#ED4F8E]" />
-                    Nhấn hoặc chạm để xem nghĩa
+                    <span>Chạm thẻ hoặc nhấn <kbd className="rounded bg-pink-50 px-1.5 py-0.5 text-[10px] font-extrabold text-[#ED4F8E] border border-pink-200">Space</kbd> để xem nghĩa</span>
                   </p>
                 </div>
               </div>
@@ -141,6 +158,17 @@ export function FlashcardExercise({
                       </span>
                     )}
                   </div>
+
+                  {/* Personal Note (if present) */}
+                  {currentVocab.note && currentVocab.note.trim().length > 0 && (
+                    <div className="flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+                      <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                      <p className="leading-relaxed break-words">
+                        <strong className="font-extrabold">Ghi chú: </strong>
+                        {currentVocab.note}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-center pt-2">

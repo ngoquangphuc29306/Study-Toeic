@@ -25,3 +25,34 @@ it('keeps the animation ref, card faces, click flip, and nested audio stopPropag
   expect(cardRef.current?.querySelector('[class*="rotateY(180deg)"]')).not.toBeNull();
   expect(dom.container.textContent).not.toContain('Example');
 });
+
+it('shows a fallback pronunciation button when IPA is absent and renders personal notes on the back', async () => {
+  const cardRef = createRef<HTMLDivElement>();
+  const flip = vi.fn();
+  const play = vi.fn();
+  const plainWord = {
+    id: 'two',
+    word: 'invoice',
+    meaning: 'hóa đơn',
+    topic_id: 'topic',
+    note: 'Thường gặp trong Part 7 hóa đơn mua hàng',
+  };
+  const dom = await mount(
+    <FlashcardExercise
+      currentVocab={plainWord}
+      isFlipped={true}
+      showPartOfSpeech={true}
+      showExamples={true}
+      showCollocations={true}
+      showSynonyms={true}
+      cardTransitionRef={cardRef}
+      onFlip={flip}
+      onPlayPronunciation={play}
+    />,
+  );
+  mounted.push(dom);
+  await click(button(dom.container, /Nghe phát âm/));
+  expect(play).toHaveBeenCalledWith('invoice');
+  expect(flip).not.toHaveBeenCalled();
+  expect(dom.container.textContent).toContain('Thường gặp trong Part 7 hóa đơn mua hàng');
+});

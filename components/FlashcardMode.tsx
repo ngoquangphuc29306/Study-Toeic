@@ -236,15 +236,74 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   // Settings & Modals state matching image features
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
   const [showReportModal, setShowReportModal] = useState<boolean>(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
 
-  // Settings Toggles (Match screenshot)
-  const [autoPlayAudio, setAutoPlayAudio] = useState<boolean>(true);
-  const [ratingFeedbackSound, setRatingFeedbackSound] = useState<boolean>(true);
-  const [showExamples, setShowExamples] = useState<boolean>(true);
-  const [showCollocations, setShowCollocations] = useState<boolean>(true);
-  const [showSynonyms, setShowSynonyms] = useState<boolean>(true);
-  const [showPartOfSpeech, setShowPartOfSpeech] = useState<boolean>(true);
-  const [voiceAccent, setVoiceAccent] = useState<'en-US' | 'en-GB'>('en-US');
+  // Settings Toggles (persisted per user in localStorage)
+  const settingsStorageKey = `flashcard_settings:${userId ?? 'guest'}`;
+  const [initialSettings] = useState(() => {
+    const defaults = {
+      autoPlayAudio: true,
+      ratingFeedbackSound: true,
+      showExamples: true,
+      showCollocations: true,
+      showSynonyms: true,
+      showPartOfSpeech: true,
+      voiceAccent: 'en-US' as 'en-US' | 'en-GB',
+    };
+    if (typeof window === 'undefined') return defaults;
+    try {
+      const raw = window.localStorage.getItem(settingsStorageKey);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw) as Partial<typeof defaults>;
+      return {
+        autoPlayAudio: typeof parsed.autoPlayAudio === 'boolean' ? parsed.autoPlayAudio : defaults.autoPlayAudio,
+        ratingFeedbackSound: typeof parsed.ratingFeedbackSound === 'boolean' ? parsed.ratingFeedbackSound : defaults.ratingFeedbackSound,
+        showExamples: typeof parsed.showExamples === 'boolean' ? parsed.showExamples : defaults.showExamples,
+        showCollocations: typeof parsed.showCollocations === 'boolean' ? parsed.showCollocations : defaults.showCollocations,
+        showSynonyms: typeof parsed.showSynonyms === 'boolean' ? parsed.showSynonyms : defaults.showSynonyms,
+        showPartOfSpeech: typeof parsed.showPartOfSpeech === 'boolean' ? parsed.showPartOfSpeech : defaults.showPartOfSpeech,
+        voiceAccent: parsed.voiceAccent === 'en-US' || parsed.voiceAccent === 'en-GB' ? parsed.voiceAccent : defaults.voiceAccent,
+      };
+    } catch {
+      return defaults;
+    }
+  });
+  const [autoPlayAudio, setAutoPlayAudio] = useState<boolean>(initialSettings.autoPlayAudio);
+  const [ratingFeedbackSound, setRatingFeedbackSound] = useState<boolean>(initialSettings.ratingFeedbackSound);
+  const [showExamples, setShowExamples] = useState<boolean>(initialSettings.showExamples);
+  const [showCollocations, setShowCollocations] = useState<boolean>(initialSettings.showCollocations);
+  const [showSynonyms, setShowSynonyms] = useState<boolean>(initialSettings.showSynonyms);
+  const [showPartOfSpeech, setShowPartOfSpeech] = useState<boolean>(initialSettings.showPartOfSpeech);
+  const [voiceAccent, setVoiceAccent] = useState<'en-US' | 'en-GB'>(initialSettings.voiceAccent);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        settingsStorageKey,
+        JSON.stringify({
+          autoPlayAudio,
+          ratingFeedbackSound,
+          showExamples,
+          showCollocations,
+          showSynonyms,
+          showPartOfSpeech,
+          voiceAccent,
+        }),
+      );
+    } catch {
+      // Ignore private browsing storage errors
+    }
+  }, [
+    autoPlayAudio,
+    ratingFeedbackSound,
+    settingsStorageKey,
+    showCollocations,
+    showExamples,
+    showPartOfSpeech,
+    showSynonyms,
+    voiceAccent,
+  ]);
 
   // Quiz mode state
   const [selectedQuizIndex, setSelectedQuizIndex] = useState<number | null>(null);
@@ -719,20 +778,18 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
     }
   }, [isLocked, subMode, stopRecognition, setSubMode]);
 
-  // Handle Delete current vocabulary item
+  // Handle Delete current vocabulary item (opens EasyTOEIC confirm modal)
   const handleDeleteCurrentVocab = useCallback(() => {
     if (isLocked() || !currentVocab) return;
+    setShowDeleteConfirm(true);
+  }, [currentVocab, isLocked]);
 
-    const confirmed = window.confirm(
-      `Bạn có chắc chắn muốn xóa từ vựng "${currentVocab.word}" khỏi bài học này?`
-    );
-
-    if (!confirmed) return;
-
+  const confirmDeleteCurrentVocab = useCallback(() => {
+    if (isLocked() || !currentVocab) return;
+    setShowDeleteConfirm(false);
     if (onDeleteVocabulary) {
       onDeleteVocabulary(currentVocab.id);
     }
-
     session.removeCurrentAfterDelete();
   }, [currentVocab, isLocked, onDeleteVocabulary, session]);
 
@@ -919,7 +976,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isCompleted || !currentVocab || showSettingsModal || showReportModal || showEditModal) return;
+      if (isCompleted || !currentVocab || showSettingsModal || showReportModal || showEditModal || showDeleteConfirm) return;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || e.repeat) return;
 
       // Native controls and editable descendants own their keyboard behavior.
@@ -940,6 +997,19 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
           }
           return nextState;
         });
+      } else if (e.code === 'KeyA') {
+        e.preventDefault();
+        playPronunciation(currentVocab.word);
+      } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code) && hasRevealedAnswer && showRatingButtons) {
+        e.preventDefault();
+        const ratingMap: Record<string, SrsRating> = {
+          Digit1: 'again',
+          Digit2: 'hard',
+          Digit3: 'good',
+          Digit4: 'easy',
+        };
+        const chosen = ratingMap[e.code];
+        if (chosen) handleSelectSrsRating(chosen);
       } else if (e.code === 'Enter') {
         if (subMode === 'typing' && !typingSubmitted) {
           e.preventDefault();
@@ -972,9 +1042,13 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
     showSettingsModal,
     showReportModal,
     showEditModal,
+    showDeleteConfirm,
+    hasRevealedAnswer,
+    showRatingButtons,
     autoPlayAudio,
     quizOptions.length,
     handleRating,
+    handleSelectSrsRating,
     isLocked,
     handleNotRemembered,
     playPronunciation,
@@ -1135,27 +1209,49 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5 pb-8 sm:pb-12 px-4 sm:px-0">
-      {/* Top Header Navigation */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
-        <button
-          onClick={handleBackToDashboard}
-          className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 hover:text-[#ED4F8E] bg-white px-3 sm:px-4 py-2 rounded-2xl border border-[#FCE7F3] shadow-2xs transition-all cursor-pointer"
+      {/* Top Header Navigation + Session Progress */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <button
+            onClick={handleBackToDashboard}
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 hover:text-[#ED4F8E] bg-white px-3 sm:px-4 py-2 rounded-2xl border border-[#FCE7F3] shadow-2xs transition-all cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Dashboard</span>
+          </button>
+
+          {/* Topic, Status & Card Counter */}
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+            <span
+              data-flashcard-counter
+              className="bg-pink-50 border border-pink-200 rounded-2xl text-[10px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1.5 sm:py-2 text-[#9D174D] tabular-nums select-none"
+            >
+              Thẻ {Math.min(safeIndex + 1, activeVocabs.length)}/{activeVocabs.length}
+            </span>
+            <span className="bg-white border border-[#FCE7F3] rounded-2xl text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1.5 sm:py-2 text-gray-800 shadow-2xs select-none">
+              {currentStatusLabel}
+            </span>
+            <span className="hidden sm:inline-flex bg-white border border-[#FCE7F3] rounded-2xl text-xs font-bold px-3.5 py-2 text-gray-800 shadow-2xs select-none">
+              {currentTopicTitle}
+            </span>
+          </div>
+        </div>
+
+        {/* Sleek GPU Session Progress Bar */}
+        <div
+          role="progressbar"
+          aria-label="Tiến độ phiên Flashcard"
+          aria-valuemin={0}
+          aria-valuemax={activeVocabs.length}
+          aria-valuenow={Math.min(safeIndex + 1, activeVocabs.length)}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-pink-100/80"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Dashboard</span>
-        </button>
-
-        {/* Topic & Status Display (Static Text Badges) */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* Status Badge */}
-          <span className="bg-white border border-[#FCE7F3] rounded-2xl text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1.5 sm:py-2 text-gray-800 shadow-2xs select-none">
-            {currentStatusLabel}
-          </span>
-
-          {/* Topic Badge */}
-          <span className="bg-white border border-[#FCE7F3] rounded-2xl text-[10px] sm:text-xs font-bold px-2 sm:px-3.5 py-1.5 sm:py-2 text-gray-800 shadow-2xs select-none">
-            {currentTopicTitle}
-          </span>
+          <div
+            className="h-full w-full origin-left bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] transition-transform duration-300 ease-out"
+            style={{
+              transform: `scaleX(${activeVocabs.length > 0 ? Math.min(1, (safeIndex + 1) / activeVocabs.length) : 0})`,
+            }}
+          />
         </div>
       </div>
 
@@ -1390,61 +1486,64 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
               <button
                 onClick={() => handleSelectSrsRating('again')}
                 disabled={isSubmitting}
-                className="p-3.5 rounded-2xl bg-[#EF4444] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative p-3.5 rounded-2xl bg-[#EF4444] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Học lại</span>
                 <span className="text-xs sm:text-sm font-normal opacity-90">
                   {getRatingSubtitle('again', currentVocab?.interval_hours)}
                 </span>
+                <kbd aria-hidden="true" className="hidden sm:inline-flex absolute right-2 top-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold">1</kbd>
               </button>
 
               <button
                 onClick={() => handleSelectSrsRating('hard')}
                 disabled={isSubmitting}
-                className="p-3.5 rounded-2xl bg-[#D97706] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative p-3.5 rounded-2xl bg-[#D97706] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Khó</span>
                 <span className="text-xs sm:text-sm font-normal opacity-90">
                   {getRatingSubtitle('hard', currentVocab?.interval_hours)}
                 </span>
+                <kbd aria-hidden="true" className="hidden sm:inline-flex absolute right-2 top-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold">2</kbd>
               </button>
 
               <button
                 onClick={() => handleSelectSrsRating('good')}
                 disabled={isSubmitting}
-                className="p-3.5 rounded-2xl bg-[#059669] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative p-3.5 rounded-2xl bg-[#059669] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Tốt</span>
                 <span className="text-xs sm:text-sm font-normal opacity-90">
                   {getRatingSubtitle('good', currentVocab?.interval_hours)}
                 </span>
+                <kbd aria-hidden="true" className="hidden sm:inline-flex absolute right-2 top-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold">3</kbd>
               </button>
 
               <button
                 onClick={() => handleSelectSrsRating('easy')}
                 disabled={isSubmitting}
-                className="p-3.5 rounded-2xl bg-[#0284C7] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative p-3.5 rounded-2xl bg-[#0284C7] text-white font-bold text-sm sm:text-base flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Dễ</span>
                 <span className="text-xs sm:text-sm font-normal opacity-90">
                   {getRatingSubtitle('easy', currentVocab?.interval_hours)}
                 </span>
+                <kbd aria-hidden="true" className="hidden sm:inline-flex absolute right-2 top-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold">4</kbd>
               </button>
             </div>
           </div>
         ) : null}
 
         {/* Shortcut hints */}
-        {hasRevealedAnswer && (
-          <>
-            <p className="text-center text-[11px] text-gray-400 font-semibold hidden sm:block">
-              Ấn &quot;Đã thuộc&quot; để hiện 4 nút đánh giá · Ấn &quot;Chưa nhớ&quot; để qua phần bài tập khác (Flashcard → Trắc nghiệm → Gõ từ → Phát âm)
-            </p>
-            <p className="text-center text-[10px] text-gray-400 font-semibold sm:hidden">
-              Ấn &quot;Đã thuộc&quot; để đánh giá hoặc &quot;Chưa nhớ&quot; để luyện thêm
-            </p>
-          </>
-        )}
+        <p className="text-center text-[11px] text-gray-400 font-semibold hidden sm:flex items-center justify-center flex-wrap gap-2">
+          <span><kbd className="rounded bg-white border border-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-600">Space</kbd> Lật thẻ</span>
+          <span>·</span>
+          <span><kbd className="rounded bg-white border border-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-600">A</kbd> Phát âm</span>
+          <span>·</span>
+          <span><kbd className="rounded bg-white border border-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-600">1–4</kbd> Đánh giá</span>
+          <span>·</span>
+          <span><kbd className="rounded bg-white border border-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-600">Enter</kbd> Luyện thêm</span>
+        </p>
       </div>
 
       {/* Mode Index & Bottom Vocabulary Counters */}
@@ -1691,6 +1790,60 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
                   {reason}
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteConfirm && currentVocab && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]"
+          onClick={() => setShowDeleteConfirm(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xóa từ vựng"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                  <Trash2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-base font-extrabold text-gray-900">Xóa từ vựng?</h3>
+                  <p className="text-xs font-semibold text-gray-500">{currentVocab.word}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                aria-label="Đóng"
+                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm leading-6 text-gray-600">
+              Bạn có chắc chắn muốn xóa từ vựng &ldquo;{currentVocab.word}&rdquo; khỏi bài học này không?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                className="min-h-10 rounded-xl border border-gray-200 px-4 text-xs font-bold text-gray-600 hover:bg-gray-50 cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteCurrentVocab}
+                className="min-h-10 rounded-xl bg-rose-600 px-4 text-xs font-extrabold text-white shadow-sm hover:bg-rose-700 cursor-pointer"
+              >
+                Xóa từ vựng
+              </button>
             </div>
           </div>
         </div>
