@@ -30,7 +30,7 @@ import type { ToeicTestProgressSummary } from '../historyContracts';
 import type { ToeicTestMode, ToeicTestPart } from '../types';
 import { ToeicTestToolsDialog, type ToeicCardAction } from './ToeicTestToolsDialog';
 import { ToeicProgressDashboard } from './progress/ToeicProgressDashboard';
-import { getPublishedToeicTestPart } from '../services/toeicTestReadService';
+import { createAttemptResources, handOffAttempt, prepareExamAudio } from '../services/toeicAttemptLaunch';
 import { toeicPrototype as ui } from '../styles/toeicPrototypeTokens';
 
 type CatalogTab = 'study' | 'progress';
@@ -146,35 +146,53 @@ function StartModeDialog({
   test,
   initialMode,
   initialParts,
+  activeAttempt,
   onClose,
 }: {
   test: ToeicTestCatalogItem;
   initialMode: ToeicTestMode;
   initialParts?: ReadonlyArray<ToeicTestPart>;
+  activeAttempt?: { attemptId: string; mode: ToeicTestMode; selectedParts: readonly ToeicTestPart[] };
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();
+    void import("./ToeicAttemptWorkspace").catch(() => undefined);
     return () => dialog?.close();
   }, []);
   const [mode, setMode] = useState<ToeicTestMode>(initialMode);
   const [selectedParts, setSelectedParts] = useState<ReadonlyArray<ToeicTestPart>>(
     initialParts && initialParts.length > 0 ? [...initialParts] : [...ALL_PARTS],
   );
+  const [resources] = useState(createAttemptResources);
+  const firstPart = selectedParts[0];
+  useEffect(() => {
+    if (!firstPart || firstPart > 4) return;
+    let active = true;
+    void resources.parts.get(test.id, firstPart).then(payload => {
+      if (active) return resources.warmQuestion(payload);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [resources, test.id, firstPart]);
   const [partCounts, setPartCounts] = useState<Partial<Record<ToeicTestPart, number>>>({});
   const [countError, setCountError] = useState(false);
   useEffect(() => {
     let active = true;
-    void Promise.all(ALL_PARTS.map(part => getPublishedToeicTestPart(test.id, part))).then(parts => {
-      if (active) setPartCounts(Object.fromEntries(parts.map(part => [part.part, part.questions.length])));
+    void resources.getCounts(test.id).then(counts => {
+      if (active) setPartCounts(counts);
     }).catch(() => { if (active) setCountError(true); });
     return () => { active = false; };
-  }, [test.id]);
+  }, [test.id, resources]);
   const selectedCount = selectedParts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0);
   const togglePart = (part: ToeicTestPart) => setSelectedParts((current) => current.includes(part) ? current.filter((item) => item !== part) : [...current, part].sort((a, b) => a - b) as ToeicTestPart[]);
   const router = useRouter();
+  const matchingAttempt = activeAttempt?.mode === mode &&
+    activeAttempt.selectedParts.join(',') === selectedParts.join(',') ? activeAttempt.attemptId : undefined;
+  useEffect(() => {
+    if (matchingAttempt) router.prefetch(`/app/tests/attempts/${matchingAttempt}`);
+  }, [matchingAttempt, router]);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const busyRef = useRef(false);
@@ -192,12 +210,25 @@ function StartModeDialog({
     const input = { testId: test.id, mode, selectedParts, idempotencyKey: actionRef.current.key };
     try {
       let session;
+      const preparingAudio = mode === 'exam' && !matchingAttempt
+        ? prepareExamAudio(resources, test.id, selectedParts[0]) : undefined;
+      if (matchingAttempt || (mode === 'exam' && selectedParts[0] <= 4)) {
+        try {
+          session = await getActiveToeicAttempt(input);
+        } catch (cause) {
+          if (!(cause instanceof ToeicAttemptError) || cause.code !== 'ATTEMPT_NOT_FOUND') throw cause;
+        }
+      }
       try {
-        session = await startToeicAttempt(input);
+        if (!session) {
+          await preparingAudio;
+          session = await startToeicAttempt(input);
+        }
       } catch (cause) {
         if (!(cause instanceof ToeicAttemptError) || cause.code !== 'DUPLICATE_ACTIVE_ATTEMPT') throw cause;
         session = await getActiveToeicAttempt(input);
       }
+      handOffAttempt(session, resources);
       router.push(`/app/tests/attempts/${session.attemptId}`);
     } catch (cause) {
       setStartError(cause instanceof Error ? cause.message : 'Không thể bắt đầu bài. Hãy thử lại.');
@@ -258,7 +289,7 @@ function StartModeDialog({
           ))}
         </div>
         {countError && <p role="alert" className="text-sm text-rose-700">Không thể tải số câu. Hãy đóng và mở lại hộp chọn chế độ.</p>}
-        <div className="flex justify-end"><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0 || Object.keys(partCounts).length !== 7} className={`${ui.primaryButton} min-h-11 px-7 disabled:opacity-50`}>{starting ? 'Đang mở bài…' : 'Bắt đầu'}</button></div>
+        <div className="flex justify-end"><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0} className={`${ui.primaryButton} min-h-11 px-7 disabled:opacity-50`}>{starting ? 'Đang mở bài…' : 'Bắt đầu'}</button></div>
         {startError && <p role="alert" className="text-sm text-rose-700">{startError}</p>}
       </fieldset>
     </section>
@@ -289,7 +320,7 @@ export function ToeicTestCatalogPage({
   const [activeSessionByTest, setActiveSessionByTest] = useState<
     ReadonlyMap<
       string,
-      { attemptId: string; mode: ToeicTestMode; totalQuestions: number; answeredCount: number }
+      { attemptId: string; mode: ToeicTestMode; selectedParts: readonly ToeicTestPart[]; totalQuestions: number; answeredCount: number }
     >
   >(new Map());
   const [abandonTarget, setAbandonTarget] = useState<{ testName: string; attemptId: string; label: string } | null>(null);
@@ -304,6 +335,7 @@ export function ToeicTestCatalogPage({
     try {
       const result = await listPublishedToeicTests({ limit: 50, offset: 0 });
       setTests(result);
+      setLoading(false);
       setProgressLoading(true);
       setProgressError(null);
       const testIds = result.map((test) => test.id);
@@ -370,7 +402,7 @@ export function ToeicTestCatalogPage({
           );
           const sessionMap = new Map<
             string,
-            { attemptId: string; mode: ToeicTestMode; totalQuestions: number; answeredCount: number }
+            { attemptId: string; mode: ToeicTestMode; selectedParts: readonly ToeicTestPart[]; totalQuestions: number; answeredCount: number }
           >();
           for (const { testId, session } of resolvedSessions) {
             if (session && session.status === 'in_progress') {
@@ -378,6 +410,7 @@ export function ToeicTestCatalogPage({
               sessionMap.set(testId, {
                 attemptId: session.attemptId,
                 mode: session.mode,
+                selectedParts: session.selectedParts,
                 totalQuestions: session.totalQuestions,
                 answeredCount,
               });
@@ -399,7 +432,11 @@ export function ToeicTestCatalogPage({
     }
   }, []);
 
-  useEffect(() => { void Promise.resolve().then(load); }, [load]);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => { if (active) return load(); });
+    return () => { active = false; };
+  }, [load]);
 
   const toggleProgressVisibility = async (testId: string, hidden: boolean) => {
     setVisibilityBusy((current) => new Set(current).add(testId));
@@ -569,6 +606,7 @@ export function ToeicTestCatalogPage({
           test={startDialog.test}
           initialMode={startDialog.mode}
           initialParts={startDialog.initialParts}
+          activeAttempt={activeSessionByTest.get(startDialog.test.id)}
           onClose={() => setStartDialog(null)}
         />
       )}

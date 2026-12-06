@@ -1,15 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, Clock3, LoaderCircle, RotateCcw } from 'lucide-react';
 import { ToeicAttemptError, type GetActiveToeicAttemptInput } from '../attemptContracts';
-import type { ToeicTestCatalogItem, ToeicTestPartPayload } from '../readContracts';
+import type { ToeicTestCatalogItem } from '../readContracts';
 import type { ToeicTestMode, ToeicTestPart } from '../types';
-import { getPublishedToeicTestPart, listPublishedToeicTests } from '../services/toeicTestReadService';
+import { listPublishedToeicTests } from '../services/toeicTestReadService';
 import { getActiveToeicAttempt, startToeicAttempt } from '../services/toeicAttemptService';
-import { ToeicPartContentCache } from '../services/toeicPartContentCache';
+import { createAttemptResources, handOffAttempt, prepareExamAudio } from '../services/toeicAttemptLaunch';
 
 const ALL_PARTS: ReadonlyArray<ToeicTestPart> = [1, 2, 3, 4, 5, 6, 7];
 
@@ -38,7 +38,7 @@ export function ToeicTestOverviewPage({ testId }: { testId: string }) {
   const [startError, setStartError] = useState<Error | null>(null);
   const [activeAttempt, setActiveAttempt] = useState<{ attemptId: string } | null>(null);
   const [starting, setStarting] = useState(false);
-  const cacheRef = useRef(new ToeicPartContentCache(getPublishedToeicTestPart));
+  const [resources] = useState(createAttemptResources);
 
   useEffect(() => {
     let active = true;
@@ -62,14 +62,21 @@ export function ToeicTestOverviewPage({ testId }: { testId: string }) {
     // This marker tracks the async safe-content request lifecycle.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCountsLoading(true);
-    void Promise.all(selectedParts.map((part) => cacheRef.current.get(test.id, part))).then((payloads) => {
-      if (!active) return;
-      const counts: Partial<Record<ToeicTestPart, number>> = {};
-      payloads.forEach((payload) => { counts[payload.part] = payload.questions.length; });
-      setPartCounts((current) => ({ ...current, ...counts }));
+    void resources.getCounts(test.id).then(counts => {
+      if (active) setPartCounts(counts);
     }).catch(() => undefined).finally(() => { if (active) setCountsLoading(false); });
     return () => { active = false; };
-  }, [selectedParts, test]);
+  }, [resources, test]);
+
+  const firstPart = selectedParts[0];
+  useEffect(() => {
+    if (!test || !firstPart || firstPart > 4) return;
+    let active = true;
+    void resources.parts.get(test.id, firstPart).then(payload => {
+      if (active) return resources.warmQuestion(payload);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [resources, test, firstPart]);
 
   const totalSelected = useMemo(() => selectedParts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0), [partCounts, selectedParts]);
 
@@ -79,7 +86,9 @@ export function ToeicTestOverviewPage({ testId }: { testId: string }) {
     setStartError(null);
     setActiveAttempt(null);
     try {
+      if (mode === 'exam') await prepareExamAudio(resources, test.id, selectedParts[0]);
       const session = await startToeicAttempt({ testId: test.id, mode, selectedParts, idempotencyKey: crypto.randomUUID() });
+      handOffAttempt(session, resources);
       router.push(`/app/tests/attempts/${session.attemptId}`);
     } catch (cause) {
       if (cause instanceof ToeicAttemptError && cause.code === 'DUPLICATE_ACTIVE_ATTEMPT') {
@@ -96,7 +105,7 @@ export function ToeicTestOverviewPage({ testId }: { testId: string }) {
     } finally {
       setStarting(false);
     }
-  }, [mode, router, selectedParts, test]);
+  }, [mode, resources, router, selectedParts, test]);
 
   const togglePart = (part: ToeicTestPart) => {
     setSelectedParts((current) => current.includes(part) ? current.filter((item) => item !== part) : [...current, part].sort((a, b) => a - b) as ToeicTestPart[]);

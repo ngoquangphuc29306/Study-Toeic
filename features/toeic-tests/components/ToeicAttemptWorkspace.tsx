@@ -32,7 +32,7 @@ import {
 } from "../services/toeicAttemptService";
 import { submitToeicAttempt } from "../services/toeicSubmissionService";
 import { ToeicPartContentCache } from "../services/toeicPartContentCache";
-import { createBrowserToeicMediaClient } from "../services/toeicMediaClient";
+import { createAttemptResources, takeAttemptLaunch } from "../services/toeicAttemptLaunch";
 import { getToeicMediaGroupKey, getAdjacentToeicGroupIndex } from "../services/toeicMediaGroup";
 import {
   decideToeicNavigation,
@@ -403,14 +403,8 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   );
   const [savingAllVocabulary, setSavingAllVocabulary] = useState(false);
   const submitKeyRef = useRef<string | null>(null);
-  const cacheRef = useRef(
-    new ToeicPartContentCache(async (testId, part) =>
-      (
-        await import("../services/toeicTestReadService")
-      ).getPublishedToeicTestPart(testId, part),
-    ),
-  );
-  const mediaClient = useMemo(() => createBrowserToeicMediaClient(), []);
+  const [resources, setResources] = useState(createAttemptResources);
+  const { parts: partCache, media: mediaClient } = resources;
   const expiryChecked = useRef(false);
   const mountedRef = useRef(true);
 
@@ -429,7 +423,9 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     setLoading(true);
     setError(null);
     try {
-      const nextSession = await getToeicAttemptSession(attemptId);
+      const launch = takeAttemptLaunch(attemptId);
+      const nextSession = launch?.session ?? await getToeicAttemptSession(attemptId);
+      if (launch && mountedRef.current) setResources(launch.resources);
       if (!mountedRef.current) return;
       setSession(nextSession);
       setAnswers(sessionAnswersToMap(nextSession));
@@ -454,7 +450,9 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   }, []);
 
   useEffect(() => {
-    void Promise.resolve().then(loadSession);
+    let active = true;
+    void Promise.resolve().then(() => { if (active) return loadSession(); });
+    return () => { active = false; };
   }, [loadSession]);
 
   useEffect(() => {
@@ -479,7 +477,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     // The loading marker mirrors an external async request lifecycle.
     setContentLoading(true);
     setContentError(null);
-    void cacheRef.current
+    void partCache
       .get(session.testId, currentPart)
       .then((payload) => {
         if (active)
@@ -499,7 +497,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     return () => {
       active = false;
     };
-  }, [currentPart, loadedParts, session]);
+  }, [currentPart, loadedParts, session, partCache]);
 
   const currentPayload = currentPart ? loadedParts[currentPart] : undefined;
 
@@ -988,11 +986,26 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     currentPart !== null &&
     GROUPED_PASSAGE_PARTS.has(currentPart);
 
+  useEffect(() => {
+    if (!session || !currentMediaGroupKey || !mediaController.hasStarted) return;
+    const next = session.questions.slice(currentIndex + 1).find(ref => {
+      if (ref.part !== currentPart) return true;
+      const item = currentModel?.questions.find(q => q.ref.questionId === ref.questionId);
+      return item && getToeicMediaGroupKey(item) !== currentMediaGroupKey;
+    });
+    if (!next || next.part > 4) return;
+    let active = true;
+    void partCache.get(session.testId, next.part).then(payload => {
+      if (active) return resources.warmQuestion(payload, next.questionId);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [session, currentIndex, currentPart, currentModel, currentMediaGroupKey, mediaController.hasStarted, partCache, resources]);
+
   const getMediaGroupKeyAtIndex = useCallback(
     (index: number) => {
       const question = session?.questions[index];
       if (!question) return null;
-      const payload = cacheRef.current.getCached(session!.testId, question.part);
+      const payload = partCache.getCached(session!.testId, question.part);
       const content = payload?.questions.find(item => item.id === question.questionId);
       if (!content) return `question:${question.questionId}`;
       return getToeicMediaGroupKey({
@@ -1001,7 +1014,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
         passage: payload?.passages.find(item => item.id === content.passageId) ?? null,
       });
     },
-    [session],
+    [session, partCache],
   );
 
   const navigationContext = useRef({ session, currentIndex });
@@ -1023,9 +1036,9 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
       let nextIndex = targetIndex;
       if (action === "previous" || action === "next") {
         const adjacent = session.questions[currentIndex + (action === "next" ? 1 : -1)];
-        if (adjacent && !cacheRef.current.getCached(session.testId, adjacent.part)) {
+        if (adjacent && !partCache.getCached(session.testId, adjacent.part)) {
           try {
-            await cacheRef.current.get(session.testId, adjacent.part);
+            await partCache.get(session.testId, adjacent.part);
           } catch {
             setNotice("Không thể tải nhóm câu. Hãy thử lại.");
             return false;
@@ -1077,6 +1090,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
       currentPart,
       currentRef,
       getMediaGroupKeyAtIndex,
+      partCache,
       mediaHasEnded,
       mediaHasStarted,
       session,
@@ -1556,7 +1570,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                   type="button"
                   onClick={() => {
                     if (currentPart) {
-                      cacheRef.current.clear();
+                      partCache.clear();
                       setLoadedParts((current) => {
                         const next = { ...current };
                         delete next[currentPart];

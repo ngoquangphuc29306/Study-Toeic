@@ -2,6 +2,24 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBrowserToeicMediaClient, createToeicMediaClient } from './toeicMediaClient';
 
 describe('TOEIC media client', () => {
+  it('shares in-flight audio requests and signs the image in the same batch', async () => {
+    const fetcher = vi.fn(async (_test: string, paths: readonly string[]) => paths.map(path => ({
+      path, signedUrl: path + '?signed', expiresAt: '2099-01-01T00:00:00Z',
+    })));
+    const client = createToeicMediaClient(fetcher);
+    const result = await Promise.all(['audio', 'image', 'audio'].map(path => client.get('test', path)));
+    expect(fetcher.mock.calls).toEqual([['test', ['audio', 'image']]]);
+    expect(result.map(item => item.path)).toEqual(['audio', 'image', 'audio']);
+  });
+
+  it('recovers the audio if a sibling image fails signing', async () => {
+    const client = createToeicMediaClient(async (_test, paths) => {
+      if (paths.includes('image')) throw new Error('missing');
+      return [{ path: 'audio', signedUrl: 'audio', expiresAt: '2099-01-01T00:00:00Z' }];
+    });
+    const result = await Promise.allSettled(['image', 'audio'].map(path => client.get('test', path)));
+    expect(result.map(item => item.status)).toEqual(['rejected', 'fulfilled']);
+  });
   it('caches signed URLs and refreshes near expiry', async () => {
     let now = Date.parse('2026-08-05T00:00:00.000Z');
     const fetcher = vi.fn().mockResolvedValue([{ path: 'audio/a.mp3', signedUrl: 'url', expiresAt: '2026-08-05T00:02:00.000Z' }]);

@@ -22,20 +22,52 @@ export function createToeicMediaClient(
   fetcher: ToeicMediaUrlFetcher,
   now: () => number = Date.now
 ): ToeicMediaClient {
-  const cache = new Map<string, ToeicSignedMediaResult>();
+  let cache = new Map<string, ToeicSignedMediaResult>();
+  const pending = new Map<string, Promise<ToeicSignedMediaResult>>();
+  type Batch = { paths: string[]; results: Promise<ReadonlyArray<ToeicSignedMediaResult>> };
+  const batches = new Map<string, Batch>();
+
+  function enqueue(testId: string, path: string) {
+    let batch = batches.get(testId);
+    if (!batch) {
+      const paths: string[] = [];
+      const results = Promise.resolve().then(async () => {
+        batches.delete(testId);
+        const items = await fetcher(testId, paths);
+        if (items.length !== paths.length) throw new ToeicReadError('MEDIA_NOT_FOUND', 'Incomplete TOEIC media response');
+        return items;
+      });
+      batch = { paths, results };
+      batches.set(testId, batch);
+    }
+    const index = batch.paths.push(path) - 1;
+    const paths = batch.paths;
+    // The signer returns canonical paths in request order. Isolate a bad image from its audio.
+    return batch.results.then(items => items[index]).catch(async error => {
+      if (paths.length === 1) throw error;
+      const [item] = await fetcher(testId, [path]);
+      if (!item) throw new ToeicReadError('MEDIA_NOT_FOUND', 'TOEIC media is unavailable');
+      return item;
+    });
+  }
+
   return {
     async get(testId, path) {
       if (!path.trim()) throw new ToeicReadError('INVALID_INPUT', 'Invalid TOEIC media path');
       const key = `${testId}:${path}`;
       const cached = cache.get(key);
       if (cached && Date.parse(cached.expiresAt) - now() > REFRESH_BUFFER_MS) return cached;
-      const result = await fetcher(testId, [path]);
-      const signed = result.find((item) => item.path === path) ?? (result.length === 1 ? result[0] : undefined);
-      if (!signed) throw new ToeicReadError('MEDIA_NOT_FOUND', 'TOEIC media is unavailable');
-      cache.set(key, signed);
-      return signed;
+      const existing = pending.get(key);
+      if (existing) return existing;
+      const target = cache;
+      const request = enqueue(testId, path).then(item => {
+        target.set(key, item);
+        return item;
+      }).finally(() => { if (pending.get(key) === request) pending.delete(key); });
+      pending.set(key, request);
+      return request;
     },
-    clear() { cache.clear(); },
+    clear() { cache = new Map(); pending.clear(); },
   };
 }
 
