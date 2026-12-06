@@ -1,0 +1,9 @@
+.agents/
+.claude/
+.codegraph/
+.kiro/
+package-lock.json
+graph.dot
+skills-lock.json
+*.md
+*.svg

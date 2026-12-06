@@ -81,7 +81,7 @@ function LookupPopup({ anchor, onClose, onSave, test, testId, onDisable }: {
   const definition = needsMeaning ? meaning.trim() : result.definitions[0];
   return <div ref={ref} data-toeic-lookup-popup role="dialog" aria-label="Tra từ" className="toeic-popover fixed z-50 flex flex-col max-h-[min(76dvh,36rem)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-pink-200 bg-white p-4 text-left text-sm text-slate-800 shadow-xl">
     <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2"><strong className="break-words text-lg">{anchor.term}</strong>{result?.lesson && <small className="rounded-full bg-pink-50 px-2 text-pink-800">Gemini</small>}
+      <div className="flex min-w-0 items-center gap-2"><strong className="break-words text-lg">{anchor.term}</strong>{result?.lesson && <small className="rounded-full bg-pink-50 px-2 text-pink-800">AI</small>}
         {typeof window.SpeechSynthesisUtterance === 'function' && window.speechSynthesis &&
           <button type="button" aria-label="Nghe phát âm" className="rounded-lg p-2 text-pink-700 hover:bg-pink-50" onClick={() => {
             const speech = new SpeechSynthesisUtterance(anchor.term);
