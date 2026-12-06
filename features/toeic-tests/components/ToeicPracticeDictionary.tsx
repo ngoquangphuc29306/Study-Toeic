@@ -6,7 +6,7 @@ import { BookOpen, ShoppingBasket, Volume2, X } from 'lucide-react';
 import type { ToeicLearningVocabularyItem } from '../learningContracts';
 import type { DictionaryLookupResult } from '../toolContracts';
 import { lookupToeicTerm } from '../services/toeicToolService';
-import { ToeicTestToolsDialog } from './ToeicTestToolsDialog';
+import { ToeicVocabularyBasketDrawer } from './workspace/ToeicVocabularyBasketDrawer';
 import { ToeicVocabularySaveDialog } from './ToeicVocabularySaveDialog';
 
 import { WordLessonCard, type TestDestination } from './WordLessonCard';
@@ -188,9 +188,9 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
         <button type="button" className="rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => { toggleLookup(false); confirm.current?.close(); }}>Tắt tra từ</button>
       </div>
     </dialog>
-    {active && <style>{'[data-toeic-lookup-content], [data-toeic-lookup-content] button, [data-toeic-lookup-content] span { -webkit-user-select: text; user-select: text; }'}</style>}
+    {active && <style>{'[data-toeic-lookup-content], [data-toeic-lookup-content] button, [data-toeic-lookup-content] [role="button"], [data-toeic-lookup-content] span { -webkit-user-select: text; user-select: text; }'}</style>}
     {active && anchor && createPortal(<LookupPopup test={test} testId={testId} onDisable={()=>{setAnchor(null);confirm.current?.showModal();}} key={anchor.term} anchor={anchor} onClose={() => setAnchor(null)} onSave={item => { setAnchor(null); setWord(item); }} />, document.fullscreenElement || document.body)}
-    {basket && <ToeicTestToolsDialog action="vocabulary" name="Giỏ từ" testId={testId} onClose={() => setBasket(false)} onDeleted={() => {}} />}
+    {basket && createPortal(<ToeicVocabularyBasketDrawer open={basket} testId={testId} onClose={() => setBasket(false)} />, document.fullscreenElement || document.body)}
     {word && createPortal(<ToeicVocabularySaveDialog open item={word} testId={testId} onClose={() => setWord(null)} />, document.fullscreenElement || document.body)}
   </>;
 }

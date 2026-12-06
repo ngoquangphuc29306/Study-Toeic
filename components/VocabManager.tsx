@@ -60,6 +60,7 @@ interface VocabManagerProps {
   isExportingCSV?: boolean;
   isExportingExcel?: boolean;
   isExportingJSON?: boolean;
+  focusTarget?: { collectionTitle?: string; topicTitle: string } | null;
 }
 
 export const VocabManager: React.FC<VocabManagerProps> = ({
@@ -82,6 +83,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
   onExportExcel,
   isExportingCSV = false,
   isExportingExcel = false,
+  focusTarget = null,
 }) => {
   // Active dropdown state tracking
   const [activeManageDropdown, setActiveManageDropdown] = useState<string | null>(null);
@@ -102,6 +104,36 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
   const [newTopicTitle, setNewTopicTitle] = useState<string>('');
   const wordsModalRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusTarget?.topicTitle) return;
+    const targetName = focusTarget.topicTitle.trim().toLowerCase();
+    const targetColName = focusTarget.collectionTitle?.trim().toLowerCase();
+    const matchingColIds = targetColName
+      ? new Set(collections.filter((c) => c.title.trim().toLowerCase() === targetColName).map((c) => c.id))
+      : null;
+    const match =
+      topics.find(
+        (t) =>
+          t.title.trim().toLowerCase() === targetName &&
+          (!matchingColIds || matchingColIds.size === 0 || (t.collection_id ? matchingColIds.has(t.collection_id) : false)),
+      ) ?? topics.find((t) => t.title.trim().toLowerCase() === targetName);
+    if (!match) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHighlightedTopicId(match.id);
+    const scrollTimer = window.setTimeout(() => {
+      const card = document.querySelector<HTMLElement>(`[data-vocab-topic-id="${match.id}"]`);
+      card?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+    }, 120);
+    const clearTimer = window.setTimeout(() => {
+      setHighlightedTopicId((current) => (current === match.id ? null : current));
+    }, 6000);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [collections, focusTarget, prefersReducedMotion, topics]);
 
   // Audio pronunciation helper
   const handleSpeak = (text: string, lang: 'en-US' | 'en-GB' = 'en-US') => {
@@ -459,7 +491,12 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                   return (
                     <div
                       key={topic.id}
-                      className="group relative bg-white hover:bg-[#FFF5F7]/40 border border-[#FCE7F3] hover:border-[#F472B6] rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all shadow-2xs hover:shadow-md"
+                      data-vocab-topic-id={topic.id}
+                      className={`group relative bg-white hover:bg-[#FFF5F7]/40 border rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all ${
+                        highlightedTopicId === topic.id
+                          ? 'border-[#EC4899] ring-2 ring-[#F472B6]/60 shadow-lg shadow-pink-200/70'
+                          : 'border-[#FCE7F3] hover:border-[#F472B6] shadow-2xs hover:shadow-md'
+                      }`}
                     >
                       {/* Section Card Top Header */}
                       <div className="flex items-start justify-between gap-2">
@@ -630,8 +667,15 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
 
                         {/* NÚT "Vào học" */}
                         <button
-                          onClick={() => onSelectTopicForFlashcard(topic.id)}
-                          className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] hover:opacity-90 text-white font-extrabold text-xs transition-all shadow-2xs cursor-pointer"
+                          onClick={() => {
+                            setHighlightedTopicId(null);
+                            onSelectTopicForFlashcard(topic.id);
+                          }}
+                          className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] hover:opacity-90 text-white font-extrabold text-xs transition-all cursor-pointer ${
+                            highlightedTopicId === topic.id
+                              ? 'ring-4 ring-pink-300 shadow-lg shadow-pink-400/60 animate-pulse'
+                              : 'shadow-2xs'
+                          }`}
                         >
                           <ChevronRight className="w-4 h-4" />
                           <span>Vào học</span>

@@ -47,6 +47,11 @@ import {
   buildSelectionDraft,
   type ToeicTextSelectionDraft,
 } from "../services/toeicAnnotationAnchoring";
+import {
+  makeLeftBlockAnchorId,
+  makeOptionAnchorId,
+  makeStemAnchorId,
+} from "../services/toeicAnnotatorAnchor";
 import { createToeicAnnotatorAnnotation, deleteToeicAnnotation, listToeicAnnotations } from "../services/toeicToolService";
 import type { ToeicAnnotationTool, ToeicTextAnnotation } from "../toolContracts";
 import type {
@@ -198,13 +203,12 @@ function AnswerOptions({
   return (
     <div className="grid gap-3" role="group" aria-label="Các lựa chọn trả lời">
       {OPTION_KEYS.filter(option => (question.ref.part !== 2 || option !== "D") && Boolean(question.question.options[option])).map((option) => {
-        const optionIndex = OPTION_KEYS.indexOf(option) + 1;
         const row = listeningRows?.find(item => item.label === option);
         const optionText = row?.text || question.question.options[option] || "";
         const optionAnnotations = annotations.filter(
           (annotation) =>
             annotation.questionId === question.question.id &&
-            annotation.documentIndex === optionIndex,
+            annotation.comment === `option:${option}`,
         );
         const optionStatus = feedback
           ? option === feedback.correctAnswer
@@ -224,21 +228,32 @@ function AnswerOptions({
                 ? "border-[#F472B6] bg-[#FFF1F2] text-[#9D174D] shadow-sm"
                 : "border-[#FCE7F3] bg-white text-[#493B42] hover:border-[#F9A8D4]";
         return (
-          <button
+          <div
             key={option}
-            type="button"
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            data-toeic-anchor-id={makeOptionAnchorId(question.question.id, option)}
             onClick={event => {
               const selection = window.getSelection();
               if (disabled || annotatingText || (event.detail && selection && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode))) return;
               onSelect(option);
             }}
+            onKeyDown={event => {
+              if (disabled || annotatingText) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onSelect(option);
+              }
+            }}
             aria-disabled={disabled}
             aria-pressed={answer.selectedAnswer === option}
-            className={`toeic-option flex min-h-12 items-center gap-2 rounded-xl border px-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+            className={`toeic-option relative flex min-h-12 items-center gap-2 rounded-xl border px-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
               annotatingText
                 ? "select-text cursor-text"
-                : "aria-disabled:cursor-not-allowed"
-            } ${disabled && !annotatingText ? "opacity-80" : ""} ${buttonClass}`}
+                : disabled
+                  ? "cursor-not-allowed opacity-80"
+                  : "cursor-pointer"
+            } ${buttonClass}`}
           >
             <span aria-hidden="true" className={`grid size-4 shrink-0 place-items-center rounded-full border border-current text-xs ${optionStatus === "neutral" ? "text-slate-400" : ""}`}>{optionStatus === "correct" ? "✓" : optionStatus === "incorrect" ? "×" : optionStatus === "selected" ? "•" : ""}</span>
             <span className="shrink-0 font-bold">({option})</span>
@@ -247,13 +262,13 @@ function AnswerOptions({
                 data-toeic-answer-text
                 data-toeic-text-target="question"
                 data-toeic-text-target-id={question.question.id}
-                data-toeic-document-index={optionIndex}
+                data-toeic-option-key={option}
                 className="select-text text-sm font-semibold"
               >
                 <ToeicAnnotatedText text={optionText} annotations={optionAnnotations} />
               </span>
             )}
-          </button>
+          </div>
         );
       })}
     </div>
@@ -1236,25 +1251,11 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               void createToeicAnnotatorAnnotation({
                 testId: session.testId, ...draft, annotationType: type,
                 color: annotationColor, strokeWidth: annotationStrokeWidth,
-                geometry: null, textContent: null, comment: null,
+                geometry: null, textContent: null, comment: draft.comment ?? null,
               }).then(handleAnnotationCreated).catch(cause =>
                 setAnnotationError(cause instanceof Error ? cause.message : "Không thể lưu đánh dấu."));
             }}
           >
-            {session.mode === "practice" && currentContent && currentRef && (
-              <ToeicAnnotatorOverlay
-                testId={session.testId}
-                questionId={currentRef.questionId}
-                annotations={currentAnnotations}
-                visible={annotationsVisible}
-                tool={annotationMode}
-                color={annotationColor}
-                strokeWidth={annotationStrokeWidth}
-                onCreated={handleAnnotationCreated}
-                onDeleted={handleAnnotationDeleted}
-                onError={setAnnotationError}
-              />
-            )}
             {annotationError && (
               <p className="relative z-40 mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert">
                 {annotationError}
@@ -1314,7 +1315,23 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                     : "rounded-2xl lg:h-[calc(100dvh-14rem)]"
                 }
                 left={
-                  <div className="space-y-4">
+                  <div className="relative space-y-4">
+                      {session.mode === "practice" && currentRef && (
+                        <ToeicAnnotatorOverlay
+                          surfaceId="left"
+                          testId={session.testId}
+                          questionId={groupedContents[0]?.ref.questionId ?? currentRef.questionId}
+                          questionIds={groupedContents.map((item) => item.ref.questionId)}
+                          annotations={annotations}
+                          visible={annotationsVisible}
+                          tool={annotationMode}
+                          color={annotationColor}
+                          strokeWidth={annotationStrokeWidth}
+                          onCreated={handleAnnotationCreated}
+                          onDeleted={handleAnnotationDeleted}
+                          onError={setAnnotationError}
+                        />
+                      )}
                       {!(currentContent.passage && currentContent.passage.part >= 6) && <p className="text-sm font-semibold text-slate-900">
                         {currentContent.passage?.title ||
                           (isListening
@@ -1322,7 +1339,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             : "Read and select the best answer.")}
                       </p>}
                       {currentContent.passage && (
-                        <>
+                        <div className="relative space-y-4" data-toeic-anchor-id={makeLeftBlockAnchorId("passage")}>
                           <ToeicPassageRenderer
                             passage={currentContent.passage}
                             annotations={currentAnnotations}
@@ -1334,7 +1351,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             alt="Hình minh họa của đoạn TOEIC"
                             mediaClient={mediaClient}
                           />
-                        </>
+                        </div>
                       )}
                       {session.mode === "exam" && isListening && !currentContent.passage?.audioPath && !currentContent.question.audioPath && <p role="alert">Đề thiếu audio của câu này. Bạn có thể thoát để giữ bài làm.</p>}
                       {(currentContent.passage?.audioPath ||
@@ -1363,13 +1380,17 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           onTimeUpdate={trackMediaTime}
                         />
                       )}
-                      <ToeicMediaView
-                        testId={session.testId}
-                        path={currentContent.question.imagePath}
-                        kind="image"
-                        alt={`Hình ảnh câu ${currentContent.question.questionNumber}`}
-                        mediaClient={mediaClient}
-                      />
+                      {currentContent.question.imagePath && (
+                        <div className="relative" data-toeic-anchor-id={makeLeftBlockAnchorId("media")}>
+                          <ToeicMediaView
+                            testId={session.testId}
+                            path={currentContent.question.imagePath}
+                            kind="image"
+                            alt={`Hình ảnh câu ${currentContent.question.questionNumber}`}
+                            mediaClient={mediaClient}
+                          />
+                        </div>
+                      )}
                       {!optionListening && exercisePanel}
                       {practiceListening && <details key={currentRef?.questionId}><summary className="cursor-pointer text-sm text-pink-800">Chép chính tả</summary><DictationTool feedback={activePracticeFeedback} /></details>}
                       {showLearningContentBesidePassage && (
@@ -1433,7 +1454,23 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                   </div>
                 }
                 right={
-                  <div className="space-y-5">
+                  <div className="relative space-y-5">
+                      {session.mode === "practice" && currentRef && (
+                        <ToeicAnnotatorOverlay
+                          surfaceId="right"
+                          testId={session.testId}
+                          questionId={currentRef.questionId}
+                          questionIds={groupedContents.map((item) => item.ref.questionId)}
+                          annotations={annotations}
+                          visible={annotationsVisible}
+                          tool={annotationMode}
+                          color={annotationColor}
+                          strokeWidth={annotationStrokeWidth}
+                          onCreated={handleAnnotationCreated}
+                          onDeleted={handleAnnotationDeleted}
+                          onError={setAnnotationError}
+                        />
+                      )}
                       {session.mode === "practice" && <div className="flex justify-end">
                         <button type="button" role="switch" aria-checked={immediate} onClick={() => setImmediate(value => !value)}
                           className="toeic-pressable inline-flex items-center gap-2 rounded-lg border border-pink-200 bg-white px-3 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">
@@ -1473,9 +1510,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                       {revealChoices && listeningContent.error && <p role="alert">{String(listeningContent.error)}</p>}
                       {groupedContents.length === 1 && !compactListeningChoices && (!optionListening || currentPart === 2) && (
                         <h2
-                          className="text-lg font-extrabold leading-8 text-[#493B42] sm:text-xl"
+                          className="relative text-lg font-extrabold leading-8 text-[#493B42] sm:text-xl"
                           data-toeic-text-target="question"
                           data-toeic-text-target-id={currentContent.question.id}
+                          data-toeic-anchor-id={makeStemAnchorId(currentContent.question.id)}
                         >
                           <ToeicAnnotatedText
                             text={
@@ -1486,7 +1524,8 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                               (annotation) =>
                                 annotation.questionId ===
                                   currentContent.question.id &&
-                                annotation.documentIndex === null,
+                                annotation.documentIndex === null &&
+                                !annotation.comment?.startsWith("option:"),
                             )}
                           />
                         </h2>
@@ -1515,9 +1554,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             >
                               <div className="mb-3 flex items-start justify-between gap-2">
                                 <h3
-                                  className="text-base font-extrabold leading-7 text-[#493B42]"
+                                  className="relative text-base font-extrabold leading-7 text-[#493B42]"
                                   data-toeic-text-target="question"
                                   data-toeic-text-target-id={item.question.id}
+                                  data-toeic-anchor-id={makeStemAnchorId(item.question.id)}
                                 >
                                   {item.question.questionNumber}.{" "}
                                   <ToeicAnnotatedText
@@ -1531,7 +1571,8 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                                             (annotation) =>
                                               annotation.questionId ===
                                                 item.question.id &&
-                                              annotation.documentIndex === null,
+                                              annotation.documentIndex === null &&
+                                              !annotation.comment?.startsWith("option:"),
                                           )
                                         : []
                                     }
@@ -1714,6 +1755,9 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
             open={notesPanelOpen}
             testId={session.testId}
             questionId={currentContent.question.id}
+            testName={currentPayload?.test.name}
+            part={currentPart}
+            questionNumber={currentContent.question.questionNumber}
             noteScope={noteScope}
             onNoteScopeChange={setNoteScope}
             onClose={() => setNotesPanelOpen(false)}

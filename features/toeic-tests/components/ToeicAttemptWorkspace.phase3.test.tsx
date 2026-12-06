@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({
 const mockGetSession = vi.fn<() => Promise<ToeicAttemptSession>>();
 const mockSaveAnswers = vi.fn();
 const mockGetPart = vi.fn<(testId: string, part: number) => Promise<ToeicTestPartPayload>>();
+const mockCreateAnnotation = vi.fn();
 
 vi.mock('../services/toeicAttemptService', () => ({
   getToeicAttemptSession: (...args: unknown[]) => mockGetSession(...(args as [])),
@@ -27,7 +28,7 @@ vi.mock('../services/toeicTestReadService', () => ({
 
 vi.mock('../services/toeicToolService', () => ({
   listToeicAnnotations: vi.fn().mockResolvedValue([]),
-  createToeicAnnotatorAnnotation: vi.fn(),
+  createToeicAnnotatorAnnotation: (...args: unknown[]) => mockCreateAnnotation(...args),
   deleteToeicAnnotation: vi.fn(),
   lookupToeicTerm: vi.fn(),
   listToeicNotes: vi.fn().mockResolvedValue([]),
@@ -115,7 +116,7 @@ it('renders 2px GPU progressbar that updates aria-valuenow and scaleX when an an
     const fill = bar!.firstElementChild as HTMLElement;
     expect(fill.style.transform).toBe('scaleX(0)');
 
-    const optionA = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('[role="group"] button')).find(
+    const optionA = Array.from(dom.container.querySelectorAll<HTMLElement>('[role="group"] [role="button"]')).find(
       (btn) => btn.textContent?.includes('(A)'),
     )!;
     expect(optionA.className).toContain('toeic-option');
@@ -148,16 +149,94 @@ it('toggles immediate-answer switch using GPU translate-x-4 instead of layout ju
   }
 });
 
-it('allows highlighting text on answer options even when answer is locked without changing the selection', async () => {
+it('highlights text directly on an answer option with RPC-safe documentIndex null without selecting the option', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  mockCreateAnnotation.mockResolvedValue({
+    id: 'ann-opt-a',
+    testId: 't1',
+    questionId: 'q101',
+    passageId: null,
+    documentIndex: null,
+    startOffset: 0,
+    endOffset: 7,
+    quote: 'arrives',
+    style: 'highlight',
+    annotationType: 'highlight',
+    color: '#FDE68A',
+    strokeWidth: 2,
+    geometry: null,
+    textContent: null,
+    comment: 'option:A',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
   const dom = await mount(<ToeicAttemptWorkspace attemptId="a1" />);
   try {
     await flushUi();
-    const optionSpan = dom.container.querySelector<HTMLElement>('[data-toeic-answer-text]')!;
+    // Open Annotator toolbar and activate Highlight tool
+    const annotatorBtn = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (btn) => btn.textContent?.includes('Annotator'),
+    )!;
+    await click(annotatorBtn);
+    const highlightBtn = document.querySelector<HTMLButtonElement>('button[aria-label="Highlight"]')!;
+    expect(highlightBtn).toBeTruthy();
+    await click(highlightBtn);
+
+    // Answer option row is a div[role="button"] (not native <button>) so Chromium allows drag-selecting text
+    const optionRowA = Array.from(dom.container.querySelectorAll<HTMLElement>('[role="group"] [role="button"]')).find(
+      (el) => el.textContent?.includes('(A)'),
+    )!;
+    expect(optionRowA.tagName).toBe('DIV');
+    expect(optionRowA.getAttribute('data-toeic-anchor-id')).toBe('anchor:q:q101:option:A');
+    expect(dom.container.querySelector('[data-toeic-annotation-surface="right"]')).toBeTruthy();
+    expect(dom.container.querySelector('[data-toeic-anchor-id="anchor:q:q101:stem"]')).toBeTruthy();
+
+    const optionSpan = optionRowA.querySelector<HTMLElement>('[data-toeic-answer-text]')!;
     expect(optionSpan.getAttribute('data-toeic-text-target')).toBe('question');
     expect(optionSpan.getAttribute('data-toeic-text-target-id')).toBe('q101');
-    expect(optionSpan.getAttribute('data-toeic-document-index')).toBe('1');
+    expect(optionSpan.getAttribute('data-toeic-option-key')).toBe('A');
+    expect(optionSpan.getAttribute('data-toeic-document-index')).toBeNull();
+
+    // Drag-select "arrives" inside option A and fire mouseup
+    const textNode = document.createTreeWalker(optionSpan, NodeFilter.SHOW_TEXT).nextNode()!;
+    const range = document.createRange();
+    range.setStart(textNode, 0);
+    range.setEnd(textNode, 7);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    const lookupSurface = dom.container.querySelector<HTMLElement>('[data-toeic-lookup-content]')!;
+    await act(async () => {
+      lookupSurface.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockCreateAnnotation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        testId: 't1',
+        questionId: 'q101',
+        passageId: null,
+        documentIndex: null,
+        annotationType: 'highlight',
+        quote: 'arrives',
+        comment: 'option:A',
+      }),
+    );
+
+    // Highlight mark renders ONLY in option A, not in stem or option B
+    expect(optionRowA.querySelector('mark')?.textContent).toBe('arrives');
+    expect(dom.container.querySelector('h2 mark')).toBeNull();
+    const optionRowB = Array.from(dom.container.querySelectorAll<HTMLElement>('[role="group"] [role="button"]')).find(
+      (el) => el.textContent?.includes('(B)'),
+    )!;
+    expect(optionRowB.querySelector('mark')).toBeNull();
+
+    // Selecting text while annotating did NOT change the chosen answer
+    expect(optionRowA.getAttribute('aria-pressed')).toBe('false');
   } finally {
+    window.getSelection()?.removeAllRanges();
     await dom.unmount();
     vi.unstubAllGlobals();
   }

@@ -36,6 +36,7 @@ export interface ToeicTextSelectionDraft {
   startOffset: number;
   endOffset: number;
   quote: string;
+  comment?: string | null;
 }
 
 export function buildSelectionDraft(selection: Selection | null): ToeicTextSelectionDraft | null {
@@ -54,11 +55,15 @@ export function buildSelectionDraft(selection: Selection | null): ToeicTextSelec
   before.selectNodeContents(element);
   before.setEnd(range.startContainer, range.startOffset);
   const startOffset = before.toString().length + rawQuote.length - rawQuote.trimStart().length;
-  const documentIndex =
-    element.dataset.toeicDocumentIndex !== undefined
-      ? Number(element.dataset.toeicDocumentIndex)
-      : target === 'passage'
-        ? 0
-        : null;
-  return { questionId: target === 'question' ? targetId : null, passageId: target === 'passage' ? targetId : null, documentIndex, startOffset, endOffset: startOffset + quote.length, quote };
+  const documentIndex = target === 'passage' ? Number(element.dataset.toeicDocumentIndex ?? 0) : null;
+  const comment = element.dataset.toeicOptionKey ? `option:${element.dataset.toeicOptionKey}` : null;
+  return {
+    questionId: target === 'question' ? targetId : null,
+    passageId: target === 'passage' ? targetId : null,
+    documentIndex,
+    startOffset,
+    endOffset: startOffset + quote.length,
+    quote,
+    comment,
+  };
 }

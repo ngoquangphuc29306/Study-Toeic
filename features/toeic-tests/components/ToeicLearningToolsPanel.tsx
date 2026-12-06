@@ -17,6 +17,7 @@ import {
   Strikethrough,
   Type,
   Trash2,
+  Underline,
 } from "lucide-react";
 import type {
   ToeicPracticeFeedback,
@@ -103,13 +104,15 @@ function NoteFormatButton({
 export function ToeicNotesPanel({
   testId,
   questionId,
+  compactHeader = false,
 }: {
   testId: string;
   questionId: string | null;
+  compactHeader?: boolean;
 }) {
   const [notes, setNotes] = useState<ReadonlyArray<ToeicNote>>([]);
   const [content, setContent] = useState("");
-  const [activeFormats, setActiveFormats] = useState({ bold: false, italic: false, strike: false });
+  const [activeFormats, setActiveFormats] = useState({ bold: false, italic: false, underline: false, strike: false });
   const editorRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -154,9 +157,14 @@ export function ToeicNotesPanel({
   }, [current?.content, editorHtml]);
   const refreshFormats = () => {
     if (typeof document === "undefined") return;
-    setActiveFormats({ bold: document.queryCommandState("bold"), italic: document.queryCommandState("italic"), strike: document.queryCommandState("strikeThrough") });
+    setActiveFormats({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+      underline: document.queryCommandState("underline"),
+      strike: document.queryCommandState("strikeThrough"),
+    });
   };
-  const runFormatCommand = (command: "bold" | "italic" | "strikeThrough" | "insertUnorderedList" | "insertOrderedList") => (event: React.MouseEvent<HTMLButtonElement>) => {
+  const runFormatCommand = (command: "bold" | "italic" | "underline" | "strikeThrough" | "insertUnorderedList" | "insertOrderedList") => (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     const editor = editorRef.current;
     editor?.focus();
@@ -217,27 +225,29 @@ export function ToeicNotesPanel({
     }
   };
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="font-extrabold text-[#493B42]">
-            {questionId ? "Ghi chú câu hỏi" : "Ghi chú bài thi"}
-          </h3>
-          <p className="text-xs text-gray-500">
-            Lưu trên tài khoản, có thể tiếp tục trên thiết bị khác.
-          </p>
+    <div className="flex flex-1 flex-col gap-3">
+      {!compactHeader && (
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="font-extrabold text-[#493B42]">
+              {questionId ? "Ghi chú câu hỏi" : "Ghi chú bài thi"}
+            </h3>
+            <p className="text-xs text-gray-500">
+              Lưu trên tài khoản, có thể tiếp tục trên thiết bị khác.
+            </p>
+          </div>
+          {current && (
+            <button
+              type="button"
+              onClick={() => void remove()}
+              disabled={busy}
+              className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-xs font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> Xóa
+            </button>
+          )}
         </div>
-        {current && (
-          <button
-            type="button"
-            onClick={() => void remove()}
-            disabled={busy}
-            className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-xs font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" /> Xóa
-          </button>
-        )}
-      </div>
+      )}
       {loading ? (
         <div
           className="flex items-center gap-2 text-sm text-gray-500"
@@ -254,44 +264,66 @@ export function ToeicNotesPanel({
           <label className="sr-only" htmlFor="toeic-rich-note-editor">
             Nội dung ghi chú
           </label>
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#FBCFE8] bg-[#FFF8FA] p-1" role="toolbar" aria-label="Định dạng ghi chú">
+          <div className="flex flex-wrap items-center gap-1 border-b border-[#FCE7F3] pb-2" role="toolbar" aria-label="Định dạng ghi chú">
             <NoteFormatButton label="In đậm" title="In đậm (Ctrl/Cmd+B)" active={activeFormats.bold} onMouseDown={runFormatCommand("bold")}><Bold className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="In nghiêng" title="In nghiêng (Ctrl/Cmd+I)" active={activeFormats.italic} onMouseDown={runFormatCommand("italic")}><Italic className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
+            <NoteFormatButton label="Gạch chân" title="Gạch chân (Ctrl/Cmd+U)" active={activeFormats.underline} onMouseDown={runFormatCommand("underline")}><Underline className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Gạch ngang" title="Gạch ngang" active={activeFormats.strike} onMouseDown={runFormatCommand("strikeThrough")}><Strikethrough className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <span className="mx-1 h-5 w-px bg-[#FBCFE8]" aria-hidden="true" />
             <NoteFormatButton label="Danh sách dấu đầu dòng" title="Danh sách dấu đầu dòng" active={false} onMouseDown={runFormatCommand("insertUnorderedList")}><List className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Danh sách đánh số" title="Danh sách đánh số" active={false} onMouseDown={runFormatCommand("insertOrderedList")}><ListOrdered className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Danh sách checklist" title="Danh sách checklist" active={false} onMouseDown={toggleChecklistFormat}><CheckSquare className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
+            {compactHeader && current && (
+              <button
+                type="button"
+                onClick={() => void remove()}
+                disabled={busy}
+                aria-label="Xóa ghi chú"
+                title="Xóa ghi chú"
+                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
-          <div
-            id="toeic-rich-note-editor"
-            ref={editorRef}
-            contentEditable={!busy}
-            role="textbox"
-            aria-multiline="true"
-            aria-label="Nội dung ghi chú"
-            data-toeic-interactive-editor="true"
-            suppressContentEditableWarning
-            onInput={(event) => {
-              setContent(event.currentTarget.textContent ?? "");
-              refreshFormats();
-            }}
-            onClick={(event) => {
-              if (event.target instanceof HTMLInputElement && event.target.matches('input[data-toeic-checklist-box="true"]')) {
+          <div className="relative flex-1">
+            {!content.trim() && (
+              <div className="pointer-events-none absolute inset-x-1 top-1 space-y-2 text-sm italic text-slate-400">
+                <p>Viết ghi chú của bạn tại đây...</p>
+                <p className="text-xs text-slate-400/80">Ctrl+B: in đậm · Ctrl+I: nghiêng · Ctrl+U: gạch chân</p>
+              </div>
+            )}
+            <div
+              id="toeic-rich-note-editor"
+              ref={editorRef}
+              contentEditable={!busy}
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Nội dung ghi chú"
+              data-toeic-interactive-editor="true"
+              suppressContentEditableWarning
+              onInput={(event) => {
                 setContent(event.currentTarget.textContent ?? "");
-              }
-            }}
-            onKeyDown={(event) => {
-              if ((event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === "b" || event.key.toLowerCase() === "i")) {
-                event.preventDefault();
-                document.execCommand(event.key.toLowerCase() === "b" ? "bold" : "italic");
                 refreshFormats();
-              }
-            }}
-            onKeyUp={refreshFormats}
-            onMouseUp={refreshFormats}
-            className="min-h-36 w-full rounded-2xl border border-[#FBCFE8] bg-white p-3 text-sm leading-6 text-[#493B42] focus:border-[#F472B6] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_ul[data-toeic-list='checklist']]:list-none [&_ul[data-toeic-list='checklist']]:pl-0"
-          />
+              }}
+              onClick={(event) => {
+                if (event.target instanceof HTMLInputElement && event.target.matches('input[data-toeic-checklist-box="true"]')) {
+                  setContent(event.currentTarget.textContent ?? "");
+                }
+              }}
+              onKeyDown={(event) => {
+                const key = event.key.toLowerCase();
+                if ((event.ctrlKey || event.metaKey) && (key === "b" || key === "i" || key === "u")) {
+                  event.preventDefault();
+                  document.execCommand(key === "b" ? "bold" : key === "i" ? "italic" : "underline");
+                  refreshFormats();
+                }
+              }}
+              onKeyUp={refreshFormats}
+              onMouseUp={refreshFormats}
+              className="min-h-48 w-full rounded-xl bg-transparent p-1 text-sm leading-6 text-[#493B42] focus:outline-none [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_ul[data-toeic-list='checklist']]:list-none [&_ul[data-toeic-list='checklist']]:pl-0"
+            />
+          </div>
           <textarea
             id="toeic-note-legacy-editor"
             value={content}
@@ -301,8 +333,8 @@ export function ToeicNotesPanel({
             placeholder="Ghi lại mẹo, từ khóa hoặc điều cần ôn…"
             className="hidden"
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-gray-500 note-text-counter" aria-live="polite">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#FCE7F3] pt-3">
+            <span className="text-xs text-slate-500 tabular-nums note-text-counter" aria-live="polite">
               {getToeicRichNotePlainText(parseStoredToeicNoteContent(content)).length}/5000 ký tự
             </span>
             <span className="hidden" aria-live="polite">
@@ -312,7 +344,7 @@ export function ToeicNotesPanel({
               type="button"
               onClick={() => void save()}
               disabled={busy || !content.trim()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+              className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />{" "}
               {busy ? "Đang lưu…" : "Lưu ghi chú"}

@@ -126,11 +126,22 @@ export default function AppPage() {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests'>('dashboard');
+  const [vocabFocusTarget, setVocabFocusTarget] = useState<{ collectionTitle?: string; topicTitle: string } | null>(null);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('tab') === 'toeic-tests') {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab === 'toeic-tests') {
       // Restore the tab requested by a return URL from the study workspace.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab('toeic-tests');
+      router.replace('/app', { scroll: false });
+    } else if (tab === 'vocab-manager') {
+      const focusTopic = params.get('focusTopic');
+      const focusCollection = params.get('focusCollection') ?? undefined;
+      if (focusTopic) {
+        setVocabFocusTarget({ collectionTitle: focusCollection, topicTitle: focusTopic });
+      }
+      setActiveTab('vocab-manager');
       router.replace('/app', { scroll: false });
     }
   }, [router]);
@@ -1321,7 +1332,15 @@ export default function AppPage() {
           />
         )}
 
-        {activeTab === 'toeic-tests' && <ToeicTestCatalog embedded />}
+        {activeTab === 'toeic-tests' && (
+          <ToeicTestCatalog
+            embedded
+            onOpenVocabTopic={({ year, testName }) => {
+              setVocabFocusTarget({ collectionTitle: String(year), topicTitle: testName });
+              setActiveTab('vocab-manager');
+            }}
+          />
+        )}
 
         {activeTab === 'synonyms' && (
           <SynonymPractice
@@ -1373,6 +1392,7 @@ export default function AppPage() {
             isExportingCSV={isExportingCSV}
             isExportingExcel={isExportingExcel}
             isExportingJSON={isExportingJSON}
+            focusTarget={vocabFocusTarget}
           />
         )}
       </main>

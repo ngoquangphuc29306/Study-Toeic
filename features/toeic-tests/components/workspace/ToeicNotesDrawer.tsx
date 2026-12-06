@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { NotebookPen, X } from "lucide-react";
 import { ToeicNotesPanel } from "../ToeicLearningToolsPanel";
 
 export function ToeicNotesDrawer({
   open,
   testId,
   questionId,
+  testName,
+  part,
+  questionNumber,
   noteScope,
   onNoteScopeChange,
   onClose,
@@ -15,6 +18,9 @@ export function ToeicNotesDrawer({
   open: boolean;
   testId: string;
   questionId: string;
+  testName?: string | null;
+  part?: number | null;
+  questionNumber?: number | null;
   noteScope: "question" | "test";
   onNoteScopeChange: (scope: "question" | "test") => void;
   onClose: () => void;
@@ -56,6 +62,17 @@ export function ToeicNotesDrawer({
 
   if (!open) return null;
 
+  const contextLabel =
+    noteScope === "question"
+      ? [
+          testName || "Bài thi TOEIC",
+          part ? `Part ${part}` : null,
+          questionNumber ? `Q${questionNumber}` : null,
+        ]
+          .filter(Boolean)
+          .join(" — ")
+      : `${testName || "Bài thi TOEIC"} — Ghi chú cả đề`;
+
   return (
     <>
       <div
@@ -68,45 +85,56 @@ export function ToeicNotesDrawer({
         role="dialog"
         aria-modal="true"
         data-toeic-notes-drawer="true"
-        className="toeic-drawer-right fixed inset-y-0 right-0 z-50 flex w-[min(380px,100vw)] flex-col overflow-hidden border-l border-[#FBCFE8] bg-white shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
+        className="toeic-drawer-right fixed inset-y-0 right-0 z-50 flex w-[min(390px,100vw)] flex-col overflow-hidden border-l border-[#FBCFE8] bg-white shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
         aria-label="Sổ tay bài thi"
       >
-        <header className="flex items-center justify-between border-b border-[#FCE7F3] px-4 py-3">
-          <h2 className="text-sm font-extrabold text-[#493B42]">
-            Sổ Tay &amp; Từ Vựng Bài Thi
-          </h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-pink-900/75 hover:bg-pink-50 hover:text-pink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
-            aria-label="Đóng sổ tay"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </header>
-        <div className="grid grid-cols-2 gap-1 border-b border-[#FCE7F3] bg-slate-50 p-1">
-          {(["question", "test"] as const).map((scope) => (
+        <header className="flex items-center justify-between gap-2 border-b border-[#FCE7F3] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600">
+              <NotebookPen className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="truncate text-sm font-extrabold text-[#493B42]">
+              Ghi chú
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex rounded-lg border border-pink-100 bg-[#FFF8FA] p-0.5">
+              {(["question", "test"] as const).map((scope) => (
+                <button
+                  key={scope}
+                  type="button"
+                  aria-pressed={noteScope === scope}
+                  className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                    noteScope === scope
+                      ? "bg-amber-700 text-white"
+                      : "text-amber-950/80 hover:bg-amber-50"
+                  }`}
+                  onClick={() => onNoteScopeChange(scope)}
+                >
+                  {scope === "question" ? "Câu hỏi" : "Cả đề"}
+                </button>
+              ))}
+            </div>
             <button
-              key={scope}
+              ref={closeButtonRef}
               type="button"
-              aria-pressed={noteScope === scope}
-              className={`rounded-lg px-2 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
-                noteScope === scope
-                  ? "bg-amber-700 text-white"
-                  : "text-amber-950/80 hover:bg-amber-50"
-              }`}
-              onClick={() => onNoteScopeChange(scope)}
+              onClick={onClose}
+              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg text-pink-900/75 hover:bg-pink-50 hover:text-pink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              aria-label="Đóng sổ tay"
             >
-              {scope === "question" ? "Ghi chú câu hỏi" : "Ghi chú cả đề"}
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          ))}
+          </div>
+        </header>
+        <div className="border-b border-[#FCE7F3] bg-[#FFFCFD] px-4 py-2 text-xs font-semibold text-pink-900/75">
+          {contextLabel}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
           <ToeicNotesPanel
             key={noteScope === "question" ? questionId : testId}
             testId={testId}
             questionId={noteScope === "question" ? questionId : null}
+            compactHeader
           />
         </div>
       </aside>
