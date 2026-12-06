@@ -41,3 +41,33 @@ it('looks up a selection in an answer option without choosing the answer', async
     vi.unstubAllGlobals();
   }
 });
+
+it('selects an answer option immediately on normal single click without a 450ms delay', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.useFakeTimers();
+  vi.mocked(lookupToeicTerm).mockClear();
+  const onAnswer = vi.fn();
+  const dom = await mount(
+    <>
+      <div data-toeic-lookup-content>
+        <button type="button" onClick={onAnswer}>
+          <span data-toeic-answer-text>contract</span>
+        </button>
+      </div>
+      <ToeicPracticeDictionary enabledForSelection testId="test" />
+    </>,
+  );
+  try {
+    const span = dom.container.querySelector<HTMLElement>('[data-toeic-answer-text]')!;
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    });
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(lookupToeicTerm).not.toHaveBeenCalled();
+  } finally {
+    await dom.unmount();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

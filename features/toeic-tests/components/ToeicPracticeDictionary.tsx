@@ -124,7 +124,6 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
   useEffect(() => {
     if (!active || basket || word) return;
     let timer: number;
-    let answerTimer: number;
     let dragging = false;
     const inspect = () => {
       const next = selectedTerm();
@@ -136,7 +135,6 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
     };
     const down = (event: PointerEvent) => {
       window.clearTimeout(timer);
-      window.clearTimeout(answerTimer);
       dragging = true;
       if (event.target instanceof Element && !event.target.closest('[data-toeic-lookup-popup]')) setAnchor(null);
     };
@@ -149,14 +147,6 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
       if (selectedTerm()) {
         event.preventDefault();
         event.stopPropagation();
-        return;
-      }
-      const answer = event.target.closest('[data-toeic-answer-text]')?.closest('button');
-      if (answer && event.detail === 1) {
-        event.preventDefault();
-        event.stopPropagation();
-        // Wait for a second click on option text before submitting a single click as an answer.
-        answerTimer = window.setTimeout(() => { if (answer.isConnected && !selectedTerm()) answer.click(); }, 450);
       }
     };
     const escape = (event: KeyboardEvent) => {
@@ -174,7 +164,6 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
     document.addEventListener('keydown', escape);
     return () => {
       window.clearTimeout(timer);
-      window.clearTimeout(answerTimer);
       document.removeEventListener('selectionchange', changed);
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('pointerup', up, true);
@@ -186,11 +175,11 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
 
   return <>
     <button type="button" className={buttonClass} onClick={() => { setAnchor(null); setBasket(true); }}><ShoppingBasket size={16} />Giỏ từ</button>
-    <button type="button" ref={trigger} disabled={!enabledForSelection} aria-pressed={active} title={enabled ? "Bấm đúp hoặc bôi đen để tra từ" : "Bật tra từ khi bấm đúp"} className={buttonClass + ' aria-pressed:bg-pink-100 disabled:opacity-50'} onClick={() => { setAnchor(null); if (enabled) confirm.current?.showModal(); else toggleLookup(true); }}><BookOpen size={16} />Tra từ</button>
+    <button type="button" ref={trigger} disabled={!enabledForSelection} aria-pressed={active} title={enabled ? "Bôi đen chữ trong bài để tra từ" : "Bật tra từ khi bôi đen chữ"} className={buttonClass + ' aria-pressed:bg-pink-100 disabled:opacity-50'} onClick={() => { setAnchor(null); if (enabled) confirm.current?.showModal(); else toggleLookup(true); }}><BookOpen size={16} />Tra từ</button>
     <dialog ref={confirm} aria-modal="true" aria-labelledby="toeic-lookup-confirm-title" aria-describedby="toeic-lookup-confirm-body"
       className="fixed inset-0 m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-pink-200 bg-white p-6 text-[#493B42] shadow-xl backdrop:bg-slate-950/60">
-      <h2 id="toeic-lookup-confirm-title" className="text-lg font-bold">Tắt tra từ khi bấm đúp?</h2>
-      <p id="toeic-lookup-confirm-body" className="mt-2 text-sm leading-6">Khi tắt, bấm đúp hoặc bôi đen chữ trong bài sẽ không mở thẻ nghĩa. Bạn có thể bật lại bất cứ lúc nào bằng nút “Tra từ”.</p>
+      <h2 id="toeic-lookup-confirm-title" className="text-lg font-bold">Tắt tra từ khi bôi đen?</h2>
+      <p id="toeic-lookup-confirm-body" className="mt-2 text-sm leading-6">Khi tắt, bôi đen chữ trong bài sẽ không mở thẻ nghĩa. Bạn có thể bật lại bất cứ lúc nào bằng nút “Tra từ”.</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" autoFocus className={buttonClass} onClick={() => confirm.current?.close()}>Giữ bật</button>
         <button type="button" className="rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => { toggleLookup(false); confirm.current?.close(); }}>Tắt tra từ</button>

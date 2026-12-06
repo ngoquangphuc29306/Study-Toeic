@@ -78,7 +78,15 @@ export function ToeicTestToolsDialog({ testId, name, action, onClose, onDeleted 
         {!busy && !error && (action === 'history' || action === 'wrong') && (visibleHistory.length ? visibleHistory.map(item => <article key={item.attemptId} className="space-y-2 rounded-xl border border-pink-100 p-3"><p className="font-semibold">{item.mode === 'exam' ? 'Thi thử' : 'Luyện tập'} · {new Date(item.startedAt).toLocaleString('vi-VN')}</p><p>{item.status === 'submitted' ? `${item.correctQuestions}/${item.totalQuestions} câu đúng` : item.status === 'abandoned' ? 'Đã bỏ bài' : 'Hết giờ'}</p>{item.status === 'submitted' && <div className="flex flex-wrap items-center gap-3"><Link className="text-pink-700 underline" href={`/app/tests/attempts/${item.attemptId}/review`}>Xem lại</Link>{(item.answeredQuestions ?? 0) > (item.correctQuestions ?? 0) && <ToeicWrongQuestionRetryButton sourceAttemptId={item.attemptId} />}</div>}</article>) : <p>Chưa có bài làm phù hợp.</p>)}
         {(action === 'history' || action === 'wrong') && total > 20 && <nav aria-label="Trang lịch sử" className="flex items-center justify-between"><button type="button" disabled={busy || offset === 0} onClick={() => setOffset(value => Math.max(0,value-20))} className="rounded-lg border px-3 py-2 disabled:opacity-40">Trang trước</button><span>{Math.floor(offset/20)+1}/{Math.ceil(total/20)}</span><button type="button" disabled={busy || offset+20 >= total} onClick={() => setOffset(value => value+20)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Trang sau</button></nav>}
         {!busy && action === 'notes'  && (notes.length ? notes.map(note => <article key={note.id} className="whitespace-pre-wrap rounded-xl border border-pink-100 p-3"><p className="mb-2 text-xs font-bold text-pink-700">{note.questionId ? 'Ghi chú câu hỏi' : 'Ghi chú cả đề'}</p>{getToeicRichNotePlainText(parseStoredToeicNoteContent(note.content))}</article>) : <p>Chưa có ghi chú trong đề này.</p>)}
-        {!busy && action === 'vocabulary' && (words.length ? words.map(word => <article key={word.word} className="flex items-center justify-between gap-3 rounded-xl border border-pink-100 p-3"><div><strong>{word.word}</strong><p className="text-sm text-slate-600">{word.meaningVi}</p></div><button type="button" onClick={() => setWordToSave(word)} className="rounded-lg bg-pink-50 px-3 py-2 text-sm font-bold text-pink-700">Lưu từ</button></article>) : <p>Chưa lưu từ nào từ đề này. Dùng Tra từ hoặc Lưu từ trong phòng luyện để thêm từ.</p>)}
+        {!busy && action === 'vocabulary' && (words.length ? words.map(word => (
+          <article key={word.word} className="flex items-center justify-between gap-3 rounded-xl border border-pink-100 p-3">
+            <div>
+              <strong>{word.word}</strong>
+              <p className="text-sm text-slate-600">{word.meaningVi}</p>
+            </div>
+            <button type="button" onClick={() => setWordToSave(word)} className="rounded-lg bg-pink-50 px-3 py-2 text-sm font-bold text-pink-700">Lưu từ</button>
+          </article>
+        )) : <p>Chưa lưu từ nào từ đề này. Dùng Tra từ hoặc Lưu từ trong phòng luyện để thêm từ.</p>)}
       </div>
     </section>
     <ToeicVocabularySaveDialog testId={testId} open={Boolean(wordToSave)} item={wordToSave} onClose={() => setWordToSave(null)} />

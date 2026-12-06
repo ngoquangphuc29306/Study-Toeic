@@ -96,15 +96,31 @@ export function ToeicPracticeFeedbackPanel({
         </button>
       </div>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-        <div className="rounded-xl border border-rose-100 bg-rose-50 p-3">
-          <dt className="text-rose-700/70">Bạn chọn</dt>
-          <dd className="mt-1 font-black text-rose-700">
+        <div
+          className={`rounded-xl border p-3 ${
+            feedback.isCorrect
+              ? "border-emerald-200 bg-emerald-50"
+              : "border-rose-200 bg-rose-50"
+          }`}
+        >
+          <dt
+            className={
+              feedback.isCorrect ? "text-emerald-800/80" : "text-rose-800/80"
+            }
+          >
+            Bạn chọn
+          </dt>
+          <dd
+            className={`mt-1 font-black ${
+              feedback.isCorrect ? "text-emerald-800" : "text-rose-800"
+            }`}
+          >
             {feedback.selectedAnswer}
           </dd>
         </div>
-        <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-          <dt className="text-emerald-700/70">Đáp án đúng</dt>
-          <dd className="mt-1 font-black text-emerald-700">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+          <dt className="text-emerald-800/80">Đáp án đúng</dt>
+          <dd className="mt-1 font-black text-emerald-800">
             {feedback.correctAnswer}
           </dd>
         </div>

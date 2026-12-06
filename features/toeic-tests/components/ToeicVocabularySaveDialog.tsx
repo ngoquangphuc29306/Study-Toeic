@@ -90,5 +90,57 @@ export function ToeicVocabularySaveDialog({
     } finally { setBusy(false); }
   };
 
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#493B42]/40 p-4" role="presentation"><div data-toeic-vocab-dialog="true" role="dialog" aria-modal="true" aria-labelledby="toeic-vocab-dialog-title" className="w-full max-w-lg rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-xl sm:p-6"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F472B6]">Lưu từ vựng</p><h2 id="toeic-vocab-dialog-title" className="mt-1 text-xl font-black text-[#493B42]">Thêm vào danh sách học</h2></div><button type="button" onClick={onClose} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Đóng"><X className="h-5 w-5" aria-hidden="true" /></button></div><div className="mt-4 rounded-2xl bg-[#FFF8FA] p-4"><p className="font-extrabold text-[#493B42]">{item.word}</p><p className="mt-1 text-sm text-gray-600">{[item.partOfSpeech, item.meaningVi].filter(Boolean).join(' · ') || 'Chưa có nghĩa tiếng Việt'}</p></div>{loading ? <div className="mt-5 flex items-center gap-2 text-sm text-gray-500" role="status"><LoaderCircle className="h-4 w-4 animate-spin text-[#F472B6]" aria-hidden="true" /> Đang tải Collection…</div> : result ? <div className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{result === 'duplicate' ? 'Từ này đã có trong Section đã chọn.' : 'Đã lưu từ vựng thành công.'}</div> : <div className="mt-5 space-y-4"><label className="block text-sm font-bold text-[#493B42]">Collection<select ref={firstControlRef} value={collectionId} onChange={(event) => setCollectionId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 focus:border-[#F472B6] focus:outline-none focus:ring-2 focus:ring-[#F472B6]"><option value="">Chọn Collection</option>{collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}</select></label><label className="block text-sm font-bold text-[#493B42]">Section<select value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!collectionId || sectionsLoading || sections.length === 0} className="mt-2 min-h-11 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 focus:border-[#F472B6] focus:outline-none focus:ring-2 focus:ring-[#F472B6] disabled:bg-gray-50"><option value="">{sectionsLoading ? 'Đang tải Section…' : sections.length === 0 && collectionId ? 'Collection chưa có Section' : 'Chọn Section'}</option>{sections.map((section) => <option key={section.id} value={section.id}>{section.title}</option>)}</select></label></div>}{error && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert">{error}</p>}<div className="mt-6 flex justify-end gap-2"><button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-[#FBCFE8] px-4 text-sm font-bold text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Đóng</button>{!result && <button type="button" onClick={() => void submit()} disabled={busy || loading || !collectionId || !sectionId} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50">{busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}<Save className="h-4 w-4" aria-hidden="true" /> Lưu từ</button>}</div></div></div>;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#493B42]/40 p-4" role="presentation">
+      <div data-toeic-vocab-dialog="true" role="dialog" aria-modal="true" aria-labelledby="toeic-vocab-dialog-title" className="w-full max-w-lg rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-xl sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F472B6]">Lưu từ vựng</p>
+            <h2 id="toeic-vocab-dialog-title" className="mt-1 text-xl font-black text-[#493B42]">Thêm vào danh sách học</h2>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]" aria-label="Đóng">
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mt-4 rounded-2xl bg-[#FFF8FA] p-4">
+          <p className="font-extrabold text-[#493B42]">{item.word}</p>
+          <p className="mt-1 text-sm text-gray-600">{[item.partOfSpeech, item.meaningVi].filter(Boolean).join(' · ') || 'Chưa có nghĩa tiếng Việt'}</p>
+        </div>
+        {loading ? (
+          <div className="mt-5 flex items-center gap-2 text-sm text-gray-500" role="status">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#F472B6]" aria-hidden="true" /> Đang tải Collection…
+          </div>
+        ) : result ? (
+          <div className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
+            {result === 'duplicate' ? 'Từ này đã có trong Section đã chọn.' : 'Đã lưu từ vựng thành công.'}
+          </div>
+        ) : (
+          <div className="mt-5 space-y-4">
+            <label className="block text-sm font-bold text-[#493B42]">Collection
+              <select ref={firstControlRef} value={collectionId} onChange={(event) => setCollectionId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 focus:border-[#F472B6] focus:outline-none focus:ring-2 focus:ring-[#F472B6]">
+                <option value="">Chọn Collection</option>
+                {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-bold text-[#493B42]">Section
+              <select value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!collectionId || sectionsLoading || sections.length === 0} className="mt-2 min-h-11 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 focus:border-[#F472B6] focus:outline-none focus:ring-2 focus:ring-[#F472B6] disabled:bg-gray-50">
+                <option value="">{sectionsLoading ? 'Đang tải Section…' : sections.length === 0 && collectionId ? 'Collection chưa có Section' : 'Chọn Section'}</option>
+                {sections.map((section) => <option key={section.id} value={section.id}>{section.title}</option>)}
+              </select>
+            </label>
+          </div>
+        )}
+        {error && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert">{error}</p>}
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-[#FBCFE8] px-4 text-sm font-bold text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Đóng</button>
+          {!result && (
+            <button type="button" onClick={() => void submit()} disabled={busy || loading || !collectionId || !sectionId} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50">
+              {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              <Save className="h-4 w-4" aria-hidden="true" /> Lưu từ
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
