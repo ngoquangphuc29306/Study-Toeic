@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { abandonToeicAttempt, getActiveToeicAttempt, getToeicAttemptSession, startToeicAttempt } from '../services/toeicAttemptService';
 import { ToeicAttemptError } from '../attemptContracts';
 import {
-  BarChart3,
   BookMarked,
   BookOpen,
   ClipboardCheck,
@@ -30,49 +29,16 @@ import { getToeicTestProgress, listToeicAttemptHistory, setToeicTestProgressVisi
 import type { ToeicTestProgressSummary } from '../historyContracts';
 import type { ToeicTestMode, ToeicTestPart } from '../types';
 import { ToeicTestToolsDialog, type ToeicCardAction } from './ToeicTestToolsDialog';
+import { ToeicProgressDashboard } from './progress/ToeicProgressDashboard';
 import { getPublishedToeicTestPart } from '../services/toeicTestReadService';
 import { toeicPrototype as ui } from '../styles/toeicPrototypeTokens';
 
 type CatalogTab = 'study' | 'progress';
-type ProgressView = 'practice' | 'exam';
 
 const ALL_PARTS: ReadonlyArray<ToeicTestPart> = [1, 2, 3, 4, 5, 6, 7];
 
 function formatDuration(seconds: number) {
   return `${Math.round(seconds / 60)} phút`;
-}
-
-function MetricCard({ icon, label, value, note }: { icon: ReactNode; label: string; value: string | number; note?: string }) {
-  return (
-    <div className={`${ui.surface} flex min-h-28 items-center gap-4 rounded-2xl p-4`}>
-      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-50">{icon}</span>
-      <div>
-        <p className="text-xs font-bold text-slate-600">{label}</p>
-        <p className="mt-1 text-2xl font-black text-slate-900">{value}</p>
-        {note && <p className="mt-0.5 text-[11px] font-medium text-slate-500">{note}</p>}
-      </div>
-    </div>
-  );
-}
-
-function ProgressPlaceholder({ title, description }: { title: string; description: string }) {
-  return (
-    <section className={`${ui.surface} rounded-3xl p-5`}>
-      <h2 className="text-sm font-extrabold text-slate-900">{title}</h2>
-      <div className="mt-4 space-y-4">
-        {ALL_PARTS.map((part) => (
-          <div key={part}>
-            <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-              <span>{title.includes('Kỹ năng') ? (part === 1 ? 'Listening (Part 1–4)' : part === 2 ? 'Reading (Part 5–7)' : null) : `Part ${part}`}</span>
-              <span>{title.includes('Kỹ năng') && part > 2 ? null : '—'}</span>
-            </div>
-            {(!title.includes('Kỹ năng') || part < 3) && <div className="mt-2 h-2 rounded-full bg-pink-50" />}
-          </div>
-        ))}
-      </div>
-      <p className="mt-5 rounded-xl border border-dashed border-pink-200 bg-pink-50/50 p-3 text-xs leading-5 text-pink-900/80">{description}</p>
-    </section>
-  );
 }
 
 type CardMeta = {
@@ -176,7 +142,17 @@ function CardToolActions({
   );
 }
 
-function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalogItem; initialMode: ToeicTestMode; onClose: () => void }) {
+function StartModeDialog({
+  test,
+  initialMode,
+  initialParts,
+  onClose,
+}: {
+  test: ToeicTestCatalogItem;
+  initialMode: ToeicTestMode;
+  initialParts?: ReadonlyArray<ToeicTestPart>;
+  onClose: () => void;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -184,7 +160,9 @@ function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalo
     return () => dialog?.close();
   }, []);
   const [mode, setMode] = useState<ToeicTestMode>(initialMode);
-  const [selectedParts, setSelectedParts] = useState<ReadonlyArray<ToeicTestPart>>([...ALL_PARTS]);
+  const [selectedParts, setSelectedParts] = useState<ReadonlyArray<ToeicTestPart>>(
+    initialParts && initialParts.length > 0 ? [...initialParts] : [...ALL_PARTS],
+  );
   const [partCounts, setPartCounts] = useState<Partial<Record<ToeicTestPart, number>>>({});
   const [countError, setCountError] = useState(false);
   useEffect(() => {
@@ -287,60 +265,6 @@ function StartModeDialog({ test, initialMode, onClose }: { test: ToeicTestCatalo
   </dialog>;
 }
 
-function ProgressCard({ test, summary, progressLoading, progressError, onVisibilityChange, busy }: {
-  test: ToeicTestCatalogItem;
-  summary: ToeicTestProgressSummary | undefined;
-  progressLoading: boolean;
-  progressError: Error | null;
-  onVisibilityChange: (hidden: boolean) => void;
-  busy: boolean;
-}) {
-  const latest = summary?.latestCorrectQuestions !== null && summary?.latestCorrectQuestions !== undefined && summary.latestTotalQuestions !== null && summary?.latestTotalQuestions !== undefined
-    ? `${summary.latestCorrectQuestions}/${summary.latestTotalQuestions}`
-    : null;
-  const best = summary?.bestCorrectQuestions !== null && summary?.bestCorrectQuestions !== undefined && summary.bestTotalQuestions !== null && summary?.bestTotalQuestions !== undefined
-    ? `${summary.bestCorrectQuestions}/${summary.bestTotalQuestions}`
-    : null;
-
-  return (
-    <article className="rounded-2xl border border-pink-200 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)]">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-extrabold text-slate-900">{test.name}</p>
-          <p className="mt-1 text-[11px] font-medium text-slate-500">{test.setName} · {test.year}</p>
-        </div>
-        {summary?.hasActiveAttempt && <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-extrabold text-amber-800">Đang làm</span>}
-      </div>
-      {progressLoading ? (
-        <div className="mt-4 space-y-2" aria-label="Đang tải tiến độ">
-          <div className="h-3 w-32 animate-pulse rounded bg-pink-100" />
-          <div className="h-3 w-48 animate-pulse rounded bg-pink-100" />
-        </div>
-      ) : progressError ? (
-        <p className="mt-4 text-sm text-slate-600">Tiến độ tạm thời chưa tải được.</p>
-      ) : summary?.hiddenFromProgress ? (
-        <p className="mt-4 text-sm text-slate-600">Tiến độ đang được ẩn.</p>
-      ) : (
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-pink-50 p-2">
-            <p className="text-[10px] font-bold text-pink-900/75">Lần làm</p>
-            <p className="mt-1 text-base font-black text-pink-700">{summary?.totalAttempts ?? 0}</p>
-          </div>
-          <div className="rounded-xl bg-emerald-50 p-2">
-            <p className="text-[10px] font-bold text-emerald-900/75">Gần nhất</p>
-            <p className="mt-1 text-base font-black text-emerald-700">{latest ?? '—'}</p>
-          </div>
-          <div className="rounded-xl bg-sky-50 p-2">
-            <p className="text-[10px] font-bold text-sky-900/75">Tốt nhất</p>
-            <p className="mt-1 text-base font-black text-sky-700">{best ?? '—'}</p>
-          </div>
-        </div>
-      )}
-      <button type="button" onClick={() => onVisibilityChange(!(summary?.hiddenFromProgress ?? false))} disabled={busy} className="mt-3 text-xs font-bold text-pink-700 underline-offset-4 hover:underline disabled:opacity-50">{summary?.hiddenFromProgress ? 'Hiện lại tiến độ' : 'Ẩn tiến độ'}</button>
-    </article>
-  );
-}
-
 export function ToeicTestCatalogPage({
   embedded = false,
   onOpenVocabTopic,
@@ -352,9 +276,12 @@ export function ToeicTestCatalogPage({
   const [tests, setTests] = useState<ReadonlyArray<ToeicTestCatalogItem>>([]);
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
   const [activeTab, setActiveTab] = useState<CatalogTab>('study');
-  const [progressView, setProgressView] = useState<ProgressView>('practice');
   const [toolDialog, setToolDialog] = useState<{ test: ToeicTestCatalogItem; action: ToeicCardAction } | null>(null);
-  const [startDialog, setStartDialog] = useState<{ test: ToeicTestCatalogItem; mode: ToeicTestMode } | null>(null);
+  const [startDialog, setStartDialog] = useState<{
+    test: ToeicTestCatalogItem;
+    mode: ToeicTestMode;
+    initialParts?: ReadonlyArray<ToeicTestPart>;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [progress, setProgress] = useState<ReadonlyArray<ToeicTestProgressSummary>>([]);
@@ -380,9 +307,9 @@ export function ToeicTestCatalogPage({
       try {
         const [progressList, historyPage, notesRes, vocabRes] = await Promise.all([
           getToeicTestProgress(testIds),
-          listToeicAttemptHistory({ status: 'submitted', limit: 100, offset: 0 }).catch(() => ({
+          listToeicAttemptHistory({ status: 'submitted', limit: 50, offset: 0 }).catch(() => ({
             items: [],
-            limit: 100,
+            limit: 50,
             offset: 0,
             total: 0,
           })),
@@ -481,9 +408,6 @@ export function ToeicTestCatalogPage({
   const years = useMemo(() => [...new Set(tests.map((test) => test.year))].sort((a, b) => b - a), [tests]);
   const filteredTests = useMemo(() => selectedYear === 'all' ? tests : tests.filter((test) => test.year === selectedYear), [selectedYear, tests]);
   const progressByTest = useMemo(() => new Map(progress.map((item) => [item.testId, item])), [progress]);
-  const visibleProgress = useMemo(() => progress.filter((item) => !item.hiddenFromProgress), [progress]);
-  const totalAttempts = visibleProgress.reduce((total, item) => total + item.totalAttempts, 0);
-  const totalCompletedParts = new Set(visibleProgress.flatMap((item) => item.completedParts)).size;
 
   return (
     <Container className={embedded ? "" : `${ui.page} px-4 py-6 sm:px-6 lg:px-8`} id={embedded ? undefined : "main-content"}>
@@ -575,11 +499,22 @@ export function ToeicTestCatalogPage({
           </article>;
         })}</section>}
 
-        {!loading && !error && activeTab === 'progress' && <section className="space-y-5" aria-label="Tiến độ luyện đề">
-          <div className="flex flex-wrap gap-2 border-b border-pink-200 pb-3"><button type="button" onClick={() => setProgressView('practice')} className={`rounded-full px-4 py-2 text-xs font-extrabold ${progressView === 'practice' ? ui.activeTab : ui.inactiveTab}`}>◎ Tiến độ Luyện tập</button><button type="button" onClick={() => setProgressView('exam')} className={`rounded-full px-4 py-2 text-xs font-extrabold ${progressView === 'exam' ? ui.activeTab : ui.inactiveTab}`}>♕ Tiến độ Luyện thi</button></div>
-          {progressView === 'practice' ? <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Tổng lần làm" value={totalAttempts} /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Tỉ lệ đúng" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<RotateCcw className="h-6 w-6 text-rose-600" />} label="Tổng câu sai" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Part" description={`Dữ liệu hiện có: ${totalCompletedParts}/7 Part từng được hoàn thành. Tỉ lệ đúng theo Part cần aggregate server-authoritative.`} /></> : <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><MetricCard icon={<FileText className="h-6 w-6 text-pink-600" />} label="Số đề đã thi" value="—" note="Chưa có dữ liệu" /><MetricCard icon={<ClipboardCheck className="h-6 w-6 text-amber-600" />} label="Điểm cao nhất" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<BarChart3 className="h-6 w-6 text-emerald-600" />} label="Điểm trung bình" value="—" note="Chưa có thang 10–990" /><MetricCard icon={<Clock3 className="h-6 w-6 text-sky-600" />} label="Tổng thời gian" value="—" note="Chưa có dữ liệu" /></div><ProgressPlaceholder title="Thống kê theo Kỹ năng" description="Listening/Reading theo từng đề cần aggregate server-authoritative." /></>}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{filteredTests.map((test) => <ProgressCard key={test.id} test={test} summary={progressByTest.get(test.id)} progressLoading={progressLoading} progressError={progressError} busy={visibilityBusy.has(test.id)} onVisibilityChange={(hidden) => void toggleProgressVisibility(test.id, hidden)} />)}</div>
-        </section>}
+        {!loading && !error && activeTab === 'progress' && (
+          <ToeicProgressDashboard
+            tests={filteredTests}
+            progressByTest={progressByTest}
+            progressLoading={progressLoading}
+            progressError={progressError}
+            visibilityBusy={visibilityBusy}
+            onVisibilityChange={(testId, hidden) => void toggleProgressVisibility(testId, hidden)}
+            onPracticeWeakPart={(part) => {
+              const targetTest = filteredTests[0] ?? tests[0];
+              if (targetTest) {
+                setStartDialog({ test: targetTest, mode: 'practice', initialParts: [part] });
+              }
+            }}
+          />
+        )}
       </div>
       {toolDialog && (
         <ToeicTestToolsDialog
@@ -593,7 +528,14 @@ export function ToeicTestCatalogPage({
           onOpenVocabTopic={onOpenVocabTopic}
         />
       )}
-      {startDialog && <StartModeDialog test={startDialog.test} initialMode={startDialog.mode} onClose={() => setStartDialog(null)} />}
+      {startDialog && (
+        <StartModeDialog
+          test={startDialog.test}
+          initialMode={startDialog.mode}
+          initialParts={startDialog.initialParts}
+          onClose={() => setStartDialog(null)}
+        />
+      )}
       {abandonTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
