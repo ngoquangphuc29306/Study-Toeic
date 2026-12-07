@@ -19,6 +19,12 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new ToeicToolError('UNAUTHENTICATED', 'Bạn cần đăng nhập để tra từ.');
+    let withinLimit = true;
+    try {
+      const { data, error } = await supabase.rpc('check_rate_limit', { p_bucket: 'toeic_lookup', p_limit: 20, p_window_seconds: 60 });
+      if (!error) withinLimit = data !== false;
+    } catch { /* fail open: don't let limiter infra errors block the lookup */ }
+    if (!withinLimit) throw new ToeicToolError('LOOKUP_RATE_LIMITED', 'Bạn tra từ quá nhanh, vui lòng thử lại sau một chút.');
     const body: unknown = await request.json();
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ToeicToolError('INVALID_INPUT', 'Dữ liệu tra từ không hợp lệ.');
     const input = body as { term?: unknown; context?: unknown };

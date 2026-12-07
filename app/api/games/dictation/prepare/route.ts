@@ -11,6 +11,12 @@ export async function POST(request: Request) {
     const client = await createClient();
     const { data: { user } } = await client.auth.getUser();
     if (!user) return NextResponse.json({ message: 'Bạn cần đăng nhập để chơi.' }, { status: 401, headers });
+    let withinLimit = true;
+    try {
+      const { data, error } = await client.rpc('check_rate_limit', { p_bucket: 'dictation_prepare', p_limit: 6, p_window_seconds: 60 });
+      if (!error) withinLimit = data !== false;
+    } catch { /* fail open: don't let limiter infra errors block the game */ }
+    if (!withinLimit) return NextResponse.json({ message: 'Bạn đang mở ván Nghe chép quá nhanh. Vui lòng thử lại sau một chút.' }, { status: 429, headers });
     const raw = await request.text();
     if (raw.length > 1024) return NextResponse.json({ message: 'Yêu cầu quá lớn.' }, { status: 400, headers });
     let input;
