@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Sparkles, Flame, Home, Layers, GitCompareArrows, ClipboardCheck } from 'lucide-react';
+import { Sparkles, Flame, Home, Layers, GitCompareArrows, ClipboardCheck, Gamepad2 } from 'lucide-react';
 import { StudyStats } from '../lib/types';
 import { SignOutButton } from './auth/sign-out-button';
 import { getCurrentProfile } from '@/services/profileService';
@@ -10,8 +10,8 @@ import type { UserProfile } from '@/services/profileService';
 import Image from 'next/image';
 
 interface NavbarProps {
-  activeTab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests';
-  setActiveTab: (tab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests') => void;
+  activeTab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games';
+  setActiveTab: (tab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games') => void;
   stats: StudyStats;
   currentStreak: number | null; // Null until the authoritative aggregate succeeds.
   onOpenSqlModal: () => void;
@@ -133,6 +133,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Layers className="w-4 h-4" />
             Quản Lý Từ Vựng
           </button>
+
+          <button
+            onClick={() => setActiveTab('games')}
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'games'
+                ? 'bg-pink-50 text-pink-700'
+                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
+            }`}
+            aria-current={activeTab === 'games' ? 'page' : undefined}
+          >
+            <Gamepad2 className="w-4 h-4" />
+            Game
+          </button>
         </nav>
 
         {/* Action Badges & Buttons */}
@@ -244,12 +257,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('vocab-manager')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${activeTab === 'vocab-manager' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
+          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[56px] ${activeTab === 'vocab-manager' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
             }`}
           aria-current={activeTab === 'vocab-manager' ? 'page' : undefined}
         >
           <Layers className="w-5 h-5 sm:w-4 sm:h-4" />
           <span className="text-[10px] sm:text-xs">Quản lý</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('games')}
+          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[56px] ${
+            activeTab === 'games' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
+          }`}
+          aria-current={activeTab === 'games' ? 'page' : undefined}
+        >
+          <Gamepad2 className="w-5 h-5 sm:w-4 sm:h-4" />
+          <span className="text-[10px] sm:text-xs">Game</span>
         </button>
       </nav>
     </header>

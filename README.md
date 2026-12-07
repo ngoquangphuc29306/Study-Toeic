@@ -95,6 +95,10 @@ database migration
 
 Repository không giả định một CI/CD workflow cụ thể nếu workflow đó chưa được cấu hình trong source.
 
+## Game sessions và pg_cron
+
+Ván chơi bị bỏ dở (đóng tab, mất mạng) chỉ được chốt điểm và chuyển trạng thái khi `game_content.expire_sessions(100)` được gọi định kỳ. Migration đăng ký lịch này qua `pg_cron` (`cron.schedule('game-session-expiry', '5 seconds', ...)`) nếu extension đã cài tại thời điểm apply migration; nếu chưa, migration chỉ `raise notice` và không tự lên lịch. **Trước khi mở khu Game cho người dùng**, xác nhận `pg_cron` đã cài và job `game-session-expiry` tồn tại (`select * from cron.job where jobname='game-session-expiry'`), hoặc tự lên lịch gọi `select game_content.expire_sessions(100)` mỗi 5–10 giây bằng scheduler ngoài (ví dụ Supabase Edge Function cron). Thiếu bước này, ván bỏ dở sẽ treo vô hạn và không vào được lịch sử hay bảng xếp hạng tuần.
+
 ## SRS authority
 
 SRS scheduling và review log được thực hiện atomically bởi Supabase RPC `submit_vocabulary_rating`. Client gửi vocabulary, rating và idempotency key; client không tự tính lại interval hoặc `next_review_at`. `success` và `already_processed` đều là mutation success, còn aggregate refresh là best-effort và không được rollback rating.

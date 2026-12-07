@@ -48,6 +48,11 @@ const VocabManager = dynamic(
   { loading: () => <TabLoadingFallback /> }
 );
 
+const GameLobby = dynamic(
+  () => import('../../features/games/components/GameLobbyPage').then((mod) => mod.GameLobbyPage),
+  { loading: () => <TabLoadingFallback /> }
+);
+
 import {
   updateUserProgress,
   SrsRating,
@@ -125,7 +130,7 @@ export default function AppPage() {
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   const [authUserId, setAuthUserId] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games'>('dashboard');
   const [vocabFocusTarget, setVocabFocusTarget] = useState<{ collectionTitle?: string; topicTitle: string } | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -134,6 +139,9 @@ export default function AppPage() {
       // Restore the tab requested by a return URL from the study workspace.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab('toeic-tests');
+      router.replace('/app', { scroll: false });
+    } else if (tab === 'games') {
+      setActiveTab('games');
       router.replace('/app', { scroll: false });
     } else if (tab === 'vocab-manager') {
       const focusTopic = params.get('focusTopic');
@@ -1342,6 +1350,8 @@ export default function AppPage() {
             }}
           />
         )}
+
+        {activeTab === 'games' && <GameLobby embedded />}
 
         {activeTab === 'synonyms' && (
           <SynonymPractice
