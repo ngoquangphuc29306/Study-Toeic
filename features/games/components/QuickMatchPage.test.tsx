@@ -28,6 +28,10 @@ vi.mock('../services/gameSessionService', () => ({
   startGameSolo: vi.fn(),
 }));
 
+vi.mock('../server/avatarUrls', () => ({
+  signAvatarUrls: vi.fn().mockResolvedValue({}),
+}));
+
 describe('QuickMatchPage (Phase 13)', () => {
   beforeEach(() => {
     vi.clearAllMocks();

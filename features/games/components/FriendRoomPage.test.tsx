@@ -39,6 +39,10 @@ vi.mock('qrcode', () => ({
   toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,AAAA'),
 }));
 
+vi.mock('../server/avatarUrls', () => ({
+  signAvatarUrls: vi.fn().mockResolvedValue({}),
+}));
+
 describe('FriendRoomPage (Phase 14)', () => {
   beforeEach(() => {
     vi.clearAllMocks();

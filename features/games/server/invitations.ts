@@ -11,6 +11,7 @@ export interface GameInvitationItem {
   kind: GameKind;
   length: number;
   inviterName: string;
+  inviterAvatarPath: string | null;
   expiresAt: string;
   serverTime: string;
 }

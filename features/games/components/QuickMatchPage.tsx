@@ -21,13 +21,8 @@ import {
   startLobbyNow,
 } from '../server/matchmaking';
 import { startGameSolo } from '../services/gameSessionService';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
+import { useAvatarUrls } from '../hooks/useAvatarUrls';
+import { PlayerAvatarCircle } from './PlayerAvatarCircle';
 
 export function QuickMatchPage({
   kind,
@@ -45,6 +40,9 @@ export function QuickMatchPage({
   );
 
   const [lobby, setLobby] = useState<GameLobbyState | null>(null);
+  const { resolve: resolveAvatarUrl, markFailed: markAvatarFailed } = useAvatarUrls(
+    lobby?.members.map((m) => m.avatarPath) ?? [],
+  );
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(true);
   const [canceling, setCanceling] = useState(false);
@@ -279,9 +277,13 @@ export function QuickMatchPage({
           >
             <div className="flex items-center justify-center gap-5">
               <div className="flex flex-col items-center">
-                <div className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#EC4899] to-[#F472B6] text-lg font-black text-white shadow-[0_8px_20px_rgba(236,72,153,0.35)]">
-                  {getInitials(me?.displayName ?? 'Bạn')}
-                </div>
+                <PlayerAvatarCircle
+                  avatarUrl={resolveAvatarUrl(me?.avatarPath)}
+                  displayName={me?.displayName ?? 'Bạn'}
+                  sizeClassName="h-16 w-16 text-lg shadow-[0_8px_20px_rgba(236,72,153,0.35)]"
+                  fallbackClassName="bg-gradient-to-br from-[#EC4899] to-[#F472B6]"
+                  onImgError={() => markAvatarFailed(me?.avatarPath)}
+                />
                 <span className="mt-2 text-xs font-bold text-[#493B42]">Bạn</span>
               </div>
 
@@ -367,15 +369,17 @@ export function QuickMatchPage({
                   if (member) {
                     return (
                       <div key={member.userId} className="flex flex-col items-center">
-                        <div
-                          className={`grid h-14 w-14 place-items-center rounded-full text-sm font-black text-white shadow-sm ${
+                        <PlayerAvatarCircle
+                          avatarUrl={resolveAvatarUrl(member.avatarPath)}
+                          displayName={member.displayName}
+                          sizeClassName="h-14 w-14 text-sm"
+                          fallbackClassName={
                             member.isMe
                               ? 'bg-gradient-to-br from-[#EC4899] to-[#F472B6]'
                               : 'bg-gradient-to-br from-sky-500 to-indigo-500'
-                          }`}
-                        >
-                          {getInitials(member.displayName)}
-                        </div>
+                          }
+                          onImgError={() => markAvatarFailed(member.avatarPath)}
+                        />
                         <span className="mt-1.5 max-w-[96px] truncate text-xs font-bold text-[#493B42]">
                           {member.isMe ? 'Bạn' : member.displayName}
                         </span>

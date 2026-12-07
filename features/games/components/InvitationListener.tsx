@@ -14,6 +14,8 @@ import {
   type GameInvitationItem,
   type GameInvitePref,
 } from '../server/invitations';
+import { useAvatarUrls } from '../hooks/useAvatarUrls';
+import { PlayerAvatarCircle } from './PlayerAvatarCircle';
 
 const INVITE_KEY = 'easytoeic.game.invitePref';
 
@@ -33,6 +35,9 @@ export function InvitationListener() {
   const [responding, setResponding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const tabIdRef = useRef<string | null>(null);
+  const { resolve: resolveAvatarUrl, markFailed: markAvatarFailed } = useAvatarUrls([
+    activeInvite?.inviterAvatarPath,
+  ]);
 
   // Detect authenticated session lightly (only runs once + listens to auth state change)
   useEffect(() => {
@@ -180,15 +185,24 @@ export function InvitationListener() {
       className="fixed right-4 top-4 z-50 w-[min(calc(100%-2rem),340px)] rounded-3xl border border-[#FBCFE8] bg-white p-4 shadow-[0_14px_38px_rgba(236,72,153,0.18)]"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-extrabold text-[#493B42]">
-            <span className="text-[#EC4899]">{activeInvite.inviterName}</span> đang mời bạn chơi{' '}
-            {game.title}
-          </p>
-          <p className="mt-0.5 text-[11px] font-medium text-[#7A5969]">
-            {activeInvite.length} {game.unitLabel} ·{' '}
-            {activeInvite.mode === 'friends' ? 'Phòng bạn bè' : 'So tài nhanh'}
-          </p>
+        <div className="flex min-w-0 items-start gap-2.5">
+          <PlayerAvatarCircle
+            avatarUrl={resolveAvatarUrl(activeInvite.inviterAvatarPath)}
+            displayName={activeInvite.inviterName}
+            sizeClassName="h-9 w-9 text-xs"
+            fallbackClassName="bg-gradient-to-br from-[#EC4899] to-[#F472B6]"
+            onImgError={() => markAvatarFailed(activeInvite.inviterAvatarPath)}
+          />
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-[#493B42]">
+              <span className="text-[#EC4899]">{activeInvite.inviterName}</span> đang mời bạn chơi{' '}
+              {game.title}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-[#7A5969]">
+              {activeInvite.length} {game.unitLabel} ·{' '}
+              {activeInvite.mode === 'friends' ? 'Phòng bạn bè' : 'So tài nhanh'}
+            </p>
+          </div>
         </div>
         <button
           type="button"

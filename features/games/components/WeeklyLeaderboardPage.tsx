@@ -20,59 +20,10 @@ import {
   type WeeklyLeaderboardData,
   type WeeklyLeaderboardRow,
 } from '../server/leaderboard';
-import { signAvatarUrls } from '../server/avatarUrls';
+import { useAvatarUrls } from '../hooks/useAvatarUrls';
+import { PlayerAvatarCircle } from './PlayerAvatarCircle';
 
 const PAGE_SIZE = 20;
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
-
-function resolveAvatarUrl(
-  path: string | null | undefined,
-  urls: Record<string, string>,
-  failed: ReadonlySet<string>,
-): string | undefined {
-  if (!path || failed.has(path)) return undefined;
-  return urls[path];
-}
-
-/** Shows the signed avatar image when available, else the colored-initials fallback. */
-function PlayerAvatarCircle({
-  avatarUrl,
-  displayName,
-  sizeClassName,
-  fallbackClassName,
-  onImgError,
-}: {
-  avatarUrl: string | undefined;
-  displayName: string;
-  sizeClassName: string;
-  fallbackClassName: string;
-  onImgError: () => void;
-}) {
-  if (avatarUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={avatarUrl}
-        alt={displayName}
-        onError={onImgError}
-        className={`shrink-0 rounded-full object-cover shadow-sm ${sizeClassName}`}
-      />
-    );
-  }
-  return (
-    <div
-      className={`grid shrink-0 place-items-center rounded-full font-black text-white shadow-sm ${sizeClassName} ${fallbackClassName}`}
-    >
-      {getInitials(displayName)}
-    </div>
-  );
-}
 
 function formatVnDate(iso: string): string {
   const d = new Date(iso);
@@ -160,13 +111,9 @@ export function WeeklyLeaderboardPage() {
   const [data, setData] = useState<WeeklyLeaderboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
-  const [failedAvatars, setFailedAvatars] = useState<ReadonlySet<string>>(new Set());
-
-  const markAvatarFailed = useCallback((path: string | null | undefined) => {
-    if (!path) return;
-    setFailedAvatars((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
-  }, []);
+  const { resolve: resolveAvatarUrl, markFailed: markAvatarFailed } = useAvatarUrls(
+    [...(data?.topThree ?? []), ...(data?.rows ?? [])].map((row) => row.avatarPath),
+  );
 
   const loadBoard = useCallback(async (isActive: () => boolean) => {
     setLoading(true);
@@ -196,23 +143,6 @@ export function WeeklyLeaderboardPage() {
       active = false;
     };
   }, [loadBoard]);
-
-  // Sign every avatar path shown on this page (podium + table) in one batch —
-  // the bucket's RLS only lets a user sign their own, so other players'
-  // avatars must be signed server-side (see /api/avatars/sign).
-  useEffect(() => {
-    if (!data) return;
-    let active = true;
-    const paths = [...data.topThree, ...data.rows].map((row) => row.avatarPath);
-    void signAvatarUrls(paths).then((urls) => {
-      if (active && Object.keys(urls).length > 0) {
-        setAvatarUrls((prev) => ({ ...prev, ...urls }));
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [data]);
 
   const totalPages = Math.max(1, Math.ceil((data?.totalPlayers ?? 0) / PAGE_SIZE));
   const selectedLabel =
@@ -410,7 +340,7 @@ export function WeeklyLeaderboardPage() {
                   <PodiumCard
                     row={data.topThree[1]}
                     place={2}
-                    avatarUrl={resolveAvatarUrl(data.topThree[1].avatarPath, avatarUrls, failedAvatars)}
+                    avatarUrl={resolveAvatarUrl(data.topThree[1].avatarPath)}
                     onAvatarError={() => markAvatarFailed(data.topThree[1]!.avatarPath)}
                   />
                 )}
@@ -418,7 +348,7 @@ export function WeeklyLeaderboardPage() {
                   <PodiumCard
                     row={data.topThree[0]}
                     place={1}
-                    avatarUrl={resolveAvatarUrl(data.topThree[0].avatarPath, avatarUrls, failedAvatars)}
+                    avatarUrl={resolveAvatarUrl(data.topThree[0].avatarPath)}
                     onAvatarError={() => markAvatarFailed(data.topThree[0]!.avatarPath)}
                   />
                 )}
@@ -426,7 +356,7 @@ export function WeeklyLeaderboardPage() {
                   <PodiumCard
                     row={data.topThree[2]}
                     place={3}
-                    avatarUrl={resolveAvatarUrl(data.topThree[2].avatarPath, avatarUrls, failedAvatars)}
+                    avatarUrl={resolveAvatarUrl(data.topThree[2].avatarPath)}
                     onAvatarError={() => markAvatarFailed(data.topThree[2]!.avatarPath)}
                   />
                 )}
@@ -461,7 +391,7 @@ export function WeeklyLeaderboardPage() {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
                             <PlayerAvatarCircle
-                              avatarUrl={resolveAvatarUrl(row.avatarPath, avatarUrls, failedAvatars)}
+                              avatarUrl={resolveAvatarUrl(row.avatarPath)}
                               displayName={row.displayName}
                               sizeClassName="h-7 w-7 text-[11px]"
                               fallbackClassName={

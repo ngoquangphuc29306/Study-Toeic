@@ -29,19 +29,17 @@ import {
   updateFriendRoomSettings,
 } from '../server/rooms';
 import { sendGameInvitations } from '../server/invitations';
+import { useAvatarUrls } from '../hooks/useAvatarUrls';
+import { PlayerAvatarCircle } from './PlayerAvatarCircle';
 import { RoomInvite } from './RoomInvite';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
-}
 
 export function FriendRoomPage({ code }: { code: string }) {
   const router = useRouter();
   const cleanCode = code.trim().toUpperCase();
   const [lobby, setLobby] = useState<GameLobbyState | null>(null);
+  const { resolve: resolveAvatarUrl, markFailed: markAvatarFailed } = useAvatarUrls(
+    lobby?.members.map((m) => m.avatarPath) ?? [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState(false);
@@ -341,15 +339,17 @@ export function FriendRoomPage({ code }: { code: string }) {
                   className="flex items-center justify-between gap-2 rounded-2xl border border-[#FCE7F3] bg-[#FFFBFD] px-3.5 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-black text-white ${
+                    <PlayerAvatarCircle
+                      avatarUrl={resolveAvatarUrl(member.avatarPath)}
+                      displayName={member.displayName}
+                      sizeClassName="h-8 w-8 text-xs"
+                      fallbackClassName={
                         member.isMe
                           ? 'bg-gradient-to-br from-[#EC4899] to-[#F472B6]'
                           : 'bg-gradient-to-br from-sky-500 to-indigo-500'
-                      }`}
-                    >
-                      {getInitials(member.displayName)}
-                    </span>
+                      }
+                      onImgError={() => markAvatarFailed(member.avatarPath)}
+                    />
                     <span className="truncate text-xs font-extrabold text-[#493B42]">
                       {member.isMe ? `Bạn (${member.displayName})` : member.displayName}
                     </span>
