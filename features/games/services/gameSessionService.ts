@@ -278,6 +278,22 @@ export async function startGameSolo(input: {
   length: number;
   requestId: string;
 }) {
+  if (input.kind === 'dictation') {
+    const testId = input.scope.type === 'test' ? input.scope.testId : null;
+    const deadline = Date.now() + 100_000;
+    let ready = false;
+    while (Date.now() < deadline) {
+      const response = await fetch('/api/games/dictation/prepare', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ testId, length: input.length }), signal: AbortSignal.timeout(55000),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new GameSessionError('UNAVAILABLE', result.message ?? 'Chưa chuẩn bị được audio Nghe chép.');
+      if (result.ready >= input.length) { ready = true; break; }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    if (!ready) throw new GameSessionError('UNAVAILABLE', 'Audio đang được chuẩn bị và lưu lại. Vui lòng thử lại sau ít phút.');
+  }
   return (await getBrowserService()).startGameSolo(input);
 }
 

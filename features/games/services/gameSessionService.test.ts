@@ -1,12 +1,34 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createGameSessionService,
   GameSessionError,
+  startGameSolo,
   type GameSessionRpcClient,
 } from './gameSessionService';
 
 const REQ_ID = '11111111-1111-4111-8111-111111111111';
 const SESSION_ID = '22222222-2222-4222-8222-222222222222';
+const browserRpc = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ rpc: browserRpc }) }));
+afterEach(() => vi.unstubAllGlobals());
+
+it('prepares enough dictation clips before creating a timed session', async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ready: 5, processed: 0 })));
+  vi.stubGlobal('fetch', fetchMock);
+  browserRpc.mockResolvedValue({ data: SESSION_ID, error: null });
+  expect(await startGameSolo({ kind: 'dictation', scope: { type: 'shared' }, length: 5, requestId: REQ_ID })).toBe(SESSION_ID);
+  expect(fetchMock).toHaveBeenCalledWith('/api/games/dictation/prepare', expect.objectContaining({
+    body: JSON.stringify({ testId: null, length: 5 }),
+  }));
+  expect(browserRpc).toHaveBeenCalledWith('start_game_solo', expect.objectContaining({ p_kind: 'dictation' }));
+});
+it('does not start the timer when alignment is rate limited', async () => {
+  browserRpc.mockClear();
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'Đang đạt giới hạn.' }), { status: 429 })));
+  await expect(startGameSolo({ kind: 'dictation', scope: { type: 'shared' }, length: 5, requestId: REQ_ID }))
+    .rejects.toThrow('Đang đạt giới hạn.');
+  expect(browserRpc).not.toHaveBeenCalled();
+});
 
 describe('createGameSessionService', () => {
   it('serializes test/collection scope using the server-expected "id" key', async () => {

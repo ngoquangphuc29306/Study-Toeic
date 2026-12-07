@@ -329,6 +329,11 @@ export function GameSetupModal({
         )}
 
         {/* 2x2 Length Picker Grid */}
+        {game.kind === 'dictation' && startingLength !== null && (
+          <p role="status" className="mt-3 text-xs leading-5 text-[#7A5969]">
+            Đang chuẩn bị audio khớp từng câu. Lần đầu với nguồn mới có thể mất khoảng một phút; câu đã chuẩn bị sẽ được dùng lại.
+          </p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label="Chọn độ dài ván">
           {game.lengths.map((option, index) => {
             const isPrimary = index === 0;
