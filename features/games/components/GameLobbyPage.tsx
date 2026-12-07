@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Bell,
@@ -24,6 +25,8 @@ import {
 } from 'lucide-react';
 import { GAME_CATALOG, type GameCatalogEntry, type GameKind } from '../config/gameCatalog';
 import { GameSetupModal } from './GameSetupModal';
+import { QuickMatchSetupModal } from './QuickMatchSetupModal';
+import { CreateRoomModal } from './CreateRoomModal';
 
 type InvitePref = 'quiet' | 'always' | 'off';
 
@@ -201,8 +204,11 @@ function GameMiniPreview({ kind }: { kind: GameKind }) {
 }
 
 export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
+  const router = useRouter();
   const Container = embedded ? 'section' : 'main';
   const [selectedGame, setSelectedGame] = useState<GameCatalogEntry | null>(null);
+  const [quickMatchGame, setQuickMatchGame] = useState<GameCatalogEntry | null>(null);
+  const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readStoredBool(SOUND_KEY, true));
   const [invitePref, setInvitePref] = useState<InvitePref>(() => readStoredInvitePref());
   const [roomCode, setRoomCode] = useState('');
@@ -385,11 +391,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setBannerNotice(
-                      `Chế độ So tài nhanh cho trò ${game.title} sẽ mở ở Phase 13. Bạn có thể bấm Tự luyện để chơi ngay bây giờ!`,
-                    )
-                  }
+                  onClick={() => setQuickMatchGame(game)}
                   className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-2.5 text-xs font-bold text-[#9D174D] transition hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
                 >
                   <Swords className="h-3.5 w-3.5" aria-hidden="true" />
@@ -420,9 +422,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setBannerNotice('Phòng bạn bè (2–8 người, mã 6 ký tự & QR) sẽ mở ở Phase 14.')
-              }
+              onClick={() => setCreateRoomOpen(true)}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3.5 text-xs font-extrabold text-[#9D174D] transition hover:bg-[#FFF1F2]"
             >
               + Tạo phòng chơi
@@ -439,9 +439,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
             <button
               type="button"
               disabled={roomCode.length < 6}
-              onClick={() =>
-                setBannerNotice(`Phòng mã ${roomCode} sẽ kết nối được khi mở Phase 14 (Phòng bạn bè).`)
-              }
+              onClick={() => router.push(`/app/games/room/${roomCode}`)}
               className="inline-flex min-h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-xs font-extrabold text-white shadow-xs transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-45"
             >
               Tham gia
@@ -453,6 +451,13 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
       {selectedGame && (
         <GameSetupModal game={selectedGame} onClose={() => setSelectedGame(null)} />
       )}
+      {quickMatchGame && (
+        <QuickMatchSetupModal
+          game={quickMatchGame}
+          onClose={() => setQuickMatchGame(null)}
+        />
+      )}
+      {createRoomOpen && <CreateRoomModal onClose={() => setCreateRoomOpen(false)} />}
     </Container>
   );
 }

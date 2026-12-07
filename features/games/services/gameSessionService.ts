@@ -30,6 +30,15 @@ export interface GameSessionResult {
   correct: number;
 }
 
+export interface GameSessionPlayer {
+  userId: string;
+  displayName: string;
+  avatarPath?: string | null;
+  isMe: boolean;
+  left: boolean;
+  score: number;
+}
+
 export interface GameSessionState {
   id: string;
   kind: GameKind;
@@ -38,12 +47,14 @@ export interface GameSessionState {
   length: number;
   round: number;
   serverTime: string;
+  startsAt?: string | null;
   deadline: string | null;
   finishedAt: string | null;
   left: boolean;
   current: GameCurrentRound | null;
   review: GameReviewRound[];
   result: GameSessionResult | null;
+  players?: GameSessionPlayer[];
 }
 
 export interface SubmitGameAnswerReceipt {
@@ -156,6 +167,7 @@ function mapSessionState(data: unknown): GameSessionState {
     length: Number(raw.length ?? 0),
     round: Number(raw.round ?? 1),
     serverTime: String(raw.serverTime ?? new Date().toISOString()),
+    startsAt: typeof raw.startsAt === 'string' ? raw.startsAt : null,
     deadline: typeof raw.deadline === 'string' ? raw.deadline : null,
     finishedAt: typeof raw.finishedAt === 'string' ? raw.finishedAt : null,
     left: Boolean(raw.left),
@@ -193,6 +205,16 @@ function mapSessionState(data: unknown): GameSessionState {
           correct: Number(resultRaw.correct ?? 0),
         }
       : null,
+    players: Array.isArray(raw.players)
+      ? (raw.players as Record<string, unknown>[]).map((p) => ({
+          userId: String(p.userId ?? ''),
+          displayName: String(p.displayName ?? 'Người chơi'),
+          avatarPath: typeof p.avatarPath === 'string' ? p.avatarPath : null,
+          isMe: Boolean(p.isMe),
+          left: Boolean(p.left),
+          score: Number(p.score ?? 0),
+        }))
+      : undefined,
   };
 }
 

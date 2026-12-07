@@ -46,6 +46,41 @@ describe('GameShell', () => {
       length: 10,
       round: 1,
       serverTime: new Date().toISOString(),
+      startsAt: new Date(Date.now() + 4_500).toISOString(),
+      deadline: new Date(Date.now() + 19_500).toISOString(),
+      finishedAt: null,
+      left: false,
+      current: {
+        prompt: {
+          stem: 'Please _____ the form.',
+          options: ['completion', 'complete', 'completely', 'completed'],
+        },
+        submitted: false,
+      },
+      review: [],
+      result: null,
+    });
+
+    const domPre = await mount(<GameShell sessionId={SESSION_ID} />);
+    try {
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(domPre.container.querySelector('[data-pregame-countdown="true"]')).not.toBeNull();
+      expect(domPre.container.textContent).toContain('Ngữ pháp');
+    } finally {
+      await domPre.unmount();
+    }
+
+    mockGetState.mockResolvedValue({
+      id: SESSION_ID,
+      kind: 'grammar',
+      mode: 'solo',
+      scope: { type: 'shared' },
+      length: 10,
+      round: 1,
+      serverTime: new Date().toISOString(),
       deadline: new Date(Date.now() + 14_000).toISOString(),
       finishedAt: null,
       left: false,

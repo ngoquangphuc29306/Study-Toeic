@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { click, mount } from '../../synonym-practice/components/test-utils/dom';
+import { QuickMatchPage } from './QuickMatchPage';
+
+const mockPush = vi.fn();
+const mockReplace = vi.fn();
+const mockJoinQuick = vi.fn();
+const mockGetLobby = vi.fn();
+const mockLeaveLobby = vi.fn();
+const mockStartNow = vi.fn();
+const mockSendMsg = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+}));
+
+vi.mock('../server/matchmaking', () => ({
+  joinQuickMatch: (...args: unknown[]) => mockJoinQuick(...args),
+  getLobbyState: (...args: unknown[]) => mockGetLobby(...args),
+  leaveLobby: (...args: unknown[]) => mockLeaveLobby(...args),
+  startLobbyNow: (...args: unknown[]) => mockStartNow(...args),
+  sendLobbyMessage: (...args: unknown[]) => mockSendMsg(...args),
+}));
+
+vi.mock('../services/gameSessionService', () => ({
+  startGameSolo: vi.fn(),
+}));
+
+describe('QuickMatchPage (Phase 13)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockLeaveLobby.mockResolvedValue(undefined);
+  });
+
+  it('renders searching view (Ảnh 2) for 1 player and cancels cleanly', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    mockJoinQuick.mockResolvedValue({
+      id: 'lobby-1',
+      mode: 'quick',
+      code: null,
+      kind: 'grammar',
+      length: 10,
+      hostId: 'u1',
+      status: 'waiting',
+      version: 1,
+      countdownEndsAt: null,
+      sessionId: null,
+      serverTime: new Date().toISOString(),
+      members: [
+        {
+          userId: 'u1',
+          displayName: 'Phúc',
+          ready: true,
+          isHost: true,
+          isMe: true,
+          joinedAt: new Date().toISOString(),
+        },
+      ],
+      messages: [],
+    });
+
+    const dom = await mount(<QuickMatchPage kind="grammar" length={10} />);
+    try {
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(dom.container.textContent).toContain('Đang tìm bạn chơi...');
+      expect(dom.container.textContent).toContain('So tài Ngữ pháp (10 câu)');
+
+      const cancelBtn = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find(
+        (b) => b.textContent?.includes('Huỷ'),
+      )!;
+      await click(cancelBtn);
+      expect(mockLeaveLobby).toHaveBeenCalledWith('lobby-1');
+      expect(mockPush).toHaveBeenCalledWith('/app?tab=games');
+    } finally {
+      await dom.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('renders 8-slot matched countdown view + quick chat (Ảnh 3) when 2+ players join', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    mockJoinQuick.mockResolvedValue({
+      id: 'lobby-2',
+      mode: 'quick',
+      code: null,
+      kind: 'grammar',
+      length: 10,
+      hostId: 'u1',
+      status: 'countdown',
+      version: 2,
+      countdownEndsAt: new Date(Date.now() + 9_000).toISOString(),
+      sessionId: null,
+      serverTime: new Date().toISOString(),
+      members: [
+        {
+          userId: 'u1',
+          displayName: 'Phúc',
+          ready: true,
+          isHost: true,
+          isMe: true,
+          joinedAt: new Date().toISOString(),
+        },
+        {
+          userId: 'u2',
+          displayName: 'Nguyễn Trúc',
+          ready: true,
+          isHost: false,
+          isMe: false,
+          joinedAt: new Date().toISOString(),
+        },
+      ],
+      messages: [],
+    });
+
+    const dom = await mount(<QuickMatchPage kind="grammar" length={10} />);
+    try {
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(dom.container.textContent).toContain('Đã có 2 người');
+      expect(dom.container.textContent).toContain('Chat sảnh chờ');
+      expect(dom.container.textContent).toContain('Bắt đầu ngay');
+      expect(dom.container.textContent).toContain('Chào cả nhà!');
+    } finally {
+      await dom.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+});

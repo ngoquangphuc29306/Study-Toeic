@@ -47,6 +47,7 @@ import { parseSentenceRoundPrompt, SentenceRound } from '../sentence/SentenceRou
 import { formatSentenceFromOrder } from '../content/etsSentences';
 import { DictationRound, parseDictationRoundPrompt } from '../dictation/DictationRound';
 import { evaluateGameDictation } from '../dictation/wordAccuracy';
+import { createBrowserToeicMediaClient } from '@/features/toeic-tests/services/toeicMediaClient';
 import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
@@ -316,16 +317,35 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     [activeState?.kind],
   );
 
+  const startsAtMs = activeState?.startsAt ? Date.parse(activeState.startsAt) : null;
+  const preGameCountdownSec = useMemo(() => {
+    if (!startsAtMs || !Number.isFinite(startsAtMs) || isFinished || pendingReveal) return 0;
+    const serverNow = nowMs + clockOffsetMs;
+    return Math.max(0, Math.ceil((startsAtMs - serverNow) / 1000));
+  }, [clockOffsetMs, isFinished, nowMs, pendingReveal, startsAtMs]);
+  const isPreGameCountdown = preGameCountdownSec > 0 && activeState?.round === 1;
+
+  // Preload Round 1 audio resources during the 5s pre-game countdown (Ảnh 7)
+  useEffect(() => {
+    if (!isPreGameCountdown || activeState?.kind !== 'dictation') return;
+    const dp = parseDictationRoundPrompt(activeState.current?.prompt);
+    if (!dp || !dp.testId || /^https?:\/\//i.test(dp.audioPath)) return;
+    void createBrowserToeicMediaClient()
+      .get(dp.testId, dp.audioPath)
+      .catch(() => undefined);
+  }, [activeState, isPreGameCountdown]);
+
   const deadlineMs = activeState?.deadline ? Date.parse(activeState.deadline) : null;
   const remainingSec = useMemo(() => {
     if (!deadlineMs || !Number.isFinite(deadlineMs)) return game.secondsPerRound;
+    if (isPreGameCountdown) return game.secondsPerRound;
     const serverNow = nowMs + clockOffsetMs;
-    return Math.max(0, Math.ceil((deadlineMs - serverNow) / 1000));
-  }, [clockOffsetMs, deadlineMs, game.secondsPerRound, nowMs]);
+    return Math.min(game.secondsPerRound, Math.max(0, Math.ceil((deadlineMs - serverNow) / 1000)));
+  }, [clockOffsetMs, deadlineMs, game.secondsPerRound, isPreGameCountdown, nowMs]);
 
   // Immediately resync with server when countdown hits 0s so timeout transitions feel instant
   useEffect(() => {
-    if (!state || isFinished || pendingReveal || !deadlineMs || remainingSec > 0) return;
+    if (!state || isFinished || pendingReveal || isPreGameCountdown || !deadlineMs || remainingSec > 0) return;
     const t1 = window.setTimeout(() => {
       void syncState();
     }, 150);
@@ -336,13 +356,13 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [deadlineMs, isFinished, pendingReveal, remainingSec, state, syncState]);
+  }, [deadlineMs, isFinished, isPreGameCountdown, pendingReveal, remainingSec, state, syncState]);
 
   // Smooth 60fps GPU-composited countdown bar synced directly to server deadline
   // (freezes in place during reveal, or empties cleanly on timeout).
   useEffect(() => {
     const bar = progressBarRef.current;
-    if (!bar || isFinished || !deadlineMs || game.secondsPerRound <= 0) return;
+    if (!bar || isFinished || isPreGameCountdown || !deadlineMs || game.secondsPerRound <= 0) return;
     if (pendingReveal) {
       if (pendingReveal.outcome.timedOut) {
         bar.style.transform = 'scaleX(0)';
@@ -361,7 +381,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     };
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [clockOffsetMs, deadlineMs, game.secondsPerRound, isFinished, pendingReveal, activeState?.round]);
+  }, [clockOffsetMs, deadlineMs, game.secondsPerRound, isFinished, isPreGameCountdown, pendingReveal, activeState?.round]);
 
   const scoreSource = pendingReveal?.nextState ?? state;
   const runningScore = useMemo(() => {
@@ -656,9 +676,62 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           </div>
         )}
 
-        {/* Active Round OR Results Screen */}
-        {!isFinished && activeState ? (
+        {/* Active Round OR 5s Pre-Game Countdown (Ảnh 7) OR Results Screen */}
+        {!isFinished && activeState && isPreGameCountdown ? (
           <section
+            aria-label="Đếm ngược chuẩn bị vào ván"
+            data-pregame-countdown="true"
+            className="rounded-3xl border border-[#FBCFE8] bg-white px-6 py-10 text-center shadow-[0_10px_28px_rgba(236,72,153,0.09)]"
+          >
+            <p className="text-xs font-bold text-[#7A5969] sm:text-sm">
+              {game.title} ·{' '}
+              {activeState.mode === 'solo'
+                ? 'tự luyện'
+                : `${activeState.players?.length ?? 2} người chơi`}
+            </p>
+            <p
+              aria-live="assertive"
+              className="mt-3 text-6xl font-black tabular-nums text-[#EC4899] sm:text-7xl"
+            >
+              {preGameCountdownSec}
+            </p>
+            <p className="mt-4 text-xs font-semibold text-[#7A5969] sm:text-sm">
+              {activeState.kind === 'dictation'
+                ? `Ctrl nghe lại · Enter để nộp · ${game.secondsPerRound} giây mỗi câu · càng nhanh càng nhiều điểm`
+                : activeState.kind === 'rain'
+                  ? `Gõ từ tiếng Anh rồi nhấn Enter · ${game.secondsPerRound} giây mỗi từ · càng nhanh càng nhiều điểm`
+                  : activeState.kind === 'matching'
+                    ? `Chạm ghép 4 cặp từ – nghĩa · ${game.secondsPerRound} giây mỗi lượt · càng nhanh càng nhiều điểm`
+                    : activeState.kind === 'sentence'
+                      ? `Chạm các mảnh theo đúng thứ tự · ${game.secondsPerRound} giây mỗi câu · càng nhanh càng nhiều điểm`
+                      : `Phím 1–4 để chọn nhanh · ${game.secondsPerRound} giây mỗi câu · càng nhanh càng nhiều điểm`}
+            </p>
+          </section>
+        ) : !isFinished && activeState ? (
+          <>
+            {/* Live Multiplayer Scoreboard Strip when 2+ players */}
+            {activeState.players && activeState.players.length > 1 && (
+              <div
+                aria-label="Bảng điểm trực tiếp"
+                className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#FCE7F3] bg-white/95 px-3.5 py-2 shadow-2xs"
+              >
+                {activeState.players.map((p, idx) => (
+                  <span
+                    key={p.userId}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-bold ${
+                      p.isMe
+                        ? 'border-[#F472B6] bg-[#FFF1F2] text-[#9D174D]'
+                        : 'border-slate-200 bg-slate-50 text-[#493B42]'
+                    } ${p.left ? 'opacity-50 line-through' : ''}`}
+                  >
+                    <span className="text-[10px] font-black text-slate-400">#{idx + 1}</span>
+                    <span className="max-w-[96px] truncate">{p.isMe ? 'Bạn' : p.displayName}</span>
+                    <span className="font-black tabular-nums text-[#EC4899]">{p.score}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            <section
             aria-label="Lượt chơi hiện tại"
             className={`rounded-3xl border bg-white p-5 transition-colors duration-200 sm:p-6 ${
               pendingReveal
@@ -914,6 +987,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
               </div>
             )}
           </section>
+          </>
         ) : (
           /* Shared Results View */
           <section aria-label="Kết quả ván chơi" className="space-y-4">
