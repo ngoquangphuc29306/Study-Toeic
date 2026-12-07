@@ -25,6 +25,7 @@ import {
   type GameReviewRound,
   type GameSessionState,
 } from '../services/gameSessionService';
+import { parseQuizRoundPrompt, QuizRound } from '../quiz/QuizRound';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
 
@@ -34,6 +35,49 @@ function readStoredSfx(): boolean {
     return window.localStorage.getItem(SOUND_KEY) !== 'false';
   } catch {
     return true;
+  }
+}
+
+// Reuses one AudioContext for the whole session instead of creating/closing one per
+// round, which is wasteful and risks hitting the browser's concurrent-context limit
+// on a long game (e.g. a 40-round Quiz).
+function getSharedAudioContext(ref: { current: AudioContext | null }): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (ref.current && ref.current.state !== 'closed') return ref.current;
+  try {
+    const AudioCtx =
+      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    ref.current = new AudioCtx();
+    return ref.current;
+  } catch {
+    return null;
+  }
+}
+
+function playFeedbackTone(ctx: AudioContext, isCorrect: boolean) {
+  try {
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => undefined);
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    const now = ctx.currentTime;
+    if (isCorrect) {
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.06);
+    } else {
+      osc.frequency.setValueAtTime(220, now);
+    }
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.17);
+  } catch {
+    // Ignore Web Audio errors on restricted devices
   }
 }
 
@@ -74,14 +118,69 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   const [exiting, setExiting] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('all');
+  const [drillOpen, setDrillOpen] = useState(false);
+  const [drillIdx, setDrillIdx] = useState(0);
+  const [drillPicked, setDrillPicked] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [roundFeedback, setRoundFeedback] = useState<{
+    round: number;
+    isCorrect: boolean;
+    points: number;
+    correctLabel: string | null;
+  } | null>(null);
   const isComposingRef = useRef(false);
   const lastRoundRef = useRef<number | null>(null);
+  const lastReviewCountRef = useRef<number | null>(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  // Tracks the previous sessionId as state (not a ref) so the comparison below
+  // can run during render without touching a ref's `.current` at render time.
+  const [resetSessionId, setResetSessionId] = useState(sessionId);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        void audioCtxRef.current.close().catch(() => undefined);
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
+
+  // A new session reuses this component instance (same route pattern, no remount),
+  // so every piece of per-session UI state must be reset explicitly. Resetting
+  // state here follows React's documented "adjusting state on prop change"
+  // pattern, so the stale state never paints for even one frame. Refs are reset
+  // separately in an effect below, since refs may not be read or written during render.
+  if (resetSessionId !== sessionId) {
+    setResetSessionId(sessionId);
+    setDrillOpen(false);
+    setDrillIdx(0);
+    setDrillPicked(null);
+    setRoundFeedback(null);
+  }
 
   useEffect(() => {
     lastRoundRef.current = null;
+    lastReviewCountRef.current = null;
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
   }, [sessionId]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   const syncState = useCallback(async () => {
     try {
@@ -95,6 +194,36 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       if (lastRoundRef.current !== null && lastRoundRef.current !== next.round) {
         setTextAnswer('');
       }
+      // Show immediate visual + optional SFX feedback whenever a round finishes
+      if (
+        lastReviewCountRef.current !== null &&
+        next.review.length > lastReviewCountRef.current
+      ) {
+        const latest = next.review[next.review.length - 1];
+        if (latest) {
+          const isCorrect = latest.accuracy >= 1;
+          const correctLabel = latest.hidden
+            ? null
+            : formatReviewAnswer(latest.answerKey, getPromptChoices(latest.prompt));
+          setRoundFeedback({
+            round: latest.round,
+            isCorrect,
+            points: Math.round(latest.points),
+            correctLabel,
+          });
+          if (soundEnabledRef.current) {
+            const ctx = getSharedAudioContext(audioCtxRef);
+            if (ctx) playFeedbackTone(ctx, isCorrect);
+          }
+          if (feedbackTimerRef.current !== null) {
+            window.clearTimeout(feedbackTimerRef.current);
+          }
+          feedbackTimerRef.current = window.setTimeout(() => {
+            setRoundFeedback(null);
+          }, 2600);
+        }
+      }
+      lastReviewCountRef.current = next.review.length;
       lastRoundRef.current = next.round;
       setState(next);
       setError(null);
@@ -158,6 +287,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   }, [state]);
 
   const currentPrompt = state?.current?.prompt;
+  const quizPrompt = useMemo(
+    () => (state?.kind === 'quiz' ? parseQuizRoundPrompt(currentPrompt) : null),
+    [currentPrompt, state?.kind],
+  );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
   const headline = getPromptHeadline(currentPrompt);
   const subMeaning =
@@ -189,9 +322,16 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     [isFinished, state, submitting, syncState],
   );
 
-  // Keyboard shortcuts 1-4 for 4-choice rounds (ignore key repeat)
+  // Keyboard shortcuts 1-4 for generic 4-choice rounds (QuizRound handles its own keys)
   useEffect(() => {
-    if (!state || isFinished || choices.length === 0 || state.current?.submitted || submitting) {
+    if (
+      !state ||
+      isFinished ||
+      state.kind === 'quiz' ||
+      choices.length === 0 ||
+      state.current?.submitted ||
+      submitting
+    ) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -258,6 +398,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
         requestId: crypto.randomUUID(),
       });
       router.push(`/app/games/play/${nextId}`);
+      setReplaying(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không thể tạo ván mới lúc này.');
       setReplaying(false);
@@ -375,6 +516,35 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           </div>
         )}
 
+        {/* Instant Round Feedback Toast (non-blocking, preserves next round timer) */}
+        {!isFinished && roundFeedback && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs font-extrabold shadow-xs transition-all ${
+              roundFeedback.isCorrect
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                : 'border-rose-300 bg-rose-50 text-rose-800'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {roundFeedback.isCorrect ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <XCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+              )}
+              {roundFeedback.isCorrect
+                ? `Câu ${roundFeedback.round} chính xác!`
+                : `Câu ${roundFeedback.round} chưa đúng${
+                    roundFeedback.correctLabel ? ` · Đáp án: ${roundFeedback.correctLabel}` : ''
+                  }`}
+            </span>
+            <span className="tabular-nums">
+              {roundFeedback.points > 0 ? `+${roundFeedback.points} điểm` : '+0 điểm'}
+            </span>
+          </div>
+        )}
+
         {/* Active Round OR Results Screen */}
         {!isFinished ? (
           <section
@@ -383,7 +553,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#7A5969]">
               <span>
-                Câu {state.round}/{state.length} · {game.roundHint}
+                {state.kind === 'quiz' ? 'Từ' : 'Câu'} {state.round}/{state.length} · {game.roundHint}
               </span>
               <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-[#9D174D]">
                 <Clock3 className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
@@ -402,6 +572,15 @@ export function GameShell({ sessionId }: { sessionId: string }) {
               <div className="mt-6 rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-6 text-center text-sm text-[#7A5969]">
                 Lượt này đã bị ẩn khỏi kho chung. Lượt sẽ tự qua khi hết {remainingSec}s, không ảnh hưởng điểm các lượt khác.
               </div>
+            ) : state.kind === 'quiz' && quizPrompt ? (
+              <QuizRound
+                round={state.round}
+                prompt={quizPrompt}
+                selectedIndex={typeof state.current?.answer === 'number' ? state.current.answer : null}
+                submitted={Boolean(state.current?.submitted)}
+                disabled={submitting}
+                onSubmit={(idx) => void handleSubmitAnswer(idx)}
+              />
             ) : (
               <div className="mt-6 space-y-5">
                 <div className="text-center">
@@ -522,6 +701,19 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   )}
                   Chơi ván mới
                 </button>
+                {wrongRounds.some((r) => !r.hidden && getPromptChoices(r.prompt).length === 4) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrillOpen((open) => !open);
+                      setDrillIdx(0);
+                      setDrillPicked(null);
+                    }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-5 text-sm font-extrabold text-rose-700 hover:bg-rose-100"
+                  >
+                    {drillOpen ? 'Đóng ôn câu sai' : `Ôn lại ${wrongRounds.length} câu sai (0 điểm)`}
+                  </button>
+                )}
                 <Link
                   href="/app?tab=games"
                   className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
@@ -530,6 +722,88 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 </Link>
               </div>
             </div>
+
+            {/* Zero-point inline wrong-round drill (does not create a scored session) */}
+            {drillOpen && (() => {
+              const drillable = wrongRounds.filter((r) => !r.hidden && getPromptChoices(r.prompt).length === 4);
+              const currentDrill = drillable[drillIdx];
+              if (!currentDrill) return null;
+              const drillChoices = getPromptChoices(currentDrill.prompt);
+              const correctIdx = typeof currentDrill.answerKey === 'number' ? currentDrill.answerKey : -1;
+              return (
+                <div
+                  aria-label="Ôn lại câu sai không tính điểm"
+                  className="rounded-3xl border border-rose-200 bg-white p-5 shadow-xs space-y-4"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="rounded-full bg-rose-50 px-3 py-1 font-extrabold text-rose-700">
+                      Ôn tập câu sai · {drillIdx + 1}/{drillable.length} (không cộng điểm)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDrillOpen(false)}
+                      className="font-bold text-[#7A5969] hover:text-[#9D174D]"
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                  <p className="text-center text-lg font-black text-[#493B42]">
+                    {getPromptHeadline(currentDrill.prompt)}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {drillChoices.map((opt, idx) => {
+                      const revealed = drillPicked !== null;
+                      const isCorrect = idx === correctIdx;
+                      const isWrongPick = revealed && drillPicked === idx && !isCorrect;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={revealed}
+                          onClick={() => setDrillPicked(idx)}
+                          className={`rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                            revealed && isCorrect
+                              ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                              : isWrongPick
+                                ? 'border-rose-400 bg-rose-50 text-rose-800'
+                                : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4]'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {drillPicked !== null && (
+                    <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                      <span className={drillPicked === correctIdx ? 'font-extrabold text-emerald-700' : 'font-extrabold text-rose-700'}>
+                        {drillPicked === correctIdx ? '✓ Chính xác!' : `✕ Đáp án đúng: ${drillChoices[correctIdx] ?? ''}`}
+                      </span>
+                      {drillIdx + 1 < drillable.length ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDrillIdx((i) => i + 1);
+                            setDrillPicked(null);
+                          }}
+                          className="rounded-xl bg-[#EC4899] px-3.5 py-1.5 font-extrabold text-white hover:bg-[#DB2777]"
+                        >
+                          Câu tiếp theo
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setDrillOpen(false)}
+                          className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-extrabold text-white hover:bg-emerald-700"
+                        >
+                          Hoàn tất ôn tập
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Review Breakdown */}
             <div className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-xs">

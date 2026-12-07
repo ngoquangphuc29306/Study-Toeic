@@ -162,4 +162,113 @@ describe('GameShell', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('resets per-session UI (drill, replay button) when reused for a second session without unmounting', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const SECOND_NEXT_SESSION_ID = '55555555-5555-4555-8555-555555555555';
+
+    const sessionAState = {
+      id: SESSION_ID,
+      kind: 'grammar',
+      mode: 'solo',
+      scope: { type: 'shared' },
+      length: 2,
+      round: 2,
+      serverTime: new Date().toISOString(),
+      deadline: null,
+      finishedAt: new Date().toISOString(),
+      left: false,
+      current: null,
+      review: [
+        {
+          round: 1,
+          accuracy: 0,
+          points: 0,
+          prompt: { stem: 'Q1', options: ['a', 'b', 'c', 'd'] },
+          answerKey: 1,
+          answer: 0,
+          explanation: null,
+        },
+      ],
+      result: { status: 'completed', score: 0, correct: 0 },
+    };
+    const sessionBState = {
+      id: NEXT_SESSION_ID,
+      kind: 'grammar',
+      mode: 'solo',
+      scope: { type: 'shared' },
+      length: 1,
+      round: 1,
+      serverTime: new Date().toISOString(),
+      deadline: null,
+      finishedAt: new Date().toISOString(),
+      left: false,
+      current: null,
+      review: [
+        {
+          round: 1,
+          accuracy: 1,
+          points: 100,
+          prompt: { stem: 'Q1', options: ['a', 'b', 'c', 'd'] },
+          answerKey: 0,
+          answer: 0,
+          explanation: null,
+        },
+      ],
+      result: { status: 'completed', score: 100, correct: 1 },
+    };
+    mockGetState.mockImplementation(async (id: string) => (id === SESSION_ID ? sessionAState : sessionBState));
+    mockStartSolo.mockResolvedValueOnce(NEXT_SESSION_ID).mockResolvedValueOnce(SECOND_NEXT_SESSION_ID);
+
+    const dom = await mount(<GameShell sessionId={SESSION_ID} />);
+    try {
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      // Open the wrong-answer drill on session A.
+      const drillToggle = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Ôn lại'),
+      )!;
+      await click(drillToggle);
+      expect(dom.container.querySelector('[aria-label="Ôn lại câu sai không tính điểm"]')).not.toBeNull();
+
+      // Play again -> navigates to session B without unmounting GameShell.
+      const replayBtn = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Chơi ván mới'),
+      )!;
+      await click(replayBtn);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockPush).toHaveBeenCalledWith(`/app/games/play/${NEXT_SESSION_ID}`);
+
+      // Simulate the Next.js route re-render that reuses this component with the new session id.
+      await dom.render(<GameShell sessionId={NEXT_SESSION_ID} />);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      // Session B has no wrong rounds, so the drill button must not exist, and
+      // nothing from session A's open drill should auto-render.
+      expect(dom.container.textContent).not.toContain('Ôn tập câu sai');
+      expect(dom.container.querySelector('[aria-label="Ôn lại câu sai không tính điểm"]')).toBeNull();
+
+      // "Chơi ván mới" must still be enabled (not stuck from the first use).
+      const replayBtn2 = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Chơi ván mới'),
+      )!;
+      expect(replayBtn2.disabled).toBe(false);
+      await click(replayBtn2);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockPush).toHaveBeenCalledWith(`/app/games/play/${SECOND_NEXT_SESSION_ID}`);
+    } finally {
+      await dom.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
 });
