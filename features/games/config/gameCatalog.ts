@@ -165,7 +165,7 @@ export const GAME_CATALOG: ReadonlyArray<GameCatalogEntry> = [
     ],
     supportsPersonalCollection: true,
     supportsEtsTestFilter: true,
-    playable: false,
+    playable: true,
     accentBg: 'bg-emerald-50',
     accentText: 'text-emerald-700',
     accentBorder: 'border-emerald-200',

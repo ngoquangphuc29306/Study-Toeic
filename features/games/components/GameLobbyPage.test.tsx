@@ -36,14 +36,22 @@ describe('GameLobbyPage', () => {
     const dom = await mount(<GameLobbyPage />);
     try {
       const cards = dom.container.querySelectorAll('section[aria-label="Danh sách 8 trò chơi TOEIC"] article');
-      const matchingCard = Array.from(cards).find((c) => c.textContent?.includes('Nối từ'))!;
-      const soloBtn = Array.from(matchingCard.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      const dictationCard = Array.from(cards).find((c) => c.textContent?.includes('Nghe chép'))!;
+      const soloBtn = Array.from(dictationCard.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
         b.textContent?.includes('Sắp mở'),
       )!;
       await click(soloBtn);
 
       expect(dom.container.querySelector('[role="dialog"]')).toBeNull();
-      expect(dom.container.querySelector('[role="status"]')?.textContent).toContain('Nối từ');
+      expect(dom.container.querySelector('[role="status"]')?.textContent).toContain('Nghe chép');
+
+      // Matching (Phase 6) is now playable and opens its setup modal
+      const matchingCard = Array.from(cards).find((c) => c.textContent?.includes('Nối từ'))!;
+      const matchingBtn = Array.from(matchingCard.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Tự luyện'),
+      )!;
+      await click(matchingBtn);
+      expect(dom.container.querySelector('[role="dialog"]')?.textContent).toContain('Tự luyện · Nối từ');
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();

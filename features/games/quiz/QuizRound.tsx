@@ -69,6 +69,15 @@ export function QuizRound({
     [disabled, onSubmit, prompt.options.length, round, submitted],
   );
 
+  // `commitChoice` changes identity on every parent re-render (it closes over the
+  // `onSubmit` prop, which GameShell recreates every ~250ms while a round is active).
+  // Keeping the latest version in a ref lets the keydown listener below stay attached
+  // for the whole round instead of being torn down and rebuilt 4x/sec.
+  const commitChoiceRef = useRef(commitChoice);
+  useEffect(() => {
+    commitChoiceRef.current = commitChoice;
+  }, [commitChoice]);
+
   // Number keys 1-4 select an option; ignore key-repeat and locked rounds
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -87,12 +96,12 @@ export function QuizRound({
       const idx = Number(event.key) - 1;
       if (idx >= 0 && idx < prompt.options.length) {
         event.preventDefault();
-        commitChoice(idx);
+        commitChoiceRef.current(idx);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commitChoice, prompt.options.length, prompt.word]);
+  }, [prompt.options.length, prompt.word]);
 
   const metaText = useMemo(() => {
     const parts: string[] = [];

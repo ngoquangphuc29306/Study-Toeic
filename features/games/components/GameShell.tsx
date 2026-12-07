@@ -26,6 +26,13 @@ import {
   type GameSessionState,
 } from '../services/gameSessionService';
 import { parseQuizRoundPrompt, QuizRound } from '../quiz/QuizRound';
+import {
+  MatchingRound,
+  normalizeMatchingAnswer,
+  parseMatchingRoundPrompt,
+  type MatchingPairs,
+} from '../matching/MatchingRound';
+import { BlastRound, parseBlastRoundPrompt } from '../blast/BlastRound';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
 
@@ -112,6 +119,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [matchingSaving, setMatchingSaving] = useState(false);
   const [textAnswer, setTextAnswer] = useState('');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readStoredSfx());
   const [exitOpen, setExitOpen] = useState(false);
@@ -126,6 +134,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   const [roundFeedback, setRoundFeedback] = useState<{
     round: number;
     isCorrect: boolean;
+    accuracy: number;
     points: number;
     correctLabel: string | null;
   } | null>(null);
@@ -208,6 +217,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           setRoundFeedback({
             round: latest.round,
             isCorrect,
+            accuracy: latest.accuracy,
             points: Math.round(latest.points),
             correctLabel,
           });
@@ -276,6 +286,21 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     return Math.max(0, Math.ceil((deadlineMs - serverNow) / 1000));
   }, [clockOffsetMs, deadlineMs, game.secondsPerRound, nowMs]);
 
+  // Immediately resync with server when countdown hits 0s so timeout transitions feel instant
+  useEffect(() => {
+    if (!state || isFinished || !deadlineMs || remainingSec > 0) return;
+    const t1 = window.setTimeout(() => {
+      void syncState();
+    }, 150);
+    const t2 = window.setTimeout(() => {
+      void syncState();
+    }, 1100);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [deadlineMs, isFinished, remainingSec, state, syncState]);
+
   const progressRatio = useMemo(() => {
     if (game.secondsPerRound <= 0) return 0;
     return Math.min(1, Math.max(0, remainingSec / game.secondsPerRound));
@@ -289,6 +314,14 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   const currentPrompt = state?.current?.prompt;
   const quizPrompt = useMemo(
     () => (state?.kind === 'quiz' ? parseQuizRoundPrompt(currentPrompt) : null),
+    [currentPrompt, state?.kind],
+  );
+  const matchingPrompt = useMemo(
+    () => (state?.kind === 'matching' ? parseMatchingRoundPrompt(currentPrompt) : null),
+    [currentPrompt, state?.kind],
+  );
+  const blastPrompt = useMemo(
+    () => (state?.kind === 'blast' ? parseBlastRoundPrompt(currentPrompt) : null),
     [currentPrompt, state?.kind],
   );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
@@ -312,6 +345,11 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           revision: (state.current?.revision ?? 0) + 1,
         });
         setTextAnswer('');
+        if (state.kind === 'blast') {
+          await new Promise<void>((resolve) => {
+            window.setTimeout(resolve, 240);
+          });
+        }
         await syncState();
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Không thể gửi đáp án.');
@@ -322,12 +360,38 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     [isFinished, state, submitting, syncState],
   );
 
-  // Keyboard shortcuts 1-4 for generic 4-choice rounds (QuizRound handles its own keys)
+  const handleSaveMatchingPairs = useCallback(
+    async (pairs: MatchingPairs, revision: number, isComplete: boolean): Promise<boolean> => {
+      if (!state || isFinished) return false;
+      setMatchingSaving(true);
+      try {
+        await submitGameAnswer({
+          sessionId: state.id,
+          round: state.round,
+          answer: pairs,
+          revision,
+        });
+        if (isComplete) {
+          await syncState();
+        }
+        return true;
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Không thể lưu cặp nối.');
+        return false;
+      } finally {
+        setMatchingSaving(false);
+      }
+    },
+    [isFinished, state, syncState],
+  );
+
+  // Keyboard shortcuts 1-4 for generic 4-choice rounds (QuizRound & BlastRound handle their own keys)
   useEffect(() => {
     if (
       !state ||
       isFinished ||
       state.kind === 'quiz' ||
+      state.kind === 'blast' ||
       choices.length === 0 ||
       state.current?.submitted ||
       submitting
@@ -516,32 +580,38 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           </div>
         )}
 
-        {/* Instant Round Feedback Toast (non-blocking, preserves next round timer) */}
+        {/* Floating Round Feedback Toast — fixed overlay so the game board never jumps */}
         {!isFinished && roundFeedback && (
-          <div
-            role="status"
-            aria-live="polite"
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs font-extrabold shadow-xs transition-all ${
-              roundFeedback.isCorrect
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                : 'border-rose-300 bg-rose-50 text-rose-800'
-            }`}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              {roundFeedback.isCorrect ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              ) : (
-                <XCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-              )}
-              {roundFeedback.isCorrect
-                ? `Câu ${roundFeedback.round} chính xác!`
-                : `Câu ${roundFeedback.round} chưa đúng${
-                    roundFeedback.correctLabel ? ` · Đáp án: ${roundFeedback.correctLabel}` : ''
-                  }`}
-            </span>
-            <span className="tabular-nums">
-              {roundFeedback.points > 0 ? `+${roundFeedback.points} điểm` : '+0 điểm'}
-            </span>
+          <div className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
+            <div
+              role="status"
+              aria-live="polite"
+              className={`flex max-w-lg items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs font-extrabold shadow-lg backdrop-blur-xs transition-all ${
+                roundFeedback.isCorrect
+                  ? 'border-emerald-300 bg-emerald-50/95 text-emerald-800'
+                  : 'border-rose-300 bg-rose-50/95 text-rose-800'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                {roundFeedback.isCorrect ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <XCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                )}
+                <span>
+                  {roundFeedback.isCorrect
+                    ? `${state.kind === 'matching' ? 'Lượt' : 'Câu'} ${roundFeedback.round} chính xác!`
+                    : state.kind === 'matching'
+                      ? `Lượt ${roundFeedback.round} đúng ${Math.round(roundFeedback.accuracy * 4)}/4 cặp`
+                      : `Câu ${roundFeedback.round} chưa đúng${
+                          roundFeedback.correctLabel ? ` · Đáp án: ${roundFeedback.correctLabel}` : ''
+                        }`}
+                </span>
+              </span>
+              <span className="shrink-0 tabular-nums">
+                {roundFeedback.points > 0 ? `+${roundFeedback.points} điểm` : '+0 điểm'}
+              </span>
+            </div>
           </div>
         )}
 
@@ -553,7 +623,12 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#7A5969]">
               <span>
-                {state.kind === 'quiz' ? 'Từ' : 'Câu'} {state.round}/{state.length} · {game.roundHint}
+                {state.kind === 'quiz' || state.kind === 'blast'
+                  ? 'Từ'
+                  : state.kind === 'matching'
+                    ? 'Lượt'
+                    : 'Câu'}{' '}
+                {state.round}/{state.length} · {game.roundHint}
               </span>
               <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-[#9D174D]">
                 <Clock3 className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
@@ -580,6 +655,30 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 submitted={Boolean(state.current?.submitted)}
                 disabled={submitting}
                 onSubmit={(idx) => void handleSubmitAnswer(idx)}
+              />
+            ) : state.kind === 'matching' && matchingPrompt ? (
+              <MatchingRound
+                key={`${state.id}-${state.round}`}
+                round={state.round}
+                prompt={matchingPrompt}
+                initialPairs={normalizeMatchingAnswer(state.current?.answer)}
+                initialRevision={state.current?.revision ?? 0}
+                submitted={Boolean(state.current?.submitted)}
+                saving={matchingSaving}
+                onSavePairs={(pairs, rev, isComplete) =>
+                  handleSaveMatchingPairs(pairs, rev, isComplete)
+                }
+              />
+            ) : state.kind === 'blast' && blastPrompt ? (
+              <BlastRound
+                key={`${state.id}-${state.round}`}
+                round={state.round}
+                prompt={blastPrompt}
+                selectedIndex={typeof state.current?.answer === 'number' ? state.current.answer : null}
+                submitted={Boolean(state.current?.submitted)}
+                disabled={submitting}
+                durationSec={game.secondsPerRound}
+                onShoot={(idx) => void handleSubmitAnswer(idx)}
               />
             ) : (
               <div className="mt-6 space-y-5">
@@ -874,6 +973,42 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                           <p className="mt-1.5 italic text-[#7A5969]">
                             Nội dung câu này đã được ẩn khỏi kho chung vì lý do riêng tư.
                           </p>
+                        ) : state.kind === 'matching' && parseMatchingRoundPrompt(item.prompt) ? (
+                          (() => {
+                            const mp = parseMatchingRoundPrompt(item.prompt)!;
+                            const userPairs = normalizeMatchingAnswer(item.answer);
+                            const keyPairs = normalizeMatchingAnswer(item.answerKey);
+                            return (
+                              <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                                {mp.left.map((word, idx) => {
+                                  const pickedIdx = userPairs[idx];
+                                  const correctIdx = keyPairs[idx];
+                                  const ok = pickedIdx !== null && pickedIdx === correctIdx;
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className={`rounded-xl border px-2.5 py-1.5 ${
+                                        ok
+                                          ? 'border-emerald-200 bg-white/80 text-emerald-800'
+                                          : 'border-rose-200 bg-white/80 text-rose-800'
+                                      }`}
+                                    >
+                                      <span className="font-extrabold">{word}</span>
+                                      {' → '}
+                                      <span className="font-semibold">
+                                        {correctIdx !== null ? mp.right[correctIdx] : '—'}
+                                      </span>
+                                      {!ok && (
+                                        <span className="block text-[10px] text-rose-600">
+                                          Bạn nối: {pickedIdx !== null ? mp.right[pickedIdx] : 'Chưa nối'}
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()
                         ) : (
                           <div className="mt-2 space-y-1">
                             <p className="font-bold text-[#493B42]">

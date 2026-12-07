@@ -66,4 +66,42 @@ describe('QuizRound (Phase 5)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('keeps one keydown listener across re-renders with a new onSubmit identity (GameShell recreates it every ~250ms)', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const addSpy = vi.spyOn(window, 'addEventListener');
+    const removeSpy = vi.spyOn(window, 'removeEventListener');
+    const firstOnSubmit = vi.fn();
+    const secondOnSubmit = vi.fn();
+    const prompt = parseQuizRoundPrompt({
+      word: 'trigger',
+      partOfSpeech: 'verb',
+      options: ['gây ra', 'lãng phí', 'trì hoãn', 'giữ lại'],
+    })!;
+
+    const dom = await mount(
+      <QuizRound round={1} prompt={prompt} selectedIndex={null} submitted={false} disabled={false} onSubmit={firstOnSubmit} />,
+    );
+    try {
+      const keydownAddsAfterMount = addSpy.mock.calls.filter((c) => c[0] === 'keydown').length;
+      const keydownRemovesAfterMount = removeSpy.mock.calls.filter((c) => c[0] === 'keydown').length;
+
+      // Simulate GameShell's 250ms countdown tick passing a brand-new onSubmit closure.
+      await dom.render(
+        <QuizRound round={1} prompt={prompt} selectedIndex={null} submitted={false} disabled={false} onSubmit={secondOnSubmit} />,
+      );
+
+      expect(addSpy.mock.calls.filter((c) => c[0] === 'keydown')).toHaveLength(keydownAddsAfterMount);
+      expect(removeSpy.mock.calls.filter((c) => c[0] === 'keydown')).toHaveLength(keydownRemovesAfterMount);
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', repeat: false }));
+      expect(firstOnSubmit).not.toHaveBeenCalled();
+      expect(secondOnSubmit).toHaveBeenCalledWith(1);
+    } finally {
+      await dom.unmount();
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
 });
