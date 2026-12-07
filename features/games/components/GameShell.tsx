@@ -45,6 +45,8 @@ import { GrammarRound, parseGrammarRoundPrompt } from '../grammar/GrammarRound';
 import { formatCompletedGrammarSentence } from '../content/etsGrammar';
 import { parseSentenceRoundPrompt, SentenceRound } from '../sentence/SentenceRound';
 import { formatSentenceFromOrder } from '../content/etsSentences';
+import { DictationRound, parseDictationRoundPrompt } from '../dictation/DictationRound';
+import { evaluateGameDictation } from '../dictation/wordAccuracy';
 import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
@@ -252,7 +254,12 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             if (revealTimerRef.current !== null) {
               window.clearTimeout(revealTimerRef.current);
             }
-            const holdMs = next.kind === 'matching' || next.kind === 'sentence' ? 1650 : 1200;
+            const holdMs =
+              next.kind === 'dictation'
+                ? 1800
+                : next.kind === 'matching' || next.kind === 'sentence'
+                  ? 1650
+                  : 1200;
             revealTimerRef.current = window.setTimeout(() => {
               revealTimerRef.current = null;
               setPendingReveal(null);
@@ -389,6 +396,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   );
   const sentencePrompt = useMemo(
     () => (activeState?.kind === 'sentence' ? parseSentenceRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
+  );
+  const dictationPrompt = useMemo(
+    () => (activeState?.kind === 'dictation' ? parseDictationRoundPrompt(currentPrompt) : null),
     [currentPrompt, activeState?.kind],
   );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
@@ -651,7 +662,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             aria-label="Lượt chơi hiện tại"
             className={`rounded-3xl border bg-white p-5 transition-colors duration-200 sm:p-6 ${
               pendingReveal
-                ? pendingReveal.outcome.accuracy >= 1
+                ? pendingReveal.outcome.accuracy >= 1 ||
+                  (activeState.kind === 'dictation' && pendingReveal.outcome.accuracy >= 0.8)
                   ? 'border-emerald-400 shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
                   : 'border-rose-400 shadow-[0_10px_28px_rgba(244,63,94,0.12)]'
                 : 'border-[#FBCFE8] shadow-[0_10px_28px_rgba(236,72,153,0.09)]'
@@ -664,7 +676,11 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   : activeState.kind === 'matching'
                     ? 'Lượt'
                     : 'Câu'}{' '}
-                {activeState.round}/{activeState.length} · {game.roundHint}
+                {activeState.round}/{activeState.length}
+                {activeState.kind === 'dictation' && dictationPrompt?.wordLengths?.length
+                  ? ` · ${dictationPrompt.wordLengths.length} từ`
+                  : ''}{' '}
+                · {game.roundHint}
               </span>
               {pendingReveal ? (
                 <span
@@ -672,14 +688,27 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   aria-live="polite"
                   data-reveal-badge="true"
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
-                    pendingReveal.outcome.accuracy >= 1
+                    pendingReveal.outcome.accuracy >= 1 ||
+                    (activeState.kind === 'dictation' && pendingReveal.outcome.accuracy >= 0.8)
                       ? 'bg-emerald-50 text-emerald-700'
                       : pendingReveal.outcome.accuracy > 0
                         ? 'bg-amber-50 text-amber-700'
                         : 'bg-rose-50 text-rose-600'
                   }`}
                 >
-                  {pendingReveal.outcome.accuracy >= 1 ? (
+                  {activeState.kind === 'dictation' ? (
+                    pendingReveal.outcome.accuracy >= 0.8 ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        {Math.round(pendingReveal.outcome.accuracy * 100)}% · +{pendingReveal.outcome.points}
+                      </>
+                    ) : (
+                      <>
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        {Math.round(pendingReveal.outcome.accuracy * 100)}% · +{pendingReveal.outcome.points}
+                      </>
+                    )
+                  ) : pendingReveal.outcome.accuracy >= 1 ? (
                     <>
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       +{pendingReveal.outcome.points}
@@ -802,6 +831,17 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 disabled={submitting || Boolean(pendingReveal)}
                 reveal={pendingReveal?.outcome ?? null}
                 onSubmit={(order) => void handleSubmitAnswer(order)}
+              />
+            ) : activeState.kind === 'dictation' && dictationPrompt ? (
+              <DictationRound
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
+                prompt={dictationPrompt}
+                initialAnswer={typeof activeState.current?.answer === 'string' ? activeState.current.answer : null}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                reveal={pendingReveal?.outcome ?? null}
+                onSubmit={(transcript) => void handleSubmitAnswer(transcript)}
               />
             ) : (
               <div className="mt-6 space-y-5">
@@ -1211,6 +1251,46 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                   <p className="mt-1 text-[#7A5969]">
                                     Bạn xếp:{' '}
                                     <strong className="text-rose-600">{userText}</strong>
+                                  </p>
+                                )}
+                              </>
+                            );
+                          })()
+                        ) : state.kind === 'dictation' ? (
+                          (() => {
+                            const variants = Array.isArray(item.answerKey)
+                              ? item.answerKey.map((v) => String(v ?? '')).filter(Boolean)
+                              : typeof item.answerKey === 'string'
+                                ? [item.answerKey]
+                                : [];
+                            const typed = typeof item.answer === 'string' ? item.answer : '';
+                            const diff = evaluateGameDictation(variants, typed);
+                            return (
+                              <>
+                                <p className="mt-1.5 flex flex-wrap gap-x-1 gap-y-1 font-extrabold">
+                                  {diff.tokens.map((tok, idx) => (
+                                    <span
+                                      key={idx}
+                                      className={
+                                        tok.status === 'matched'
+                                          ? 'text-emerald-700'
+                                          : 'underline decoration-rose-400 text-rose-600'
+                                      }
+                                    >
+                                      {tok.word}
+                                    </span>
+                                  ))}
+                                </p>
+                                <p className="mt-1 text-[#7A5969]">
+                                  Bạn gõ:{' '}
+                                  <strong className="text-[#493B42]">
+                                    {typed.trim() || 'Chưa trả lời'}
+                                  </strong>{' '}
+                                  ({Math.round(item.accuracy * 100)}%)
+                                </p>
+                                {diff.extraWords.length > 0 && (
+                                  <p className="mt-0.5 text-[11px] text-amber-700">
+                                    Từ thừa/sai: {diff.extraWords.join(', ')}
                                   </p>
                                 )}
                               </>

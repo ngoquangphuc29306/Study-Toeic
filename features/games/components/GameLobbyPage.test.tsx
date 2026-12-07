@@ -31,27 +31,30 @@ describe('GameLobbyPage', () => {
     }
   });
 
-  it('shows a coming-soon banner instead of the setup modal for games GameShell cannot render yet', async () => {
+  it('unlocks all 8 games so Matching, Sentence, and Dictation open their setup modals', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     const dom = await mount(<GameLobbyPage />);
     try {
-      const cards = dom.container.querySelectorAll('section[aria-label="Danh sách 8 trò chơi TOEIC"] article');
-      const dictationCard = Array.from(cards).find((c) => c.textContent?.includes('Nghe chép'))!;
-      const soloBtn = Array.from(dictationCard.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-        b.textContent?.includes('Sắp mở'),
-      )!;
-      await click(soloBtn);
+      const cards = Array.from(
+        dom.container.querySelectorAll('section[aria-label="Danh sách 8 trò chơi TOEIC"] article'),
+      );
+      expect(cards).toHaveLength(8);
+      for (const title of ['Nối từ', 'Xây câu', 'Nghe chép']) {
+        const card = cards.find((c) => c.textContent?.includes(title))!;
+        const soloBtn = Array.from(card.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+          b.textContent?.includes('Tự luyện'),
+        )!;
+        expect(soloBtn).toBeDefined();
+      }
 
-      expect(dom.container.querySelector('[role="dialog"]')).toBeNull();
-      expect(dom.container.querySelector('[role="status"]')?.textContent).toContain('Nghe chép');
-
-      // Matching (Phase 6) is now playable and opens its setup modal
-      const matchingCard = Array.from(cards).find((c) => c.textContent?.includes('Nối từ'))!;
-      const matchingBtn = Array.from(matchingCard.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-        b.textContent?.includes('Tự luyện'),
-      )!;
-      await click(matchingBtn);
-      expect(dom.container.querySelector('[role="dialog"]')?.textContent).toContain('Tự luyện · Nối từ');
+      const dictationCard = cards.find((c) => c.textContent?.includes('Nghe chép'))!;
+      const dictationBtn = Array.from(
+        dictationCard.querySelectorAll<HTMLButtonElement>('button'),
+      ).find((b) => b.textContent?.includes('Tự luyện'))!;
+      await click(dictationBtn);
+      expect(dom.container.querySelector('[role="dialog"]')?.textContent).toContain(
+        'Tự luyện · Nghe chép',
+      );
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();
