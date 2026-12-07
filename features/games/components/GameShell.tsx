@@ -36,6 +36,11 @@ import {
 } from '../matching/MatchingRound';
 import { BlastRound, parseBlastRoundPrompt } from '../blast/BlastRound';
 import { parseRainRoundPrompt, RainRound } from '../rain/RainRound';
+import {
+  CollocationRound,
+  parseCollocationRoundPrompt,
+} from '../collocation/CollocationRound';
+import { formatCompletedCollocation } from '../content/collocations';
 import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
@@ -370,6 +375,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     () => (activeState?.kind === 'rain' ? parseRainRoundPrompt(currentPrompt) : null),
     [currentPrompt, activeState?.kind],
   );
+  const collocationPrompt = useMemo(
+    () => (activeState?.kind === 'collocation' ? parseCollocationRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
+  );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
   const headline = getPromptHeadline(currentPrompt);
   const subMeaning =
@@ -426,13 +435,15 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     [isFinished, state, syncState],
   );
 
-  // Keyboard shortcuts 1-4 for generic 4-choice rounds (QuizRound & BlastRound handle their own keys)
+  // Keyboard shortcuts 1-4 for generic 4-choice rounds (Quiz, Blast, Collocation handle their own keys)
   useEffect(() => {
     if (
       !state ||
       isFinished ||
+      pendingReveal ||
       state.kind === 'quiz' ||
       state.kind === 'blast' ||
+      state.kind === 'collocation' ||
       choices.length === 0 ||
       state.current?.submitted ||
       submitting
@@ -455,7 +466,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [choices.length, handleSubmitAnswer, isFinished, state, submitting]);
+  }, [choices.length, handleSubmitAnswer, isFinished, pendingReveal, state, submitting]);
 
   // Escape closes the exit-confirmation dialog, matching GameSetupModal's behavior.
   useEffect(() => {
@@ -745,6 +756,17 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 initialAnswer={typeof activeState.current?.answer === 'string' ? activeState.current.answer : null}
                 reveal={pendingReveal?.outcome ?? null}
                 onSubmit={(typed) => void handleSubmitAnswer(typed)}
+              />
+            ) : activeState.kind === 'collocation' && collocationPrompt ? (
+              <CollocationRound
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
+                prompt={collocationPrompt}
+                selectedIndex={typeof activeState.current?.answer === 'number' ? activeState.current.answer : null}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                reveal={pendingReveal?.outcome ?? null}
+                onSubmit={(idx) => void handleSubmitAnswer(idx)}
               />
             ) : (
               <div className="mt-6 space-y-5">
@@ -1073,6 +1095,31 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                   );
                                 })}
                               </div>
+                            );
+                          })()
+                        ) : state.kind === 'collocation' && parseCollocationRoundPrompt(item.prompt) ? (
+                          (() => {
+                            const cp = parseCollocationRoundPrompt(item.prompt)!;
+                            const correctWord =
+                              typeof item.answerKey === 'number' ? cp.options[item.answerKey] ?? '' : '';
+                            const completed = formatCompletedCollocation(cp.stem, correctWord);
+                            return (
+                              <>
+                                <p className="mt-1.5 font-extrabold text-[#1E293B]">{completed}</p>
+                                <p className="mt-0.5 text-[#7A5969]">“{cp.meaning}”</p>
+                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[#7A5969]">
+                                  <span>
+                                    Bạn chọn:{' '}
+                                    <strong className="text-[#493B42]">
+                                      {formatReviewAnswer(item.answer, [...cp.options])}
+                                    </strong>
+                                  </span>
+                                  <span>
+                                    Đáp án đúng:{' '}
+                                    <strong className="text-emerald-700">{correctWord}</strong>
+                                  </span>
+                                </div>
+                              </>
                             );
                           })()
                         ) : (
