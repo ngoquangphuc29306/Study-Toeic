@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề xuất khu Game | EasyTOEIC</title>
+<style>
+  :root { color-scheme: light; --ink:#30212b; --sub:#654d5a; --pink:#a52664; --line:#eadbe2; --wash:#fff5f8; }
+  * { box-sizing:border-box }
+  html { scroll-behavior:smooth }
+  body { margin:0; color:var(--ink); background:#fff; font:16px/1.65 "Segoe UI",Arial,sans-serif }
+  main { max-width:1030px; margin:auto; padding:32px clamp(18px,5vw,64px) 64px }
+  header { border-top:5px solid var(--pink); padding:30px 0 20px }
+  header small { font-weight:700; color:var(--pink); letter-spacing:.08em }
+  h1,h2,h3,p { margin:0 0 .65em }
+  h1 { font-size:clamp(38px,7vw,66px); line-height:1.08; letter-spacing:-.045em; margin:12px 0 }
+  h2 { font-size:clamp(24px,4vw,34px); line-height:1.18; letter-spacing:-.028em }
+  h3 { font-size:19px; line-height:1.3 }
+  header p { font-size:20px; max-width:68ch; color:var(--sub) }
+  nav { display:flex; flex-wrap:wrap; gap:6px 18px; padding:12px 0; border-block:1px solid var(--line) }
+  a { color:var(--pink); text-underline-offset:3px }
+  nav a { font-weight:650; font-size:14px }
+  section { margin-top:38px; scroll-margin:20px }
+  .note { padding:14px 18px; background:var(--wash); border-left:3px solid var(--pink); margin:15px 0 }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:12px 26px; margin:18px 0 }
+  .cols article { border-top:1px solid var(--line); padding-top:12px }
+  .games { margin:16px 0 0; border-top:2px solid var(--pink) }
+  .game { display:grid; grid-template-columns:145px minmax(0,1fr) minmax(0,1.15fr); gap:8px 18px; padding:13px 0; border-bottom:1px solid var(--line) }
+  .game p,.game h3 { margin:0 }
+  .game small { color:var(--sub) }
+  .game p { font-size:15px }
+  .game b { color:var(--pink) }
+  .steps { padding-left:1.4em } li { padding-left:.15em; margin:.45em 0 }
+  .prefs { border:1px solid var(--line); border-radius:12px; padding:4px 16px }
+  .prefs div { padding:9px 0 } .prefs div+div { border-top:1px solid var(--line) }
+  details { margin:22px 0 0; font-size:14px; color:var(--sub) }
+  summary { cursor:pointer; font-weight:650 }
+  footer { color:var(--sub); font-size:14px; border-top:1px solid var(--line); padding-top:12px; margin-top:26px }
+  @media(max-width:660px) { .cols,.game { grid-template-columns:1fr } .game { gap:5px; padding:15px 0 } header p { font-size:17px } main { padding-top:16px } }
+  @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
+  @media print { main { max-width:none; padding:0 } nav { display:none } section { margin-top:20px } .game, article, .prefs div { break-inside:avoid } h2,h3 { break-after:avoid } body { font-size:11pt } }
+</style>
+<main>
+  <header><small>EasyTOEIC / Đề xuất sản phẩm</small>
+    <h1>Khu Game</h1>
+    <p>Tám trò cho người học luyện lại từ và câu. Một người có thể ôn bộ từ của mình, hai người có thể so tài, một nhóm bạn có thể cùng chơi trong một phòng.</p>
+  </header>
+  <nav aria-label="Mục lục"><a href="#nguon">Nguồn dữ liệu</a><a href="#tro">Tám trò chơi</a><a href="#luong">Ghép bạn và tạo phòng</a><a href="#moi">Lời mời</a><a href="#diem">Điểm và lịch sử</a><a href="#thu-tu">Thứ tự ra mắt</a></nav>
+  <section id="nguon"><h2>Dữ liệu game lấy từ đâu?</h2>
+    <p><strong>Đề xuất dùng một kho câu hỏi chung đã duyệt cho mọi người, đồng thời cho phép tự luyện bằng bộ từ riêng.</strong> Kho chung giúp người mới chơi được ngay và cả phòng gặp cùng một đề. Bộ từ riêng giúp người học ôn đúng những gì vừa lưu, chẳng hạn chọn <i>ETS 2026 → Test 1</i> rồi chơi Nối từ.</p>
+    <div class="cols">
+      <article><h3>Dự án đã có</h3><p>Thẻ từ có từ tiếng Anh, nghĩa Việt, loại từ và các trường tùy chọn cho phiên âm, ví dụ, cụm từ, âm thanh. Dữ liệu đề có câu hỏi, lựa chọn, đáp án riêng, cùng trường audio và transcript ở cấp câu hoặc đoạn. Phần flashcard đã biết trộn lựa chọn và loại nghĩa trùng chữ.</p></article>
+      <article><h3>Phần cần chuẩn bị</h3><p>Chọn một nghĩa cụ thể cho mỗi từ, viết các lựa chọn dễ nhầm, ghi nhận cách trả lời khác vẫn đúng. Soạn câu ngắn và làm audio khớp từng câu. Loại câu có hai đáp án hợp lý trước khi đưa vào so tài.</p></article>
+    </div>
+    <p><strong>Ba cách có thể làm.</strong> Dùng nguyên câu ETS sẽ có sẵn lựa chọn và lời giải, nhưng học viên có thể gặp trước câu thi thử. Tự biên soạn toàn bộ giúp kiểm soát độ khó nhưng tốn công cả với các từ đã có. Mình chọn cách kết hợp: tận dụng từ và chủ điểm đã có, biên soạn câu mới cho kho chung. Câu ETS nguyên văn chỉ dùng cho ôn cá nhân sau khi học nếu nguồn cho phép. Thẻ và ghi chú riêng chỉ người sở hữu được dùng.</p>
+    <p>Gemini có thể soạn nháp theo lô. Người biên tập kiểm tra từ, nghĩa, lựa chọn, audio rồi phát hành một phiên bản. Khi người chơi bấm bắt đầu, máy chủ chọn câu đã duyệt. Nhờ vậy một ván đang chơi vẫn chạy khi API AI hết hạn mức.</p>
+  </section>
+  <section id="tro"><h2>Tám trò dùng những dữ liệu nào?</h2>
+    <p>Số câu dưới đây là mặc định đề xuất theo ảnh. Mỗi trò chỉ lấy những mục đủ dữ liệu cho cách chơi của mình.</p>
+    <div class="games">
+      <div class="game"><div><h3>Ngữ pháp</h3><small>10 câu</small></div><p><b>Nguồn.</b> Chủ điểm Part 5, câu mới có chỗ trống, bốn lựa chọn, đáp án và lời giải một dòng.</p><p>Chọn từ hoàn chỉnh câu, chẳng hạn <i>Please ___ your badge at reception</i> với <i>show / shown / showing / shows</i>. Sau lượt, giải thích vì sao sau <i>please</i> dùng động từ nguyên mẫu.</p></div>
+      <div class="game"><div><h3>Nghe chép</h3><small>5 câu</small></div><p><b>Nguồn.</b> Câu ngắn đã duyệt đi cùng bản thu hoặc giọng đọc tạo trước. Nếu dùng bài nghe có sẵn, cần xác định đúng điểm bắt đầu và kết thúc từng câu.</p><p>Nghe, gõ, Enter để nộp, Ctrl hoặc nút loa để nghe lại. Hiện số từ như ảnh. Sau lượt, chỉ ra từ thiếu, thừa và sai vị trí. Chuẩn hóa hoa thường, dấu câu và các cách viết đã chấp nhận.</p></div>
+      <div class="game"><div><h3>Word Blast</h3><small>10 từ</small></div><p><b>Nguồn.</b> Một nghĩa Việt và bốn từ hoặc cụm tiếng Anh khác nghĩa. Giữ các lựa chọn cùng loại khi có thể.</p><p>Thấy “hoãn lại”, người chơi chạm mục tiêu <i>postpone</i> hoặc nhấn phím số trên mục tiêu. Giữ số cố định suốt lượt để người dùng bàn phím cũng chơi được.</p></div>
+      <div class="game"><div><h3>Trắc nghiệm</h3><small>10 từ</small></div><p><b>Nguồn.</b> Từ Anh, nghĩa Việt theo ngữ cảnh, ba nghĩa gây nhiễu. Thêm IPA và nút nghe khi có dữ liệu tương ứng.</p><p>Thấy <i>boarding pass</i>, chọn “thẻ lên máy bay”. Có thể dùng lại cách trộn lựa chọn của flashcard. Kiểm tra thêm nghĩa tương đương vì hai cách diễn đạt khác chữ vẫn có thể cùng đúng.</p></div>
+      <div class="game"><div><h3>Mưa từ</h3><small>10 từ</small></div><p><b>Nguồn.</b> Nghĩa Việt, loại từ, từ Anh đích và danh sách đáp án chấp nhận. Ưu tiên từ ngắn ở các lượt đầu.</p><p>Gõ trước khi nghĩa chạm đáy. Với “hóa đơn”, <i>bill</i> và <i>invoice</i> có thể cùng hợp lý. Thêm ngữ cảnh phân biệt hoặc nhận cả hai. Có thể hiển thị số chữ của từ gợi ý.</p></div>
+      <div class="game"><div><h3>Nối từ</h3><small>5 lượt × 4 cặp</small></div><p><b>Nguồn.</b> Bốn cặp Anh–Việt trong đó mỗi nghĩa chỉ ghép được với một từ. Xáo riêng hai cột.</p><p>Chạm từ rồi chạm nghĩa. Ví dụ <i>layover</i> ↔ “thời gian quá cảnh”. Hiện tiến độ 0/4 và tự nộp khi ghép đủ. Có thể dùng lại thao tác ghép cặp ở phần luyện từ đồng nghĩa.</p></div>
+      <div class="game"><div><h3>Collocation</h3><small>10 cụm</small></div><p><b>Nguồn.</b> Cụm từ đã duyệt, nghĩa cả cụm, vị trí cần điền và bốn lựa chọn. Tách từng cụm khỏi trường văn bản trước khi dùng.</p><p>Ví dụ <i>___ a reservation</i> với nghĩa “đặt chỗ”. Có thể đưa <i>make, pay, reach, attend</i>. Tránh đưa <i>cancel</i> nếu lời gợi ý chỉ hỏi động từ nào có thể đi với <i>reservation</i>.</p></div>
+      <div class="game"><div><h3>Xây câu</h3><small>6 câu · 30 giây/câu</small></div><p><b>Nguồn.</b> Câu ví dụ ngắn, nghĩa Việt, các mảnh đã chia và thứ tự được chấp nhận. Cụm cố định nằm trên cùng một mảnh.</p><p>Chạm các mảnh <i>the invoice / Please / by Friday / send</i> để xếp câu. Cho gỡ mảnh và nhấn Enter để nộp. Khi có nhiều trật tự tự nhiên, duyệt thêm đáp án hoặc chọn câu rõ hơn.</p></div>
+    </div>
+    <div class="note"><strong>Một chi tiết dễ chấm oan.</strong> Bộ chấm nghe chép hiện so toàn câu để xác định đúng hoàn toàn, còn số “từ khớp” được đếm dù các từ đổi chỗ. Với game, “Anna called Tom” và “Tom called Anna” phải cho kết quả khác nhau. Đề xuất chấm theo chuỗi từ, trừ từ thừa và chỉ thưởng tốc độ từ 80% chính xác như ảnh.</div>
+  </section>
+  <section id="luong"><h2>Từ sảnh đến lúc chơi</h2>
+    <p>Sảnh giữ nền trắng, điểm nhấn hồng của EasyTOEIC. Mỗi thẻ có tên trò, một ví dụ nhỏ và hai nút <strong>Tự luyện</strong> và <strong>So tài</strong>. Dưới tám thẻ đặt thanh <strong>Chơi với bạn bè</strong> gồm tạo phòng, nhập mã và tham gia. Trên điện thoại, các nút chọn, nghe lại và nộp đều dùng được bằng chạm.</p>
+    <ol class="steps">
+      <li><strong>Tự luyện.</strong> Chọn kho chung hoặc bộ từ đã lưu nếu trò hỗ trợ. Ví dụ học viên vừa học xong Test 1 có thể chơi ngay 5 lượt Nối từ. Nếu bộ riêng thiếu cặp phân biệt được, hiện số mục dùng được và cho chọn lượt ngắn hơn hoặc kho chung. Cuối ván có điểm, câu đã sai, nghĩa đúng và nút ôn lại.</li>
+      <li><strong>So tài nhanh.</strong> Bấm vào trò để tìm người cùng trò, ưu tiên người đang chờ và có kết quả gần nhau. Màn hình hiện thời gian chờ, số người thực sự đã nhận lời và nút Hủy. Khi có hai người, đếm ngược 10 giây để nhận thêm, tối đa tám. Nếu chờ lâu, cho tiếp tục chờ hoặc chuyển sang tự luyện. Khi lượt tìm kết thúc, lời mời cũ hết hiệu lực.</li>
+      <li><strong>Chơi với bạn bè.</strong> Chủ phòng chọn trò, số câu, gửi mã sáu ký tự, link hoặc QR. Sảnh hiện tên, trạng thái sẵn sàng và số người trên tám. Chủ phòng có thể chờ đủ nhóm rồi bắt đầu khi có ít nhất hai người sẵn sàng. Ván đã chạy thì khóa chỗ mới. Người rớt mạng được vào lại đúng chỗ, chủ phòng rời sảnh thì chuyển quyền cho người vào sớm nhất còn lại. Có thể dùng ba câu chat nhanh trong sảnh như ảnh.</li>
+    </ol>
+    <p><strong>Cùng điều kiện chơi.</strong> Máy chủ chọn cùng bộ câu, audio và thời hạn cho cả phòng. Nghe chép tải trước clip đầu rồi mới đếm giờ. Nếu clip lỗi, thay hoặc bỏ câu cho cả phòng. Mỗi câu chỉ ghi nhận một lần dù thiết bị gửi lại. Hiện đáp án sau khi mọi người nộp hoặc hết giờ.</p>
+  </section>
+  <section id="moi"><h2>Khi nào được gửi lời mời?</h2>
+    <div class="prefs">
+      <div><strong>Nhận mọi lúc.</strong> Có thể nhận khi đang lướt web hoặc luyện đề. Khi đang thi thử, hệ thống chặn lời mời trên mọi tab.</div>
+      <div><strong>Không làm phiền khi luyện.</strong> Chỉ nhận khi đang lướt trang. Tạm ngưng trong buổi luyện và thi thử. Đây là mặc định mình đề xuất cho một ứng dụng học.</div>
+      <div><strong>Tắt mọi lời mời.</strong> Tắt cả lời mời ghép nhanh và lời mời trực tiếp trong ứng dụng tới khi chính người dùng bật lại. Người dùng vẫn có thể chủ động nhập mã bạn gửi.</div>
+    </div>
+    <p>Một lời mời hiện tên người mời, trò chơi, thời hạn, nút Nhận và Bỏ qua. Chỉ mời người đang rảnh theo nhóm nhỏ. Hủy mời khi phòng đầy hoặc đóng, tránh mời dồn và kiểm tra lại trạng thái thi ngay trước khi hiện thông báo.</p>
+  </section>
+  <section id="diem"><h2>Chơi xong, người học thấy gì?</h2>
+    <div class="cols">
+      <article><h3>Lịch sử cá nhân</h3><p>Ván mới nhất ở trên. Mỗi dòng có trò, chế độ, thời điểm, số câu đúng, điểm và hạng nếu chơi chung. Lọc theo trò hoặc chế độ. Mở một ván để xem từng câu, nghe lại, lưu từ hoặc ôn câu sai. Ván bỏ dở có nhãn riêng. Kết quả game được lưu riêng với lần làm đề để thống kê thi thử vẫn có ý nghĩa.</p></article>
+      <article><h3>Bảng xếp hạng tuần</h3><p>Cộng điểm mọi ván hoàn thành của cả ba cách chơi. Hiện bục hạng 1–3, danh sách tiếp theo, bộ lọc theo trò và dòng “Vị trí của bạn”. Tuần tính từ 00:00 thứ Hai tới trước 00:00 thứ Hai kế tiếp theo giờ Việt Nam, lấy lúc kết thúc ván. Ví dụ bắt đầu 23:58 Chủ nhật và kết thúc 00:02 thứ Hai thì điểm thuộc tuần mới.</p></article>
+    </div>
+    <p><strong>Quy tắc điểm đề xuất.</strong> Một ván tiêu chuẩn có tối đa 1.000 điểm, trong đó 900 điểm cho độ chính xác và tối đa 100 điểm cho tốc độ ở phần làm đúng. Chia theo số câu hoặc số cặp của ván. Cân mốc thời gian theo từng trò khi thử nghiệm. Ví dụ một ván Trắc nghiệm đúng 8/10 được 720 điểm chính xác, sau đó cộng phần thưởng tốc độ. Ván có độ dài tùy chọn tính theo số lượt so với ván tiêu chuẩn của cùng trò, để chia một ván dài thành nhiều ván ngắn không tăng điểm.</p>
+    <p>Điểm tuần là tổng điểm đã ghi cho từng ván hoàn thành. Mỗi người trong một ván chỉ được ghi điểm một lần kể cả khi tải lại trang. Đồng điểm tuần thì đồng hạng. Nút xem lại câu sai mở chế độ ôn trong lịch sử. Muốn ghi lượt mới, học viên chọn “Chơi ván mới”.</p>
+  </section>
+  <section id="thu-tu"><h2>Thứ tự ra mắt đề xuất</h2>
+    <ol class="steps">
+      <li><strong>Kiểm tra học liệu và chạy một vòng chơi hoàn chỉnh.</strong> Đếm mục đủ điều kiện theo trò, lấy mẫu từ ba năm ETS để kiểm tra nghĩa trùng, cụm thiếu ngữ cảnh và audio lệch câu. Mở Trắc nghiệm và Nối từ ở chế độ tự luyện, kèm kết quả và lịch sử. Hai trò dùng chung cặp từ nên kiểm tra được chất lượng nguồn với ít công nhất.</li>
+      <li><strong>Hoàn thiện tám trò tự luyện.</strong> Thêm Word Blast, Mưa từ, Ngữ pháp, Collocation, Xây câu và Nghe chép khi từng nguồn đã sẵn sàng. Thử chấm trên câu gõ đảo từ, biến thể đúng và điện thoại mạng chậm. Đo thời gian từ bấm chơi đến thao tác đầu tiên, tỉ lệ hoàn thành và số câu bị báo đáp án mơ hồ.</li>
+      <li><strong>Mở chơi chung.</strong> Thử phòng mã mời với 2 và 8 người trước, rồi thêm ghép nhanh, lời mời và bảng tuần. Kiểm tra người thứ 9, mất mạng, hai tab, đang thi thử, nộp hai lần và ván qua nửa đêm Chủ nhật. Học viên xem được cùng kết quả và điểm cộng đúng một lần là điều kiện để mở rộng.</li>
+    </ol>
+    <details><summary>Căn cứ đã đối chiếu trong dự án</summary><ul>
+      <li>Dữ liệu từ, cụm, ví dụ và phạm vi sở hữu. <a href="../lib/types.ts">Trường của thẻ từ</a> · <a href="../supabase/seed.sql">Ghi chú về dữ liệu cá nhân</a></li>
+      <li>Câu hỏi, đáp án, audio và transcript. <a href="../features/toeic-tests/types.ts">Cấu trúc dữ liệu đề</a> · <a href="../features/toeic-tests/wordLesson.ts">Dữ liệu tra từ</a></li>
+      <li>Những phần có thể dùng lại. <a href="../lib/quiz/flashcardOptions.ts">Trộn đáp án</a> · <a href="../features/synonym-practice/components/sessions/MatchingSession.tsx">Ghép cặp</a> · <a href="../features/toeic-tests/services/toeicDictation.ts">Chấm nghe chép</a></li>
+    </ul></details>
+  </section>
+  <footer>Phạm vi gồm tám trò được liệt kê trong yêu cầu. Ảnh sảnh có thêm “Nhìn ảnh”. Số mục đủ chất lượng và số clip khớp từng câu trong ba bộ ETS cần được kiểm kê trước khi chốt quy mô kho chung.</footer>
+</main>
+</html>

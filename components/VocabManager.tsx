@@ -22,11 +22,13 @@ import {
   Layers,
   Sparkles,
   Download,
+  Gamepad2,
   GitCompareArrows
 } from 'lucide-react';
 import { Collection, Vocabulary, Topic, LearningStatus } from '../lib/types';
 import type { VocabularyExportScope } from '../lib/excelUtils';
 import { AddVocabModal } from './AddVocabModal';
+import { GameContributionModal } from '../features/games/components/GameContributionModal';
 import gsap from 'gsap';
 import { motionTokens } from '../lib/animation/motionTokens';
 import { usePrefersReducedMotion } from '../hooks/use-prefers-reduced-motion';
@@ -101,6 +103,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
   // Modals for Renaming
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [newCollectionTitle, setNewCollectionTitle] = useState<string>('');
+  const [contributingCollection, setContributingCollection] = useState<Collection | null>(null);
 
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
   const [newTopicTitle, setNewTopicTitle] = useState<string>('');
@@ -512,6 +515,17 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
                       >
                         <Plus className="w-3.5 h-3.5 text-emerald-500" />
                         <span>Thêm học phần vào bộ</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setActiveCollectionMenu(null);
+                          setContributingCollection(col);
+                        }}
+                        className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[#FFF1F2] text-gray-700 cursor-pointer"
+                      >
+                        <Gamepad2 className="w-3.5 h-3.5 text-[#EC4899]" />
+                        <span>Đóng góp vào Game</span>
                       </button>
 
                       <button
@@ -1311,6 +1325,14 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {contributingCollection && (
+        <GameContributionModal
+          collectionId={contributingCollection.id}
+          collectionTitle={contributingCollection.title}
+          onClose={() => setContributingCollection(null)}
+        />
       )}
 
     </div>
