@@ -10,11 +10,20 @@ interface DictationCandidate {
   testId: string;
 }
 
-export async function prepareDictation(testId: string | null, target: number) {
+export async function prepareDictation(testId: string | null, target: number, allowAi: boolean) {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('DICTATION_NOT_CONFIGURED');
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  // Without an AI grant, never lease pending candidates for Whisper alignment —
+  // just report how much already-aligned content exists (play normal audio only).
+  if (!allowAi) {
+    const { data: readyOnly, error: readyError } = await admin.rpc('game_dictation_alignment_ready', { p_test: testId });
+    if (readyError) throw new Error('DICTATION_QUEUE_UNAVAILABLE');
+    return { ready: Number(readyOnly), processed: 0 };
+  }
+
   const { data, error } = await admin.rpc('game_dictation_alignment_work', { p_test: testId, p_target: target });
   if (error) throw new Error('DICTATION_QUEUE_UNAVAILABLE');
   const work = data as { ready: number; candidates: DictationCandidate[] };

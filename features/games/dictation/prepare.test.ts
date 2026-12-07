@@ -72,7 +72,7 @@ describe('prepareDictation', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await prepareDictation('test-1', 2);
+    await prepareDictation('test-1', 2, true);
 
     const audioCalls = fetchMock.mock.calls.filter(([input]) => String(input) === SIGNED_AUDIO_URL);
     const groqCalls = fetchMock.mock.calls.filter(([input]) => String(input) === GROQ_URL);
@@ -113,9 +113,29 @@ describe('prepareDictation', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await prepareDictation('test-1', 2);
+    await prepareDictation('test-1', 2, true);
 
     const audioCalls = fetchMock.mock.calls.filter(([input]) => audioUrls.includes(String(input)));
     expect(audioCalls).toHaveLength(2);
+  });
+
+  it('without AI access, only reports the already-aligned count and never leases or calls Groq', async () => {
+    rpcMock.mockImplementation(async (fn: string) => {
+      if (fn === 'game_dictation_alignment_ready') return { data: 3, error: null };
+      throw new Error(`Unexpected rpc: ${fn}`);
+    });
+    const fetchMock = vi.fn(async (input: string | URL) => {
+      throw new Error(`Unexpected fetch: ${String(input)}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    // The mock implementation above throws on any RPC other than
+    // game_dictation_alignment_ready, so reaching this result already proves
+    // game_dictation_alignment_work (and therefore any lease/Groq call) never ran.
+    const result = await prepareDictation('test-1', 5, false);
+
+    expect(result).toEqual({ ready: 3, processed: 0 });
+    expect(rpcMock).toHaveBeenCalledWith('game_dictation_alignment_ready', { p_test: 'test-1' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

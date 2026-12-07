@@ -18,7 +18,7 @@ for (const test of tests) {
   for (let attempt = 0; attempt < target * 4 && ready < target; attempt++) {
     let result;
     try {
-      result = await prepareDictation(test.id,target);
+      result = await prepareDictation(test.id,target,true);
       rateRetries = 0;
     } catch (cause) {
       if (!(cause instanceof Error) || cause.message !== 'DICTATION_RATE_LIMITED' || ++rateRetries > 3) throw cause;
