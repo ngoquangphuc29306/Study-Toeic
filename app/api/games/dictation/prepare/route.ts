@@ -11,6 +11,12 @@ export async function POST(request: Request) {
     const client = await createClient();
     const { data: { user } } = await client.auth.getUser();
     if (!user) return NextResponse.json({ message: 'Bạn cần đăng nhập để chơi.' }, { status: 401, headers });
+    let hasAiAccess = false;
+    try {
+      const { data, error } = await client.rpc('has_ai_access');
+      hasAiAccess = !error && data === true;
+    } catch { /* fail closed: no access on grant-check infra errors */ }
+    if (!hasAiAccess) return NextResponse.json({ message: 'Bạn chưa được cấp quyền chơi Nghe chép.' }, { status: 403, headers });
     let withinLimit = true;
     try {
       const { data, error } = await client.rpc('check_rate_limit', { p_bucket: 'dictation_prepare', p_limit: 6, p_window_seconds: 60 });

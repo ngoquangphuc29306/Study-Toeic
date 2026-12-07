@@ -31,7 +31,12 @@ export async function POST(request: Request) {
     const term = typeof input.term === 'string' ? input.term.trim() : '';
     const context = input.context === undefined ? undefined : typeof input.context === 'string' ? input.context.trim() : null;
     if (!term || term.length > MAX_TERM_LENGTH || context === null || (context && context.length > MAX_CONTEXT_LENGTH)) throw new ToeicToolError('INVALID_INPUT', 'Từ hoặc ngữ cảnh tra cứu không hợp lệ.');
-    if (process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY) return NextResponse.json(await lookupToeicAI(term, context), {headers:{"Cache-Control":"private, no-store"}});
+    let hasAiAccess = false;
+    try {
+      const { data, error } = await supabase.rpc('has_ai_access');
+      hasAiAccess = !error && data === true;
+    } catch { /* fail closed: no access on limiter/grant infra errors */ }
+    if (hasAiAccess && (process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY)) return NextResponse.json(await lookupToeicAI(term, context), {headers:{"Cache-Control":"private, no-store"}});
     const pattern = term.replace(/[\\%_]/g, '\\$&');
     const { data, error } = await supabase.from('vocabularies')
       .select('word,meaning,part_of_speech,phonetic_uk,phonetic_us,example')
