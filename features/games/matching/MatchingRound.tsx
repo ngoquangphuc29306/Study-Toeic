@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { uniqueQuizLabels } from '@/lib/quiz/labels';
+import type { RoundReveal } from '../types/reveal';
 
 export interface MatchingRoundPrompt {
   left: readonly [string, string, string, string];
@@ -84,6 +85,7 @@ export function MatchingRound({
   initialRevision,
   submitted,
   saving,
+  reveal,
   onSavePairs,
 }: {
   round: number;
@@ -92,6 +94,7 @@ export function MatchingRound({
   initialRevision: number;
   submitted: boolean;
   saving: boolean;
+  reveal?: RoundReveal | null;
   onSavePairs: (pairs: MatchingPairs, revision: number, isComplete: boolean) => Promise<boolean> | void;
 }) {
   const [pairs, setPairs] = useState<MatchingPairs>(() => [...initialPairs]);
@@ -167,6 +170,26 @@ export function MatchingRound({
 
   const matchedCount = pairs.filter((val) => val !== null).length;
 
+  const answerKeyPairs =
+    reveal && Array.isArray(reveal.answerKey) && reveal.answerKey.length === 4
+      ? (reveal.answerKey as number[])
+      : null;
+  const submittedPairs = reveal ? normalizeMatchingAnswer(reveal.answer) : pairs;
+  const isRevealing = Boolean(reveal && answerKeyPairs);
+  const wrongCorrections = isRevealing && answerKeyPairs
+    ? prompt.left
+        .map((word, leftIdx) => {
+          const expectedRightIdx = answerKeyPairs[leftIdx];
+          if (typeof expectedRightIdx !== 'number') return null;
+          if (submittedPairs[leftIdx] === expectedRightIdx) return null;
+          return {
+            word,
+            meaning: prompt.right[expectedRightIdx] ?? '',
+          };
+        })
+        .filter((item): item is { word: string; meaning: string } => item !== null)
+    : [];
+
   return (
     <div className="mt-5 space-y-4">
       <div className="grid grid-cols-2 gap-3" role="group" aria-label="Bảng nối 4 cặp từ và nghĩa">
@@ -176,23 +199,32 @@ export function MatchingRound({
             const isPaired = pairs[leftIdx] !== null;
             const isActive = selectedLeft === leftIdx;
             const palette = PAIR_PALETTES[leftIdx % PAIR_PALETTES.length]!;
+            const isCorrectReveal =
+              isRevealing && answerKeyPairs !== null && submittedPairs[leftIdx] === answerKeyPairs[leftIdx];
+            const isWrongReveal = isRevealing && !isCorrectReveal;
+
             return (
               <button
                 key={`left-${round}-${leftIdx}`}
                 type="button"
-                disabled={submitted}
+                disabled={submitted || isRevealing}
                 aria-pressed={isActive || isPaired}
                 onClick={() => handleClickLeft(leftIdx)}
+                data-match-state={isCorrectReveal ? 'correct' : isWrongReveal ? 'wrong' : 'idle'}
                 className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
-                  isPaired
-                    ? palette.tile
-                    : isActive
-                      ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
-                      : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                  isCorrectReveal
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                    : isWrongReveal
+                      ? 'border-rose-400 bg-rose-50 text-rose-600'
+                      : isPaired
+                        ? palette.tile
+                        : isActive
+                          ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
+                          : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
                 }`}
               >
                 <span className="min-w-0 flex-1 break-words leading-5">{word}</span>
-                {isPaired && (
+                {!isRevealing && isPaired && (
                   <span
                     aria-hidden="true"
                     className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[11px] font-black ${palette.badge}`}
@@ -212,23 +244,35 @@ export function MatchingRound({
             const isPaired = pairedLeftIdx !== -1;
             const isActive = selectedRight === rightIdx;
             const palette = isPaired ? PAIR_PALETTES[pairedLeftIdx % PAIR_PALETTES.length]! : null;
+            const isCorrectReveal =
+              isRevealing &&
+              answerKeyPairs !== null &&
+              answerKeyPairs.some(
+                (expectedRight, leftIdx) =>
+                  expectedRight === rightIdx && submittedPairs[leftIdx] === expectedRight,
+              );
+
             return (
               <button
                 key={`right-${round}-${rightIdx}`}
                 type="button"
-                disabled={submitted}
+                disabled={submitted || isRevealing}
                 aria-pressed={isActive || isPaired}
                 onClick={() => handleClickRight(rightIdx)}
                 className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
-                  isPaired && palette
-                    ? palette.tile
-                    : isActive
-                      ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
-                      : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                  isCorrectReveal
+                    ? 'border-emerald-400 bg-emerald-50 font-extrabold text-emerald-700'
+                    : isRevealing
+                      ? 'border-slate-200 bg-white text-slate-600'
+                      : isPaired && palette
+                        ? palette.tile
+                        : isActive
+                          ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
+                          : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
                 }`}
               >
                 <span className="min-w-0 flex-1 break-words leading-5">{meaning}</span>
-                {isPaired && palette && (
+                {!isRevealing && isPaired && palette && (
                   <span
                     aria-hidden="true"
                     className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[11px] font-black ${palette.badge}`}
@@ -242,16 +286,29 @@ export function MatchingRound({
         </div>
       </div>
 
-      {/* Footer status: 0/4..4/4 + saving indicator */}
-      <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#7A5969] tabular-nums">
-        <span>{matchedCount}/4 cặp · đủ 4 cặp là tự nộp</span>
-        {saving && (
-          <span className="inline-flex items-center gap-1 text-[#EC4899]" role="status">
-            <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Đang lưu…
-          </span>
-        )}
-      </div>
+      {/* Wrong-pair correction summary box during reveal (matches Ảnh 2) */}
+      {isRevealing && wrongCorrections.length > 0 ? (
+        <div
+          data-matching-corrections="true"
+          className="space-y-1.5 rounded-2xl bg-slate-50/90 px-4 py-3 text-sm"
+        >
+          {wrongCorrections.map((item) => (
+            <p key={item.word} className="font-bold text-[#1E293B]">
+              {item.word} = <span className="text-emerald-600">{item.meaning}</span>
+            </p>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#7A5969] tabular-nums">
+          <span>{matchedCount}/4 cặp · đủ 4 cặp là tự nộp</span>
+          {saving && (
+            <span className="inline-flex items-center gap-1 text-[#EC4899]" role="status">
+              <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Đang lưu…
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

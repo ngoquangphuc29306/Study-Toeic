@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { PauseCircle, PlayCircle } from 'lucide-react';
+import { Check, PauseCircle, PlayCircle, X } from 'lucide-react';
 import { uniqueQuizLabels } from '@/lib/quiz/labels';
-import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
+import type { RoundReveal } from '../types/reveal';
 
 export interface BlastRoundPrompt {
   meaning: string;
@@ -121,6 +121,7 @@ export function BlastRound({
   submitted,
   disabled,
   durationSec = 10,
+  reveal,
   onShoot,
 }: {
   round: number;
@@ -129,15 +130,15 @@ export function BlastRound({
   submitted: boolean;
   disabled: boolean;
   durationSec?: number;
+  reveal?: RoundReveal | null;
   onShoot: (targetIndex: number) => void;
 }) {
-  const systemReducedMotion = usePrefersReducedMotion();
-  const [manualReducedMotion, setManualReducedMotion] = useState<boolean>(() =>
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     readStoredReducedMotion(),
   );
-  const reducedMotion = systemReducedMotion || manualReducedMotion;
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
+  const barrelRef = useRef<HTMLDivElement | null>(null);
   const targetRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null, null]);
   const lockedRoundRef = useRef<number | null>(null);
 
@@ -146,7 +147,7 @@ export function BlastRound({
   const [cannonAngle, setCannonAngle] = useState(0);
   const [shotVisual, setShotVisual] = useState<ShotVisual | null>(null);
 
-  const isLocked = disabled || submitted || lockedRound === round;
+  const isLocked = disabled || submitted || Boolean(reveal) || lockedRound === round;
 
   const measureShotGeometry = useCallback((index: number): ShotVisual => {
     const lane = LANES[index]!;
@@ -174,7 +175,7 @@ export function BlastRound({
     const dy = y2 - y1;
     // 0deg points straight up (-Y); positive rotates clockwise (right), negative counter-clockwise (left)
     const rawAngle = (Math.atan2(dx, -dy) * 180) / Math.PI;
-    const angleDeg = Math.max(-72, Math.min(72, rawAngle));
+    const angleDeg = Math.max(-78, Math.min(78, rawAngle));
 
     return {
       targetIndex: index,
@@ -187,11 +188,38 @@ export function BlastRound({
     };
   }, []);
 
+  const handleArenaPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (isLocked) return;
+      const arenaEl = arenaRef.current;
+      if (!arenaEl) return;
+      const rect = arenaEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x1 = rect.width / 2;
+      const y1 = rect.height - 26;
+      const x2 = event.clientX - rect.left;
+      const y2 = event.clientY - rect.top;
+      const rawAngle = (Math.atan2(x2 - x1, -(y2 - y1)) * 180) / Math.PI;
+      const angleDeg = Math.max(-78, Math.min(78, rawAngle));
+      if (barrelRef.current) {
+        barrelRef.current.style.transform = `translateX(-50%) rotate(${angleDeg}deg)`;
+      }
+      const cannonEl = arenaEl.querySelector('[data-blast-cannon="true"]');
+      if (cannonEl) {
+        cannonEl.setAttribute('data-cannon-angle', String(Math.round(angleDeg)));
+      }
+    },
+    [isLocked],
+  );
+
   const aimAtTarget = useCallback(
     (index: number) => {
       if (isLocked) return;
       const geom = measureShotGeometry(index);
       setCannonAngle(geom.angleDeg);
+      if (barrelRef.current) {
+        barrelRef.current.style.transform = `translateX(-50%) rotate(${geom.angleDeg}deg)`;
+      }
     },
     [isLocked, measureShotGeometry],
   );
@@ -241,7 +269,7 @@ export function BlastRound({
   }, []);
 
   const toggleReducedMotion = () => {
-    setManualReducedMotion((prev) => {
+    setReducedMotion((prev) => {
       const next = !prev;
       try {
         window.localStorage.setItem(REDUCED_MOTION_KEY, String(next));
@@ -290,6 +318,7 @@ export function BlastRound({
         role="group"
         aria-label="Vùng bắn mục tiêu Word Blast"
         data-reduced-motion={reducedMotion ? 'true' : 'false'}
+        onPointerMove={handleArenaPointerMove}
         className="relative h-[300px] overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#F8FAFC] sm:h-[320px]"
         style={{
           backgroundImage:
@@ -300,7 +329,16 @@ export function BlastRound({
         {/* 4 Falling Word Pill Targets */}
         {prompt.options.map((word, idx) => {
           const lane = LANES[idx]!;
-          const isShot = activeShot === idx;
+          const correctIdx = typeof reveal?.answerKey === 'number' ? reveal.answerKey : null;
+          const isRevealing = Boolean(reveal && correctIdx !== null);
+          const pickedIdx =
+            typeof reveal?.answer === 'number' ? reveal.answer : activeShot;
+          const isHitCorrect = isRevealing && idx === pickedIdx && idx === correctIdx;
+          const isHitWrong = isRevealing && idx === pickedIdx && idx !== correctIdx;
+          const isRevealCorrect = isRevealing && idx === correctIdx && idx !== pickedIdx;
+          const isRevealDimmed = isRevealing && !isHitCorrect && !isHitWrong && !isRevealCorrect;
+          const isShot = !isRevealing && activeShot === idx;
+
           const laneStyle: CSSProperties & { '--blast-fall-y'?: string } = {
             top: `${reducedMotion ? lane.staticTopPct : lane.startTopPct}%`,
             ...(lane.side === 'left'
@@ -313,6 +351,12 @@ export function BlastRound({
             animationFillMode: 'forwards',
             animationPlayState: isLocked ? 'paused' : 'running',
           };
+
+          const pillColorClass = isRevealCorrect
+            ? 'from-emerald-500 via-emerald-600 to-emerald-700 shadow-[0_8px_20px_rgba(16,185,129,0.4)]'
+            : isHitWrong
+              ? 'from-rose-500 via-red-600 to-red-700 shadow-[0_8px_20px_rgba(225,29,72,0.42)]'
+              : lane.pillClass;
 
           return (
             <div
@@ -331,18 +375,52 @@ export function BlastRound({
                 onFocus={() => aimAtTarget(idx)}
                 onClick={() => fireAt(idx)}
                 aria-label={`Mục tiêu ${idx + 1}: ${word}`}
-                className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-gradient-to-b px-3.5 py-2 text-left text-xs font-extrabold text-white transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 disabled:cursor-not-allowed sm:px-4 sm:text-sm ${lane.pillClass} ${
-                  isShot
-                    ? 'scale-110 ring-4 ring-amber-300/90 brightness-110'
-                    : isLocked
-                      ? 'opacity-45'
-                      : 'hover:scale-[1.04] active:scale-95'
+                data-blast-state={
+                  isHitCorrect
+                    ? 'hit-correct'
+                    : isHitWrong
+                      ? 'hit-wrong'
+                      : isRevealCorrect
+                        ? 'reveal-correct'
+                        : 'idle'
+                }
+                className={`relative inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-gradient-to-b px-3.5 py-2 text-left text-xs font-extrabold text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 disabled:cursor-not-allowed sm:px-4 sm:text-sm ${pillColorClass} ${
+                  isHitCorrect
+                    ? 'scale-105 ring-4 ring-emerald-300/90'
+                    : isRevealCorrect
+                      ? 'scale-105 ring-4 ring-emerald-300/80'
+                      : isHitWrong
+                        ? 'ring-4 ring-rose-300/80'
+                        : isRevealDimmed
+                          ? 'opacity-40 grayscale-[35%]'
+                          : isShot
+                            ? 'scale-110 ring-4 ring-amber-300/90 brightness-110'
+                            : isLocked
+                              ? 'opacity-45'
+                              : 'hover:scale-[1.04] active:scale-95'
                 }`}
               >
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-black/25 text-xs font-black">
                   {idx + 1}
                 </span>
-                <span className="truncate">{word}</span>
+                {isHitCorrect ? (
+                  <span className="inline-flex items-center gap-1 font-black text-amber-100 drop-shadow-xs">
+                    +{reveal?.points ?? 0}
+                    <Check className="h-4 w-4 text-white" aria-hidden="true" />
+                  </span>
+                ) : isHitWrong ? (
+                  <span className="inline-flex items-center gap-1 font-black text-white">
+                    Trượt!
+                    <X className="h-4 w-4 text-white" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <>
+                    <span className="truncate">{word}</span>
+                    {isRevealCorrect && (
+                      <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                    )}
+                  </>
+                )}
               </button>
             </div>
           );
@@ -422,7 +500,8 @@ export function BlastRound({
           <div className="relative h-[58px] w-[76px]">
             {/* Rotatable Barrel */}
             <div
-              className="absolute bottom-[16px] left-1/2 h-[38px] w-[14px] -translate-x-1/2 origin-bottom rounded-t-full border border-[#9A3412]/40 bg-gradient-to-r from-[#C2410C] via-[#FB923C] to-[#EA580C] shadow-[0_2px_6px_rgba(154,52,18,0.35)] transition-transform duration-150 ease-out"
+              ref={barrelRef}
+              className="absolute bottom-[16px] left-1/2 h-[38px] w-[14px] -translate-x-1/2 origin-bottom rounded-t-full border border-[#9A3412]/40 bg-gradient-to-r from-[#C2410C] via-[#FB923C] to-[#EA580C] shadow-[0_2px_6px_rgba(154,52,18,0.35)] will-change-transform"
               style={{
                 transform: `translateX(-50%) rotate(${cannonAngle}deg) ${
                   shotVisual ? 'translateY(3px)' : ''

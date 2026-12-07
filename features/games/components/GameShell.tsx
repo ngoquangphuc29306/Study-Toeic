@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Award,
+  Check,
   CheckCircle2,
   Clock3,
   LoaderCircle,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  X,
   XCircle,
 } from 'lucide-react';
 import { getGameCatalogEntry } from '../config/gameCatalog';
@@ -33,6 +35,8 @@ import {
   type MatchingPairs,
 } from '../matching/MatchingRound';
 import { BlastRound, parseBlastRoundPrompt } from '../blast/BlastRound';
+import { parseRainRoundPrompt, RainRound } from '../rain/RainRound';
+import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
 
@@ -110,6 +114,10 @@ function formatReviewAnswer(value: unknown, choices: string[]): string {
     return choices[value]!;
   }
   if (typeof value === 'string') return value;
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+    const unique = Array.from(new Set(value.map((item) => item.trim()).filter(Boolean)));
+    if (unique.length > 0) return unique.join(' / ');
+  }
   return JSON.stringify(value);
 }
 
@@ -131,19 +139,19 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   const [drillPicked, setDrillPicked] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
-  const [roundFeedback, setRoundFeedback] = useState<{
-    round: number;
-    isCorrect: boolean;
-    accuracy: number;
-    points: number;
-    correctLabel: string | null;
+  const [pendingReveal, setPendingReveal] = useState<{
+    frozenState: GameSessionState;
+    outcome: RoundReveal;
+    nextState: GameSessionState;
   } | null>(null);
   const isComposingRef = useRef(false);
   const lastRoundRef = useRef<number | null>(null);
   const lastReviewCountRef = useRef<number | null>(null);
+  const stateRef = useRef<GameSessionState | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
-  const feedbackTimerRef = useRef<number | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   // Tracks the previous sessionId as state (not a ref) so the comparison below
   // can run during render without touching a ref's `.current` at render time.
   const [resetSessionId, setResetSessionId] = useState(sessionId);
@@ -151,6 +159,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     return () => {
@@ -171,22 +183,22 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     setDrillOpen(false);
     setDrillIdx(0);
     setDrillPicked(null);
-    setRoundFeedback(null);
+    setPendingReveal(null);
   }
 
   useEffect(() => {
     lastRoundRef.current = null;
     lastReviewCountRef.current = null;
-    if (feedbackTimerRef.current !== null) {
-      window.clearTimeout(feedbackTimerRef.current);
-      feedbackTimerRef.current = null;
+    if (revealTimerRef.current !== null) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
     }
   }, [sessionId]);
 
   useEffect(() => {
     return () => {
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
       }
     };
   }, []);
@@ -203,34 +215,42 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       if (lastRoundRef.current !== null && lastRoundRef.current !== next.round) {
         setTextAnswer('');
       }
-      // Show immediate visual + optional SFX feedback whenever a round finishes
+      // Hold finished round briefly in-card to reveal right/wrong highlights & points
       if (
         lastReviewCountRef.current !== null &&
         next.review.length > lastReviewCountRef.current
       ) {
         const latest = next.review[next.review.length - 1];
+        const prevState = stateRef.current;
         if (latest) {
-          const isCorrect = latest.accuracy >= 1;
-          const correctLabel = latest.hidden
-            ? null
-            : formatReviewAnswer(latest.answerKey, getPromptChoices(latest.prompt));
-          setRoundFeedback({
-            round: latest.round,
-            isCorrect,
-            accuracy: latest.accuracy,
-            points: Math.round(latest.points),
-            correctLabel,
-          });
           if (soundEnabledRef.current) {
             const ctx = getSharedAudioContext(audioCtxRef);
-            if (ctx) playFeedbackTone(ctx, isCorrect);
+            if (ctx) playFeedbackTone(ctx, latest.accuracy >= 1);
           }
-          if (feedbackTimerRef.current !== null) {
-            window.clearTimeout(feedbackTimerRef.current);
+          if (!latest.hidden && prevState && prevState.round === latest.round) {
+            const outcome: RoundReveal = {
+              round: latest.round,
+              accuracy: latest.accuracy,
+              points: Math.round(latest.points),
+              answerKey: latest.answerKey,
+              answer: latest.answer,
+              timedOut: latest.answer === null || latest.answer === undefined,
+            };
+            lastReviewCountRef.current = next.review.length;
+            lastRoundRef.current = next.round;
+            setPendingReveal({ frozenState: prevState, outcome, nextState: next });
+            setError(null);
+            if (revealTimerRef.current !== null) {
+              window.clearTimeout(revealTimerRef.current);
+            }
+            const holdMs = next.kind === 'matching' ? 1650 : 1200;
+            revealTimerRef.current = window.setTimeout(() => {
+              revealTimerRef.current = null;
+              setPendingReveal(null);
+              setState(next);
+            }, holdMs);
+            return;
           }
-          feedbackTimerRef.current = window.setTimeout(() => {
-            setRoundFeedback(null);
-          }, 2600);
         }
       }
       lastReviewCountRef.current = next.review.length;
@@ -254,32 +274,33 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     };
   }, [syncState]);
 
-  const isFinished = Boolean(state && (state.finishedAt !== null || state.left));
+  const activeState = pendingReveal?.frozenState ?? state;
+  const isFinished = Boolean(!pendingReveal && state && (state.finishedAt !== null || state.left));
 
-  // Poll server state every 3s while active
+  // Poll server state every 3s while active (paused during in-card reveal beat)
   useEffect(() => {
-    if (!state || isFinished) return;
+    if (!state || isFinished || pendingReveal) return;
     const pollId = window.setInterval(() => {
       void syncState();
     }, 3000);
     return () => window.clearInterval(pollId);
-  }, [isFinished, state, syncState]);
+  }, [isFinished, pendingReveal, state, syncState]);
 
-  // Smooth local countdown synced to server deadline
+  // Smooth local countdown synced to server deadline (paused during reveal)
   useEffect(() => {
-    if (!state || isFinished || !state.deadline) return;
+    if (!state || isFinished || pendingReveal || !state.deadline) return;
     const tickId = window.setInterval(() => {
       setNowMs(Date.now());
     }, 250);
     return () => window.clearInterval(tickId);
-  }, [isFinished, state]);
+  }, [isFinished, pendingReveal, state]);
 
   const game = useMemo(
-    () => getGameCatalogEntry(state?.kind ?? 'grammar'),
-    [state?.kind],
+    () => getGameCatalogEntry(activeState?.kind ?? 'grammar'),
+    [activeState?.kind],
   );
 
-  const deadlineMs = state?.deadline ? Date.parse(state.deadline) : null;
+  const deadlineMs = activeState?.deadline ? Date.parse(activeState.deadline) : null;
   const remainingSec = useMemo(() => {
     if (!deadlineMs || !Number.isFinite(deadlineMs)) return game.secondsPerRound;
     const serverNow = nowMs + clockOffsetMs;
@@ -288,7 +309,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
 
   // Immediately resync with server when countdown hits 0s so timeout transitions feel instant
   useEffect(() => {
-    if (!state || isFinished || !deadlineMs || remainingSec > 0) return;
+    if (!state || isFinished || pendingReveal || !deadlineMs || remainingSec > 0) return;
     const t1 = window.setTimeout(() => {
       void syncState();
     }, 150);
@@ -299,30 +320,55 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [deadlineMs, isFinished, remainingSec, state, syncState]);
+  }, [deadlineMs, isFinished, pendingReveal, remainingSec, state, syncState]);
 
-  const progressRatio = useMemo(() => {
-    if (game.secondsPerRound <= 0) return 0;
-    return Math.min(1, Math.max(0, remainingSec / game.secondsPerRound));
-  }, [game.secondsPerRound, remainingSec]);
+  // Smooth 60fps GPU-composited countdown bar synced directly to server deadline
+  // (freezes in place during reveal, or empties cleanly on timeout).
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar || isFinished || !deadlineMs || game.secondsPerRound <= 0) return;
+    if (pendingReveal) {
+      if (pendingReveal.outcome.timedOut) {
+        bar.style.transform = 'scaleX(0)';
+      }
+      return;
+    }
+    const totalMs = game.secondsPerRound * 1000;
+    let rafId = 0;
+    const tick = () => {
+      const serverNow = Date.now() + clockOffsetMs;
+      const ratio = Math.min(1, Math.max(0, (deadlineMs - serverNow) / totalMs));
+      bar.style.transform = `scaleX(${ratio})`;
+      if (ratio > 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [clockOffsetMs, deadlineMs, game.secondsPerRound, isFinished, pendingReveal, activeState?.round]);
 
+  const scoreSource = pendingReveal?.nextState ?? state;
   const runningScore = useMemo(() => {
-    if (state?.result) return state.result.score;
-    return Math.round((state?.review ?? []).reduce((sum, r) => sum + r.points, 0));
-  }, [state]);
+    if (scoreSource?.result) return scoreSource.result.score;
+    return Math.round((scoreSource?.review ?? []).reduce((sum, r) => sum + r.points, 0));
+  }, [scoreSource]);
 
-  const currentPrompt = state?.current?.prompt;
+  const currentPrompt = activeState?.current?.prompt;
   const quizPrompt = useMemo(
-    () => (state?.kind === 'quiz' ? parseQuizRoundPrompt(currentPrompt) : null),
-    [currentPrompt, state?.kind],
+    () => (activeState?.kind === 'quiz' ? parseQuizRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
   );
   const matchingPrompt = useMemo(
-    () => (state?.kind === 'matching' ? parseMatchingRoundPrompt(currentPrompt) : null),
-    [currentPrompt, state?.kind],
+    () => (activeState?.kind === 'matching' ? parseMatchingRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
   );
   const blastPrompt = useMemo(
-    () => (state?.kind === 'blast' ? parseBlastRoundPrompt(currentPrompt) : null),
-    [currentPrompt, state?.kind],
+    () => (activeState?.kind === 'blast' ? parseBlastRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
+  );
+  const rainPrompt = useMemo(
+    () => (activeState?.kind === 'rain' ? parseRainRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
   );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
   const headline = getPromptHeadline(currentPrompt);
@@ -345,11 +391,6 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           revision: (state.current?.revision ?? 0) + 1,
         });
         setTextAnswer('');
-        if (state.kind === 'blast') {
-          await new Promise<void>((resolve) => {
-            window.setTimeout(resolve, 240);
-          });
-        }
         await syncState();
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Không thể gửi đáp án.');
@@ -580,105 +621,130 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           </div>
         )}
 
-        {/* Floating Round Feedback Toast — fixed overlay so the game board never jumps */}
-        {!isFinished && roundFeedback && (
-          <div className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
-            <div
-              role="status"
-              aria-live="polite"
-              className={`flex max-w-lg items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs font-extrabold shadow-lg backdrop-blur-xs transition-all ${
-                roundFeedback.isCorrect
-                  ? 'border-emerald-300 bg-emerald-50/95 text-emerald-800'
-                  : 'border-rose-300 bg-rose-50/95 text-rose-800'
-              }`}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                {roundFeedback.isCorrect ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                ) : (
-                  <XCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-                )}
-                <span>
-                  {roundFeedback.isCorrect
-                    ? `${state.kind === 'matching' ? 'Lượt' : 'Câu'} ${roundFeedback.round} chính xác!`
-                    : state.kind === 'matching'
-                      ? `Lượt ${roundFeedback.round} đúng ${Math.round(roundFeedback.accuracy * 4)}/4 cặp`
-                      : `Câu ${roundFeedback.round} chưa đúng${
-                          roundFeedback.correctLabel ? ` · Đáp án: ${roundFeedback.correctLabel}` : ''
-                        }`}
-                </span>
-              </span>
-              <span className="shrink-0 tabular-nums">
-                {roundFeedback.points > 0 ? `+${roundFeedback.points} điểm` : '+0 điểm'}
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Active Round OR Results Screen */}
-        {!isFinished ? (
+        {!isFinished && activeState ? (
           <section
             aria-label="Lượt chơi hiện tại"
-            className="rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-[0_10px_28px_rgba(236,72,153,0.09)] sm:p-6"
+            className={`rounded-3xl border bg-white p-5 transition-colors duration-200 sm:p-6 ${
+              pendingReveal
+                ? pendingReveal.outcome.accuracy >= 1
+                  ? 'border-emerald-400 shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
+                  : 'border-rose-400 shadow-[0_10px_28px_rgba(244,63,94,0.12)]'
+                : 'border-[#FBCFE8] shadow-[0_10px_28px_rgba(236,72,153,0.09)]'
+            }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#7A5969]">
               <span>
-                {state.kind === 'quiz' || state.kind === 'blast'
+                {activeState.kind === 'quiz' || activeState.kind === 'blast' || activeState.kind === 'rain'
                   ? 'Từ'
-                  : state.kind === 'matching'
+                  : activeState.kind === 'matching'
                     ? 'Lượt'
                     : 'Câu'}{' '}
-                {state.round}/{state.length} · {game.roundHint}
+                {activeState.round}/{activeState.length} · {game.roundHint}
               </span>
-              <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-[#9D174D]">
-                <Clock3 className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
-                {remainingSec}s
-              </span>
+              {pendingReveal ? (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  data-reveal-badge="true"
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
+                    pendingReveal.outcome.accuracy >= 1
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : pendingReveal.outcome.accuracy > 0
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-rose-50 text-rose-600'
+                  }`}
+                >
+                  {pendingReveal.outcome.accuracy >= 1 ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      +{pendingReveal.outcome.points}
+                    </>
+                  ) : pendingReveal.outcome.accuracy > 0 ? (
+                    <>+{pendingReveal.outcome.points}</>
+                  ) : activeState.kind === 'rain' && pendingReveal.outcome.timedOut ? (
+                    'Hết giờ'
+                  ) : activeState.kind === 'blast' ? (
+                    <>
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Trượt
+                    </>
+                  ) : (
+                    <>
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      0
+                    </>
+                  )}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-[#9D174D]">
+                  <Clock3 className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
+                  {remainingSec}s
+                </span>
+              )}
             </div>
 
             <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#FCE7F3]">
               <div
-                className="h-full origin-left rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6] transition-transform duration-200"
-                style={{ transform: `scaleX(${progressRatio})` }}
+                ref={progressBarRef}
+                className="h-full origin-left rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6] will-change-transform"
+                style={{ transform: 'scaleX(1)' }}
               />
             </div>
 
-            {state.current?.hidden ? (
+            {activeState.current?.hidden ? (
               <div className="mt-6 rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-6 text-center text-sm text-[#7A5969]">
                 Lượt này đã bị ẩn khỏi kho chung. Lượt sẽ tự qua khi hết {remainingSec}s, không ảnh hưởng điểm các lượt khác.
               </div>
-            ) : state.kind === 'quiz' && quizPrompt ? (
+            ) : activeState.kind === 'quiz' && quizPrompt ? (
               <QuizRound
-                round={state.round}
+                round={activeState.round}
                 prompt={quizPrompt}
-                selectedIndex={typeof state.current?.answer === 'number' ? state.current.answer : null}
-                submitted={Boolean(state.current?.submitted)}
-                disabled={submitting}
+                selectedIndex={typeof activeState.current?.answer === 'number' ? activeState.current.answer : null}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                reveal={pendingReveal?.outcome ?? null}
                 onSubmit={(idx) => void handleSubmitAnswer(idx)}
               />
-            ) : state.kind === 'matching' && matchingPrompt ? (
+            ) : activeState.kind === 'matching' && matchingPrompt ? (
               <MatchingRound
-                key={`${state.id}-${state.round}`}
-                round={state.round}
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
                 prompt={matchingPrompt}
-                initialPairs={normalizeMatchingAnswer(state.current?.answer)}
-                initialRevision={state.current?.revision ?? 0}
-                submitted={Boolean(state.current?.submitted)}
+                initialPairs={normalizeMatchingAnswer(activeState.current?.answer)}
+                initialRevision={activeState.current?.revision ?? 0}
+                submitted={Boolean(activeState.current?.submitted) || Boolean(pendingReveal)}
                 saving={matchingSaving}
+                reveal={pendingReveal?.outcome ?? null}
                 onSavePairs={(pairs, rev, isComplete) =>
                   handleSaveMatchingPairs(pairs, rev, isComplete)
                 }
               />
-            ) : state.kind === 'blast' && blastPrompt ? (
+            ) : activeState.kind === 'blast' && blastPrompt ? (
               <BlastRound
-                key={`${state.id}-${state.round}`}
-                round={state.round}
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
                 prompt={blastPrompt}
-                selectedIndex={typeof state.current?.answer === 'number' ? state.current.answer : null}
-                submitted={Boolean(state.current?.submitted)}
-                disabled={submitting}
+                selectedIndex={typeof activeState.current?.answer === 'number' ? activeState.current.answer : null}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
                 durationSec={game.secondsPerRound}
+                reveal={pendingReveal?.outcome ?? null}
                 onShoot={(idx) => void handleSubmitAnswer(idx)}
+              />
+            ) : activeState.kind === 'rain' && rainPrompt ? (
+              <RainRound
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
+                prompt={rainPrompt}
+                deadlineMs={deadlineMs}
+                clockOffsetMs={clockOffsetMs}
+                durationSec={game.secondsPerRound}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                initialAnswer={typeof activeState.current?.answer === 'string' ? activeState.current.answer : null}
+                reveal={pendingReveal?.outcome ?? null}
+                onSubmit={(typed) => void handleSubmitAnswer(typed)}
               />
             ) : (
               <div className="mt-6 space-y-5">

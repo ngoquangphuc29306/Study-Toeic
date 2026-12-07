@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2 } from 'lucide-react';
+import { Check, Volume2 } from 'lucide-react';
 import { uniqueQuizLabels } from '@/lib/quiz/labels';
+import type { RoundReveal } from '../types/reveal';
 
 export interface QuizRoundPrompt {
   word: string;
@@ -45,6 +46,7 @@ export function QuizRound({
   selectedIndex,
   submitted,
   disabled,
+  reveal,
   onSubmit,
 }: {
   round: number;
@@ -52,11 +54,12 @@ export function QuizRound({
   selectedIndex: number | null;
   submitted: boolean;
   disabled: boolean;
+  reveal?: RoundReveal | null;
   onSubmit: (optionIndex: number) => void;
 }) {
   const lockedRoundRef = useRef<number | null>(null);
   const [lockedRound, setLockedRound] = useState<number | null>(null);
-  const isLocked = disabled || submitted || lockedRound === round;
+  const isLocked = disabled || submitted || Boolean(reveal) || lockedRound === round;
 
   const commitChoice = useCallback(
     (index: number) => {
@@ -136,29 +139,61 @@ export function QuizRound({
 
       <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="Chọn nghĩa tiếng Việt">
         {prompt.options.map((meaning, idx) => {
-          const isSelected = selectedIndex === idx;
+          const correctIdx = typeof reveal?.answerKey === 'number' ? reveal.answerKey : null;
+          const pickedIdx =
+            typeof reveal?.answer === 'number' ? reveal.answer : selectedIndex;
+          const isRevealing = Boolean(reveal && correctIdx !== null);
+          const isCorrectChoice = isRevealing && idx === correctIdx;
+          const isWrongChoice = isRevealing && idx === pickedIdx && idx !== correctIdx;
+          const isDimmed = isRevealing && !isCorrectChoice && !isWrongChoice;
+          const isSelected = !isRevealing && pickedIdx === idx;
+
           return (
             <button
               key={`${round}-${idx}`}
               type="button"
               disabled={isLocked}
               onClick={() => commitChoice(idx)}
+              data-choice-state={
+                isCorrectChoice
+                  ? 'correct'
+                  : isWrongChoice
+                    ? 'wrong'
+                    : isSelected
+                      ? 'selected'
+                      : 'idle'
+              }
               className={`flex min-h-[54px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
-                isSelected
-                  ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
-                  : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                isCorrectChoice
+                  ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                  : isWrongChoice
+                    ? 'border-rose-300 bg-rose-50 text-rose-600'
+                    : isDimmed
+                      ? 'border-slate-200/80 bg-white text-slate-400 opacity-60'
+                      : isSelected
+                        ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
+                        : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
               }`}
             >
               <span
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs font-extrabold ${
-                  isSelected
-                    ? 'border-[#EC4899] bg-[#EC4899] text-white'
-                    : 'border-[#FBCFE8] bg-white text-[#9D174D]'
+                  isCorrectChoice
+                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    : isWrongChoice
+                      ? 'border-rose-200 bg-white text-rose-500'
+                      : isDimmed
+                        ? 'border-slate-200 bg-slate-50 text-slate-400'
+                        : isSelected
+                          ? 'border-[#EC4899] bg-[#EC4899] text-white'
+                          : 'border-[#FBCFE8] bg-white text-[#9D174D]'
                 }`}
               >
                 {idx + 1}
               </span>
               <span className="min-w-0 flex-1 break-words leading-5">{meaning}</span>
+              {isCorrectChoice && (
+                <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              )}
             </button>
           );
         })}
