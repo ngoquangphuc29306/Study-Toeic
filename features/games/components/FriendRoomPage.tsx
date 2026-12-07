@@ -28,6 +28,7 @@ import {
   toggleLobbyReady,
   updateFriendRoomSettings,
 } from '../server/rooms';
+import { sendGameInvitations } from '../server/invitations';
 import { RoomInvite } from './RoomInvite';
 
 function getInitials(name: string): string {
@@ -46,6 +47,8 @@ export function FriendRoomPage({ code }: { code: string }) {
   const [busyAction, setBusyAction] = useState(false);
   const [chatDraft, setChatDraft] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
+  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
+  const [invitingIdle, setInvitingIdle] = useState(false);
 
   const lobbyIdRef = useRef<string | null>(null);
   const startedRef = useRef(false);
@@ -202,6 +205,24 @@ export function FriendRoomPage({ code }: { code: string }) {
       // Navigate back regardless
     } finally {
       router.push('/app?tab=games');
+    }
+  };
+
+  const handleInviteIdle = async () => {
+    if (!lobby || invitingIdle) return;
+    setInvitingIdle(true);
+    setInviteNotice(null);
+    try {
+      const sent = await sendGameInvitations(lobby.id);
+      setInviteNotice(
+        sent > 0
+          ? `Đã gửi lời mời tới ${sent} bạn đang rảnh!`
+          : 'Chưa có bạn nào đang rảnh hoặc vừa mới mời gần đây.',
+      );
+    } catch (cause) {
+      setInviteNotice(cause instanceof Error ? cause.message : 'Không thể gửi lời mời lúc này.');
+    } finally {
+      setInvitingIdle(false);
     }
   };
 
@@ -452,15 +473,32 @@ export function FriendRoomPage({ code }: { code: string }) {
                 </button>
               )}
 
-              <button
-                type="button"
-                disabled={busyAction}
-                onClick={() => void handleLeave()}
-                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-white px-4 text-xs font-bold text-[#7A5969] hover:bg-[#FFF1F2] hover:text-[#9D174D]"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                Rời phòng
-              </button>
+              {inviteNotice && (
+                <p role="status" className="rounded-xl bg-[#FFF9FB] px-3 py-2 text-center text-xs font-bold text-[#9D174D]">
+                  {inviteNotice}
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={invitingIdle || memberCount >= 8}
+                  onClick={() => void handleInviteIdle()}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3 text-xs font-extrabold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  Mời bạn đang rảnh
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction}
+                  onClick={() => void handleLeave()}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-white px-3 text-xs font-bold text-[#7A5969] hover:bg-[#FFF1F2] hover:text-[#9D174D]"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  Rời phòng
+                </button>
+              </div>
             </div>
           </section>
 

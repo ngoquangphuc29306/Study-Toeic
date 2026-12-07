@@ -24,6 +24,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { GAME_CATALOG, type GameCatalogEntry, type GameKind } from '../config/gameCatalog';
+import { setGameInvitePref } from '../server/invitations';
 import { GameSetupModal } from './GameSetupModal';
 import { QuickMatchSetupModal } from './QuickMatchSetupModal';
 import { CreateRoomModal } from './CreateRoomModal';
@@ -235,6 +236,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
       } catch {
         // Ignore private browsing storage errors
       }
+      void setGameInvitePref(next).catch(() => undefined);
       return next;
     });
   };
@@ -291,27 +293,21 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
               <span>{INVITE_PREF_LABELS[invitePref]}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setBannerNotice('Lịch sử chơi chi tiết sẽ được mở ở Phase 16. Kết quả từng ván hiện được lưu tự động trên máy chủ.')
-              }
+            <Link
+              href="/app/games/history"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
             >
               <History className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
               <span>Lịch sử chơi</span>
-            </button>
+            </Link>
 
-            <button
-              type="button"
-              onClick={() =>
-                setBannerNotice('Bảng xếp hạng tuần (giờ Việt Nam) sẽ mở ở Phase 17 — điểm Tự luyện hôm nay vẫn được ghi nhận!')
-              }
+            <Link
+              href="/app/games/leaderboard"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
             >
               <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
               <span>Bảng xếp hạng tuần</span>
-            </button>
+            </Link>
 
             <button
               type="button"

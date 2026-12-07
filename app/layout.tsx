@@ -3,6 +3,7 @@ import './globals.css'; // Global styles
 import { AuthEventBridge } from '@/components/AuthEventBridge';
 import { ChunkLoadRecovery } from '@/components/ChunkLoadRecovery';
 import { ToastProvider } from '@/contexts/ToastContext';
+import { InvitationListener } from '@/features/games/components/InvitationListener';
 
 export const metadata: Metadata = {
   title: 'Easy TOEIC',
@@ -16,6 +17,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
         <ToastProvider>
           <AuthEventBridge />
           <ChunkLoadRecovery />
+          <InvitationListener />
           {children}
         </ToastProvider>
       </body>
