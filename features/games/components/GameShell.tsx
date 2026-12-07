@@ -41,6 +41,8 @@ import {
   parseCollocationRoundPrompt,
 } from '../collocation/CollocationRound';
 import { formatCompletedCollocation } from '../content/collocations';
+import { GrammarRound, parseGrammarRoundPrompt } from '../grammar/GrammarRound';
+import { formatCompletedGrammarSentence } from '../content/etsGrammar';
 import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
@@ -379,6 +381,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     () => (activeState?.kind === 'collocation' ? parseCollocationRoundPrompt(currentPrompt) : null),
     [currentPrompt, activeState?.kind],
   );
+  const grammarPrompt = useMemo(
+    () => (activeState?.kind === 'grammar' ? parseGrammarRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
+  );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
   const headline = getPromptHeadline(currentPrompt);
   const subMeaning =
@@ -435,7 +441,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
     [isFinished, state, syncState],
   );
 
-  // Keyboard shortcuts 1-4 for generic 4-choice rounds (Quiz, Blast, Collocation handle their own keys)
+  // Keyboard shortcuts 1-4 for generic 4-choice rounds (Quiz, Blast, Collocation, Grammar handle their own keys)
   useEffect(() => {
     if (
       !state ||
@@ -444,6 +450,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       state.kind === 'quiz' ||
       state.kind === 'blast' ||
       state.kind === 'collocation' ||
+      state.kind === 'grammar' ||
       choices.length === 0 ||
       state.current?.submitted ||
       submitting
@@ -762,6 +769,17 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 key={`${activeState.id}-${activeState.round}`}
                 round={activeState.round}
                 prompt={collocationPrompt}
+                selectedIndex={typeof activeState.current?.answer === 'number' ? activeState.current.answer : null}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                reveal={pendingReveal?.outcome ?? null}
+                onSubmit={(idx) => void handleSubmitAnswer(idx)}
+              />
+            ) : activeState.kind === 'grammar' && grammarPrompt ? (
+              <GrammarRound
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
+                prompt={grammarPrompt}
                 selectedIndex={typeof activeState.current?.answer === 'number' ? activeState.current.answer : null}
                 submitted={Boolean(activeState.current?.submitted)}
                 disabled={submitting || Boolean(pendingReveal)}
@@ -1119,6 +1137,35 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                     <strong className="text-emerald-700">{correctWord}</strong>
                                   </span>
                                 </div>
+                              </>
+                            );
+                          })()
+                        ) : state.kind === 'grammar' && parseGrammarRoundPrompt(item.prompt) ? (
+                          (() => {
+                            const gp = parseGrammarRoundPrompt(item.prompt)!;
+                            const correctWord =
+                              typeof item.answerKey === 'number' ? gp.options[item.answerKey] ?? '' : '';
+                            const completed = formatCompletedGrammarSentence(gp.stem, correctWord);
+                            return (
+                              <>
+                                <p className="mt-1.5 font-bold text-[#1E293B]">{completed}</p>
+                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[#7A5969]">
+                                  <span>
+                                    Bạn chọn:{' '}
+                                    <strong className="text-[#493B42]">
+                                      {formatReviewAnswer(item.answer, [...gp.options])}
+                                    </strong>
+                                  </span>
+                                  <span>
+                                    Đáp án đúng:{' '}
+                                    <strong className="text-emerald-700">{correctWord}</strong>
+                                  </span>
+                                </div>
+                                {item.explanation && (
+                                  <p className="mt-1.5 rounded-xl bg-white/80 px-2.5 py-1.5 text-[11px] leading-5 text-[#493B42]">
+                                    {item.explanation}
+                                  </p>
+                                )}
                               </>
                             );
                           })()

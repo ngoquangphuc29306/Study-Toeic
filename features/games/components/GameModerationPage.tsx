@@ -25,81 +25,6 @@ import {
   type GameModerationFilterState,
   type GameModerationItem,
 } from '../content/contributions';
-import { normalizeCollocationLabel, validateCollocationItem } from '../content/collocations';
-
-const COLLOCATION_REASON_LABELS: Record<string, string> = {
-  missing_meaning: 'Thiếu nghĩa tiếng Việt cho cụm',
-  invalid_blank: 'Cụm không có đúng một chỗ trống',
-  invalid_choices: 'Không đủ 4 lựa chọn phân biệt',
-  invalid_answer_index: 'Đáp án đúng không hợp lệ',
-  ambiguous_distractor: 'Một lựa chọn nhiễu cũng đúng nghĩa với cụm này ở mục khác trong hàng chờ',
-};
-
-interface CollocationPayload {
-  stem: string;
-  meaning: string;
-  options: string[];
-  answer: number;
-}
-
-function readCollocationPayload(payload: Record<string, unknown>): CollocationPayload | null {
-  const c = payload.collocation;
-  if (!c || typeof c !== 'object') return null;
-  const record = c as Record<string, unknown>;
-  const stem = typeof record.stem === 'string' ? record.stem : '';
-  const meaning = typeof record.meaning === 'string' ? record.meaning : '';
-  const options = Array.isArray(record.options)
-    ? record.options.filter((v): v is string => typeof v === 'string')
-    : [];
-  const answer = typeof record.answer === 'number' ? record.answer : -1;
-  if (!stem || options.length !== 4 || answer < 0 || answer >= options.length) return null;
-  return { stem, meaning, options, answer };
-}
-
-/**
- * Cross-references every collocation-bearing item currently loaded in the queue to
- * catch an "ambiguous_distractor" (two valid answers for the same stem+meaning)
- * before a moderator approves one of them. This only sees items on the current
- * page/filter, not the whole approved pool — a best-effort check, not exhaustive.
- */
-function useCollocationWarnings(items: GameModerationItem[]) {
-  return useMemo(() => {
-    const byKey = new Map<string, { itemId: string; answerWord: string }[]>();
-    for (const item of items) {
-      if (item.kind !== 'vocabulary') continue;
-      const c = readCollocationPayload(item.payload);
-      if (!c) continue;
-      const key = `${normalizeCollocationLabel(c.stem)}|${normalizeCollocationLabel(c.meaning)}`;
-      const entry = { itemId: item.itemId, answerWord: c.options[c.answer] ?? '' };
-      const bucket = byKey.get(key);
-      if (bucket) bucket.push(entry);
-      else byKey.set(key, [entry]);
-    }
-
-    const warnings = new Map<string, string>();
-    for (const item of items) {
-      if (item.kind !== 'vocabulary') continue;
-      const c = readCollocationPayload(item.payload);
-      if (!c) continue;
-      const key = `${normalizeCollocationLabel(c.stem)}|${normalizeCollocationLabel(c.meaning)}`;
-      const knownValidAnswers = (byKey.get(key) ?? [])
-        .filter((entry) => entry.itemId !== item.itemId)
-        .map((entry) => entry.answerWord);
-      const result = validateCollocationItem({
-        stem: c.stem,
-        meaning: c.meaning,
-        options: c.options,
-        answerIndex: c.answer,
-        knownValidAnswers,
-      });
-      if (!result.eligible && result.reason) {
-        warnings.set(item.itemId, COLLOCATION_REASON_LABELS[result.reason] ?? result.reason);
-      }
-    }
-    return warnings;
-  }, [items]);
-}
-
 const PAGE_SIZE = 30;
 
 const STATE_TABS: ReadonlyArray<{ value: GameModerationFilterState; label: string }> = [
@@ -134,10 +59,6 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
     const accepted = Array.isArray(p.acceptedAnswers)
       ? p.acceptedAnswers.filter((v): v is string => typeof v === 'string')
       : [];
-    const collocation =
-      p.collocation && typeof p.collocation === 'object'
-        ? (p.collocation as Record<string, unknown>)
-        : null;
 
     return (
       <div className="space-y-1.5 text-sm">
@@ -159,12 +80,6 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
           <p className="text-xs text-[#7A5969]">
             Biến thể chấp nhận: <span className="font-semibold">{accepted.join(', ')}</span>
           </p>
-        )}
-        {collocation && (
-          <div className="rounded-xl border border-amber-200/70 bg-amber-50/50 px-3 py-2 text-xs text-amber-950">
-            <p className="font-bold">Collocation: {String(collocation.stem ?? '')}</p>
-            <p className="mt-0.5 text-amber-900/80">{String(collocation.meaning ?? '')}</p>
-          </div>
         )}
       </div>
     );
@@ -285,8 +200,6 @@ export function GameModerationPage() {
     };
   }, [loadQueue]);
 
-  const collocationWarnings = useCollocationWarnings(items);
-
   const visibleItems = useMemo(
     () =>
       filterKind === 'all' ? items : items.filter((item) => item.kind === filterKind),
@@ -366,9 +279,6 @@ export function GameModerationPage() {
         .filter(Boolean);
       if (variants.length > 0) payload.acceptedAnswers = variants;
       if (editEquivalence.trim()) payload.equivalence = editEquivalence.trim();
-      if (editingItem.payload.collocation) {
-        payload.collocation = editingItem.payload.collocation;
-      }
       await runAction(editingItem, 'edit', { payload });
       return;
     }
@@ -542,7 +452,6 @@ export function GameModerationPage() {
                   const isBusy = busyItemId === item.itemId;
                   const isEditing = editingItem?.itemId === item.itemId;
                   const isMerging = mergingItem?.itemId === item.itemId;
-                  const collocationWarning = collocationWarnings.get(item.itemId);
                   return (
                     <article
                       key={item.itemId}
@@ -568,8 +477,7 @@ export function GameModerationPage() {
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
-                            disabled={isBusy || Boolean(collocationWarning)}
-                            title={collocationWarning ?? undefined}
+                            disabled={isBusy}
                             onClick={() => void runAction(item, 'approve')}
                             className="inline-flex min-h-8 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-extrabold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
@@ -626,16 +534,6 @@ export function GameModerationPage() {
                       <div className="mt-3">
                         <PayloadPreview item={item} />
                       </div>
-
-                      {collocationWarning && (
-                        <div
-                          role="alert"
-                          className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-900"
-                        >
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>{collocationWarning}. Sửa cụm hoặc nghĩa trước khi duyệt.</span>
-                        </div>
-                      )}
 
                       {item.reports.length > 0 && (
                         <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">

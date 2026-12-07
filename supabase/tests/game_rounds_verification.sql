@@ -87,6 +87,43 @@ begin
  end loop;
 end $$;
 
+-- A multiword vocabulary entry is enough to make a collocation round without
+-- manually attaching a separate collocation payload. New ETS links and private
+-- cards must become playable through the same pool.
+do $$ begin
+  for i in 1..12 loop
+    perform pg_temp.add_item('vocabulary',jsonb_build_object(
+      'word','Action'||chr(64+i)||' the document '||chr(64+i),'meaning','Hành động '||i||' với tài liệu',
+      'partOfSpeech','phrase'), 'auto-phrase-'||i);
+  end loop;
+end $$;
+insert into public.vocabularies(user_id,topic_id,word,meaning,part_of_speech)
+select 'e0000000-0000-4000-8000-000000000001','e0000000-0000-4000-8000-000000000005',
+  'Privateaction'||chr(64+n)||' the document '||chr(64+n),'Thao tác cá nhân '||n,'phrase' from generate_series(1,10)n;
+do $$ declare c jsonb:='{"type":"collection","id":"e0000000-0000-4000-8000-000000000004"}'; begin
+  assert (select count(*)=10 from pg_temp.rounds('collocation',10,43));
+  assert (select count(*)=10 from pg_temp.rounds('collocation',10,43,
+    '{"type":"test","id":"e0000000-0000-4000-8000-000000000003"}'));
+  assert (select count(*)=10 from pg_temp.rounds('collocation',10,43,c));
+  assert not exists(select from pg_temp.rounds('collocation',10,43,c) r
+    where r.prompt->>'stem' !~ '^___ the document [A-J]$' or jsonb_array_length(r.prompt->'options')<>4);
+end $$;
+-- Later content appears without editing a game-specific seed list.
+select pg_temp.add_item('vocabulary',
+  '{"word":"Expand the portfolio","meaning":"mở rộng danh mục","partOfSpeech":"phrase"}'::jsonb,
+  'auto-phrase-added-later');
+insert into public.vocabularies(user_id,topic_id,word,meaning,part_of_speech)
+values ('e0000000-0000-4000-8000-000000000001','e0000000-0000-4000-8000-000000000005',
+  'Review the schedule','xem lại lịch trình','phrase');
+do $$ begin
+  assert (select count(*)=13 from game_content.auto_collocation_pool(
+    '{"type":"test","id":"e0000000-0000-4000-8000-000000000003"}',
+    'e0000000-0000-4000-8000-000000000001'));
+  assert (select count(*)=11 from game_content.auto_collocation_pool(
+    '{"type":"collection","id":"e0000000-0000-4000-8000-000000000004"}',
+    'e0000000-0000-4000-8000-000000000001'));
+end $$;
+
 -- Alternate spellings and editorial meaning-equivalence groups apply to distractors too.
 update game_content.items set payload=payload||'{"equivalence":"group 11"}' where kind='vocabulary'
  and payload->>'word' in ('Word 11','Word 12');

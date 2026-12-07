@@ -68,10 +68,11 @@ describe('GameShell', () => {
       });
 
       expect(dom.container.textContent).toContain('Câu 1/10');
-      expect(dom.container.textContent).toContain('Please _____ the form.');
+      expect(dom.container.textContent).toContain('Please');
+      expect(dom.container.textContent).toContain('the form.');
 
       const optionBtns = Array.from(
-        dom.container.querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="Các lựa chọn"] button'),
+        dom.container.querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="Chọn từ điền vào chỗ trống"] button'),
       );
       expect(optionBtns).toHaveLength(4);
       await click(optionBtns[1]!);
