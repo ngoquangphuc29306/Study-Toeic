@@ -185,7 +185,7 @@ export const GAME_CATALOG: ReadonlyArray<GameCatalogEntry> = [
       { length: 30, estimatedMinutes: 6 },
       { length: 40, estimatedMinutes: 8 },
     ],
-    supportsPersonalCollection: false,
+    supportsPersonalCollection: true,
     supportsEtsTestFilter: true,
     playable: true,
     accentBg: 'bg-amber-50',

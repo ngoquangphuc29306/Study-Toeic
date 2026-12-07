@@ -322,6 +322,12 @@ export function GameSetupModal({
           )}
         </div>
 
+        {game.kind === 'collocation' && (
+          <p className="mt-2 text-xs leading-5 text-[#7A5969]">
+            Trò này dùng mục từ ghi cả cụm tiếng Anh và nghĩa tiếng Việt. Từ đơn chưa tạo được câu điền cụm.
+          </p>
+        )}
+
         {/* 2x2 Length Picker Grid */}
         <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label="Chọn độ dài ván">
           {game.lengths.map((option, index) => {

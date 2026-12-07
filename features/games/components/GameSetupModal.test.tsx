@@ -61,4 +61,18 @@ describe('GameSetupModal', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('offers personal collections for collocations and explains eligible phrase cards', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const dom = await mount(
+      <GameSetupModal game={getGameCatalogEntry('collocation')} onClose={vi.fn()} />,
+    );
+    try {
+      expect(dom.container.querySelector('[role="tablist"]')?.textContent).toContain('Bộ từ của tôi');
+      expect(dom.container.textContent).toContain('Từ đơn chưa tạo được câu điền cụm');
+    } finally {
+      await dom.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
 });
