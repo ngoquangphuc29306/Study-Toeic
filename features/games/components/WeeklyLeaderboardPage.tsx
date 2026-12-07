@@ -20,6 +20,7 @@ import {
   type WeeklyLeaderboardData,
   type WeeklyLeaderboardRow,
 } from '../server/leaderboard';
+import { signAvatarUrls } from '../server/avatarUrls';
 
 const PAGE_SIZE = 20;
 
@@ -28,6 +29,49 @@ function getInitials(name: string): string {
   if (parts.length === 0) return 'P';
   if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
   return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
+}
+
+function resolveAvatarUrl(
+  path: string | null | undefined,
+  urls: Record<string, string>,
+  failed: ReadonlySet<string>,
+): string | undefined {
+  if (!path || failed.has(path)) return undefined;
+  return urls[path];
+}
+
+/** Shows the signed avatar image when available, else the colored-initials fallback. */
+function PlayerAvatarCircle({
+  avatarUrl,
+  displayName,
+  sizeClassName,
+  fallbackClassName,
+  onImgError,
+}: {
+  avatarUrl: string | undefined;
+  displayName: string;
+  sizeClassName: string;
+  fallbackClassName: string;
+  onImgError: () => void;
+}) {
+  if (avatarUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={avatarUrl}
+        alt={displayName}
+        onError={onImgError}
+        className={`shrink-0 rounded-full object-cover shadow-sm ${sizeClassName}`}
+      />
+    );
+  }
+  return (
+    <div
+      className={`grid shrink-0 place-items-center rounded-full font-black text-white shadow-sm ${sizeClassName} ${fallbackClassName}`}
+    >
+      {getInitials(displayName)}
+    </div>
+  );
 }
 
 function formatVnDate(iso: string): string {
@@ -43,28 +87,35 @@ function formatVnDate(iso: string): string {
 function PodiumCard({
   row,
   place,
+  avatarUrl,
+  onAvatarError,
 }: {
   row: WeeklyLeaderboardRow;
   place: 1 | 2 | 3;
+  avatarUrl: string | undefined;
+  onAvatarError: () => void;
 }) {
   const styles =
     place === 1
       ? {
           wrap: 'order-2 border-amber-300 bg-gradient-to-b from-amber-50/90 to-white sm:-mt-4 shadow-[0_12px_28px_rgba(245,158,11,0.16)]',
-          avatar: 'bg-gradient-to-br from-amber-400 to-orange-500 h-16 w-16 text-lg',
+          avatarSize: 'h-16 w-16 text-lg',
+          avatarFallback: 'bg-gradient-to-br from-amber-400 to-orange-500',
           badge: 'bg-amber-100 text-amber-800',
           icon: <Crown className="h-4 w-4 text-amber-500" aria-hidden="true" />,
         }
       : place === 2
         ? {
             wrap: 'order-1 border-slate-200 bg-gradient-to-b from-slate-50 to-white',
-            avatar: 'bg-gradient-to-br from-slate-400 to-slate-600 h-14 w-14 text-base',
+            avatarSize: 'h-14 w-14 text-base',
+            avatarFallback: 'bg-gradient-to-br from-slate-400 to-slate-600',
             badge: 'bg-slate-100 text-slate-700',
             icon: <Medal className="h-4 w-4 text-slate-500" aria-hidden="true" />,
           }
         : {
             wrap: 'order-3 border-orange-200 bg-gradient-to-b from-orange-50/60 to-white',
-            avatar: 'bg-gradient-to-br from-orange-400 to-amber-700 h-14 w-14 text-base',
+            avatarSize: 'h-14 w-14 text-base',
+            avatarFallback: 'bg-gradient-to-br from-orange-400 to-amber-700',
             badge: 'bg-orange-100 text-orange-800',
             icon: <Medal className="h-4 w-4 text-orange-600" aria-hidden="true" />,
           };
@@ -81,10 +132,14 @@ function PodiumCard({
         {styles.icon}
         Hạng #{row.rank}
       </span>
-      <div
-        className={`mt-3 grid place-items-center rounded-full font-black text-white shadow-sm ${styles.avatar}`}
-      >
-        {getInitials(row.displayName)}
+      <div className="mt-3">
+        <PlayerAvatarCircle
+          avatarUrl={avatarUrl}
+          displayName={row.displayName}
+          sizeClassName={styles.avatarSize}
+          fallbackClassName={styles.avatarFallback}
+          onImgError={onAvatarError}
+        />
       </div>
       <p className="mt-2 max-w-[140px] truncate text-sm font-black text-[#493B42]">
         {row.isMe ? `${row.displayName} (Bạn)` : row.displayName}
@@ -105,6 +160,13 @@ export function WeeklyLeaderboardPage() {
   const [data, setData] = useState<WeeklyLeaderboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
+  const [failedAvatars, setFailedAvatars] = useState<ReadonlySet<string>>(new Set());
+
+  const markAvatarFailed = useCallback((path: string | null | undefined) => {
+    if (!path) return;
+    setFailedAvatars((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
+  }, []);
 
   const loadBoard = useCallback(async (isActive: () => boolean) => {
     setLoading(true);
@@ -134,6 +196,23 @@ export function WeeklyLeaderboardPage() {
       active = false;
     };
   }, [loadBoard]);
+
+  // Sign every avatar path shown on this page (podium + table) in one batch —
+  // the bucket's RLS only lets a user sign their own, so other players'
+  // avatars must be signed server-side (see /api/avatars/sign).
+  useEffect(() => {
+    if (!data) return;
+    let active = true;
+    const paths = [...data.topThree, ...data.rows].map((row) => row.avatarPath);
+    void signAvatarUrls(paths).then((urls) => {
+      if (active && Object.keys(urls).length > 0) {
+        setAvatarUrls((prev) => ({ ...prev, ...urls }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [data]);
 
   const totalPages = Math.max(1, Math.ceil((data?.totalPlayers ?? 0) / PAGE_SIZE));
   const selectedLabel =
@@ -327,9 +406,30 @@ export function WeeklyLeaderboardPage() {
                 aria-label="Bục vinh danh Top 3"
                 className="grid gap-3 pt-2 sm:grid-cols-3 sm:items-end"
               >
-                {data.topThree[1] && <PodiumCard row={data.topThree[1]} place={2} />}
-                {data.topThree[0] && <PodiumCard row={data.topThree[0]} place={1} />}
-                {data.topThree[2] && <PodiumCard row={data.topThree[2]} place={3} />}
+                {data.topThree[1] && (
+                  <PodiumCard
+                    row={data.topThree[1]}
+                    place={2}
+                    avatarUrl={resolveAvatarUrl(data.topThree[1].avatarPath, avatarUrls, failedAvatars)}
+                    onAvatarError={() => markAvatarFailed(data.topThree[1]!.avatarPath)}
+                  />
+                )}
+                {data.topThree[0] && (
+                  <PodiumCard
+                    row={data.topThree[0]}
+                    place={1}
+                    avatarUrl={resolveAvatarUrl(data.topThree[0].avatarPath, avatarUrls, failedAvatars)}
+                    onAvatarError={() => markAvatarFailed(data.topThree[0]!.avatarPath)}
+                  />
+                )}
+                {data.topThree[2] && (
+                  <PodiumCard
+                    row={data.topThree[2]}
+                    place={3}
+                    avatarUrl={resolveAvatarUrl(data.topThree[2].avatarPath, avatarUrls, failedAvatars)}
+                    onAvatarError={() => markAvatarFailed(data.topThree[2]!.avatarPath)}
+                  />
+                )}
               </section>
             )}
 
@@ -360,15 +460,17 @@ export function WeeklyLeaderboardPage() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
-                            <span
-                              className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-black text-white ${
+                            <PlayerAvatarCircle
+                              avatarUrl={resolveAvatarUrl(row.avatarPath, avatarUrls, failedAvatars)}
+                              displayName={row.displayName}
+                              sizeClassName="h-7 w-7 text-[11px]"
+                              fallbackClassName={
                                 row.isMe
                                   ? 'bg-gradient-to-br from-[#EC4899] to-[#F472B6]'
                                   : 'bg-gradient-to-br from-sky-500 to-indigo-500'
-                              }`}
-                            >
-                              {getInitials(row.displayName)}
-                            </span>
+                              }
+                              onImgError={() => markAvatarFailed(row.avatarPath)}
+                            />
                             <span className="font-bold text-[#493B42]">
                               {row.isMe ? `${row.displayName} (Bạn)` : row.displayName}
                             </span>

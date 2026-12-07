@@ -5,14 +5,20 @@ import { click, mount } from '../../synonym-practice/components/test-utils/dom';
 import { WeeklyLeaderboardPage } from './WeeklyLeaderboardPage';
 
 const mockGetBoard = vi.fn();
+const mockSignAvatarUrls = vi.fn();
 
 vi.mock('../server/leaderboard', () => ({
   getWeeklyLeaderboard: (...args: unknown[]) => mockGetBoard(...args),
 }));
 
+vi.mock('../server/avatarUrls', () => ({
+  signAvatarUrls: (...args: unknown[]) => mockSignAvatarUrls(...args),
+}));
+
 describe('WeeklyLeaderboardPage (Phase 17)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSignAvatarUrls.mockResolvedValue({});
   });
 
   it('renders podium, ranked table, pinned user row, and supports All Games vs Per-Game filter', async () => {
@@ -79,6 +85,50 @@ describe('WeeklyLeaderboardPage (Phase 17)', () => {
         limit: 20,
         offset: 0,
       });
+    } finally {
+      await dom.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('renders a signed avatar image when available, and falls back to initials on load error or missing avatar', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    mockGetBoard.mockResolvedValue({
+      kind: null,
+      weekStart: '2026-12-06T17:00:00Z',
+      weekEnd: '2026-12-13T17:00:00Z',
+      totalPlayers: 2,
+      topThree: [
+        { userId: 'u1', rank: 1, displayName: 'An', avatarPath: 'u1/avatar.png', totalScore: 1200, gamesPlayed: 4, totalCorrect: 36, isMe: false },
+      ],
+      rows: [
+        { userId: 'u1', rank: 1, displayName: 'An', avatarPath: 'u1/avatar.png', totalScore: 1200, gamesPlayed: 4, totalCorrect: 36, isMe: false },
+        { userId: 'u2', rank: 2, displayName: 'Bình', avatarPath: null, totalScore: 900, gamesPlayed: 2, totalCorrect: 18, isMe: false },
+      ],
+      me: null,
+    });
+    mockSignAvatarUrls.mockResolvedValue({ 'u1/avatar.png': 'https://signed.example.com/u1.png' });
+
+    const dom = await mount(<WeeklyLeaderboardPage />);
+    try {
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const avatarImg = dom.container.querySelector<HTMLImageElement>('img[alt="An"]');
+      expect(avatarImg?.src).toBe('https://signed.example.com/u1.png');
+
+      // No avatarPath at all -> initials fallback, no <img>.
+      expect(dom.container.querySelector('img[alt="Bình"]')).toBeNull();
+      expect(dom.container.textContent).toContain('BÌ'); // getInitials('Bình')
+
+      // Simulate the signed URL failing to load -> falls back to initials too.
+      await act(async () => {
+        avatarImg!.dispatchEvent(new Event('error'));
+      });
+      expect(dom.container.querySelector('img[alt="An"]')).toBeNull();
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();
