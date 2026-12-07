@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import type { Collection, Topic, Vocabulary } from './types';
 import { getLocalDateKey } from './date/localDate';
+import { sanitizeCellForSpreadsheet } from './spreadsheetSafety';
 
 export type VocabularyExportScope =
   | { type: 'all' }
@@ -41,7 +42,7 @@ export const VOCABULARY_EXPORT_HEADERS = [
 export type VocabularyExportMatrix = string[][];
 
 function toExportCell(value: string | null | undefined): string {
-  return value ?? '';
+  return sanitizeCellForSpreadsheet(value ?? '');
 }
 
 /** Return the vocabulary IDs covered by a requested export scope. */

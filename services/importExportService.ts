@@ -10,6 +10,7 @@
 import { createClient } from '@/lib/supabase/client';
 import type { Vocabulary, Topic, Collection, UserVocabProgress } from '@/lib/types';
 import { getLocalDateKey } from '@/lib/date/localDate';
+import { sanitizeCellForSpreadsheet } from '@/lib/spreadsheetSafety';
 
 export interface ReviewLog {
   id?: string;
@@ -167,7 +168,7 @@ export async function exportVocabulariesAsCSV(): Promise<void> {
 function escapeCSVCell(value: string): string {
   if (!value) return '';
 
-  const stringValue = String(value);
+  const stringValue = sanitizeCellForSpreadsheet(String(value));
 
   // If contains comma, quote, or newline → wrap in quotes and escape internal quotes
   if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
