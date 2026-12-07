@@ -204,60 +204,131 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   }
 
   return (
-    <div ref={rootRef} className="space-y-8 pb-12">
-      <section className="synonym-hero relative overflow-hidden rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-md sm:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gradient-to-br from-pink-200 to-rose-100 opacity-60 blur-3xl" aria-hidden="true" />
-        <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FCE7F3] bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#F472B6]"><GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" /> Ôn tập từ đồng nghĩa TOEIC</div>
-            <h1 className="text-2xl font-black tracking-tight text-[#4A4544] sm:text-3xl">Luyện từ đồng nghĩa</h1>
-            <p className="max-w-xl text-sm leading-relaxed text-[#77716F]">Nhận biết, ghi nhớ và luyện phản xạ với những synonym có trong kho vocabulary thật của bạn.</p>
+    <div ref={rootRef} className="space-y-6 pb-12">
+      {/* 2-Column Focal Hub matching EasyTOEIC Editorial Design System */}
+      <div className="synonym-hero grid grid-cols-1 gap-4 lg:grid-cols-12 sm:gap-5">
+        {/* Left Primary Card */}
+        <section className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-[#FBCFE8] bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(236,72,153,0.07)]">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-[11px] font-extrabold text-[#9D174D]">
+              {/* Animated SMIL Arrows — Material Line Icons / line-md (MIT, via ThinkUI MCP) */}
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                className="text-[#EC4899]"
+              >
+                <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+                  <path strokeDasharray="14" d="M15 7h-11.5M9 17h11.5">
+                    <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="14;0" />
+                  </path>
+                  <path strokeDasharray="8" strokeDashoffset="8" d="M3 7l4 4M3 7l4 -4M21 17l-4 4M21 17l-4 -4">
+                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.4s" dur="0.2s" to="0" />
+                  </path>
+                </g>
+              </svg>
+              <span>Ôn tập từ đồng nghĩa TOEIC</span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-[#2D1B24] sm:text-3xl">
+              Luyện từ đồng nghĩa
+            </h1>
+            <p className="max-w-xl text-sm font-medium leading-relaxed text-[#6B5560]">
+              Nhận biết, ghi nhớ và luyện phản xạ với những synonym có trong kho vocabulary thật của bạn.
+            </p>
           </div>
-          <div className="flex w-full shrink-0 flex-col gap-2.5 sm:flex-row md:w-auto md:flex-col lg:flex-row">
-            <button type="button" onClick={() => startSetup('multiple-choice')} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-to-r from-[#F472B6] to-[#ED4F8E] px-5 py-3 text-xs font-extrabold text-white shadow-md shadow-pink-200 transition hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2"><Play className="h-4 w-4 fill-current" aria-hidden="true" /> Bắt đầu ôn tập</button>
-            <button type="button" onClick={onOpenVocabularyManager} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-[#FCE7F3] bg-white px-4 py-3 text-xs font-extrabold text-[#5C635D] shadow-sm transition hover:bg-[#FFF9FA] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2"><Layers className="h-4 w-4 text-[#F472B6]" aria-hidden="true" /> Quản lý synonym</button>
-          </div>
-        </div>
-        <div className="relative z-10 mt-8 grid grid-cols-2 gap-3 border-t border-[#FCE7F3] pt-6 sm:grid-cols-4 sm:gap-4">
-          <div className="synonym-stat rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5"><span className="mb-1 block text-[11px] font-bold text-[#77716F]">Kho từ đồng nghĩa</span><span className="text-2xl font-black text-[#4A4544]">{items.length}</span><span className="ml-1.5 text-[11px] font-bold text-[#A39A98]">từ</span></div>
-          <div className="synonym-stat rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5"><span className="mb-1 block text-[11px] font-bold text-[#77716F]">Tổng synonym</span><span className="text-2xl font-black text-[#F472B6]">{synonymCount}</span><span className="ml-1.5 text-[11px] font-bold text-[#D95476]">cụm</span></div>
-          <div className="synonym-stat rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5"><span className="mb-1 block text-[11px] font-bold text-[#77716F]">Học phần</span><span className="text-2xl font-black text-[#4A4544]">{sectionsWithSynonyms}</span><span className="ml-1.5 text-[11px] font-bold text-[#A39A98]">section</span></div>
-          <div className="synonym-stat rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5"><span className="mb-1 block text-[11px] font-bold text-[#77716F]">Cần bổ sung</span><span className="text-2xl font-black text-[#D95476]">{missingSynonyms.length}</span><span className="ml-1.5 text-[11px] font-bold text-[#D95476]">từ</span></div>
-        </div>
-      </section>
 
-      <section className="synonym-filter space-y-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-sm sm:p-6">
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => startSetup('multiple-choice')}
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(236,72,153,0.28)] transition hover:from-[#DB2777] hover:to-[#EC4899] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2"
+            >
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              Bắt đầu ôn tập
+            </button>
+            <button
+              type="button"
+              onClick={onOpenVocabularyManager}
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-4 text-xs font-extrabold text-[#9D174D] transition hover:border-[#F472B6] hover:bg-[#FFF1F2] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2"
+            >
+              <Layers className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
+              Quản lý synonym
+            </button>
+          </div>
+        </section>
+
+        {/* Right High-Contrast Deep Plum Stats Card */}
+        <section
+          aria-label="Thống kê kho từ đồng nghĩa"
+          className="lg:col-span-5 grid grid-cols-2 gap-3 rounded-3xl bg-[#2D1B24] p-5 text-white shadow-[0_14px_34px_rgba(45,27,36,0.2)] sm:p-6"
+        >
+          <div className="synonym-stat flex flex-col justify-between rounded-2xl bg-white/8 p-3.5">
+            <span className="text-[11px] font-bold text-pink-100/75">Kho từ đồng nghĩa</span>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-2xl font-black tabular-nums text-white">{items.length}</span>
+              <span className="text-[11px] font-bold text-pink-200/70">từ</span>
+            </div>
+          </div>
+          <div className="synonym-stat flex flex-col justify-between rounded-2xl bg-white/8 p-3.5">
+            <span className="text-[11px] font-bold text-pink-100/75">Tổng synonym</span>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-2xl font-black tabular-nums text-[#F472B6]">{synonymCount}</span>
+              <span className="text-[11px] font-bold text-pink-200/80">cụm</span>
+            </div>
+          </div>
+          <div className="synonym-stat flex flex-col justify-between rounded-2xl bg-white/8 p-3.5">
+            <span className="text-[11px] font-bold text-pink-100/75">Học phần</span>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-2xl font-black tabular-nums text-white">{sectionsWithSynonyms}</span>
+              <span className="text-[11px] font-bold text-pink-200/70">section</span>
+            </div>
+          </div>
+          <div className="synonym-stat flex flex-col justify-between rounded-2xl bg-white/8 p-3.5">
+            <span className="text-[11px] font-bold text-pink-100/75">Cần bổ sung</span>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="text-2xl font-black tabular-nums text-amber-300">{missingSynonyms.length}</span>
+              <span className="text-[11px] font-bold text-amber-200/80">từ</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="synonym-filter space-y-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.05)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-extrabold text-[#4A4544] sm:text-lg">
-              <Filter className="h-4 w-4 text-[#F472B6]" aria-hidden="true" /> Chọn Section muốn ôn
+            <h2 className="flex items-center gap-2 text-base font-black text-[#2D1B24] sm:text-lg">
+              <Filter className="h-4 w-4 text-[#EC4899]" aria-hidden="true" /> Chọn Section muốn ôn
             </h2>
-            <p className="mt-0.5 text-xs text-[#77716F]">Lọc trước để các mode phía dưới tập trung đúng nhóm từ bạn cần luyện.</p>
+            <p className="mt-0.5 text-xs font-medium text-[#6B5560]">
+              Lọc trước để các mode phía dưới tập trung đúng nhóm từ bạn cần luyện.
+            </p>
           </div>
-          <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-extrabold text-pink-700 tabular-nums">
+          <span className="rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-xs font-extrabold text-[#9D174D] tabular-nums">
             {filteredItems.length} từ sẵn sàng
           </span>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-extrabold text-[#4A4544]">
+          <label className="block text-xs font-extrabold text-[#2D1B24]">
             <span>Bộ sưu tập</span>
             <select
               aria-label="Chọn bộ sưu tập"
               value={filters.collectionId}
               onChange={(event) => setFilters({ collectionId: event.target.value, topicId: 'all' })}
-              className="mt-1.5 w-full rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-2.5 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100"
+              className="mt-1.5 w-full rounded-2xl border border-[#FBCFE8] bg-[#FFFBFD] px-4 py-2.5 text-xs font-bold text-[#2D1B24] outline-none transition focus:border-[#EC4899] focus:ring-2 focus:ring-pink-100"
             >
               <option value="all">Tất cả bộ sưu tập</option>
               {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-extrabold text-[#4A4544]">
+          <label className="block text-xs font-extrabold text-[#2D1B24]">
             <span>Chọn từ tất cả học phần</span>
             <select
               value={filters.topicId}
               onChange={(event) => setFilters((current) => ({ ...current, topicId: event.target.value }))}
-              className="mt-1.5 w-full rounded-2xl border-2 border-[#FCE7F3] bg-white px-4 py-2.5 text-xs font-bold text-[#4A4544] outline-none transition focus:border-[#F472B6] focus:ring-2 focus:ring-pink-100"
+              className="mt-1.5 w-full rounded-2xl border border-[#FBCFE8] bg-[#FFFBFD] px-4 py-2.5 text-xs font-bold text-[#2D1B24] outline-none transition focus:border-[#EC4899] focus:ring-2 focus:ring-pink-100"
             >
               <option value="all">Tất cả học phần ({collectionItems.length})</option>
               {matchingTopics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title} ({collectionItems.filter((item) => item.topicId === topic.id).length})</option>)}
@@ -266,30 +337,34 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Chọn học phần nhanh">
-          <button type="button" onClick={() => setFilters((current) => ({ ...current, topicId: 'all' }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === 'all' ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>Tất cả <span className="ml-1 rounded-md bg-black/5 px-1.5 py-0.5 tabular-nums">{collectionItems.length}</span></button>
-          {matchingTopics.slice(0, 6).map((topic) => <button type="button" key={topic.id} onClick={() => setFilters((current) => ({ ...current, topicId: topic.id }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === topic.id ? 'border-[#F472B6] bg-[#F472B6] text-white' : 'border-slate-200 bg-white text-[#5C635D] hover:border-pink-300 hover:bg-[#FFF9FA]'}`}>{topic.title} <span className={`ml-1 rounded-md px-1.5 py-0.5 tabular-nums ${filters.topicId === topic.id ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{collectionItems.filter((item) => item.topicId === topic.id).length}</span></button>)}
+          <button type="button" onClick={() => setFilters((current) => ({ ...current, topicId: 'all' }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === 'all' ? 'border-[#EC4899] bg-[#EC4899] text-white' : 'border-[#FCE7F3] bg-white text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'}`}>Tất cả <span className={`ml-1 rounded-md px-1.5 py-0.5 tabular-nums ${filters.topicId === 'all' ? 'bg-white/20' : 'bg-[#FFF1F2] text-[#9D174D]'}`}>{collectionItems.length}</span></button>
+          {matchingTopics.slice(0, 6).map((topic) => <button type="button" key={topic.id} onClick={() => setFilters((current) => ({ ...current, topicId: topic.id }))} className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${filters.topicId === topic.id ? 'border-[#EC4899] bg-[#EC4899] text-white' : 'border-[#FCE7F3] bg-white text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'}`}>{topic.title} <span className={`ml-1 rounded-md px-1.5 py-0.5 tabular-nums ${filters.topicId === topic.id ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{collectionItems.filter((item) => item.topicId === topic.id).length}</span></button>)}
         </div>
-        {filteredItems.length === 0 && <p role="status" className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-4 text-xs text-[#77716F]">Chưa có từ đồng nghĩa trong bộ lọc này. Hãy bổ sung synonym hoặc chọn học phần khác.</p>}
+        {filteredItems.length === 0 && <p role="status" className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-4 text-xs text-[#6B5560]">Chưa có từ đồng nghĩa trong bộ lọc này. Hãy bổ sung synonym hoặc chọn học phần khác.</p>}
       </section>
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-[#4A4544]"><Sparkles className="h-5 w-5 text-[#F472B6]" aria-hidden="true" /> Chọn mode luyện tập</h2>
-          <span className="hidden text-xs font-semibold text-[#77716F] sm:inline">Bấm Luyện ngay hoặc tùy chỉnh câu hỏi</span>
+          <h2 className="flex items-center gap-2 text-lg font-black text-[#2D1B24]">
+            <Sparkles className="h-5 w-5 text-[#EC4899]" aria-hidden="true" /> Chọn mode luyện tập
+          </h2>
+          <span className="hidden text-xs font-semibold text-[#7A5969] sm:inline">
+            Bấm Luyện ngay hoặc tùy chỉnh câu hỏi
+          </span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {modes.map(({ id, title, description, icon: Icon, iconClass, badgeClass, tone }) => {
             const canQuickStart = id === 'matching' ? eligibleCounts[id] >= 2 : eligibleCounts[id] > 0;
             return (
-              <article key={id} className="synonym-mode-card group flex flex-col justify-between rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <article key={id} className="synonym-mode-card group flex flex-col justify-between rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-[0_6px_20px_rgba(236,72,153,0.05)] transition hover:-translate-y-0.5 hover:border-[#F9A8D4] hover:shadow-[0_12px_28px_rgba(236,72,153,0.11)]">
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <span className={`rounded-2xl p-3 ${iconClass}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                     <span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${badgeClass}`}>{canQuickStart ? 'Có dữ liệu' : 'Chưa đủ dữ liệu'}</span>
                   </div>
-                  <h3 className="text-base font-extrabold text-[#4A4544] transition group-hover:text-[#F472B6]">{title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#77716F]">{description}</p>
-                  <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#A39A98] tabular-nums">
+                  <h3 className="text-base font-black text-[#2D1B24] transition group-hover:text-[#EC4899]">{title}</h3>
+                  <p className="mt-1 text-xs font-medium leading-relaxed text-[#6B5560]">{description}</p>
+                  <div className="mt-3 flex items-center gap-2 text-xs font-bold text-[#9B8591] tabular-nums">
                     <span>{eligibleCounts[id]} từ theo bộ lọc</span>
                     <span aria-hidden="true">•</span>
                     <span>{id === 'matching' ? '4–8 cặp/vòng' : `${Math.min(questionCount, eligibleCounts[id])} câu mặc định`}</span>
@@ -299,7 +374,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
                   <button
                     type="button"
                     onClick={() => startSetup(id)}
-                    className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${tone === 'indigo' ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white' : tone === 'amber' ? 'bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white' : 'bg-[#FFF1F2] text-[#F472B6] hover:bg-[#F472B6] hover:text-white'}`}
+                    className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${tone === 'indigo' ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white' : tone === 'amber' ? 'bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white' : 'bg-[#FFF1F2] text-[#9D174D] hover:bg-[#EC4899] hover:text-white'}`}
                   >
                     Thiết lập {title}
                   </button>
@@ -307,7 +382,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
                     type="button"
                     disabled={!canQuickStart}
                     onClick={() => startSession(id)}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] px-3 text-xs font-extrabold text-white shadow-xs transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-3 text-xs font-extrabold text-white shadow-xs transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     Luyện ngay
@@ -320,19 +395,19 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
       </section>
 
       {missingSynonyms.length > 0 && (
-        <section className="synonym-missing rounded-3xl border border-dashed border-[#F1BFC8] bg-white/80 p-5">
+        <section className="synonym-missing rounded-3xl border border-dashed border-[#F9A8D4] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-bold text-[#4A4544]">Các từ chưa có synonym</h2>
-              <p className="mt-1 text-xs text-[#77716F]">Bổ sung trực tiếp bằng modal sửa từ vựng để tăng kho luyện tập.</p>
+              <h2 className="font-black text-[#2D1B24]">Các từ chưa có synonym</h2>
+              <p className="mt-1 text-xs font-medium text-[#6B5560]">Bổ sung trực tiếp bằng modal sửa từ vựng để tăng kho luyện tập.</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full border border-[#FCE7F3] bg-[#FFF1F2] px-3 py-1 text-xs font-extrabold text-[#D95476] tabular-nums">{missingSynonyms.length} từ</span>
+              <span className="rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-xs font-extrabold text-[#9D174D] tabular-nums">{missingSynonyms.length} từ</span>
               {missingSynonyms.length > 6 && (
                 <button
                   type="button"
                   onClick={() => setShowAllMissing((v) => !v)}
-                  className="rounded-xl border border-[#FCE7F3] bg-white px-3 py-1 text-xs font-bold text-[#5C635D] hover:bg-[#FFF9FA]"
+                  className="rounded-xl border border-[#FCE7F3] bg-white px-3 py-1 text-xs font-bold text-[#493B42] hover:bg-[#FFF9FA]"
                 >
                   {showAllMissing ? 'Thu gọn' : `Xem thêm (${missingSynonyms.length - 6})`}
                 </button>
@@ -341,9 +416,9 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {(showAllMissing ? missingSynonyms : missingSynonyms.slice(0, 6)).map((vocabulary) => (
-              <div key={vocabulary.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FFF9FA] px-3 py-2.5">
-                <span className="min-w-0 truncate text-sm font-bold text-[#5C635D]">{vocabulary.word}</span>
-                <button type="button" onClick={() => onOpenEditVocabulary(vocabulary)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-[#D95476] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thêm synonym</button>
+              <div key={vocabulary.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-3.5 py-2.5">
+                <span className="min-w-0 truncate text-sm font-bold text-[#2D1B24]">{vocabulary.word}</span>
+                <button type="button" onClick={() => onOpenEditVocabulary(vocabulary)} className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold text-[#EC4899] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thêm synonym</button>
               </div>
             ))}
           </div>

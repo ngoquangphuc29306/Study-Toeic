@@ -135,13 +135,10 @@ export default function AppPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
-    if (tab === 'toeic-tests') {
-      // Restore the tab requested by a return URL from the study workspace.
+    if (tab === 'dashboard' || tab === 'flashcard' || tab === 'synonyms' || tab === 'toeic-tests' || tab === 'games') {
+      // Restore the tab requested by a return URL (e.g. from /app/account or study workspace).
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setActiveTab('toeic-tests');
-      router.replace('/app', { scroll: false });
-    } else if (tab === 'games') {
-      setActiveTab('games');
+      setActiveTab(tab);
       router.replace('/app', { scroll: false });
     } else if (tab === 'vocab-manager') {
       const focusTopic = params.get('focusTopic');
@@ -1284,6 +1281,7 @@ export default function AppPage() {
         setActiveTab={setActiveTab}
         stats={stats}
         currentStreak={currentStreak}
+        streakFreezeCount={dashboardMetrics?.streakFreezeCount ?? null}
         onOpenSqlModal={() => setIsSqlModalOpen(true)}
         onOpenAddModal={() => setIsAddModalOpen(true)}
       />

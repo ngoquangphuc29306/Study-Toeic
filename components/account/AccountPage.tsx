@@ -16,7 +16,6 @@ import {
   EyeOff,
   Upload,
   Trash2,
-  ChevronRight,
   RefreshCw,
   Save
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import {
 // Services
 import { getCurrentProfile, updateDisplayName, uploadAvatar, removeAvatar } from '@/services/profileService';
 import { updateAccountPassword } from '@/services/accountService';
+import { getDashboardMetrics } from '@/services/dashboardService';
 
 // Validation
 import { validatePasswordMatch } from '@/lib/validation/password';
@@ -35,6 +35,7 @@ import { PasswordUpdateError } from '@/services/accountErrors';
 
 // Components
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { Navbar, type NavbarTab } from '@/components/Navbar';
 
 export function AccountPage() {
   const router = useRouter();
@@ -67,7 +68,15 @@ export function AccountPage() {
   // Logout confirmation state
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  // Load profile on mount
+  // Streak & Freeze for sticky Navbar
+  const [currentStreak, setCurrentStreak] = useState<number | null>(null);
+  const [streakFreezeCount, setStreakFreezeCount] = useState<number | null>(null);
+
+  const handleNavigateTab = (tab: NavbarTab) => {
+    router.push(tab === 'dashboard' ? '/app' : `/app?tab=${tab}`);
+  };
+
+  // Load profile and streak on mount
   useEffect(() => {
     let isActive = true;
 
@@ -87,7 +96,23 @@ export function AccountPage() {
       }
     };
 
+    const loadStreak = async () => {
+      try {
+        const metrics = await getDashboardMetrics();
+        if (isActive) {
+          setCurrentStreak(metrics.studyStreak);
+          setStreakFreezeCount(metrics.streakFreezeCount ?? 0);
+        }
+      } catch {
+        if (isActive) {
+          setCurrentStreak(0);
+          setStreakFreezeCount(0);
+        }
+      }
+    };
+
     loadProfile();
+    loadStreak();
 
     return () => {
       isActive = false;
@@ -269,40 +294,38 @@ export function AccountPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-4 sm:py-8 space-y-8 pb-16 animate-in fade-in duration-300">
-      {/* Toast Notification */}
-      {toast && (
-        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-bold text-white transition-all animate-in slide-in-from-bottom-5 duration-200 ${
-          toast.type === 'success' ? 'bg-emerald-600 shadow-emerald-200' : 'bg-rose-600 shadow-rose-200'
-        }`}>
-          {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
-          <span>{toast.message}</span>
-        </div>
-      )}
+    <div className="min-h-screen bg-[#FFFBFD]">
+      <Navbar
+        activeTab="account"
+        setActiveTab={handleNavigateTab}
+        currentStreak={currentStreak}
+        streakFreezeCount={streakFreezeCount}
+      />
 
-      {/* Page Title & Breadcrumb */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FCE7F3] pb-5">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#F472B6] uppercase tracking-wider mb-1">
-            <User className="w-4 h-4" />
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 pb-16 animate-in fade-in duration-300">
+        {/* Toast Notification */}
+        {toast && (
+          <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-bold text-white transition-all animate-in slide-in-from-bottom-5 duration-200 ${
+            toast.type === 'success' ? 'bg-emerald-600 shadow-emerald-200' : 'bg-rose-600 shadow-rose-200'
+          }`}>
+            {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
+            <span>{toast.message}</span>
+          </div>
+        )}
+
+        {/* Page Title */}
+        <div className="border-b border-[#FCE7F3] pb-5">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#DB2777] uppercase tracking-wider mb-1.5">
+            <User className="w-3.5 h-3.5" />
             <span>Tài khoản cá nhân</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2D1B24] tracking-tight">
             Quản Lý Hồ Sơ & Bảo Mật
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Cập nhật thông tin cá nhân, cài đặt bảo mật mật khẩu và quản lý phiên đăng nhập tài khoản.
+          <p className="text-sm text-[#6B5560] mt-1">
+            Cập nhật thông tin cá nhân, cài đặt mật khẩu và quản lý phiên đăng nhập của bạn.
           </p>
         </div>
-
-        <button
-          onClick={() => router.push('/app')}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-[#FCE7F3] hover:bg-[#FFF1F2] text-xs font-bold text-slate-700 transition-all cursor-pointer shadow-2xs flex items-center gap-2"
-        >
-          <span>Quay lại Trang Chủ</span>
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
 
       {/* Main Grid: Left Column (Avatar Card), Right Column (Forms) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -662,7 +685,7 @@ export function AccountPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingPassword}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2D1B24] hover:bg-[#3F2633] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSubmittingPassword ? (
                     <>
@@ -762,6 +785,7 @@ export function AccountPage() {
           </div>
         </div>
       )}
+      </main>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   getRecentLocalDateKeys,
 } from '@/lib/date/localDate';
 import { listToeicAttemptHistory } from '@/features/toeic-tests/services/toeicHistoryService';
+import { syncStreakWithFreeze } from '@/services/streakFreezeService';
 
 export interface DashboardMetrics {
   totalVocabulary: number;
@@ -33,6 +34,9 @@ export interface DashboardMetrics {
   difficultVocabulary: number;
   studiedToday?: boolean; // True when user completed any vocab review OR TOEIC test today
   toeicAttemptsToday?: number; // Submitted TOEIC practice/exam sessions today
+  streakFreezeCount?: number; // Available Streak Freezes (0-3)
+  frozenDates?: string[]; // Local YYYY-MM-DD dates protected by Streak Freeze
+  freezeUsedForDate?: string | null; // Set when a Freeze was just auto-consumed for yesterday
 }
 
 export interface WeekActivityPoint {
@@ -58,11 +62,15 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
   const supabase = createClient();
 
   // Verify authentication
-  if (!authenticatedUserId) {
+  let resolvedUserId: string;
+  if (authenticatedUserId) {
+    resolvedUserId = authenticatedUserId;
+  } else {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
     }
+    resolvedUserId = user.id;
   }
 
   const now = new Date();
@@ -99,8 +107,8 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
         .lte('reviewed_at', endOfToday.toISOString())
         .eq('previous_interval_hours', 0),
 
-      // Query 4: Study streak (consecutive days with reviews)
-      calculateStudyStreak(supabase, now),
+      // Query 4: Study streak (consecutive days with reviews + Streak Freeze protection)
+      calculateStudyStreak(supabase, resolvedUserId, now),
     ]);
 
     // Validate query results
@@ -125,7 +133,14 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
     const progressData = progressResult.data;
     const todayReviews = todayReviewsResult.data;
     const todayNewWords = todayNewWordsResult.data;
-    const { streak, studiedToday, toeicAttemptsToday } = streakResult;
+    const {
+      streak,
+      studiedToday,
+      toeicAttemptsToday,
+      streakFreezeCount,
+      frozenDates,
+      freezeUsedForDate,
+    } = streakResult;
 
     // Calculate status counts and due count
     const progressMap = new Map<LearningStatus, number>();
@@ -179,6 +194,9 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
       difficultVocabulary: difficultCount,
       studiedToday: studiedToday || reviewsToday > 0 || newWordsStudiedToday > 0 || toeicAttemptsToday > 0,
       toeicAttemptsToday,
+      streakFreezeCount,
+      frozenDates,
+      freezeUsedForDate,
     };
   } catch (err) {
     if (isUnauthorizedError(err)) throw err;
@@ -194,8 +212,16 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
  */
 async function calculateStudyStreak(
   supabase: ReturnType<typeof createClient>,
+  userId: string,
   referenceDate: Date = new Date()
-): Promise<{ streak: number; studiedToday: boolean; toeicAttemptsToday: number }> {
+): Promise<{
+  streak: number;
+  studiedToday: boolean;
+  toeicAttemptsToday: number;
+  streakFreezeCount: number;
+  frozenDates: string[];
+  freezeUsedForDate: string | null;
+}> {
   const today = new Date(referenceDate);
   const todayKey = getLocalDateKey(today);
 
@@ -241,14 +267,15 @@ async function calculateStudyStreak(
     if (dateKey === todayKey) toeicAttemptsToday += 1;
   }
 
-  if (studiedDates.size === 0) {
-    return { streak: 0, studiedToday: false, toeicAttemptsToday: 0 };
-  }
+  const freezeSync = await syncStreakWithFreeze(supabase, userId, studiedDates, today);
 
   return {
-    streak: getConsecutiveLocalStreak(studiedDates, today),
+    streak: freezeSync.streak,
     studiedToday: studiedDates.has(todayKey),
     toeicAttemptsToday,
+    streakFreezeCount: freezeSync.freezeCount,
+    frozenDates: freezeSync.frozenDates,
+    freezeUsedForDate: freezeSync.freezeUsedForDate,
   };
 }
 
