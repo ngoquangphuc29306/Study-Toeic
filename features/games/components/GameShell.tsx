@@ -43,6 +43,8 @@ import {
 import { formatCompletedCollocation } from '../content/collocations';
 import { GrammarRound, parseGrammarRoundPrompt } from '../grammar/GrammarRound';
 import { formatCompletedGrammarSentence } from '../content/etsGrammar';
+import { parseSentenceRoundPrompt, SentenceRound } from '../sentence/SentenceRound';
+import { formatSentenceFromOrder } from '../content/etsSentences';
 import type { RoundReveal } from '../types/reveal';
 
 const SOUND_KEY = 'easytoeic.game.sfx';
@@ -250,7 +252,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             if (revealTimerRef.current !== null) {
               window.clearTimeout(revealTimerRef.current);
             }
-            const holdMs = next.kind === 'matching' ? 1650 : 1200;
+            const holdMs = next.kind === 'matching' || next.kind === 'sentence' ? 1650 : 1200;
             revealTimerRef.current = window.setTimeout(() => {
               revealTimerRef.current = null;
               setPendingReveal(null);
@@ -383,6 +385,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   );
   const grammarPrompt = useMemo(
     () => (activeState?.kind === 'grammar' ? parseGrammarRoundPrompt(currentPrompt) : null),
+    [currentPrompt, activeState?.kind],
+  );
+  const sentencePrompt = useMemo(
+    () => (activeState?.kind === 'sentence' ? parseSentenceRoundPrompt(currentPrompt) : null),
     [currentPrompt, activeState?.kind],
   );
   const choices = useMemo(() => getPromptChoices(currentPrompt), [currentPrompt]);
@@ -786,6 +792,17 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 reveal={pendingReveal?.outcome ?? null}
                 onSubmit={(idx) => void handleSubmitAnswer(idx)}
               />
+            ) : activeState.kind === 'sentence' && sentencePrompt ? (
+              <SentenceRound
+                key={`${activeState.id}-${activeState.round}`}
+                round={activeState.round}
+                prompt={sentencePrompt}
+                initialOrder={Array.isArray(activeState.current?.answer) ? (activeState.current.answer as number[]) : undefined}
+                submitted={Boolean(activeState.current?.submitted)}
+                disabled={submitting || Boolean(pendingReveal)}
+                reveal={pendingReveal?.outcome ?? null}
+                onSubmit={(order) => void handleSubmitAnswer(order)}
+              />
             ) : (
               <div className="mt-6 space-y-5">
                 <div className="text-center">
@@ -1164,6 +1181,36 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                 {item.explanation && (
                                   <p className="mt-1.5 rounded-xl bg-white/80 px-2.5 py-1.5 text-[11px] leading-5 text-[#493B42]">
                                     {item.explanation}
+                                  </p>
+                                )}
+                              </>
+                            );
+                          })()
+                        ) : state.kind === 'sentence' && parseSentenceRoundPrompt(item.prompt) ? (
+                          (() => {
+                            const sp = parseSentenceRoundPrompt(item.prompt)!;
+                            const firstValid =
+                              Array.isArray(item.answerKey) && Array.isArray(item.answerKey[0])
+                                ? (item.answerKey[0] as number[])
+                                : [];
+                            const userOrder = Array.isArray(item.answer)
+                              ? (item.answer as number[])
+                              : [];
+                            const correctText = formatSentenceFromOrder(sp.chunks, firstValid);
+                            const userText =
+                              userOrder.length > 0
+                                ? formatSentenceFromOrder(sp.chunks, userOrder)
+                                : 'Chưa nộp';
+                            return (
+                              <>
+                                <p className="mt-1.5 font-extrabold text-emerald-700">{correctText}</p>
+                                {sp.meaning && (
+                                  <p className="mt-0.5 italic text-[#7A5969]">“{sp.meaning}”</p>
+                                )}
+                                {!isPerfect && (
+                                  <p className="mt-1 text-[#7A5969]">
+                                    Bạn xếp:{' '}
+                                    <strong className="text-rose-600">{userText}</strong>
                                   </p>
                                 )}
                               </>
