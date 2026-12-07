@@ -24,6 +24,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { GAME_CATALOG, type GameCatalogEntry, type GameKind } from '../config/gameCatalog';
+import { GAME_FLAGS } from '../config/gameFlags';
 import { setGameInvitePref } from '../server/invitations';
 import { GameSetupModal } from './GameSetupModal';
 import { QuickMatchSetupModal } from './QuickMatchSetupModal';
@@ -301,13 +302,15 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
               <span>Lịch sử chơi</span>
             </Link>
 
-            <Link
-              href="/app/games/leaderboard"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
-            >
-              <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-              <span>Bảng xếp hạng tuần</span>
-            </Link>
+            {GAME_FLAGS.leaderboard && (
+              <Link
+                href="/app/games/leaderboard"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
+              >
+                <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                <span>Bảng xếp hạng tuần</span>
+              </Link>
+            )}
 
             <button
               type="button"
@@ -370,13 +373,19 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() =>
-                    game.playable
-                      ? setSelectedGame(game)
-                      : setBannerNotice(
-                          `Trò ${game.title} đang hoàn thiện giao diện chơi và sẽ mở sau. Thử các trò khác ngay bây giờ!`,
-                        )
-                  }
+                  onClick={() => {
+                    if (!GAME_FLAGS.solo) {
+                      setBannerNotice('Chế độ Tự luyện đang tạm dừng nhận ván mới để bảo trì. Lịch sử và điểm của bạn vẫn được giữ nguyên.');
+                      return;
+                    }
+                    if (game.playable) {
+                      setSelectedGame(game);
+                    } else {
+                      setBannerNotice(
+                        `Trò ${game.title} đang hoàn thiện giao diện chơi và sẽ mở sau. Thử các trò khác ngay bây giờ!`,
+                      );
+                    }
+                  }}
                   aria-disabled={!game.playable}
                   className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-white shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
                     game.playable ? game.buttonBg : 'bg-slate-300 hover:bg-slate-400'
@@ -387,7 +396,13 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setQuickMatchGame(game)}
+                  onClick={() => {
+                    if (!GAME_FLAGS.quick) {
+                      setBannerNotice('Chế độ So tài đang tạm dừng nhận ván mới để bảo trì. Bạn có thể chơi Tự luyện ngay bây giờ!');
+                      return;
+                    }
+                    setQuickMatchGame(game);
+                  }}
                   className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-2.5 text-xs font-bold text-[#9D174D] transition hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
                 >
                   <Swords className="h-3.5 w-3.5" aria-hidden="true" />
@@ -418,7 +433,13 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setCreateRoomOpen(true)}
+              onClick={() => {
+                if (!GAME_FLAGS.friends) {
+                  setBannerNotice('Phòng bạn bè đang tạm dừng tạo mới để bảo trì.');
+                  return;
+                }
+                setCreateRoomOpen(true);
+              }}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3.5 text-xs font-extrabold text-[#9D174D] transition hover:bg-[#FFF1F2]"
             >
               + Tạo phòng chơi
