@@ -16,6 +16,8 @@ import {
   User,
   LogOut,
   Loader2,
+  CircleHelp,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { StudyStats } from '../lib/types';
 import { getCurrentProfile } from '@/services/profileService';
@@ -46,6 +48,7 @@ interface NavbarProps {
   onOpenSqlModal?: () => void;
   onOpenAddModal?: () => void;
   onNavigate?: (href: string) => void;
+  onOpenGuide?: (tab?: 'roadmap' | 'ai-excel') => void;
 }
 
 const STUDY_TICK_SECONDS = 15;
@@ -57,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentStreak,
   streakFreezeCount,
   onNavigate,
+  onOpenGuide,
 }) => {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -216,6 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Navigation Tabs */}
         <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap">
           <button
+            data-onboarding-target="nav-dashboard"
             onClick={() => setActiveTab('dashboard')}
             className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'dashboard'
@@ -229,6 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            data-onboarding-target="nav-flashcard"
             onClick={() => setActiveTab('flashcard')}
             className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'flashcard'
@@ -268,6 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            data-onboarding-target="nav-vocab-manager"
             onClick={() => setActiveTab('vocab-manager')}
             className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'vocab-manager'
@@ -281,6 +288,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            data-onboarding-target="nav-games"
             onClick={() => setActiveTab('games')}
             className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'games'
@@ -296,6 +304,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Action Badges & User Profile Hover Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 justify-self-end">
+          {/* Quick Guide Trigger */}
+          {onOpenGuide && (
+            <button
+              type="button"
+              onClick={() => onOpenGuide('roadmap')}
+              title="Hướng dẫn sử dụng & Tạo Excel bằng AI"
+              aria-label="Hướng dẫn sử dụng"
+              className="flex items-center justify-center w-8 h-8 rounded-full border border-[#FCE7F3] bg-[#FFF7FA] text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#FBCFE8] transition-colors cursor-pointer"
+            >
+              <CircleHelp className="w-4 h-4" />
+            </button>
+          )}
+
           {/* Daily Streak Badge */}
           <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[#FFF1F2] border border-[#FCE7F3] rounded-2xl text-[11px] sm:text-xs font-bold text-[#DB2777]">
             <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F472B6] fill-[#F472B6] shrink-0" />
@@ -425,8 +446,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </p>
                   </div>
 
-                  {/* Account Navigation Item */}
-                  <div className="border-t border-[#FCE7F3] py-1.5 px-1.5">
+                  {/* Account Navigation Items */}
+                  <div className="border-t border-[#FCE7F3] py-1.5 px-1.5 space-y-0.5">
                     <Link
                       href="/app/account"
                       role="menuitem"
@@ -443,6 +464,35 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <User className="w-4 h-4 text-[#7D6671] shrink-0" />
                       <span>Thông tin cá nhân</span>
                     </Link>
+
+                    {onOpenGuide && (
+                      <>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onOpenGuide('roadmap');
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#2D1B24] hover:bg-[#FFF7FA] transition-colors cursor-pointer text-left"
+                        >
+                          <CircleHelp className="w-4 h-4 text-[#7D6671] shrink-0" />
+                          <span>Hướng dẫn sử dụng</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onOpenGuide('ai-excel');
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#2D1B24] hover:bg-[#FFF7FA] transition-colors cursor-pointer text-left"
+                        >
+                          <FileSpreadsheet className="w-4 h-4 text-[#EC4899] shrink-0" />
+                          <span>Tạo Excel bằng AI</span>
+                        </button>
+                      </>
+                    )}
                   </div>
 
                   {/* Sign Out Action */}

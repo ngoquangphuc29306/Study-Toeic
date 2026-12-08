@@ -17,6 +17,19 @@ const CollectionModal = dynamic(() => import('../../components/CollectionModal')
 const ExcelImportModal = dynamic(() => import('../../components/ExcelImportModal').then(mod => mod.ExcelImportModal));
 const SqlScriptModal = dynamic(() => import('../../components/SqlScriptModal').then(mod => mod.SqlScriptModal));
 const ReviewReminderPopup = dynamic(() => import('../../features/review-reminder/components/ReviewReminderPopup').then(mod => mod.ReviewReminderPopup));
+import {
+  dismissOnboardingChecklist,
+  hasPlayedOnboardingGame,
+  isOnboardingChecklistDismissed,
+  markOnboardingGamePlayed,
+  markOnboardingTourCompleted,
+  shouldAutoStartOnboardingTour,
+} from '../../features/onboarding/storage';
+import { OnboardingChecklistCard } from '../../features/onboarding/components/OnboardingChecklistCard';
+import { STARTER_COLLECTION_DESCRIPTION, STARTER_COLLECTION_TITLE, STARTER_TOPIC_DESCRIPTION, STARTER_TOPIC_TITLE, STARTER_VOCABULARIES } from '../../features/onboarding/data/starterPack';
+import type { GuideModalTab } from '../../features/onboarding/components/OnboardingGuideModal';
+const OnboardingGuideModal = dynamic(() => import('../../features/onboarding/components/OnboardingGuideModal').then(mod => mod.OnboardingGuideModal));
+const OnboardingSpotlightTour = dynamic(() => import('../../features/onboarding/components/OnboardingSpotlightTour').then(mod => mod.OnboardingSpotlightTour));
 
 // RC15 Code Splitting: Lazy-load tab components that are not rendered by default
 // Only Dashboard renders on initial page load; other tabs load on demand
@@ -183,6 +196,15 @@ export default function AppPage() {
 
   // Unknown until the first successful aggregate, including after a failed load.
   const currentStreak = dashboardMetrics?.studyStreak ?? null;
+
+  // Onboarding state (declared before review-reminder block check)
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [guideModalTab, setGuideModalTab] = useState<GuideModalTab>('roadmap');
+  const [isTourOpen, setIsTourOpen] = useState(false);
+  const [isSeedingStarterPack, setIsSeedingStarterPack] = useState(false);
+  const [onboardingStorageTick, setOnboardingStorageTick] = useState(0);
+  const autoTourCheckedUserRef = useRef<string | null>(null);
+  const starterLockRef = useRef(false);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState<boolean>(false);
@@ -583,6 +605,11 @@ export default function AppPage() {
     setDefaultModalTopicId(undefined);
     setCollectionModalDefaultId(undefined);
     setVocabFocusTarget(null);
+    setIsGuideModalOpen(false);
+    setIsTourOpen(false);
+    setIsSeedingStarterPack(false);
+    starterLockRef.current = false;
+    autoTourCheckedUserRef.current = null;
     ratingDerivedNeedsRetryRef.current = false;
     ratingDerivedRetryAttemptRef.current = 0;
     ratingDerivedWarningShownRef.current = false;
@@ -1151,6 +1178,8 @@ export default function AppPage() {
     isCollectionModalOpen ||
     isExcelModalOpen ||
     isSqlModalOpen ||
+    isGuideModalOpen ||
+    isTourOpen ||
     editingVocabulary !== null;
 
   const {
@@ -1173,6 +1202,192 @@ export default function AppPage() {
 
   const [isExportingCSV, setIsExportingCSV] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+
+  // Onboarding handlers & auto-tour trigger
+  const handleOpenGuideModal = useCallback((tab: GuideModalTab = 'roadmap') => {
+    setGuideModalTab(tab);
+    setIsGuideModalOpen(true);
+  }, []);
+
+  const handleCompleteTour = useCallback(() => {
+    markOnboardingTourCompleted(authUserId);
+    setIsTourOpen(false);
+    setOnboardingStorageTick((t) => t + 1);
+  }, [authUserId]);
+
+  const handleDismissChecklist = useCallback(() => {
+    dismissOnboardingChecklist(authUserId);
+    setOnboardingStorageTick((t) => t + 1);
+  }, [authUserId]);
+
+  const handleSelectNavTab = useCallback(
+    (tab: 'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games') => {
+      if (tab === 'games' && authUserId) {
+        markOnboardingGamePlayed(authUserId);
+        setOnboardingStorageTick((t) => t + 1);
+      }
+      if (tab === 'games') router.push('/app/games');
+      else setActiveTab(tab);
+    },
+    [authUserId, router]
+  );
+
+  const handleSeedStarterPack = useCallback(async () => {
+    const owner = authUserIdRef.current;
+    const generation = ratingIdentityGenerationRef.current;
+    const isCurrent = () => mountedRef.current && owner === authUserIdRef.current && generation === ratingIdentityGenerationRef.current;
+    if (!owner || dataStatusRef.current !== 'success' || starterLockRef.current) return;
+    starterLockRef.current = true;
+    setIsSeedingStarterPack(true);
+    try {
+      let starterCollection = collections.find(
+        (c) => c.title.trim().toLowerCase() === STARTER_COLLECTION_TITLE.toLowerCase()
+      );
+      if (!starterCollection) {
+        starterCollection = await addCollection({
+          title: STARTER_COLLECTION_TITLE,
+          description: STARTER_COLLECTION_DESCRIPTION,
+        });
+        if (!isCurrent()) return;
+        setCollections((prev) => [...prev, starterCollection!]);
+      }
+
+      let starterTopic = topics.find(
+        (t) =>
+          t.collection_id === starterCollection!.id &&
+          t.title.trim().toLowerCase() === STARTER_TOPIC_TITLE.toLowerCase()
+      );
+      if (!starterTopic) {
+        starterTopic = await addTopic({
+          collection_id: starterCollection.id,
+          title: STARTER_TOPIC_TITLE,
+          description: STARTER_TOPIC_DESCRIPTION,
+          icon: 'Sparkles',
+          category: 'Starter',
+        });
+        if (!isCurrent()) return;
+        setTopics((prev) => [...prev, starterTopic!]);
+      }
+
+      const existingWords = new Set(
+        vocabularies
+          .filter((v) => v.topic_id === starterTopic!.id)
+          .map((v) => v.word.trim().toLowerCase())
+      );
+      const toInsert = STARTER_VOCABULARIES.filter(
+        (item) => !existingWords.has(item.word.trim().toLowerCase())
+      ).map((item) => ({
+        ...item,
+        topic_id: starterTopic!.id,
+      }));
+
+      if (toInsert.length > 0) {
+        const created = await bulkAddVocabularies(toInsert);
+        if (!isCurrent()) return;
+        const withDefaults: Vocabulary[] = created.map((vocab) => ({
+          ...vocab,
+          status: 'new' as const,
+          review_count: 0,
+          last_reviewed_at: undefined,
+          next_review_at: undefined,
+          interval_hours: undefined,
+          again_count: 0,
+          is_difficult: false,
+        }));
+        commitVocabularies((prev) => [...prev, ...withDefaults]);
+        flushDebouncedRefresh();
+        showToast(
+          `Đã nạp ${created.length} từ TOEIC mẫu! Bạn có thể bấm "Học Flashcards" ngay.`,
+          'success'
+        );
+      } else {
+        showToast('Bộ 15 từ TOEIC mẫu đã có sẵn trong kho của bạn.', 'info');
+      }
+    } catch (err) {
+      if (!isCurrent()) return;
+      console.error('Seed starter pack error:', err);
+      showToast('Không thể nạp bộ từ mẫu lúc này. Vui lòng thử lại.', 'error');
+    } finally {
+      if (isCurrent()) { starterLockRef.current = false; setIsSeedingStarterPack(false); }
+    }
+  }, [
+    collections,
+    commitVocabularies,
+    flushDebouncedRefresh,
+    showToast,
+    topics,
+    vocabularies,
+  ]);
+
+  const handleOpenExcelImportFromGuide = useCallback(() => {
+    if (!authUserIdRef.current || dataStatusRef.current !== 'success') return;
+    setIsGuideModalOpen(false);
+    if (collections.length === 0) {
+      setCollectionModalMode('collection');
+      setCollectionModalDefaultId(undefined);
+      setIsCollectionModalOpen(true);
+      showToast('Tạo một bộ từ trước, sau đó mở Nhập Excel để chọn hoặc tạo học phần.', 'info');
+      return;
+    }
+    setDefaultModalTopicId(topics[0]?.id);
+    setIsExcelModalOpen(true);
+  }, [collections.length, showToast, topics]);
+
+  const isOnboardingChecklistHidden =
+    onboardingStorageTick >= 0 && isOnboardingChecklistDismissed(authUserId);
+  const onboardingHasPlayedGame =
+    onboardingStorageTick >= 0 && hasPlayedOnboardingGame(authUserId);
+  const onboardingHasStudied = Boolean(
+    dashboardMetrics?.studiedToday ||
+      (dashboardMetrics?.studyStreak ?? 0) > 0 ||
+      (dashboardMetrics?.reviewsToday ?? 0) > 0 ||
+      (dashboardMetrics?.newVocabularyStudiedToday ?? 0) > 0 ||
+      (dashboardMetrics?.toeicAttemptsToday ?? 0) > 0 ||
+      vocabularies.some((v) => (v.review_count ?? 0) > 0 || v.status === 'learning' || v.status === 'mastered')
+  );
+  const shouldShowOnboardingChecklist =
+    authStatus === 'authenticated' &&
+    dataStatus === 'success' &&
+    !isOnboardingChecklistHidden &&
+    !(vocabularies.length > 0 && onboardingHasStudied && onboardingHasPlayedGame);
+
+  // Auto-open the 4-step spotlight tour once for brand-new accounts
+  useEffect(() => {
+    if (
+      authStatus !== 'authenticated' ||
+      dataStatus !== 'success' ||
+      isLoadingDashboardMetrics ||
+      !authUserId ||
+      activeTab !== 'dashboard' || isGuideModalOpen || isTourOpen
+    ) {
+      return;
+    }
+    if (autoTourCheckedUserRef.current === authUserId) return;
+    const eligible = shouldAutoStartOnboardingTour({
+      userId: authUserId,
+      totalVocabularies: vocabularies.length,
+      studiedToday: onboardingHasStudied,
+      studyStreak: dashboardMetrics?.studyStreak ?? 0,
+    });
+    if (!eligible) return;
+
+    const timer = window.setTimeout(() => {
+      autoTourCheckedUserRef.current = authUserId;
+      setIsTourOpen(true);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    activeTab,
+    authStatus,
+    authUserId,
+    dashboardMetrics?.studyStreak,
+    dataStatus,
+    isLoadingDashboardMetrics,
+    isGuideModalOpen,
+    isTourOpen,
+    onboardingHasStudied,
+    vocabularies.length,
+  ]);
   const [isExportingJSON, setIsExportingJSON] = useState(false);
 
   const handleExportCSV = async () => {
@@ -1293,12 +1508,13 @@ export default function AppPage() {
       {/* Navigation Bar */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={(tab) => tab === 'games' ? router.push('/app/games') : setActiveTab(tab)}
+        setActiveTab={handleSelectNavTab}
         stats={stats}
         currentStreak={currentStreak}
         streakFreezeCount={dashboardMetrics?.streakFreezeCount ?? null}
         onOpenSqlModal={() => setIsSqlModalOpen(true)}
         onOpenAddModal={() => setIsAddModalOpen(true)}
+        onOpenGuide={handleOpenGuideModal}
       />
 
       {/* Main Container */}
@@ -1335,6 +1551,23 @@ export default function AppPage() {
                 setCollectionModalDefaultId(undefined);
                 setIsCollectionModalOpen(true);
               }}
+            onboardingSlot={
+              shouldShowOnboardingChecklist ? (
+                <OnboardingChecklistCard
+                  hasVocabulary={vocabularies.length > 0}
+                  hasStudied={onboardingHasStudied}
+                  hasPlayedGame={onboardingHasPlayedGame}
+                  isSeedingStarterPack={isSeedingStarterPack}
+                  onSeedStarterPack={() => void handleSeedStarterPack()}
+                  onOpenAiExcelGuide={() => handleOpenGuideModal('ai-excel')}
+                  onStartFlashcard={() => handleSelectTopicForFlashcard('all')}
+                  onOpenToeicTests={() => handleSelectNavTab('toeic-tests')}
+                  onOpenGames={() => handleSelectNavTab('games')}
+                  onStartTour={() => setIsTourOpen(true)}
+                  onDismiss={handleDismissChecklist}
+                />
+              ) : undefined
+            }
               onUpdateProgress={handleUpdateProgress}
             />
           </fieldset>
@@ -1474,7 +1707,34 @@ export default function AppPage() {
           defaultTopicId={defaultModalTopicId}
           onBulkAddVocabularies={handleBulkAddVocabularies}
           onAddTopic={handleAddTopic}
+          onOpenAiExcelGuide={() => handleOpenGuideModal('ai-excel')}
         />
+      )}
+
+      {isGuideModalOpen && (
+      <OnboardingGuideModal
+        isOpen={isGuideModalOpen}
+        initialTab={guideModalTab}
+        hasVocabulary={vocabularies.length > 0}
+        isSeedingStarterPack={isSeedingStarterPack}
+        onClose={() => setIsGuideModalOpen(false)}
+        onStartTour={() => {
+          setActiveTab('dashboard');
+          setIsTourOpen(true);
+        }}
+        onOpenExcelImport={dataStatus === 'success' ? handleOpenExcelImportFromGuide : undefined}
+        onSeedStarterPack={dataStatus === 'success' ? () => void handleSeedStarterPack() : undefined}
+      />
+
+      )}
+
+      {isTourOpen && (
+      <OnboardingSpotlightTour
+        isOpen={isTourOpen}
+        onComplete={handleCompleteTour}
+        onOpenAiExcelGuide={() => handleOpenGuideModal('ai-excel')}
+      />
+
       )}
 
       {isSqlModalOpen && (

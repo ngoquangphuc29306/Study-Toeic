@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Upload, FileSpreadsheet, Download, CheckCircle, AlertCircle, Trash2, ArrowRight } from 'lucide-react';
+import { X, Upload, FileSpreadsheet, Download, CheckCircle, AlertCircle, Trash2, ArrowRight, Sparkles } from 'lucide-react';
 import { Collection, Topic, Vocabulary } from '../lib/types';
 import type { ParsedVocabRow } from '../lib/excelUtils';
 
@@ -13,6 +13,7 @@ interface ExcelImportModalProps {
   defaultTopicId?: string;
   onBulkAddVocabularies: (vocabs: Omit<Vocabulary, 'id'>[]) => Promise<void>;
   onAddTopic: (newTopic: Omit<Topic, 'id'>) => Promise<Topic>;
+  onOpenAiExcelGuide?: () => void;
 }
 
 export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
@@ -23,6 +24,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   defaultTopicId,
   onBulkAddVocabularies,
   onAddTopic,
+  onOpenAiExcelGuide,
 }) => {
   const [selectedColId, setSelectedColId] = useState<string>(() =>
     topics.find(topic => topic.id === (defaultTopicId || topics[0]?.id))?.collection_id || collections[0]?.id || '');
@@ -222,6 +224,29 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* AI Excel Prompt Shortcut Banner */}
+        {onOpenAiExcelGuide && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF7FA] px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-2 text-[#2D1B24]">
+              <Sparkles className="w-4 h-4 text-[#EC4899] shrink-0" />
+              <span className="font-semibold">
+                Chưa có file Excel? Dán ảnh hoặc list từ vào <strong>ChatGPT / Gemini</strong> để tạo tự động đúng 9 cột.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAiExcelGuide();
+              }}
+              className="inline-flex items-center gap-1 font-extrabold text-[#DB2777] hover:underline cursor-pointer shrink-0"
+            >
+              <span>Lấy Prompt AI ngay</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Section 1: Target Destination Picker */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FFF9FA] p-4 rounded-2xl border border-[#FCE7F3] text-xs">

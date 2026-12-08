@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   core: vi.fn(), snapshot: vi.fn(), derived: vi.fn(), update: vi.fn(), edit: vi.fn(), replace: vi.fn(), toast: vi.fn(),
   emitInitialSession: false,
   viewer: 'user-a',
+  addCollection: vi.fn(), addTopic: vi.fn(), bulkAdd: vi.fn(),
   getSession: vi.fn(),
   props: undefined as undefined | ComponentProps<typeof Dashboard>,
 }));
@@ -28,7 +29,7 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {
 } }) }));
 vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ showToast: mocks.toast }) }));
 vi.mock('../../services/appDataService', () => ({ loadAppCoreData: mocks.core, loadAppDataSnapshot: mocks.snapshot, loadAppDerivedData: mocks.derived }));
-vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update }));
+vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update, addCollection: mocks.addCollection, addTopic: mocks.addTopic, bulkAddVocabularies: mocks.bulkAdd }));
 vi.mock('../../services/vocabularyService', () => ({ updateVocabulary: mocks.edit }));
 vi.mock('../../features/review-reminder/hooks/useReviewReminder', () => ({ useReviewReminder: () => ({}) }));
 vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak }: { currentStreak: number | null }) => <output data-streak>{currentStreak === null ? 'loading' : currentStreak}</output> }));
@@ -344,4 +345,31 @@ it('keeps one startup load when StrictMode repeats the auth subscription effect'
   await act(async () => { pendingCore.resolve(core()); pendingDerived.resolve(derived()); });
   expect(dom.container.textContent).toContain('agenda');
   expect(mocks.props?.isLoadingMetrics).toBe(false);
+});
+
+it.each(['switch', 'ABA'] as const)('stops starter creation after identity changes: %s', async change => {
+  const pending = deferred<{ id: string; title: string }>();
+  mocks.addCollection.mockReturnValue(pending.promise);
+  await start();
+  const slot = mocks.props!.onboardingSlot as import('react').ReactElement<{onSeedStarterPack: () => void}>;
+  expect(slot).toBeTruthy();
+  await act(async () => slot.props.onSeedStarterPack());
+  expect(mocks.addCollection).toHaveBeenCalledOnce();
+  await auth(change === 'ABA' ? null : 'user-b');
+  if (change === 'ABA') await auth('user-a');
+  await act(async () => pending.resolve({ id: 'stale-collection', title: 'Starter' }));
+  expect(mocks.addTopic).not.toHaveBeenCalled();
+  expect(mocks.bulkAdd).not.toHaveBeenCalled();
+  expect(dom!.container.textContent).not.toContain('stale-collection');
+});
+
+it('locks simultaneous starter clicks until the first request resolves', async () => {
+  const pending = deferred<{ id: string; title: string }>();
+  mocks.addCollection.mockReturnValue(pending.promise);
+  await start();
+  const slot = mocks.props!.onboardingSlot as import('react').ReactElement<{onSeedStarterPack: () => void}>;
+  await act(async () => { slot.props.onSeedStarterPack(); slot.props.onSeedStarterPack(); });
+  expect(mocks.addCollection).toHaveBeenCalledOnce();
+  await auth(null);
+  await act(async () => pending.resolve({ id: 'stale', title: 'Starter' }));
 });

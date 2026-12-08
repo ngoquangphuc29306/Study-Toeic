@@ -56,6 +56,7 @@ interface DashboardProps {
   onSelectTopicForSynonyms: (topicId: string) => void;
   onOpenToeicTests?: () => void;
   onOpenCollectionModal: () => void;
+  onboardingSlot?: React.ReactNode;
   onUpdateProgress?: (
     vocabId: string,
     status: 'learning' | 'mastered',
@@ -75,6 +76,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onSelectTopicForSynonyms,
   onOpenToeicTests,
   onOpenCollectionModal,
+  onboardingSlot,
   onUpdateProgress,
 }) => {
   // Parent owns dashboard metrics and refreshes them with vocabulary changes.
@@ -386,6 +388,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-12">
+      {onboardingSlot}
       {/* ThinkUI Studyhall-inspired 2-Column Focal Hub: Continue Learning (Left) + This Week Streak (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left Primary Focal Card: Resume Learning */}

@@ -36,6 +36,9 @@ import { PasswordUpdateError } from '@/services/accountErrors';
 // Components
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { Navbar, type NavbarTab } from '@/components/Navbar';
+import dynamic from 'next/dynamic';
+import type { GuideModalTab } from '@/features/onboarding/components/OnboardingGuideModal';
+const OnboardingGuideModal = dynamic(() => import('@/features/onboarding/components/OnboardingGuideModal').then(mod => mod.OnboardingGuideModal));
 
 export function AccountPage() {
   const router = useRouter();
@@ -71,6 +74,8 @@ export function AccountPage() {
   // Streak & Freeze for sticky Navbar
   const [currentStreak, setCurrentStreak] = useState<number | null>(null);
   const [streakFreezeCount, setStreakFreezeCount] = useState<number | null>(null);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [guideTab, setGuideTab] = useState<GuideModalTab>('roadmap');
 
   const handleNavigateTab = (tab: NavbarTab) => {
     router.push(tab === 'games' ? '/app/games' : tab === 'dashboard' ? '/app' : `/app?tab=${tab}`);
@@ -300,7 +305,21 @@ export function AccountPage() {
         setActiveTab={handleNavigateTab}
         currentStreak={currentStreak}
         streakFreezeCount={streakFreezeCount}
+        onOpenGuide={(tab = 'roadmap') => {
+          setGuideTab(tab);
+          setIsGuideOpen(true);
+        }}
       />
+
+      {isGuideOpen && (
+      <OnboardingGuideModal
+        isOpen={isGuideOpen}
+        initialTab={guideTab}
+        hasVocabulary
+        onClose={() => setIsGuideOpen(false)}
+      />
+
+      )}
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 pb-16 animate-in fade-in duration-300">
         {/* Toast Notification */}
