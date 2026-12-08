@@ -73,7 +73,7 @@ export function AccountPage() {
   const [streakFreezeCount, setStreakFreezeCount] = useState<number | null>(null);
 
   const handleNavigateTab = (tab: NavbarTab) => {
-    router.push(tab === 'dashboard' ? '/app' : `/app?tab=${tab}`);
+    router.push(tab === 'games' ? '/app/games' : tab === 'dashboard' ? '/app' : `/app?tab=${tab}`);
   };
 
   // Load profile and streak on mount

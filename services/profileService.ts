@@ -11,7 +11,7 @@
  * - Uses browser client for auth state
  * - Profiles stored in public.profiles table
  * - Avatars stored in private Storage bucket 'avatars'
- * - Path format: <user-id>/avatar.<ext>
+ * - Path format: <user-id>/avatar-<revision>.<ext> (legacy avatars remain readable)
  * - RLS enforces user can only access own profile and avatars
  *
  * Security:
@@ -24,6 +24,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { validateDisplayName } from '@/lib/validation/displayName';
 import { validateAvatarFile, buildAvatarPath } from '@/lib/profile/avatarValidation';
+import { invalidateAvatarUrls, signAvatarUrls } from '@/features/games/server/avatarUrls';
 import {
   ProfileServiceError,
   ProfileNotFoundError,
@@ -223,6 +224,7 @@ export async function updateDisplayName(displayName: string): Promise<UserProfil
       ? await getAvatarDisplayUrl(updated.avatar_path)
       : null;
 
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('profile-updated'));
     return mapProfileToUserProfile(user.email, updated, avatarUrl);
   } catch (err) {
     if (err instanceof ProfileServiceError) {
@@ -275,7 +277,7 @@ export async function uploadAvatar(file: File): Promise<UserProfile> {
       .from('avatars')
       .upload(newAvatarPath, file, {
         cacheControl: '3600',
-        upsert: true, // Replace if exists
+        upsert: false,
       });
 
     if (uploadError) {
@@ -312,8 +314,10 @@ export async function uploadAvatar(file: File): Promise<UserProfile> {
       }
     }
 
+    invalidateAvatarUrls(oldAvatarPath ?? undefined);
+    invalidateAvatarUrls(newAvatarPath);
     const avatarUrl = await getAvatarDisplayUrl(newAvatarPath);
-
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('profile-updated'));
     return mapProfileToUserProfile(user.email, updated, avatarUrl);
   } catch (err) {
     if (err instanceof ProfileServiceError) {
@@ -349,6 +353,7 @@ export async function removeAvatar(): Promise<UserProfile> {
     }
 
     const avatarPath = currentProfile.avatarPath;
+    invalidateAvatarUrls(avatarPath);
 
     // Remove from Storage
     const { error: removeError } = await supabase.storage
@@ -373,6 +378,7 @@ export async function removeAvatar(): Promise<UserProfile> {
       throw new ProfileUpdateError(updateError.message, 'Không thể xóa ảnh đại diện.');
     }
 
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('profile-updated'));
     return mapProfileToUserProfile(user.email, updated, null);
   } catch (err) {
     if (err instanceof ProfileServiceError) {
@@ -397,23 +403,7 @@ export async function getAvatarDisplayUrl(avatarPath: string | null): Promise<st
     return null;
   }
 
-  const supabase = createClient();
-
-  try {
-    const { data, error } = await supabase.storage
-      .from('avatars')
-      .createSignedUrl(avatarPath, 3600); // 1 hour expiry
-
-    if (error) {
-      console.error('Create signed URL error:', error.message);
-      return null;
-    }
-
-    return data.signedUrl;
-  } catch (err) {
-    console.error('Get avatar URL exception:', err);
-    return null;
-  }
+  return (await signAvatarUrls([avatarPath]))[avatarPath] ?? null;
 }
 
 /**

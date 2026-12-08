@@ -516,7 +516,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </button>
 
               <Link
-                href="/app?tab=games"
+                href="/app/games"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-5 text-sm font-extrabold text-[#9D174D] transition hover:border-[#F472B6] hover:bg-[#FFF1F2]"
               >
                 <Gamepad2 className="w-4 h-4 text-[#EC4899]" aria-hidden="true" />

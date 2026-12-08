@@ -12,6 +12,14 @@ const browserRpc = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ rpc: browserRpc }) }));
 afterEach(() => vi.unstubAllGlobals());
 
+it('prepares sentence puzzles for a new ETS test before starting the clock', async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ready: 24, processed: 0 })));
+  vi.stubGlobal('fetch', fetchMock);
+  browserRpc.mockResolvedValue({ data: SESSION_ID, error: null });
+  await startGameSolo({ kind: 'sentence', scope: { type: 'test', testId: REQ_ID }, length: 24, requestId: REQ_ID });
+  expect(fetchMock).toHaveBeenCalledWith('/api/games/sentence/prepare', expect.objectContaining({ body: JSON.stringify({ testId: REQ_ID, length: 24 }) }));
+});
+
 it('prepares enough dictation clips before creating a timed session', async () => {
   const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ready: 5, processed: 0 })));
   vi.stubGlobal('fetch', fetchMock);

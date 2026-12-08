@@ -3,6 +3,7 @@ import { act } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { click, mount } from '../../synonym-practice/components/test-utils/dom';
 import { FriendRoomPage } from './FriendRoomPage';
+import { GameNavigationGuard, type GameLeave } from '../hooks/useGameNavigationGuard';
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
@@ -40,10 +41,26 @@ vi.mock('qrcode', () => ({
 }));
 
 vi.mock('../server/avatarUrls', () => ({
+  invalidateAvatarUrls: vi.fn(),
   signAvatarUrls: vi.fn().mockResolvedValue({}),
 }));
 
 describe('FriendRoomPage (Phase 14)', () => {
+  it('leaves a friend room whose join finishes after navbar exit was requested', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    let resolveJoin!: (value: unknown) => void;
+    mockJoinRoom.mockReturnValue(new Promise(resolve => { resolveJoin = resolve; }));
+    const guard = { current: null as GameLeave };
+    const dom = await mount(<GameNavigationGuard.Provider value={guard}><FriendRoomPage code="ABC123" /></GameNavigationGuard.Provider>);
+    try {
+      expect(guard.current).toBeTypeOf('function');
+      const leave = guard.current!();
+      expect(mockLeaveLobby).not.toHaveBeenCalled();
+      await act(async () => { resolveJoin({ id: 'late-room', status: 'started', sessionId: 'late-session', members: [] }); await leave; });
+      expect(mockLeaveLobby).toHaveBeenCalledWith('late-room');
+      expect(mockReplace).not.toHaveBeenCalled();
+    } finally { await dom.unmount(); vi.unstubAllGlobals(); }
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     mockLeaveLobby.mockResolvedValue(undefined);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -50,9 +51,21 @@ export function FriendRoomPage({ code }: { code: string }) {
 
   const lobbyIdRef = useRef<string | null>(null);
   const startedRef = useRef(false);
+  const joinRef = useRef<Promise<GameLobbyState> | null>(null);
+  const navigationExitRef = useRef(false);
+  const leaveForNavigation = useCallback(async () => {
+    navigationExitRef.current = true;
+    try {
+      const joined = await joinRef.current?.catch(() => null);
+      const id = lobbyIdRef.current ?? joined?.id;
+      if (id) await leaveLobby(id);
+    } catch (cause) { navigationExitRef.current = false; throw cause; }
+  }, []);
+  useGameNavigationGuard(leaveForNavigation);
 
   const applyLobby = useCallback(
     (next: GameLobbyState) => {
+      if (navigationExitRef.current) return;
       lobbyIdRef.current = next.id;
       setLobby(next);
       setError(null);
@@ -69,9 +82,10 @@ export function FriendRoomPage({ code }: { code: string }) {
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
-      void joinFriendRoom(cleanCode)
+      joinRef.current = joinFriendRoom(cleanCode);
+      void joinRef.current
         .then((next) => {
-          if (active) applyLobby(next);
+          if (active && !navigationExitRef.current) applyLobby(next);
         })
         .catch((cause) => {
           if (active) {
@@ -202,7 +216,7 @@ export function FriendRoomPage({ code }: { code: string }) {
     } catch {
       // Navigate back regardless
     } finally {
-      router.push('/app?tab=games');
+      router.push('/app/games');
     }
   };
 
@@ -280,7 +294,7 @@ export function FriendRoomPage({ code }: { code: string }) {
               </Link>
             )}
             <Link
-              href="/app?tab=games"
+              href="/app/games"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#9D174D]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

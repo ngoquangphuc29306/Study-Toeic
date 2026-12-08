@@ -12,6 +12,7 @@ vi.mock('../server/leaderboard', () => ({
 }));
 
 vi.mock('../server/avatarUrls', () => ({
+  invalidateAvatarUrls: vi.fn(),
   signAvatarUrls: (...args: unknown[]) => mockSignAvatarUrls(...args),
 }));
 
@@ -124,7 +125,8 @@ describe('WeeklyLeaderboardPage (Phase 17)', () => {
       expect(dom.container.querySelector('img[alt="Bình"]')).toBeNull();
       expect(dom.container.textContent).toContain('BÌ'); // getInitials('Bình')
 
-      // Simulate the signed URL failing to load -> falls back to initials too.
+      // An image error whose renewal also fails keeps the initials fallback.
+      mockSignAvatarUrls.mockResolvedValueOnce({});
       await act(async () => {
         avatarImg!.dispatchEvent(new Event('error'));
       });

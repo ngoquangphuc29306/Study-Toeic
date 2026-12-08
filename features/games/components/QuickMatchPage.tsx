@@ -23,6 +23,7 @@ import {
 import { startGameSolo } from '../services/gameSessionService';
 import { useAvatarUrls } from '../hooks/useAvatarUrls';
 import { PlayerAvatarCircle } from './PlayerAvatarCircle';
+import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 
 export function QuickMatchPage({
   kind,
@@ -56,10 +57,22 @@ export function QuickMatchPage({
   const [sendingChat, setSendingChat] = useState(false);
 
   const lobbyIdRef = useRef<string | null>(null);
+  const joinRef = useRef<Promise<GameLobbyState> | null>(null);
+  const navigationExitRef = useRef(false);
+  const leaveForNavigation = useCallback(async () => {
+    navigationExitRef.current = true;
+    try {
+      const joined = await joinRef.current?.catch(() => null);
+      const id = lobbyIdRef.current ?? joined?.id;
+      if (id) await leaveLobby(id);
+    } catch (cause) { navigationExitRef.current = false; throw cause; }
+  }, []);
+  useGameNavigationGuard(!canceling ? leaveForNavigation : null);
   const startedRef = useRef(false);
 
   const applyLobby = useCallback(
     (next: GameLobbyState) => {
+      if (navigationExitRef.current) return;
       lobbyIdRef.current = next.id;
       const serverMs = Date.parse(next.serverTime);
       if (Number.isFinite(serverMs)) {
@@ -80,9 +93,10 @@ export function QuickMatchPage({
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
-      void joinQuickMatch(kind, validLength)
+      joinRef.current = joinQuickMatch(kind, validLength);
+      void joinRef.current
         .then((next) => {
-          if (active) applyLobby(next);
+          if (active && !navigationExitRef.current) applyLobby(next);
         })
         .catch((cause) => {
           if (active) {
@@ -159,7 +173,7 @@ export function QuickMatchPage({
     } catch {
       // Navigate back cleanly even if lobby already closed
     } finally {
-      router.push('/app?tab=games');
+      router.push('/app/games');
     }
   };
 
@@ -247,7 +261,7 @@ export function QuickMatchPage({
             </button>
             <button
               type="button"
-              onClick={() => router.push('/app?tab=games')}
+              onClick={() => router.push('/app/games')}
               className="min-h-10 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#9D174D]"
             >
               Về sảnh Game

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   Sparkles,
   Flame,
@@ -45,6 +45,7 @@ interface NavbarProps {
   streakFreezeCount?: number | null;
   onOpenSqlModal?: () => void;
   onOpenAddModal?: () => void;
+  onNavigate?: (href: string) => void;
 }
 
 const STUDY_TICK_SECONDS = 15;
@@ -55,9 +56,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   currentStreak,
   streakFreezeCount,
+  onNavigate,
 }) => {
   const router = useRouter();
-  const pathname = usePathname();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -68,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
-  // Load profile on mount and when pathname changes
+  // Shared layouts keep this navbar mounted between game routes.
   useEffect(() => {
     let isActive = true;
 
@@ -88,11 +89,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
 
     loadProfile();
+    window.addEventListener('profile-updated', loadProfile);
 
     return () => {
       isActive = false;
+      window.removeEventListener('profile-updated', loadProfile);
     };
-  }, [pathname]);
+  }, []);
 
   // Track real active foreground study time in the app today
   useEffect(() => {
@@ -325,7 +328,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => {
                 setIsMenuOpen(false);
-                router.push('/app/account');
+                if (onNavigate) onNavigate('/app/account'); else router.push('/app/account');
               }}
               className={`relative flex items-center justify-center rounded-full p-0.5 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 ${
                 isAccountActive || isMenuOpen
@@ -427,7 +430,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Link
                       href="/app/account"
                       role="menuitem"
-                      onClick={() => setIsMenuOpen(false)}
+                      onClick={(event) => {
+                        setIsMenuOpen(false);
+                        if (onNavigate) { event.preventDefault(); onNavigate('/app/account'); }
+                      }}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors ${
                         isAccountActive
                           ? 'bg-[#FFF1F2] text-[#DB2777]'

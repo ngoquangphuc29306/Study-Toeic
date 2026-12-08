@@ -3,6 +3,7 @@ import { act } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { click, mount } from '../../synonym-practice/components/test-utils/dom';
 import { QuickMatchPage } from './QuickMatchPage';
+import { GameNavigationGuard, type GameLeave } from '../hooks/useGameNavigationGuard';
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
@@ -29,10 +30,25 @@ vi.mock('../services/gameSessionService', () => ({
 }));
 
 vi.mock('../server/avatarUrls', () => ({
+  invalidateAvatarUrls: vi.fn(),
   signAvatarUrls: vi.fn().mockResolvedValue({}),
 }));
 
 describe('QuickMatchPage (Phase 13)', () => {
+  it('settles an in-flight join and leaves before navbar navigation, without entering its session', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    let resolveJoin!: (value: unknown) => void;
+    mockJoinQuick.mockReturnValue(new Promise(resolve => { resolveJoin = resolve; }));
+    const guard = { current: null as GameLeave };
+    const dom = await mount(<GameNavigationGuard.Provider value={guard}><QuickMatchPage kind="grammar" length={10} /></GameNavigationGuard.Provider>);
+    try {
+      const leave = guard.current!();
+      expect(mockLeaveLobby).not.toHaveBeenCalled();
+      await act(async () => { resolveJoin({ id: 'pending-lobby', status: 'started', sessionId: 'pending-session', members: [] }); await leave; });
+      expect(mockLeaveLobby).toHaveBeenCalledWith('pending-lobby');
+      expect(mockReplace).not.toHaveBeenCalled();
+    } finally { await dom.unmount(); vi.unstubAllGlobals(); }
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     mockLeaveLobby.mockResolvedValue(undefined);
@@ -80,7 +96,7 @@ describe('QuickMatchPage (Phase 13)', () => {
       )!;
       await click(cancelBtn);
       expect(mockLeaveLobby).toHaveBeenCalledWith('lobby-1');
-      expect(mockPush).toHaveBeenCalledWith('/app?tab=games');
+      expect(mockPush).toHaveBeenCalledWith('/app/games');
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();

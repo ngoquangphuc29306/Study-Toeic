@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, StrictMode, type ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-let AppPage: typeof import('./page').default;
+let AppPage: typeof import('./AppPageContent').default;
 import type { Dashboard } from '../../components/Dashboard';
 import type { FlashcardMode } from '../../components/FlashcardMode';
 import type { AppCoreData, AppDerivedData } from '../../services/appDataService';
@@ -64,7 +64,7 @@ async function auth(userId: string | null) {
 }
 beforeEach(async () => {
   vi.resetModules();
-  AppPage = (await import('./page')).default;
+  AppPage = (await import('./AppPageContent')).default;
   vi.useFakeTimers(); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); vi.clearAllMocks();
   mocks.props = undefined;
   mocks.emitInitialSession = false;

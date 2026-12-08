@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { GameLobbyPage } from '@/features/games/components/GameLobbyPage';
 
 export default function GamesLobbyRoute() {
-  redirect('/app?tab=games');
+  return <main id="main-content" className="px-4 py-6 sm:px-6 lg:px-8"><GameLobbyPage embedded /></main>;
 }

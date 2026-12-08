@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "name": "quick",
+      "path": "/app/games/match/sentence",
+      "navbar": true,
+      "avatars": [
+        {
+          "w": 128,
+          "h": 128
+        }
+      ]
+    },
+    {
+      "name": "friend",
+      "path": "/app/games/room/ABC234",
+      "navbar": true,
+      "avatars": [
+        {
+          "w": 128,
+          "h": 128
+        },
+        {
+          "w": 220,
+          "h": 220
+        }
+      ]
+    },
+    {
+      "name": "play",
+      "path": "/app/games/play/bb000000-0000-4000-8000-000000000001",
+      "navbar": true,
+      "avatars": []
+    },
+    {
+      "name": "results",
+      "path": "/app/games/play/bb000000-0000-4000-8000-000000000001",
+      "navbar": true
+    }
+  ],
+  "leaves": [
+    "leave_lobby",
+    "leave_lobby",
+    "leave_game_session"
+  ],
+  "fixtureOnly": true
+}

@@ -93,7 +93,7 @@ export function GameHistoryPage() {
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
-              href="/app?tab=games"
+              href="/app/games"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function GameHistoryPage() {
               Hoàn thành một ván Tự luyện, So tài hoặc Phòng bạn bè để lưu lịch sử và xem lại đáp án tại đây.
             </p>
             <Link
-              href="/app?tab=games"
+              href="/app/games"
               className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-xs font-extrabold text-white shadow-sm hover:from-[#DB2777] hover:to-[#EC4899]"
             >
               Chơi ngay

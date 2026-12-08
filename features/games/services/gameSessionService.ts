@@ -294,28 +294,33 @@ async function getBrowserService() {
   return createGameSessionService(createClient());
 }
 
-export async function startGameSolo(input: {
+export async function prepareGameContent(input: {
   kind: GameKind;
   scope: GameSourceScope;
   length: number;
-  requestId: string;
 }) {
-  if (input.kind === 'dictation') {
+  if (input.kind === 'dictation' || input.kind === 'sentence') {
     const testId = input.scope.type === 'test' ? input.scope.testId : null;
     const deadline = Date.now() + 100_000;
     let ready = false;
     while (Date.now() < deadline) {
-      const response = await fetch('/api/games/dictation/prepare', {
+      const response = await fetch(`/api/games/${input.kind === 'sentence' ? 'sentence' : 'dictation'}/prepare`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ testId, length: input.length }), signal: AbortSignal.timeout(55000),
       });
       const result = await response.json();
-      if (!response.ok) throw new GameSessionError('UNAVAILABLE', result.message ?? 'Chưa chuẩn bị được audio Nghe chép.');
+      if (!response.ok) throw new GameSessionError('UNAVAILABLE', result.message ?? 'Chưa chuẩn bị được học liệu.');
       if (result.ready >= input.length) { ready = true; break; }
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
-    if (!ready) throw new GameSessionError('UNAVAILABLE', 'Audio đang được chuẩn bị và lưu lại. Vui lòng thử lại sau ít phút.');
+    if (!ready) throw new GameSessionError('UNAVAILABLE', 'Học liệu đang được chuẩn bị và lưu lại. Vui lòng thử lại sau ít phút.');
   }
+}
+
+export async function startGameSolo(input: {
+  kind: GameKind; scope: GameSourceScope; length: number; requestId: string;
+}) {
+  await prepareGameContent(input);
   return (await getBrowserService()).startGameSolo(input);
 }
 

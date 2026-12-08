@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import AppPage from './page';
+import AppPage from './AppPageContent';
 import type { Dashboard } from '../../components/Dashboard';
 import type { FlashcardMode } from '../../components/FlashcardMode';
 import type { RatingResult } from '../../services/progressService';

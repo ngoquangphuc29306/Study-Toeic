@@ -80,7 +80,7 @@ describe('GameHistoryPage (Phase 16)', () => {
       });
 
       expect(dom.container.textContent).toContain('Chưa có ván chơi nào');
-      expect(dom.container.querySelector('a[href="/app?tab=games"]')?.textContent).toContain('Sảnh Game');
+      expect(dom.container.querySelector('a[href="/app/games"]')?.textContent).toContain('Sảnh Game');
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();

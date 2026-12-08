@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Browser test output changes while HMR logs are written; it is not app source. */
+@source not "../.playwright-mcp";
 
 @layer utilities {
   .perspective-1000 {

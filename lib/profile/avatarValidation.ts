@@ -86,7 +86,7 @@ export function getExtensionFromMimeType(mimeType: string): string {
 /**
  * Build avatar storage path for current user
  *
- * Format: <user-id>/avatar.<extension>
+ * Format: <user-id>/avatar-<revision>.<extension>
  *
  * @param userId - Authenticated user ID
  * @param mimeType - MIME type of the avatar file
@@ -94,5 +94,5 @@ export function getExtensionFromMimeType(mimeType: string): string {
  */
 export function buildAvatarPath(userId: string, mimeType: string): string {
   const extension = getExtensionFromMimeType(mimeType);
-  return `${userId}/avatar.${extension}`;
+  return `${userId}/avatar-${crypto.randomUUID()}.${extension}`;
 }

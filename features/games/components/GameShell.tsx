@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -293,6 +294,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
 
   const activeState = pendingReveal?.frozenState ?? state;
   const isFinished = Boolean(!pendingReveal && state && (state.finishedAt !== null || state.left));
+  const leaveForNavigation = useCallback(() => leaveGameSession(sessionId), [sessionId]);
+  useGameNavigationGuard(!isFinished && (state !== null || loading) ? leaveForNavigation : null);
 
   // Poll server state every 3s while active (paused during in-card reveal beat)
   useEffect(() => {
@@ -542,7 +545,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
       // Navigate back even if session already finished
     } finally {
       setExiting(false);
-      router.push('/app?tab=games');
+      router.push('/app/games');
     }
   };
 
@@ -603,7 +606,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
               Thử lại
             </button>
             <Link
-              href="/app?tab=games"
+              href="/app/games"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#EC4899] px-4 text-xs font-extrabold text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -627,7 +630,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
         <header className="flex items-center justify-between gap-3">
           {isFinished ? (
             <Link
-              href="/app?tab=games"
+              href="/app/games"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1051,7 +1054,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   </button>
                 )}
                 <Link
-                  href="/app?tab=games"
+                  href="/app/games"
                   className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
                 >
                   Về sảnh Game

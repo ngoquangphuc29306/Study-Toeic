@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-08",
+  "conditions": "Local Next.js 15.5.29 dev; existing authenticated session; desktop Chrome; no CPU/network throttle; HMR disabled for baseline comparison. Browser explicitly brought to front for retained navigation samples. Warm routes/server metadata cache, three repetitions. Not production field metrics.",
+  "navigation": [
+    {
+      "source": "history",
+      "run": 1,
+      "elapsedMs": 344,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 177
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 1,
+      "elapsedMs": 352,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 153
+        }
+      ]
+    },
+    {
+      "source": "history",
+      "run": 2,
+      "elapsedMs": 350,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 163
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 2,
+      "elapsedMs": 348,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 146
+        }
+      ]
+    },
+    {
+      "source": "history",
+      "run": 3,
+      "elapsedMs": 342,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 165
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 3,
+      "elapsedMs": 349,
+      "finalPath": "/app/games",
+      "navbar": true,
+      "requests": [
+        {
+          "path": "/app/games",
+          "ms": 152
+        }
+      ]
+    }
+  ],
+  "avatarFull": [
+    {
+      "run": 1,
+      "boardMs": 90,
+      "signingMs": [
+        412
+      ],
+      "imageMs": [
+        133
+      ],
+      "avatarAfterBoardMs": 570,
+      "dataToImageMs": 660,
+      "dimensions": [
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        },
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "boardMs": 95,
+      "signingMs": [
+        504
+      ],
+      "imageMs": [
+        208
+      ],
+      "avatarAfterBoardMs": 739,
+      "dataToImageMs": 834,
+      "dimensions": [
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        },
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "boardMs": 92,
+      "signingMs": [
+        322
+      ],
+      "imageMs": [
+        149
+      ],
+      "avatarAfterBoardMs": 501,
+      "dataToImageMs": 592,
+      "dimensions": [
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        },
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        }
+      ]
+    }
+  ],
+  "avatarSpa": [
+    {
+      "run": 1,
+      "elapsedMs": 447,
+      "sameUrl": true,
+      "signingRequests": 0,
+      "imageRequests": [
+        {
+          "ms": 1,
+          "transferSize": 0
+        }
+      ],
+      "navbar": true
+    },
+    {
+      "run": 2,
+      "elapsedMs": 319,
+      "sameUrl": true,
+      "signingRequests": 0,
+      "imageRequests": [],
+      "navbar": true
+    },
+    {
+      "run": 3,
+      "elapsedMs": 1237,
+      "sameUrl": true,
+      "signingRequests": 0,
+      "imageRequests": [],
+      "navbar": true
+    }
+  ],
+  "warmup": {
+    "avatar": {
+      "run": 0,
+      "boardMs": 198,
+      "signingMs": [
+        3422
+      ],
+      "imageMs": [
+        559
+      ],
+      "avatarAfterBoardMs": 4010,
+      "dataToImageMs": 4208,
+      "dimensions": [
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        },
+        {
+          "width": 128,
+          "height": 128,
+          "thumb": true
+        }
+      ]
+    },
+    "reason": "Dev route/API compilation and initial metadata cache population; excluded from warm comparison, not a production cold-start measurement."
+  },
+  "diagnosticSamples": {
+    "navigationBeforeBringToFront": [
+      {
+        "source": "history",
+        "run": 1,
+        "elapsedMs": 2265,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 222
+          }
+        ]
+      },
+      {
+        "source": "leaderboard",
+        "run": 1,
+        "elapsedMs": 1430,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 179
+          }
+        ]
+      },
+      {
+        "source": "history",
+        "run": 2,
+        "elapsedMs": 1795,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 138
+          }
+        ]
+      },
+      {
+        "source": "leaderboard",
+        "run": 2,
+        "elapsedMs": 1308,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 143
+          }
+        ]
+      },
+      {
+        "source": "history",
+        "run": 3,
+        "elapsedMs": 1894,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 143
+          }
+        ]
+      },
+      {
+        "source": "leaderboard",
+        "run": 3,
+        "elapsedMs": 2229,
+        "finalPath": "/app/games",
+        "navbar": true,
+        "requests": [
+          {
+            "path": "/app/games",
+            "ms": 123
+          }
+        ]
+      }
+    ],
+    "avatarBeforeServerMetadataCache": [
+      {
+        "run": 1,
+        "boardMs": 217,
+        "signingMs": [
+          1101
+        ],
+        "imageMs": [
+          232
+        ],
+        "avatarAfterBoardMs": 1357,
+        "dataToImageMs": 1575,
+        "dimensions": [
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          }
+        ],
+        "bytes": 4830,
+        "cacheControl": "private, no-cache",
+        "newSignedUrl": true
+      },
+      {
+        "run": 2,
+        "boardMs": 318,
+        "signingMs": [
+          1287
+        ],
+        "imageMs": [
+          211
+        ],
+        "avatarAfterBoardMs": 1526,
+        "dataToImageMs": 1844,
+        "dimensions": [
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          }
+        ],
+        "bytes": 4830,
+        "cacheControl": "private, no-cache",
+        "newSignedUrl": true
+      },
+      {
+        "run": 3,
+        "boardMs": 247,
+        "signingMs": [
+          583
+        ],
+        "imageMs": [
+          192
+        ],
+        "avatarAfterBoardMs": 796,
+        "dataToImageMs": 1043,
+        "dimensions": [
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "thumb": true
+          }
+        ],
+        "bytes": 4830,
+        "cacheControl": "private, no-cache",
+        "newSignedUrl": true
+      }
+    ]
+  },
+  "avatarImage": {
+    "bytes": 4830,
+    "width": 128,
+    "height": 128,
+    "format": "webp",
+    "cacheControl": "private, no-cache"
+  },
+  "baselineFile": "2026-12-08-game-audit-measurements.json"
+}

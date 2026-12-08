@@ -1,0 +1,808 @@
+{
+  "date": "2026-12-08",
+  "conditions": "Local Next.js dev 15.5.29; authenticated existing user; desktop; warm cache; no network or CPU throttling configured; DISABLE_HMR=true to isolate repeated dev rebuilds.",
+  "navigation": [
+    {
+      "source": "history",
+      "run": 1,
+      "elapsedMs": 868,
+      "finalUrl": "http://localhost:3000/app",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 200,
+          "start": 2190
+        },
+        {
+          "path": "/app",
+          "ms": 170,
+          "start": 2603
+        },
+        {
+          "path": "/app",
+          "ms": 368,
+          "start": 2603
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 131,
+          "start": 2604
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 151,
+          "start": 2612
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 124,
+          "start": 2612
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 179,
+          "start": 2612
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 144,
+          "start": 2612
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 179,
+          "start": 2613
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 151,
+          "start": 2613
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 110,
+          "start": 2613
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 143,
+          "start": 2613
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 146,
+          "start": 2613
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 100,
+          "start": 2614
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 145,
+          "start": 2614
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 84,
+          "start": 2785
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 179,
+          "start": 2786
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 94,
+          "start": 2795
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 90,
+          "start": 2870
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 1,
+      "elapsedMs": 972,
+      "finalUrl": "http://localhost:3000/app?tab=games",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 196,
+          "start": 3302
+        },
+        {
+          "path": "/app",
+          "ms": 189,
+          "start": 3692
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 120,
+          "start": 3693
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 123,
+          "start": 3699
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 90,
+          "start": 3699
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 164,
+          "start": 3700
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 121,
+          "start": 3701
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 95,
+          "start": 3702
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 106,
+          "start": 3703
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 115,
+          "start": 3704
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 107,
+          "start": 3704
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 112,
+          "start": 3704
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 88,
+          "start": 3705
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 124,
+          "start": 3705
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 133,
+          "start": 3848
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 245,
+          "start": 3848
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 78,
+          "start": 3865
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 99,
+          "start": 3995
+        }
+      ]
+    },
+    {
+      "source": "history",
+      "run": 2,
+      "elapsedMs": 1431,
+      "finalUrl": "http://localhost:3000/app",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 241,
+          "start": 1738
+        },
+        {
+          "path": "/app",
+          "ms": 198,
+          "start": 2233
+        },
+        {
+          "path": "/app",
+          "ms": 442,
+          "start": 2234
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 107,
+          "start": 2235
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 120,
+          "start": 2242
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 136,
+          "start": 2242
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 119,
+          "start": 2242
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 100,
+          "start": 2242
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 135,
+          "start": 2243
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 120,
+          "start": 2243
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 166,
+          "start": 2243
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 135,
+          "start": 2243
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 151,
+          "start": 2244
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 112,
+          "start": 2244
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 99,
+          "start": 2244
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 231,
+          "start": 2446
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 271,
+          "start": 2498
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 355,
+          "start": 2499
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 87,
+          "start": 2787
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 98,
+          "start": 2855
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 2,
+      "elapsedMs": 1865,
+      "finalUrl": "http://localhost:3000/app",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 169,
+          "start": 2305
+        },
+        {
+          "path": "/app",
+          "ms": 1175,
+          "start": 2695
+        },
+        {
+          "path": "/app",
+          "ms": 1335,
+          "start": 2695
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 101,
+          "start": 2696
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 139,
+          "start": 2702
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 78,
+          "start": 2702
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 120,
+          "start": 2702
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 98,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 137,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 112,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 131,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 185,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 129,
+          "start": 2703
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 87,
+          "start": 2704
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 79,
+          "start": 2704
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 163,
+          "start": 2826
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 171,
+          "start": 2864
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 268,
+          "start": 2865
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 97,
+          "start": 3037
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 85,
+          "start": 3136
+        }
+      ]
+    },
+    {
+      "source": "history",
+      "run": 3,
+      "elapsedMs": 875,
+      "finalUrl": "http://localhost:3000/app",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 150,
+          "start": 1532
+        },
+        {
+          "path": "/app",
+          "ms": 169,
+          "start": 1914
+        },
+        {
+          "path": "/app",
+          "ms": 296,
+          "start": 1914
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 92,
+          "start": 1914
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 124,
+          "start": 1918
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 123,
+          "start": 1919
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 123,
+          "start": 1919
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 93,
+          "start": 1919
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 163,
+          "start": 1920
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 163,
+          "start": 1920
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 121,
+          "start": 1920
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 116,
+          "start": 1921
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 114,
+          "start": 1921
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 91,
+          "start": 1922
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 95,
+          "start": 1922
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 84,
+          "start": 2044
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 79,
+          "start": 2067
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 174,
+          "start": 2067
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 95,
+          "start": 2189
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 109,
+          "start": 2258
+        }
+      ]
+    },
+    {
+      "source": "leaderboard",
+      "run": 3,
+      "elapsedMs": 857,
+      "finalUrl": "http://localhost:3000/app",
+      "requests": [
+        {
+          "path": "/app",
+          "ms": 142,
+          "start": 3344
+        },
+        {
+          "path": "/app",
+          "ms": 189,
+          "start": 3707
+        },
+        {
+          "path": "/app",
+          "ms": 335,
+          "start": 3707
+        },
+        {
+          "path": "/rest/v1/rpc/heartbeat_game_presence",
+          "ms": 89,
+          "start": 3707
+        },
+        {
+          "path": "/rest/v1/collections",
+          "ms": 113,
+          "start": 3712
+        },
+        {
+          "path": "/rest/v1/topics",
+          "ms": 88,
+          "start": 3713
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 85,
+          "start": 3713
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 106,
+          "start": 3714
+        },
+        {
+          "path": "/rest/v1/user_vocab_progress",
+          "ms": 160,
+          "start": 3714
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 113,
+          "start": 3714
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 118,
+          "start": 3714
+        },
+        {
+          "path": "/rest/v1/review_logs",
+          "ms": 113,
+          "start": 3715
+        },
+        {
+          "path": "/rest/v1/vocabularies",
+          "ms": 117,
+          "start": 3715
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 111,
+          "start": 3715
+        },
+        {
+          "path": "/rest/v1/rpc/list_toeic_attempt_history",
+          "ms": 152,
+          "start": 3716
+        },
+        {
+          "path": "/rest/v1/user_streak_freezes",
+          "ms": 87,
+          "start": 3830
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 105,
+          "start": 3854
+        },
+        {
+          "path": "/auth/v1/user",
+          "ms": 180,
+          "start": 3854
+        },
+        {
+          "path": "/rest/v1/profiles",
+          "ms": 103,
+          "start": 3989
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "source": "history",
+      "run": 1,
+      "ms": 868,
+      "appRequests": 3,
+      "restRequests": 14,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    },
+    {
+      "source": "leaderboard",
+      "run": 1,
+      "ms": 972,
+      "appRequests": 2,
+      "restRequests": 14,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    },
+    {
+      "source": "history",
+      "run": 2,
+      "ms": 1431,
+      "appRequests": 3,
+      "restRequests": 15,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    },
+    {
+      "source": "leaderboard",
+      "run": 2,
+      "ms": 1865,
+      "appRequests": 3,
+      "restRequests": 15,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    },
+    {
+      "source": "history",
+      "run": 3,
+      "ms": 875,
+      "appRequests": 3,
+      "restRequests": 15,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    },
+    {
+      "source": "leaderboard",
+      "run": 3,
+      "ms": 857,
+      "appRequests": 3,
+      "restRequests": 14,
+      "vocabRequests": 2,
+      "reviewLogRequests": 4,
+      "attemptHistoryRequests": 2
+    }
+  ],
+  "avatars": [
+    {
+      "run": 1,
+      "boardMs": 124,
+      "signCalls": 1,
+      "signMs": [
+        327
+      ],
+      "imageMs": [
+        689
+      ],
+      "firstAvatarFromDataRequestMs": 1168,
+      "afterDataReturnedMs": 1044,
+      "renderedAvatarCount": 2,
+      "sameSignedUrlAsPrevious": false
+    },
+    {
+      "run": 2,
+      "boardMs": 123,
+      "signCalls": 1,
+      "signMs": [
+        328
+      ],
+      "imageMs": [
+        199
+      ],
+      "firstAvatarFromDataRequestMs": 677,
+      "afterDataReturnedMs": 554,
+      "renderedAvatarCount": 2,
+      "sameSignedUrlAsPrevious": false
+    },
+    {
+      "run": 3,
+      "boardMs": 100,
+      "signCalls": 1,
+      "signMs": [
+        313
+      ],
+      "imageMs": [
+        398
+      ],
+      "firstAvatarFromDataRequestMs": 837,
+      "afterDataReturnedMs": 737,
+      "renderedAvatarCount": 2,
+      "sameSignedUrlAsPrevious": false
+    }
+  ],
+  "avatarSample": {
+    "width": 1706,
+    "height": 2560,
+    "bytes": 1188583,
+    "renderedSizes": [
+      28,
+      64
+    ],
+    "responseCacheControl": "private, no-cache"
+  },
+  "avatarSpa": [
+    {
+      "run": 1,
+      "routeNavigationMs": 1910,
+      "newSignedUrl": true,
+      "requests": [
+        {
+          "type": "sign",
+          "ms": 332
+        },
+        {
+          "type": "image",
+          "ms": 1260
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "routeNavigationMs": 1077,
+      "newSignedUrl": true,
+      "requests": [
+        {
+          "type": "sign",
+          "ms": 325
+        },
+        {
+          "type": "image",
+          "ms": 440
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "routeNavigationMs": 984,
+      "newSignedUrl": true,
+      "requests": [
+        {
+          "type": "sign",
+          "ms": 419
+        },
+        {
+          "type": "image",
+          "ms": 253
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "name": "Chrome 152",
+    "viewport": {
+      "width": 1920,
+      "height": 945,
+      "dpr": 1
+    }
+  }
+}

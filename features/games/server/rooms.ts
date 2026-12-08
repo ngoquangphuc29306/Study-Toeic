@@ -1,4 +1,5 @@
 import type { GameKind } from '../config/gameCatalog';
+import { prepareGameContent } from '../services/gameSessionService';
 import { mapLobbyRpcError, parseLobbyState, type GameLobbyState } from './lobbyTypes';
 
 async function getSupabase() {
@@ -7,6 +8,7 @@ async function getSupabase() {
 }
 
 export async function createFriendRoom(kind: GameKind, length: number): Promise<GameLobbyState> {
+  if (kind === 'sentence') await prepareGameContent({ kind, length, scope: { type: 'shared' } });
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc('create_friend_room', {
     p_kind: kind,
@@ -34,6 +36,7 @@ export async function updateFriendRoomSettings(
   kind: GameKind,
   length: number,
 ): Promise<GameLobbyState> {
+  if (kind === 'sentence') await prepareGameContent({ kind, length, scope: { type: 'shared' } });
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc('update_friend_room_settings', {
     p_lobby: lobbyId,
