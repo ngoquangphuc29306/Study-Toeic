@@ -100,3 +100,15 @@ Theo chỉ đạo mới nhất: commit code/tài liệu/skill rồi đưa vào m
 ### Lượt release sau build và sửa discovery
 
 Kiểm tra bổ sung đã có dashboard2712ms và quản lý từ vựng2828ms; hai lượt hợp lệ này được giữ lại. Trace chỉ ra khoảng chờ giữa first byte và lúc phát hiện CSS/JavaScript tới648–906ms. Vì vậy đã sửa nguyên nhân server query ở `/app` thay vì bỏ các mẫu chậm hoặc đổi điều kiện đo. Các số nghiệm thu cuối sau sửa shell được bổ sung bên dưới.
+
+## Nghiệm thu bản cuối
+
+5 lượt mỗi trang, không bỏ lượt đầu; cùng cấu hình mobile. Tất cả15 lượt đạt cả3 ngưỡng tốt.
+
+| Trang | LCP trung vị | LCP lab p75 | LCP cao nhất | INP cao nhất | CLS cao nhất |
+|---|---:|---:|---:|---:|---:|
+| dashboard | 2280ms | 2328ms | 2412ms | 120ms | 0.0883 |
+| vocabulary | 2368ms | 2416ms | 2428ms | 40ms | 0.0296 |
+| catalog | 2204ms | 2216ms | 2460ms | 128ms | 0.0058 |
+
+Full suite:820 pass,1 skip,0 fail; production build/typecheck/lint/review pass. HTTP: anonymous/app307login, legacy games307đúng route, authenticated/app200. `/app` prerender không chứa dữ liệu riêng.

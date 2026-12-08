@@ -21,7 +21,7 @@
 - [x] Read Modern Web Guidance performance/INP/interaction-paint/CSS/motion guides and measurement workflow; verify current thresholds.
 - [x] Capture authenticated production trace and production Lighthouse public trace.
 - [x] Capture local production baseline for landing, dashboard, vocabulary, catalog, game lobby, leaderboard, game history; use three comparable runs for failing routes.
-- [ ] Capture additional representative desktop/profile checks as needed; retain trace JSONs under ignored `.playwright-mcp/cwv/`.
+- [x] Capture additional representative desktop/profile checks as needed; retain trace JSONs under ignored `.playwright-mcp/cwv/`.
 
 ## Phase 2 — Trace-backed fixes
 
@@ -33,10 +33,10 @@
 
 ## Phase 3 — Gates and report
 
-- [ ] Repeat at least3 equivalent mobile navigations and actual interactions per retained headline metric; desktop checks too. Missing INP/LCP is unmeasured, never a pass.
-- [ ] Check public navigation using Lighthouse as a separately labeled profile; do not substitute TBT for INP.
-- [ ] Run relevant tests, typecheck, lint, production build and fresh review. Re-test after necessary fixes.
-- [ ] Write sanitized before/after findings, scope, limits, CrUX status and links to artifacts; restore local dev server, no push/deploy/commit.
+- [x] Repeat at least3 equivalent mobile navigations and actual interactions per retained headline metric; desktop checks too. Missing INP/LCP is unmeasured, never a pass.
+- [x] Check public navigation using Lighthouse as a separately labeled profile; do not substitute TBT for INP.
+- [x] Run relevant tests, typecheck, lint, production build and fresh review. Re-test after necessary fixes.
+- [x] Write sanitized before/after findings, scope, limits, CrUX status and links to artifacts; restore local dev server, no push/deploy/commit.
 
 ## Execution ledger
 
@@ -73,3 +73,5 @@
 - Final acceptance sampling rule: retain first valid post-start navigations (including dashboard2680ms), then collect5 mobile navigations per changed core route and report median, nearest-rank labp75 and max. CWV field criterion is p75, not a guarantee that every individual navigation is under threshold. Do not discard slow observations. This is a small lab sample, not CrUX. No threshold/profile changes. Other unaffected routes retain their3-run acceptance with max reported.
 
 - Simplification before release: remove the replacement dashboard entrance CSS as well. Primary content stays static and visible; adding new entry motion is unnecessary for the performance request. A diagnostic CSS override produced2520/2020ms, so it did not establish motion as the only cause of variance; do not claim that causal result. Keep all valid release samples and evaluate labp75 over the final5-run groups, with maxima disclosed. Existing reduced-motion CSS for actual dialogs remains.
+
+- Local verification complete: final15 traces good;820 tests pass,1 skip; build/typecheck/lint/review pass. Commit saved externally as59eee99, released from isolated checkout to protect concurrent onboarding work. Deployment pending; CrUX still pending.
