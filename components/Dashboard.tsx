@@ -41,9 +41,6 @@ import {
   type DashboardMetrics,
   type WeekActivityPoint
 } from '../services/dashboardService';
-import gsap from 'gsap';
-import { motionTokens } from '../lib/animation/motionTokens';
-import { usePrefersReducedMotion } from '../hooks/use-prefers-reduced-motion';
 import { getLocalDateKey } from '../lib/date/localDate';
 
 interface DashboardProps {
@@ -162,60 +159,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // Stable timestamp for due-time calculations
   const [nowMs] = useState(() => Date.now());
-  const dashboardRef = useRef<HTMLDivElement>(null);
-  const hasAnimatedDashboardRef = useRef(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (isLoadingMetrics || hasAnimatedDashboardRef.current || !dashboardRef.current) return;
-
-    hasAnimatedDashboardRef.current = true;
-    const ctx = gsap.context(() => {
-      const entranceTargets = dashboardRef.current?.querySelectorAll<HTMLElement>('[data-dashboard-entrance]');
-      const statTargets = dashboardRef.current?.querySelectorAll<HTMLElement>('[data-dashboard-stat]');
-      const progressTarget = dashboardRef.current?.querySelector<HTMLElement>('[data-dashboard-progress]');
-
-      if (!entranceTargets || !statTargets) return;
-
-      if (prefersReducedMotion) {
-        gsap.set([...entranceTargets, ...statTargets], { clearProps: 'all' });
-        if (progressTarget) gsap.set(progressTarget, { clearProps: 'transform,transformOrigin' });
-        return;
-      }
-
-      const timeline = gsap.timeline({
-        defaults: {
-          duration: motionTokens.duration.normal,
-          ease: motionTokens.ease.standard,
-        },
-      });
-
-      timeline
-        .fromTo(
-          entranceTargets,
-          { autoAlpha: 0, y: motionTokens.distance.medium },
-          { autoAlpha: 1, y: 0 }
-        )
-        .fromTo(
-          statTargets,
-          { autoAlpha: 0, y: motionTokens.distance.small },
-          { autoAlpha: 1, y: 0, stagger: 0.04 },
-          '-=0.12'
-        );
-
-      if (progressTarget) {
-        timeline.fromTo(
-          progressTarget,
-          { scaleX: 0, transformOrigin: 'left center' },
-          { scaleX: 1, duration: motionTokens.duration.slow, ease: motionTokens.ease.emphasized },
-          '-=0.16'
-        );
-      }
-    }, dashboardRef);
-
-    return () => ctx.revert();
-  }, [isLoadingMetrics, prefersReducedMotion]);
-
   // ESC key handler for goal modal
   useEffect(() => {
     if (!isGoalModalOpen) return;
@@ -442,7 +385,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   }, [nowMs]);
 
   return (
-    <div ref={dashboardRef} className="space-y-5 sm:space-y-8 pb-8 sm:pb-12">
+    <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-12">
       {/* ThinkUI Studyhall-inspired 2-Column Focal Hub: Continue Learning (Left) + This Week Streak (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left Primary Focal Card: Resume Learning */}

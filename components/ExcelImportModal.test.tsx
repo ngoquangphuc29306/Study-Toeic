@@ -64,6 +64,25 @@ async function upload(container: HTMLElement, file: File) {
   await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
 }
 
+it('opens a lazily mounted import in the requested topic and its own collection', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const { ExcelImportModal } = await import('./ExcelImportModal');
+  excel.parse.mockResolvedValue([{ word: 'agenda', meaning: 'meeting plan', isValid: true }]);
+  const save = vi.fn(async () => {});
+  const dom = await mount(<ExcelImportModal isOpen onClose={() => {}}
+    collections={[{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }]}
+    topics={['a', 'b'].map(id => ({ id: `topic-${id}`, collection_id: id, title: id, description: '', icon: 'BookOpen' }))}
+    defaultTopicId="topic-b" onBulkAddVocabularies={save}
+    onAddTopic={async topic => ({ ...topic, id: 'new-topic' })} />);
+  try {
+    expect(dom.container.querySelector<HTMLSelectElement>('#excel-collection-select')?.value).toBe('b');
+    expect(dom.container.querySelector<HTMLSelectElement>('#excel-topic-select')?.value).toBe('topic-b');
+    await upload(dom.container, new File(['data'], 'words.csv'));
+    await click([...dom.container.querySelectorAll('button')].find(b => b.textContent?.includes('Import (1 Từ)'))!);
+    expect(save).toHaveBeenCalledWith([expect.objectContaining({ topic_id: 'topic-b' })]);
+  } finally { await dom.unmount(); }
+});
+
 it.each(['csv', 'xlsx'])('loads the parser on %s selection and imports only valid preview rows', async extension => {
   excel.parse.mockResolvedValue([
     { word: 'agenda', meaning: 'meeting plan', synonyms: 'schedule', isValid: true },

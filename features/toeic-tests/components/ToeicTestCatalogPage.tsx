@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { ToeicCatalogIntro } from './ToeicCatalogIntro';
 import { abandonToeicAttempt, getActiveToeicAttempt, getToeicAttemptSession, startToeicAttempt } from '../services/toeicAttemptService';
 import { ToeicAttemptError } from '../attemptContracts';
 import {
@@ -28,12 +30,16 @@ import { createClient } from '@/lib/supabase/client';
 import { getToeicTestProgress, listToeicAttemptHistory, setToeicTestProgressVisibility } from '../services/toeicHistoryService';
 import type { ToeicTestProgressSummary } from '../historyContracts';
 import type { ToeicTestMode, ToeicTestPart } from '../types';
-import { ToeicTestToolsDialog, type ToeicCardAction } from './ToeicTestToolsDialog';
-import { ToeicProgressDashboard } from './progress/ToeicProgressDashboard';
+import type { ToeicCardAction } from './ToeicTestToolsDialog';
 import { createAttemptResources, handOffAttempt, prepareExamAudio } from '../services/toeicAttemptLaunch';
 import { toeicPrototype as ui } from '../styles/toeicPrototypeTokens';
 
 type CatalogTab = 'study' | 'progress';
+
+const ToeicTestToolsDialog = dynamic(() => import('./ToeicTestToolsDialog').then(mod => mod.ToeicTestToolsDialog));
+const ToeicProgressDashboard = dynamic(() => import('./progress/ToeicProgressDashboard').then(mod => mod.ToeicProgressDashboard), {
+  loading: () => <p role="status" className="py-6 text-sm text-slate-600">Đang tải tiến độ…</p>,
+});
 
 const ALL_PARTS: ReadonlyArray<ToeicTestPart> = [1, 2, 3, 4, 5, 6, 7];
 
@@ -298,9 +304,11 @@ function StartModeDialog({
 
 export function ToeicTestCatalogPage({
   embedded = false,
+  hideIntro = false,
   onOpenVocabTopic,
 }: {
   embedded?: boolean;
+  hideIntro?: boolean;
   onOpenVocabTopic?: (target: { year: number; testName: string }) => void;
 }) {
   const Container = embedded ? 'section' : 'main';
@@ -457,16 +465,7 @@ export function ToeicTestCatalogPage({
   return (
     <Container className={embedded ? "" : `${ui.page} px-4 py-6 sm:px-6 lg:px-8`} id={embedded ? undefined : "main-content"}>
       <div className="mx-auto max-w-7xl space-y-5">
-        <section className="relative overflow-hidden rounded-3xl border border-pink-200 bg-white p-5 shadow-[0_10px_28px_rgba(236,72,153,0.11)] sm:p-7">
-          <div className="absolute -right-14 -top-14 h-40 w-40 rounded-full bg-pink-100/70 blur-2xl" aria-hidden="true" />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-2xl space-y-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-bold text-pink-700"><ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />Đề thi TOEIC mô phỏng sát đề thi thật</span>
-              <div><h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Luyện đề thi <span className="text-pink-600">TOEIC</span> thực tế</h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Làm bài theo attempt được lưu trên server, tiếp tục ở mọi thiết bị và xem lại lời giải đúng lúc được cấp quyền.</p></div>
-            </div>
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 p-0.5 shadow-md shadow-pink-200"><div className="flex h-full w-full items-center justify-center rounded-[14px] bg-white"><ClipboardCheck className="h-9 w-9 text-pink-600" aria-hidden="true" /></div></div>
-          </div>
-        </section>
+        {!hideIntro && <ToeicCatalogIntro />}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2" role="tablist" aria-label="Nội dung đề TOEIC">

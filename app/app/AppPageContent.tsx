@@ -6,20 +6,24 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Navbar } from '../../components/Navbar';
 import { Dashboard } from '../../components/Dashboard';
-import { AddVocabModal } from '../../components/AddVocabModal';
-import { CollectionModal } from '../../components/CollectionModal';
-import { ExcelImportModal } from '../../components/ExcelImportModal';
-import { SqlScriptModal } from '../../components/SqlScriptModal';
+import { ToeicCatalogIntro } from '../../features/toeic-tests/components/ToeicCatalogIntro';
 import { useToast } from '../../contexts/ToastContext';
 import { updateVocabulary } from '../../services/vocabularyService';
-import { ReviewReminderPopup, useReviewReminder } from '../../features/review-reminder';
+import { useReviewReminder } from '../../features/review-reminder/hooks/useReviewReminder';
+
+// Closed dialogs should not compete with the active page's startup downloads.
+const AddVocabModal = dynamic(() => import('../../components/AddVocabModal').then(mod => mod.AddVocabModal));
+const CollectionModal = dynamic(() => import('../../components/CollectionModal').then(mod => mod.CollectionModal));
+const ExcelImportModal = dynamic(() => import('../../components/ExcelImportModal').then(mod => mod.ExcelImportModal));
+const SqlScriptModal = dynamic(() => import('../../components/SqlScriptModal').then(mod => mod.SqlScriptModal));
+const ReviewReminderPopup = dynamic(() => import('../../features/review-reminder/components/ReviewReminderPopup').then(mod => mod.ReviewReminderPopup));
 
 // RC15 Code Splitting: Lazy-load tab components that are not rendered by default
 // Only Dashboard renders on initial page load; other tabs load on demand
 function TabLoadingFallback() {
   return (
     <div
-      className="flex min-h-[400px] items-center justify-center"
+      className="flex min-h-screen items-center justify-center"
       role="status"
       aria-live="polite"
     >
@@ -135,6 +139,9 @@ export default function AppPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
+    // Fetch the requested tab's code alongside auth/data, not after core finishes.
+    if (tab === 'toeic-tests') void import('../../features/toeic-tests/components/ToeicTestCatalogPage').catch(() => undefined);
+    if (tab === 'vocab-manager') void import('../../components/VocabManager').catch(() => undefined);
     if (tab === 'dashboard' || tab === 'flashcard' || tab === 'synonyms' || tab === 'toeic-tests' || tab === 'games') {
       // Restore the tab requested by a return URL (e.g. from /app/account or study workspace).
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -568,6 +575,14 @@ export default function AppPage() {
     setLastDataLoadedAt(null);
     setLastStudySessionCompletedAt(null);
     setSelectedTopicId('all');
+    setEditingVocabulary(null);
+    setIsAddModalOpen(false);
+    setIsCollectionModalOpen(false);
+    setIsExcelModalOpen(false);
+    setIsSqlModalOpen(false);
+    setDefaultModalTopicId(undefined);
+    setCollectionModalDefaultId(undefined);
+    setVocabFocusTarget(null);
     ratingDerivedNeedsRetryRef.current = false;
     ratingDerivedRetryAttemptRef.current = 0;
     ratingDerivedWarningShownRef.current = false;
@@ -1220,9 +1235,9 @@ export default function AppPage() {
     }
   };
 
-  // Loading UI - shown during auth check and initial data load
-  // Do not render app UI until auth is confirmed and data is loaded
+  // Authentication remains the boundary; independent content need not await vocabulary.
   const hasSuccessfulData = lastDataLoadedAt !== null;
+  const isInitialDataPending = !hasSuccessfulData && (dataStatus === 'idle' || dataStatus === 'loading');
 
   if (authStatus === 'loading' || !authUserId) {
     return (
@@ -1244,7 +1259,7 @@ export default function AppPage() {
     return null;
   }
 
-  if ((dataStatus === 'idle' || dataStatus === 'loading') && !hasSuccessfulData) {
+  if (isInitialDataPending && activeTab !== 'dashboard' && activeTab !== 'toeic-tests' && activeTab !== 'vocab-manager') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF9FA] space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 animate-bounce shadow-lg shadow-pink-100">
@@ -1274,7 +1289,7 @@ export default function AppPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9FA] text-[#4A4A4A] flex flex-col selection:bg-pink-200 selection:text-pink-900">
+    <div key={authUserId} className="min-h-screen bg-[#FFF9FA] text-[#4A4A4A] flex flex-col selection:bg-pink-200 selection:text-pink-900">
       {/* Navigation Bar */}
       <Navbar
         activeTab={activeTab}
@@ -1302,25 +1317,27 @@ export default function AppPage() {
         )}
 
         {activeTab === 'dashboard' && (
-          <Dashboard
-            userId={authUserId}
-            topics={topics}
-            vocabularies={vocabularies}
-            stats={stats}
-            dashboardMetrics={dashboardMetrics}
-            weekActivity={weekActivity}
-            isLoadingMetrics={isLoadingDashboardMetrics}
-            isLoadingWeekActivity={isLoadingWeekActivity}
-            onSelectTopicForFlashcard={handleSelectTopicForFlashcard}
-            onSelectTopicForSynonyms={handleSelectTopicForSynonyms}
-            onOpenToeicTests={() => setActiveTab('toeic-tests')}
-            onOpenCollectionModal={() => {
-              setCollectionModalMode('collection');
-              setCollectionModalDefaultId(undefined);
-              setIsCollectionModalOpen(true);
-            }}
-            onUpdateProgress={handleUpdateProgress}
-          />
+          <fieldset disabled={isInitialDataPending} aria-busy={isInitialDataPending} className="min-w-0">
+            <Dashboard
+              userId={authUserId}
+              topics={topics}
+              vocabularies={vocabularies}
+              stats={stats}
+              dashboardMetrics={dashboardMetrics}
+              weekActivity={weekActivity}
+              isLoadingMetrics={isLoadingDashboardMetrics || isInitialDataPending}
+              isLoadingWeekActivity={isLoadingWeekActivity || isInitialDataPending}
+              onSelectTopicForFlashcard={handleSelectTopicForFlashcard}
+              onSelectTopicForSynonyms={handleSelectTopicForSynonyms}
+              onOpenToeicTests={() => setActiveTab('toeic-tests')}
+              onOpenCollectionModal={() => {
+                setCollectionModalMode('collection');
+                setCollectionModalDefaultId(undefined);
+                setIsCollectionModalOpen(true);
+              }}
+              onUpdateProgress={handleUpdateProgress}
+            />
+          </fieldset>
         )}
 
         {activeTab === 'flashcard' && (
@@ -1340,13 +1357,17 @@ export default function AppPage() {
         )}
 
         {activeTab === 'toeic-tests' && (
-          <ToeicTestCatalog
-            embedded
-            onOpenVocabTopic={({ year, testName }) => {
-              setVocabFocusTarget({ collectionTitle: String(year), topicTitle: testName });
-              setActiveTab('vocab-manager');
-            }}
-          />
+          <div className="space-y-5">
+            <ToeicCatalogIntro />
+            <ToeicTestCatalog
+              embedded
+              hideIntro
+              onOpenVocabTopic={({ year, testName }) => {
+                setVocabFocusTarget({ collectionTitle: String(year), topicTitle: testName });
+                setActiveTab('vocab-manager');
+              }}
+            />
+          </div>
         )}
 
         {activeTab === 'games' && <GameLobby embedded />}
@@ -1363,99 +1384,114 @@ export default function AppPage() {
         )}
 
         {activeTab === 'vocab-manager' && (
-          <VocabManager
-            collections={collections}
-            topics={topics}
-            vocabularies={vocabularies}
-            onUpdateStatus={handleUpdateProgress}
-            onDeleteVocabulary={handleDeleteVocabulary}
-            onEditVocabulary={handleUpdateVocabulary}
-            onDeleteTopic={handleDeleteTopic}
-            onDeleteCollection={handleDeleteCollection}
-            onUpdateTopic={handleUpdateTopic}
-            onUpdateCollection={handleUpdateCollection}
-            onSelectTopicForFlashcard={handleSelectTopicForFlashcard}
-            onSelectTopicForSynonyms={handleSelectTopicForSynonyms}
-            onOpenAddModalWithTopic={(topicId) => {
-              setDefaultModalTopicId(topicId);
-              setIsAddModalOpen(true);
-            }}
-            onOpenExcelModalWithTopic={(topicId) => {
-              setDefaultModalTopicId(topicId);
-              setIsExcelModalOpen(true);
-            }}
-            onOpenCollectionModal={() => {
-              setCollectionModalMode('collection');
-              setCollectionModalDefaultId(undefined);
-              setIsCollectionModalOpen(true);
-            }}
-            onOpenSectionModal={(collectionId) => {
-              setCollectionModalMode('section');
-              setCollectionModalDefaultId(collectionId);
-              setIsCollectionModalOpen(true);
-            }}
-            onOpenSqlModal={() => setIsSqlModalOpen(true)}
-            onExportCSV={handleExportCSV}
-            onExportExcel={handleExportExcel}
-            onExportJSON={handleExportJSON}
-            isExportingCSV={isExportingCSV}
-            isExportingExcel={isExportingExcel}
-            isExportingJSON={isExportingJSON}
-            focusTarget={vocabFocusTarget}
-          />
+          <fieldset disabled={isInitialDataPending} aria-busy={isInitialDataPending} className="min-w-0">
+            <VocabManager
+              isLoading={isInitialDataPending}
+              collections={collections}
+              topics={topics}
+              vocabularies={vocabularies}
+              onUpdateStatus={handleUpdateProgress}
+              onDeleteVocabulary={handleDeleteVocabulary}
+              onEditVocabulary={handleUpdateVocabulary}
+              onDeleteTopic={handleDeleteTopic}
+              onDeleteCollection={handleDeleteCollection}
+              onUpdateTopic={handleUpdateTopic}
+              onUpdateCollection={handleUpdateCollection}
+              onSelectTopicForFlashcard={handleSelectTopicForFlashcard}
+              onSelectTopicForSynonyms={handleSelectTopicForSynonyms}
+              onOpenAddModalWithTopic={(topicId) => {
+                setDefaultModalTopicId(topicId);
+                setIsAddModalOpen(true);
+              }}
+              onOpenExcelModalWithTopic={(topicId) => {
+                setDefaultModalTopicId(topicId);
+                setIsExcelModalOpen(true);
+              }}
+              onOpenCollectionModal={() => {
+                setCollectionModalMode('collection');
+                setCollectionModalDefaultId(undefined);
+                setIsCollectionModalOpen(true);
+              }}
+              onOpenSectionModal={(collectionId) => {
+                setCollectionModalMode('section');
+                setCollectionModalDefaultId(collectionId);
+                setIsCollectionModalOpen(true);
+              }}
+              onOpenSqlModal={() => setIsSqlModalOpen(true)}
+              onExportCSV={handleExportCSV}
+              onExportExcel={handleExportExcel}
+              onExportJSON={handleExportJSON}
+              isExportingCSV={isExportingCSV}
+              isExportingExcel={isExportingExcel}
+              isExportingJSON={isExportingJSON}
+              focusTarget={vocabFocusTarget}
+            />
+          </fieldset>
         )}
       </main>
 
       {/* Modals */}
-      <AddVocabModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        topics={topics}
-        defaultTopicId={defaultModalTopicId}
-        onAddVocabulary={handleAddVocabulary}
-      />
+      {isAddModalOpen && (
+        <AddVocabModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          topics={topics}
+          defaultTopicId={defaultModalTopicId}
+          onAddVocabulary={handleAddVocabulary}
+        />
+      )}
 
-      <AddVocabModal
-        key={editingVocabulary?.id ?? 'edit-vocabulary-modal'}
-        isOpen={Boolean(editingVocabulary)}
-        onClose={() => setEditingVocabulary(null)}
-        topics={topics}
-        mode="edit"
-        editVocabulary={editingVocabulary ?? undefined}
-        onEditVocabulary={handleUpdateVocabulary}
-      />
+      {Boolean(editingVocabulary) && (
+        <AddVocabModal
+          key={editingVocabulary?.id ?? 'edit-vocabulary-modal'}
+          isOpen={Boolean(editingVocabulary)}
+          onClose={() => setEditingVocabulary(null)}
+          topics={topics}
+          mode="edit"
+          editVocabulary={editingVocabulary ?? undefined}
+          onEditVocabulary={handleUpdateVocabulary}
+        />
+      )}
 
-      <CollectionModal
-        isOpen={isCollectionModalOpen}
-        onClose={() => setIsCollectionModalOpen(false)}
-        mode={collectionModalMode}
-        collections={collections}
-        defaultCollectionId={collectionModalDefaultId}
-        onAddCollection={handleAddCollection}
-        onAddTopic={handleAddTopic}
-      />
+      {isCollectionModalOpen && (
+        <CollectionModal
+          isOpen={isCollectionModalOpen}
+          onClose={() => setIsCollectionModalOpen(false)}
+          mode={collectionModalMode}
+          collections={collections}
+          defaultCollectionId={collectionModalDefaultId}
+          onAddCollection={handleAddCollection}
+          onAddTopic={handleAddTopic}
+        />
+      )}
 
-      <ExcelImportModal
-        isOpen={isExcelModalOpen}
-        onClose={() => setIsExcelModalOpen(false)}
-        collections={collections}
-        topics={topics}
-        defaultTopicId={defaultModalTopicId}
-        onBulkAddVocabularies={handleBulkAddVocabularies}
-        onAddTopic={handleAddTopic}
-      />
+      {isExcelModalOpen && (
+        <ExcelImportModal
+          isOpen={isExcelModalOpen}
+          onClose={() => setIsExcelModalOpen(false)}
+          collections={collections}
+          topics={topics}
+          defaultTopicId={defaultModalTopicId}
+          onBulkAddVocabularies={handleBulkAddVocabularies}
+          onAddTopic={handleAddTopic}
+        />
+      )}
 
-      <SqlScriptModal
-        isOpen={isSqlModalOpen}
-        onClose={() => setIsSqlModalOpen(false)}
-      />
+      {isSqlModalOpen && (
+        <SqlScriptModal
+          isOpen={isSqlModalOpen}
+          onClose={() => setIsSqlModalOpen(false)}
+        />
+      )}
 
-      <ReviewReminderPopup
-        isOpen={isReviewReminderOpen}
-        dueCount={reviewReminderDueCount}
-        onSnooze={handleReviewReminderSnooze}
-        onReviewNow={handleReviewReminderNow}
-      />
+      {isReviewReminderOpen && (
+        <ReviewReminderPopup
+          isOpen={isReviewReminderOpen}
+          dueCount={reviewReminderDueCount}
+          onSnooze={handleReviewReminderSnooze}
+          onReviewNow={handleReviewReminderNow}
+        />
+      )}
 
       {/* Footer */}
       <footer className="border-t border-[#FCE7F3] bg-white/70 py-6 text-center text-xs text-gray-500 mt-auto">

@@ -1,6 +1,18 @@
-@import "tailwindcss";
-/* Browser test output changes while HMR logs are written; it is not app source. */
-@source not "../.playwright-mcp";
+@import "tailwindcss" source(none);
+/* Scan runtime code only; docs, skills and browser artifacts are not app UI. */
+@source "./";
+@source "../components";
+@source "../features";
+@source "../contexts";
+@source "../hooks";
+@source "../lib";
+@source "../services";
+
+/* These landing sections are below the initial viewport; retain space on first render. */
+.landing-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 700px;
+}
 
 @layer utilities {
   .perspective-1000 {

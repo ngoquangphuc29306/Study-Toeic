@@ -17,7 +17,7 @@ export function LandingHeroPreview() {
       {/* Soft Sakura Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-[#FBCFE8]/55 via-[#FFE4E6]/35 to-[#E0F2FE]/45 blur-2xl"
+        className="pointer-events-none absolute -inset-4 rounded-[36px] bg-[radial-gradient(ellipse,#FBCFE88C,transparent_70%)]"
       />
 
       <div className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-white shadow-[0_24px_64px_rgba(236,72,153,0.14)]">

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
-import { click, mount } from '../features/synonym-practice/components/test-utils/dom';
+import { button, click, mount } from '../features/synonym-practice/components/test-utils/dom';
 import { VocabManager } from './VocabManager';
 
 vi.mock('../hooks/use-prefers-reduced-motion', () => ({ usePrefersReducedMotion: () => true }));
@@ -60,6 +60,11 @@ describe('VocabManager UX refactor', () => {
       });
       expect(dom.container.textContent).toContain('Test 1');
       expect(dom.container.textContent).not.toContain('Marketing');
+      await click(button(dom.container, 'Quản lý...'));
+      await click(button(dom.container, 'Xem danh sách từ'));
+      expect(dom.container.querySelector('[role="dialog"]')?.textContent).toContain('invoice');
+      await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+      expect(dom.container.querySelector('[role="dialog"]')).toBeNull();
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();

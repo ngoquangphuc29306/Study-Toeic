@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, StrictMode, type ComponentProps } from 'react';
+import { act, StrictMode, useState, type ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 let AppPage: typeof import('./AppPageContent').default;
 import type { Dashboard } from '../../components/Dashboard';
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   listener: undefined as undefined | ((event: string, session: { user: { id: string } } | null) => void),
   core: vi.fn(), snapshot: vi.fn(), derived: vi.fn(), update: vi.fn(), edit: vi.fn(), replace: vi.fn(), toast: vi.fn(),
   emitInitialSession: false,
+  viewer: 'user-a',
   getSession: vi.fn(),
   props: undefined as undefined | ComponentProps<typeof Dashboard>,
 }));
@@ -29,18 +30,22 @@ vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ showToast: mo
 vi.mock('../../services/appDataService', () => ({ loadAppCoreData: mocks.core, loadAppDataSnapshot: mocks.snapshot, loadAppDerivedData: mocks.derived }));
 vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update }));
 vi.mock('../../services/vocabularyService', () => ({ updateVocabulary: mocks.edit }));
-vi.mock('../../features/review-reminder', () => ({ useReviewReminder: () => ({}), ReviewReminderPopup: () => null }));
+vi.mock('../../features/review-reminder/hooks/useReviewReminder', () => ({ useReviewReminder: () => ({}) }));
 vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak }: { currentStreak: number | null }) => <output data-streak>{currentStreak === null ? 'loading' : currentStreak}</output> }));
 vi.mock('../../components/Dashboard', () => ({ Dashboard: (props: ComponentProps<typeof Dashboard>) => {
   mocks.props = props;
   return <><output data-words>{JSON.stringify(props.vocabularies)}</output><button onClick={() => props.onSelectTopicForFlashcard('all')}>Study</button></>;
 } }));
-vi.mock('next/dynamic', () => ({ default: () => (props: ComponentProps<typeof FlashcardMode>) => <>
+vi.mock('next/dynamic', () => ({ default: () => (props: ComponentProps<typeof FlashcardMode> & { isLoading?: boolean }) => {
+  const [viewer] = useState(() => mocks.viewer);
+  return <>
+  <output data-tab-owner>{viewer}</output>
+  <output data-tab-loading>{props.isLoading ? 'loading' : 'ready'}</output>
   <p>Study available</p>
   <output data-edited-words>{JSON.stringify(props.vocabularies)}</output>
   <button onClick={() => void props.onEditVocabulary!('v', { word: 'edited agenda' })}>Edit vocabulary</button>
   <button onClick={props.onBackToDashboard}>Back to dashboard</button>
-</> }));
+</>; } }));
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -67,6 +72,7 @@ beforeEach(async () => {
   AppPage = (await import('./AppPageContent')).default;
   vi.useFakeTimers(); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); vi.clearAllMocks();
   mocks.props = undefined;
+  mocks.viewer = 'user-a';
   mocks.emitInitialSession = false;
   mocks.getSession.mockResolvedValue({ data: { session: { user: { id: 'user-a' } } }, error: null });
   mocks.core.mockImplementation(async () => core());
@@ -79,6 +85,61 @@ beforeEach(async () => {
   mocks.edit.mockResolvedValue(undefined);
 });
 afterEach(async () => { if (dom) await dom.unmount(); dom = undefined; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+it('paints the authenticated dashboard while core loads without enabling study or displaying ready metrics', async () => {
+  const pending = deferred<AppCoreData>(); mocks.core.mockReturnValue(pending.promise);
+  await start();
+  expect(mocks.props).toBeDefined();
+  expect(mocks.props?.isLoadingMetrics).toBe(true);
+  expect(button(dom!.container, 'Study').matches(':disabled')).toBe(true);
+  await act(async () => pending.resolve(core()));
+  expect(button(dom!.container, 'Study').matches(':disabled')).toBe(false);
+  expect(dom!.container.textContent).toContain('agenda');
+});
+
+it('shows the real ETS catalog introduction while vocabulary is still loading', async () => {
+  window.history.replaceState({}, '', '/app?tab=toeic-tests');
+  const pending = deferred<AppCoreData>(); mocks.core.mockReturnValue(pending.promise);
+  try {
+    await start();
+    expect(dom!.container.querySelector('h1')?.textContent).toContain('Luyện đề thi');
+    await act(async () => pending.resolve(core()));
+  } finally { window.history.replaceState({}, '', '/app'); }
+});
+
+it('renders the vocabulary shell with loading counts and disabled controls until core settles', async () => {
+  window.history.replaceState({}, '', '/app?tab=vocab-manager');
+  const pending = deferred<AppCoreData>(); mocks.core.mockReturnValue(pending.promise);
+  try {
+    await start();
+    expect(dom!.container.querySelector('[data-tab-loading]')?.textContent).toBe('loading');
+    expect(button(dom!.container, 'Edit vocabulary').matches(':disabled')).toBe(true);
+    await act(async () => pending.resolve(core()));
+    expect(dom!.container.querySelector('[data-tab-loading]')?.textContent).toBe('ready');
+    expect(button(dom!.container, 'Edit vocabulary').matches(':disabled')).toBe(false);
+  } finally { window.history.replaceState({}, '', '/app'); }
+});
+
+it('remounts the independent catalog on account switch before the next core snapshot resolves', async () => {
+  window.history.replaceState({}, '', '/app?tab=toeic-tests');
+  try {
+    await start();
+    expect(dom!.container.querySelector('[data-tab-owner]')?.textContent).toBe('user-a');
+    const pending = deferred<AppCoreData>(); mocks.core.mockReturnValue(pending.promise);
+    mocks.viewer = 'user-b';
+    await auth('user-b');
+    expect(dom!.container.querySelector('[data-tab-owner]')?.textContent).toBe('user-b');
+    await act(async () => pending.resolve(core()));
+  } finally { window.history.replaceState({}, '', '/app'); }
+});
+
+it('closes parent-owned dialogs when the account changes', async () => {
+  await start();
+  await act(async () => mocks.props!.onOpenCollectionModal());
+  expect(dom!.container.querySelector('[data-tab-owner]')).not.toBeNull();
+  await auth('user-b');
+  expect(dom!.container.querySelector('[data-tab-owner]')).toBeNull();
+});
 
 it('makes vocabulary usable while review-log aggregates are delayed', async () => {
   const pending = deferred<AppDerivedData>(); mocks.derived.mockReturnValue(pending.promise);

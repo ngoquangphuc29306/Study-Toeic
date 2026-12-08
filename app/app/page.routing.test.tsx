@@ -1,13 +1,19 @@
 import { expect, it, vi } from 'vitest';
 import AppPage from './page';
-const redirect = vi.hoisted(() => vi.fn((href: string) => { throw new Error(`redirect:${href}`); }));
-vi.mock('next/navigation', () => ({ redirect }));
+import config from '../../next.config';
 vi.mock('./AppPageContent', () => ({ default: () => null }));
 
-it('redirects the legacy game query before rendering dashboard data loaders', async () => {
-  await expect(AppPage({ searchParams: Promise.resolve({ tab: 'games' }) })).rejects.toThrow('redirect:/app/games');
+it('redirects only the legacy games query before page rendering', async () => {
+  expect(await config.redirects!()).toEqual([{
+    source: '/app',
+    has: [{ type: 'query', key: 'tab', value: 'games' }],
+    destination: '/app/games',
+    permanent: false,
+  }]);
 });
-it('preserves other dashboard tabs', async () => {
-  const page = await AppPage({ searchParams: Promise.resolve({ tab: 'flashcard' }) });
-  expect(page).toBeTruthy();
+it('preserves the client shell for the other dashboard tabs', () => {
+  expect(AppPage()).toBeTruthy();
+});
+it('returns the auth-neutral shell synchronously', () => {
+  expect(AppPage()).not.toBeInstanceOf(Promise);
 });

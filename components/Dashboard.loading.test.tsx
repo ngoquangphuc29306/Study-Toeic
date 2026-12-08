@@ -6,7 +6,7 @@ import { Navbar } from './Navbar';
 import type { DashboardMetrics } from '../services/dashboardService';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({}), usePathname: () => '/app' }));
-vi.mock('./auth/sign-out-button', () => ({ SignOutButton: () => null }));
+vi.mock('@/lib/auth/actions', () => ({ signOut: vi.fn() }));
 vi.mock('@/services/profileService', () => ({ getCurrentProfile: vi.fn() }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('../hooks/use-prefers-reduced-motion', () => ({ usePrefersReducedMotion: () => true }));
@@ -60,7 +60,7 @@ it('keeps the Navbar streak unknown until loaded and displays a real zero after 
 
 it('shows distinct streak badges for studied today vs streak at risk', () => {
   const activeToday = dashboard({ ...metrics, studyStreak: 4, studiedToday: true, toeicAttemptsToday: 1 }, false);
-  expect(activeToday.textContent).toContain('✓ Đã giữ chuỗi hôm nay');
+  expect(activeToday.textContent).toContain('✓ Đã giữ chuỗi');
   expect(activeToday.textContent).toContain('1 phiên');
 
   const atRisk = dashboard({ ...metrics, studyStreak: 4, studiedToday: false, toeicAttemptsToday: 0 }, false);

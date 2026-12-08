@@ -91,6 +91,7 @@ describe('loadAppDataSnapshot', () => {
     mocks.getVocabByTopic.mockRejectedValue(new Error('core vocabulary failure'));
 
     await expect(loadAppDataSnapshot('user-1')).rejects.toThrow('core vocabulary failure');
-    expect(mocks.getDashboardMetrics).not.toHaveBeenCalled();
+    expect(mocks.getDashboardMetrics).toHaveBeenCalledOnce();
+    expect(mocks.getWeekActivity).toHaveBeenCalledOnce();
   });
 });

@@ -76,7 +76,7 @@ function isRatingResult(data: unknown): data is RatingResult {
   );
 }
 
-const PROGRESS_BATCH_SIZE = 150;
+const PROGRESS_BATCH_SIZE = 500;
 
 /**
  * Get progress for multiple vocabularies
@@ -91,13 +91,12 @@ export async function getProgressForVocabularies(
 
   const uniqueIds = Array.from(new Set(vocabularyIds));
   const supabase = createClient();
-  const batchSize = 500;
   const progressMap = new Map<string, ProgressRecord>();
 
   // Keep the IN filters bounded as the vocabulary list grows. This also
   // avoids oversized request URLs and remains below the API row limit.
-  for (let offset = 0; offset < vocabularyIds.length; offset += batchSize) {
-    const batch = vocabularyIds.slice(offset, offset + batchSize);
+  for (let offset = 0; offset < uniqueIds.length; offset += PROGRESS_BATCH_SIZE) {
+    const batch = uniqueIds.slice(offset, offset + PROGRESS_BATCH_SIZE);
     const { data, error } = await supabase
       .from('user_vocab_progress')
       .select('vocabulary_id, status, review_count, again_count, last_reviewed_at, next_review_at, interval_hours')

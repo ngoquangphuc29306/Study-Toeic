@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Plus,
   Search,
@@ -27,11 +28,10 @@ import {
 } from 'lucide-react';
 import { Collection, Vocabulary, Topic, LearningStatus } from '../lib/types';
 import type { VocabularyExportScope } from '../lib/excelUtils';
-import { AddVocabModal } from './AddVocabModal';
-import { GameContributionModal } from '../features/games/components/GameContributionModal';
-import gsap from 'gsap';
-import { motionTokens } from '../lib/animation/motionTokens';
 import { usePrefersReducedMotion } from '../hooks/use-prefers-reduced-motion';
+
+const AddVocabModal = dynamic(() => import('./AddVocabModal').then(mod => mod.AddVocabModal));
+const GameContributionModal = dynamic(() => import('../features/games/components/GameContributionModal').then(mod => mod.GameContributionModal));
 
 type VocabularyUpdate = Partial<Pick<Vocabulary,
   'word' | 'phonetic_uk' | 'phonetic_us' | 'part_of_speech' |
@@ -40,6 +40,7 @@ type VocabularyUpdate = Partial<Pick<Vocabulary,
 >>;
 
 interface VocabManagerProps {
+  isLoading?: boolean;
   collections: Collection[];
   topics: Topic[];
   vocabularies: Vocabulary[];
@@ -67,6 +68,7 @@ interface VocabManagerProps {
 }
 
 export const VocabManager: React.FC<VocabManagerProps> = ({
+  isLoading = false,
   collections,
   topics,
   vocabularies,
@@ -115,7 +117,6 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
     title: string;
   } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const wordsModalRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
 
@@ -205,34 +206,6 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
     }
   }, [viewWordsTopic, editingVocabulary, editingCollection, editingTopic]);
 
-  useEffect(() => {
-    if (!viewWordsTopic || !wordsModalRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const modal = wordsModalRef.current;
-      if (!modal) return;
-
-      if (prefersReducedMotion) {
-        gsap.set(modal, { clearProps: 'all' });
-        return;
-      }
-
-      gsap.fromTo(
-        modal,
-        { autoAlpha: 0, y: motionTokens.distance.medium },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: motionTokens.duration.normal,
-          ease: motionTokens.ease.standard,
-          clearProps: 'transform,opacity,visibility',
-        }
-      );
-    }, wordsModalRef);
-
-    return () => ctx.revert();
-  }, [prefersReducedMotion, viewWordsTopic]);
-
   // Group topics by collection
   const collectionGroupMap = React.useMemo(() => {
     const map = new Map<string, Topic[]>();
@@ -276,7 +249,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
   };
 
   return (
-    <div className="bg-white text-gray-800 rounded-[32px] p-4 sm:p-6 lg:p-8 space-y-8 font-sans shadow-sm border border-[#FCE7F3]">
+    <div aria-busy={isLoading} className="bg-white text-gray-800 rounded-[32px] p-4 sm:p-6 lg:p-8 space-y-8 font-sans shadow-sm border border-[#FCE7F3]">
 
       {/* Top Bar Header */}
       <div className="space-y-4 pb-6 border-b border-[#FCE7F3]">
@@ -288,7 +261,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
             <BookOpen className="w-4 h-4" />
             <span>Bộ từ vựng</span>
             <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#F472B6]/20 text-[#F472B6] text-[10px] font-extrabold tabular-nums">
-              {collections.length}
+              {isLoading ? '…' : collections.length}
             </span>
           </div>
 
@@ -296,7 +269,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
             <Layers className="w-4 h-4 text-blue-500" />
             <span>Tổng Học Phần</span>
             <span className="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold tabular-nums">
-              {topics.length}
+              {isLoading ? '…' : topics.length}
             </span>
           </div>
 
@@ -304,7 +277,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
             <Sparkles className="w-4 h-4 text-amber-500" />
             <span>Tổng Từ Vựng</span>
             <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold tabular-nums">
-              {vocabularies.length}
+              {isLoading ? '…' : vocabularies.length}
             </span>
           </div>
         </div>
@@ -922,8 +895,7 @@ export const VocabManager: React.FC<VocabManagerProps> = ({
           onClick={() => setViewWordsTopic(null)}
         >
           <div
-            ref={wordsModalRef}
-            className="relative w-full max-w-4xl max-h-[90dvh] bg-white border border-[#FCE7F3] rounded-[20px] sm:rounded-[32px] shadow-2xl overflow-hidden flex flex-col p-4 sm:p-6 space-y-4"
+            className="toeic-modal-panel relative w-full max-w-4xl max-h-[90dvh] bg-white border border-[#FCE7F3] rounded-[20px] sm:rounded-[32px] shadow-2xl overflow-hidden flex flex-col p-4 sm:p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

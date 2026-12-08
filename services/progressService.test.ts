@@ -54,8 +54,8 @@ describe('getProgressForVocabularies', () => {
     expect(mocks.inFn).toHaveBeenCalledWith('vocabulary_id', ids);
   });
 
-  it('TEST 3: sends 1 request for 150 IDs', async () => {
-    const ids = Array.from({ length: 150 }, (_, i) => `vocab-${i}`);
+  it('TEST 3: sends 1 request for 500 IDs', async () => {
+    const ids = Array.from({ length: 500 }, (_, i) => `vocab-${i}`);
     mocks.inFn.mockResolvedValue({ data: [], error: null });
 
     await getProgressForVocabularies(ids);
@@ -64,55 +64,56 @@ describe('getProgressForVocabularies', () => {
     expect(mocks.inFn).toHaveBeenCalledWith('vocabulary_id', ids);
   });
 
-  it('TEST 4: sends 2 requests for 151 IDs (150 and 1)', async () => {
-    const ids = Array.from({ length: 151 }, (_, i) => `vocab-${i}`);
+  it('TEST 4: sends 2 requests for 501 IDs (500 and 1)', async () => {
+    const ids = Array.from({ length: 501 }, (_, i) => `vocab-${i}`);
     mocks.inFn.mockResolvedValue({ data: [], error: null });
 
     await getProgressForVocabularies(ids);
 
     expect(mocks.inFn).toHaveBeenCalledTimes(2);
-    expect(mocks.inFn).toHaveBeenNthCalledWith(1, 'vocabulary_id', ids.slice(0, 150));
-    expect(mocks.inFn).toHaveBeenNthCalledWith(2, 'vocabulary_id', ids.slice(150, 151));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(1, 'vocabulary_id', ids.slice(0, 500));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(2, 'vocabulary_id', ids.slice(500, 501));
   });
 
-  it('TEST 5: sends 3 requests for 350 IDs with batch sizes 150, 150, 50', async () => {
-    const ids = Array.from({ length: 350 }, (_, i) => `vocab-${i}`);
+  it('TEST 5: sends 3 requests for 1250 IDs with batch sizes 500, 500, 250', async () => {
+    const ids = Array.from({ length: 1250 }, (_, i) => `vocab-${i}`);
     mocks.inFn.mockResolvedValue({ data: [], error: null });
 
     await getProgressForVocabularies(ids);
 
     expect(mocks.inFn).toHaveBeenCalledTimes(3);
-    expect(mocks.inFn).toHaveBeenNthCalledWith(1, 'vocabulary_id', ids.slice(0, 150));
-    expect(mocks.inFn).toHaveBeenNthCalledWith(2, 'vocabulary_id', ids.slice(150, 300));
-    expect(mocks.inFn).toHaveBeenNthCalledWith(3, 'vocabulary_id', ids.slice(300, 350));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(1, 'vocabulary_id', ids.slice(0, 500));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(2, 'vocabulary_id', ids.slice(500, 1000));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(3, 'vocabulary_id', ids.slice(1000, 1250));
   });
 
-  it('TEST 6: sends 4 requests for 600 IDs', async () => {
-    const ids = Array.from({ length: 600 }, (_, i) => `vocab-${i}`);
+  it('TEST 6: sends 4 requests for 1600 IDs', async () => {
+    const ids = Array.from({ length: 1600 }, (_, i) => `vocab-${i}`);
     mocks.inFn.mockResolvedValue({ data: [], error: null });
 
     await getProgressForVocabularies(ids);
 
     expect(mocks.inFn).toHaveBeenCalledTimes(4);
     for (let b = 0; b < 4; b++) {
-      expect(mocks.inFn).toHaveBeenNthCalledWith(b + 1, 'vocabulary_id', ids.slice(b * 150, (b + 1) * 150));
+      expect(mocks.inFn).toHaveBeenNthCalledWith(b + 1, 'vocabulary_id', ids.slice(b * 500, (b + 1) * 500));
     }
   });
 
   it('TEST 7: removes duplicate IDs before splitting into batches', async () => {
-    const uniqueIds = Array.from({ length: 100 }, (_, i) => `vocab-${i}`);
+    const uniqueIds = Array.from({ length: 501 }, (_, i) => `vocab-${i}`);
     const duplicatedIds = [...uniqueIds, ...uniqueIds, ...uniqueIds];
 
     mocks.inFn.mockResolvedValue({ data: [], error: null });
 
     await getProgressForVocabularies(duplicatedIds);
 
-    expect(mocks.inFn).toHaveBeenCalledTimes(1);
-    expect(mocks.inFn).toHaveBeenCalledWith('vocabulary_id', uniqueIds);
+    expect(mocks.inFn).toHaveBeenCalledTimes(2);
+    expect(mocks.inFn).toHaveBeenNthCalledWith(1, 'vocabulary_id', uniqueIds.slice(0, 500));
+    expect(mocks.inFn).toHaveBeenNthCalledWith(2, 'vocabulary_id', uniqueIds.slice(500));
   });
 
   it('TEST 8: correctly merges all batch responses into a single Map', async () => {
-    const ids = Array.from({ length: 200 }, (_, i) => `vocab-${i}`);
+    const ids = Array.from({ length: 501 }, (_, i) => `vocab-${i}`);
 
     const makeRecords = (subIds: string[]): ProgressRecord[] =>
       subIds.map((id) => ({
@@ -135,13 +136,14 @@ describe('getProgressForVocabularies', () => {
 
     const result = await getProgressForVocabularies(ids);
 
-    expect(result.size).toBe(200);
+    expect(mocks.inFn).toHaveBeenCalledTimes(2);
+    expect(result.size).toBe(501);
     expect(result.get('vocab-0')?.id).toBe('prog-vocab-0');
-    expect(result.get('vocab-199')?.id).toBe('prog-vocab-199');
+    expect(result.get('vocab-500')?.id).toBe('prog-vocab-500');
   });
 
   it('TEST 9: rejects entire operation and returns no partial data if one batch fails', async () => {
-    const ids = Array.from({ length: 300 }, (_, i) => `vocab-${i}`);
+    const ids = Array.from({ length: 501 }, (_, i) => `vocab-${i}`);
 
     mocks.inFn.mockImplementation((_col: string, batchIds: string[]) => {
       if (batchIds.includes('vocab-0')) {

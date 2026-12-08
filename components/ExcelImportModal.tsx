@@ -24,7 +24,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   onBulkAddVocabularies,
   onAddTopic,
 }) => {
-  const [selectedColId, setSelectedColId] = useState<string>(collections[0]?.id || '');
+  const [selectedColId, setSelectedColId] = useState<string>(() =>
+    topics.find(topic => topic.id === (defaultTopicId || topics[0]?.id))?.collection_id || collections[0]?.id || '');
   const [selectedTopicId, setSelectedTopicId] = useState<string>(defaultTopicId || topics[0]?.id || '');
   const [prevDefaultTopicId, setPrevDefaultTopicId] = useState<string | undefined>(defaultTopicId);
 

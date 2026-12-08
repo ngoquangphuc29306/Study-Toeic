@@ -2,6 +2,14 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [{
+      source: '/app',
+      has: [{ type: 'query', key: 'tab', value: 'games' }],
+      destination: '/app/games',
+      permanent: false,
+    }];
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

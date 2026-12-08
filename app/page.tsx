@@ -70,7 +70,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#FFFBFD] text-[#2D1B24]">
       {/* Sticky Minimal Navigation */}
-      <header className="sticky top-0 z-40 w-full border-b border-[#FCE7F3] bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-[#FCE7F3] bg-white/85">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] shadow-2xs">
@@ -271,7 +271,7 @@ export default function LandingPage() {
       {/* Highlight Strip: Game TOEIC Arena */}
       <section
         id="game-toeic"
-        className="border-y border-[#FCE7F3] bg-[#FFF7FA] px-4 py-16 sm:px-6 lg:px-8"
+        className="landing-deferred border-y border-[#FCE7F3] bg-[#FFF7FA] px-4 py-16 sm:px-6 lg:px-8"
       >
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
           <div className="space-y-4">
@@ -325,7 +325,7 @@ export default function LandingPage() {
       </section>
 
       {/* 4-Step Learning Loop Strip (adapted from ThinkUI numbered process strip) */}
-      <section id="lo-trinh" className="px-4 py-20 sm:px-6 lg:px-8">
+      <section id="lo-trinh" className="landing-deferred px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
             <p className="text-xs font-extrabold uppercase tracking-widest text-[#EC4899]">
@@ -354,7 +354,7 @@ export default function LandingPage() {
       </section>
 
       {/* Compact High-Contrast Final CTA Banner (adapted from ThinkUI HyperUI Dark CTA Banner) */}
-      <section className="px-4 pb-20 sm:px-6 lg:px-8">
+      <section className="landing-deferred px-4 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-start justify-between gap-6 rounded-[32px] bg-[#2D1B24] px-6 py-10 text-white shadow-[0_20px_50px_rgba(45,27,36,0.22)] sm:px-10 md:flex-row md:items-center">
             <div className="max-w-xl">
