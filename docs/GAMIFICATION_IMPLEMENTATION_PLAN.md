@@ -1,6 +1,6 @@
 # EasyTOEIC Gamification · Implementation Plan
 
-> **Trạng thái: chờ duyệt để lập trình.** Sau phê duyệt, dùng Superpowers `executing-plans` theo từng task. Claude làm Builder cho nghiệp vụ, RPC và tích hợp. Antigravity làm Builder cho UI/UX. Codex review độc lập từng PR và các gate chuyển phase.
+> **Trạng thái: đã được người dùng duyệt, đang triển khai.** Codex tiếp nhận phần Builder theo chỉ định của người dùng; Antigravity tiếp tục sở hữu UI/UX. Áp dụng quy tắc bảo vệ production dưới đây cho phần việc còn lại.
 
 **Mục tiêu.** Người học hoàn tất một lượt Flashcard, nhìn thấy kết quả đã lưu và XP/Level do server xác nhận ngay từ phase đầu. Các tính năng tiếp theo mở rộng trên cùng đường ghi, tới tiến bộ cá nhân rồi mới tới cộng đồng.
 
@@ -9,6 +9,8 @@
 **Đầu vào đã duyệt.** [Technical Specification](GAMIFICATION_TECHNICAL_SPECIFICATION.md) (TS) xác định chữ ký và thứ tự khóa. [Database Design](GAMIFICATION_DATABASE_DESIGN.md) (DB) xác định trường, FK và constraints. [System Design](GAMIFICATION_SYSTEM_DESIGN.md), [PRD](GAMIFICATION_PRD.md), [BR](GAMIFICATION_BUSINESS_RULES.md), [AC](GAMIFICATION_ACCEPTANCE_CRITERIA.md), [XP B](GAMIFICATION_P03_XP_ECONOMY.md) và [Decision Log](GAMIFICATION_DECISION_LOG.md) là baseline sản phẩm. Hai trường mới và giao thức live ở TS đã được duyệt.
 
 ## Ranh giới và cách làm
+
+**Điều chỉnh triển khai sau sự cố game ngày 09/12/2026 — ưu tiên cao nhất.** Tiếp tục các phase, nhưng không bật tính năng mới bằng cách thay thế RPC, quyền hoặc trigger của luồng người dùng đang sử dụng. T13 trở đi dùng entry point/module mới; truy cập giao diện mới mặc định tắt phía server và chỉ mở cho tài khoản được chọn để kiểm chứng, giữ đường cũ hoạt động độc lập. Không dùng cờ frontend làm ranh giới cấp quyền. Không tự bật lại ghi XP game. Thay đổi có thể ảnh hưởng luồng cũ chỉ được mở sau khi kiểm chứng quyền thật trên Supabase managed, tương thích client cũ và có cách tắt riêng phần mới; không coi native PostgreSQL/auth stub hoặc GRANT chạy xong là bằng chứng quyền production đã đúng. UI/UX vẫn giao Antigravity dùng skill/MCP phù hợp; không cấp quyền production cho công cụ thiết kế. Không restore database hoặc sửa dữ liệu người dùng để rollback tính năng mới.
 
 - **Claude** sở hữu migration, helper/RPC, quyền, job, service, hook, DTO và việc nối dữ liệu thật vào màn hình. Chỉ thay đổi chỗ mount, điều hướng và caller hiện có khi cần tích hợp.
 - **Antigravity** nhận riêng năm task U01–U05 ở mục *Bàn giao UI/UX*. Sở hữu thiết kế tương tác, bố cục, copy, responsive, accessibility, các component trình bày và test giao diện. Có thể dựng trước bằng fixture sau khi có hợp đồng. Không cần quyền DB, secret hay môi trường production.

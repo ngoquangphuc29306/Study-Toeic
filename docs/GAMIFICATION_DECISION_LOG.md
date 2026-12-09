@@ -814,3 +814,12 @@ Mặc định quyền công khai vẫn tắt theo P0.10/P0.12; lựa chọn tron
 P0.14 đã duyệt, brainstorming kết thúc. Ba tài liệu chính thức để rà soát: [PRD](GAMIFICATION_PRD.md), [Business Rules](GAMIFICATION_BUSINESS_RULES.md), [Acceptance Criteria](GAMIFICATION_ACCEPTANCE_CRITERIA.md).
 
 Trình tự đã thống nhất: tổng hợp PRD, Business Rules và Acceptance Criteria, đồng bộ các tinh giản, rà soát mâu thuẫn, phân rõ APPROVED/TRIAL/OPEN/Post-MVP. Chỉ giải quyết OPEN thật sự cản triển khai, không mở thêm tính năng. Sau đó mới chuyển sang System Design, Database Design, Technical Specification và Implementation Plan; không coi việc duyệt nhận diện là cho phép viết mã ngay.
+
+## Điều chỉnh vận hành 09/12/2026 — bảo vệ luồng production
+
+- Người dùng yêu cầu tiếp tục phát triển nhưng không ảnh hưởng người đang sử dụng. Không diễn giải việc cho phép dùng production thành cho phép làm gián đoạn luồng hiện hành.
+- Sự cố đã xác nhận qua log: ghi Receipt từ `submit_game_answer` gọi helper chạy bằng `gamification_writer`, role không có USAGE trên schema `auth`, làm nộp đáp án game lỗi 42501 và rollback giao dịch. Quyền EXECUTE của authenticated trên RPC game vẫn còn; thông báo trên UI là lỗi backend, không phải thu hồi quyền tài khoản.
+- Thiếu sót triển khai: đã dựa vào kiểm thử auth stub và kiểm EXECUTE mà chưa xác nhận schema USAGE thực trên Supabase managed; postgres không có grant option của schema auth do Supabase quản lý.
+- Khắc phục bằng migration 20261209250000: trả RPC game về hàm chấm/nộp gốc, tắt riêng trigger XP game, giữ dữ liệu đang có. Migration 20261209260000 dùng helper định danh private chạy với owner có sẵn quyền auth và cập nhật lời gọi trong các hàm của role mới; không mở quyền đọc auth hoặc quyền helper cho người dùng.
+- Kiểm chứng read-only trên production bằng chính role thực đã qua: gọi định danh và đọc có RLS; không tạo tài khoản, giả JWT, ghi lượt học hoặc thao tác ván chơi thật. Đây chưa phải xác nhận end-to-end của một ván mới. Không khẳng định các đáp án từng rollback đã được lưu hoặc tự phục dựng chúng.
+- Phần còn lại dùng module/RPC và entry point mới tách biệt, mặc định tắt phía server; chỉ mở cho tài khoản được chọn, giữ đường cũ độc lập. Không tự bật lại XP game hoặc gắn tính năng mới vào giao dịch đang dùng. Không đổi baseline nghiệp vụ Gamification; chỉ thay cách triển khai và mở tính năng.
