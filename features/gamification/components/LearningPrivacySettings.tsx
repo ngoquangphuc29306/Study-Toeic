@@ -466,7 +466,7 @@ export function LearningPrivacySettings({
               </span>
             </div>
             <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
-              Bốn quyền công khai hoàn toàn độc lập và mặc định tắt. Tắt mọi quyền công khai vẫn giữ trọn vẹn tiến bộ cá nhân của bạn.
+              Bốn quyền công khai mặc định bật và có thể tắt độc lập. Tắt mọi quyền công khai vẫn giữ trọn vẹn tiến bộ cá nhân của bạn.
             </p>
           </div>
         </div>

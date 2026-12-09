@@ -87,7 +87,7 @@ Bản tổng hợp để rà soát sau brainstorming. Quy tắc mặc định l�
 
 ## PRIV
 
-**BR-PRIV-01 · Quyền riêng tư.** Bốn quyền độc lập, mặc định tắt: bảng xếp hạng, Đại sảnh, hoạt động cộng đồng, hồ sơ công khai. Dùng tên hiển thị/avatar. Cho xem trước, gỡ từng mục hoặc thu hồi toàn bộ. Không tiết lộ dữ liệu học nhạy cảm. Tắt công khai giữ tiến bộ riêng.
+**BR-PRIV-01 · Quyền riêng tư.** Theo quyết định mới ngày10/12/2026, bốn quyền độc lập mặc định bật: bảng xếp hạng, Đại sảnh, hoạt động cộng đồng, hồ sơ công khai. Áp dụng cho tài khoản mới và tài khoản chưa từng thay đổi cài đặt (version0); giữ lựa chọn đã ghi nhận ở version>0. Dùng tên hiển thị/avatar. Cho xem trước, gỡ từng mục hoặc thu hồi toàn bộ. Không tiết lộ dữ liệu học nhạy cảm. Tắt công khai giữ tiến bộ riêng. Không tự bật loại tự chia sẻ hoặc đăng lại nội dung đã thu hồi.
 
 ## ADMIN
 

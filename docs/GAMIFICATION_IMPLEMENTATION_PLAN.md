@@ -236,3 +236,11 @@ Sau khi được giải thích phần diễn tập restore managed chưa hoàn t
 ### Bổ sung giao diện Claude đã được người dùng duyệt
 
 Bản5e67a4e thiếu nhánh local refactor/gamification-ui-polish (2fd08d6). Đã merge nhánh gốc vào bản chức năng hiện tại, bảo toàn commit trong lịch sử; không thay backend/schema hoặc dữ liệu production. Khôi phục đầy đủ20file UI/CSS của Claude. Sửa tối thiểu hook indicator để nền tab bám cả chiều dọc khi filter xuống hàng trên mobile; có regression red→green.104test UI/24file đạt,24test vùng ảnh hưởng sau sửa hook đạt; TypeScript và lint0errors, review độc lập không còn Important. Trình duyệt local390px xác nhận giao diện mới, indicator thẳng hàng và không tràn ngang. Không đổi baseline nghiệp vụ hoặc quyền công khai.
+
+### Đo tốc độ và cập nhật mặc định · 10/12/2026
+
+Dùng core-web-vitals/performance: CrUX/PSI không khả dụng (429); số đo dưới đây là lab có đăng nhập, không phải p75 field. Chromium152,390x844, CPU4x, network40ms/down200000B/s, browser cachewarm. Ba lần đổi kỳ day/month/week đạt3074/3145/3015ms; API overview2748–2902ms, payload605–636byte nén. PostgreSQL EXPLAIN ANALYZE báo cáo tuần38.937ms trong giao dịch rollback ngắn trên tài khoản thử. Điều hướng Community/privacy RSC2044–2132ms; thời gian settled có500msnetworkidle, không dùng con số settled làm INP. Tab nội bộ183–369ms (bao gồm driver/2frame); browser eventduration56–232ms. Một trace44643events; lab LCP quan sát5.868s, layout-shift lớn0.515 cần đối chiếu sau deploy. Không gọi các số này là cải thiện field.
+
+Xác nhận Vercel hiện tại iad1, Supabase ap-southeast-1. Thay một cấu hình vercel.json regions=[sin1] để colocate server với database; không thay Auth/RLS, thêm cache hoặc di chuyển database. Căn cứ: https://vercel.com/docs/functions/configuring-functions/region. Phải đo lại trên deployment thực và cùng điều kiện trước khi báo cải thiện.
+
+Migration20261210010000 đổi4default true, native full-schema/red→green và hai race đạt;7tài khoản version0 được chuyển qua RPC hiện có, expectedVersion0 trong giao dịch ngắn. Assertion không ghi nguồn public/game_content;1tài khoản đã tự chọn version1 được giữ nguyên. Không thay auto_share_types hoặc tái công khai thẻ đã thu hồi. UI và bộ tài liệu nghiệp vụ được đồng bộ mặc định mới.

@@ -851,3 +851,7 @@ T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-orig
 Chủ website xác nhận “phát hành luôn đi không cần thử nữa” sau câu hỏi nêu rõ Gate6 chưa diễn tập restore Supabase managed. Chấp nhận giới hạn này để phát hành; không đổi kết quả kiểm chứng thành pass và không restore/reset production. Tất cả thông số TRIAL giữ nhãn; không áp trần tổng XP/thời gian.
 
 Cutover8tài khoản được thực hiện từng giao dịch ngắn, baseline tính sau gate/khóa thực tế; giữ nguồn học/SRS, các trường Freeze legacy và XP. Mặc định mọi quyền công khai vẫn tắt. Production được bật server gate; UI rollback không tự phục hồi writer legacy. Không mở rộng MVP.
+
+## Mặc định quyền công khai · 10/12/2026
+
+Người dùng yêu cầu mặc định bật đủ4quyền. Quyết định mới thay mặc định tắt của BR-PRIV-01: tài khoản mới dùng4defaulttrue; tài khoản cũ version0 chưa thay đổi được chuyển qua RPC hiện có với expectedVersion0. Không ghi đè version>0, không tự bật auto_share_types, không đăng lại nội dung đã thu hồi. Không đổi XP, Freeze, SRS hoặc nguồn học. Migration chỉ đổi4default; chuyển dữ liệu cũ tách khỏi DDL để tránh giữ khóa bảng trong lúc khóa tài khoản.

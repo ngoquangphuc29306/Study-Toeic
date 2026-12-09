@@ -491,10 +491,10 @@ Lịch sử bốn quyền đủ để tính eligibility tại cutoff, current l�
 | version | bigint | Không | — | >=0 | Phiên bản |
 | valid_from | timestamptz | Không | clock_timestamp() | server | Bắt đầu |
 | valid_until | timestamptz | Có | NULL | >valid_from | Kết thúc |
-| leaderboard | boolean | Không | false | — | Tham gia bảng |
-| hall | boolean | Không | false | — | Hiển thị Đại sảnh |
-| activity | boolean | Không | false | — | Feed |
-| profile | boolean | Không | false | — | Hồ sơ |
+| leaderboard | boolean | Không | true | — | Tham gia bảng |
+| hall | boolean | Không | true | — | Hiển thị Đại sảnh |
+| activity | boolean | Không | true | — | Feed |
+| profile | boolean | Không | true | — | Hồ sơ |
 
 UNIQUE(user_id,version), partial unique(user_id) WHERE valid_until IS NULL. RPC dưới account lock đóng row cũ/mở row mới, kiểm không chồng khoảng. Snapshot tham chiếu đúng row tại cutoff. Visibility đọc row current, không dùng bản lịch sử làm quyền xem hiện tại.
 

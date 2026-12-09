@@ -86,7 +86,7 @@ Bộ tình huống nghiệm thu cho MVP, chưa thực thi. Mỗi mã BR dẫn v�
 
 ## PRIV
 
-**AC-PRIV-01** (BR-PRIV-01). Sau thu hồi, trang, API, cache và liên kết nội bộ không còn cung cấp mục bị gỡ. Bật lại không tự đăng lịch sử cũ. Khi rời bảng ẩn định danh trong lịch sử, quyền Đại sảnh độc lập.
+**AC-PRIV-01** (BR-PRIV-01). Tài khoản mới mặc định bật đủ bốn quyền. Khi áp dụng mặc định mới cho tài khoản cũ, chỉ thay version0 chưa từng thay đổi; version>0 và các lựa chọn tắt phải được giữ. Sau thu hồi, trang, API, cache và liên kết nội bộ không còn cung cấp mục bị gỡ. Bật lại không tự đăng lịch sử cũ hoặc bật các loại tự chia sẻ. Khi rời bảng ẩn định danh trong lịch sử, quyền Đại sảnh độc lập.
 
 ## ADMIN
 
@@ -96,7 +96,7 @@ Bộ tình huống nghiệm thu cho MVP, chưa thực thi. Mỗi mã BR dẫn v�
 
 ## DATA
 
-**AC-DATA-01** (BR-DATA-01). Chạy thử và chạy lại không reset, không mất hoạt động đang chờ, không bật quyền công khai. So mẫu tài khoản trước/sau, thử khôi phục backup đầy đủ và giữ các lượt học phát sinh sau backup khi rollback.
+**AC-DATA-01** (BR-DATA-01). Chạy thử và chạy lại không reset, không mất hoạt động đang chờ, không bật lại quyền đã được người học tắt. Việc đổi mặc định công khai chỉ áp dụng theo BR-PRIV-01 và bảo toàn lịch sử phiên bản. So mẫu tài khoản trước/sau, thử khôi phục backup đầy đủ và giữ các lượt học phát sinh sau backup khi rollback.
 
 **AC-DATA-02** (BR-DATA-02). Feed hết hạn không làm mất thành tích hoặc mở lại quyền XP. Điều chỉnh cũ hơn 180 ngày vẫn truy được căn cứ khi thành tích còn lưu.
 
