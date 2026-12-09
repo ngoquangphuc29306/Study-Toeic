@@ -300,4 +300,16 @@ describe('SessionResult (U01)', () => {
     const fillBar = dom.container.querySelector<HTMLElement>('[role="progressbar"] > div');
     expect(fillBar?.style.width).toBe('98%');
   });
+
+  it('keeps default session XP label unchanged and switches to activity XP label when scope="activity"', async () => {
+    dom = await mount(<SessionResult result={preLevelUpSessionResult} />);
+    expect(dom.container.textContent).toContain('XP phiên này');
+    expect(dom.container.textContent).not.toContain('XP hoạt động');
+
+    await dom.render(
+      <SessionResult result={preLevelUpSessionResult} scope="activity" />,
+    );
+    expect(dom.container.textContent).toContain('XP hoạt động');
+    expect(dom.container.textContent).not.toContain('XP phiên này');
+  });
 });

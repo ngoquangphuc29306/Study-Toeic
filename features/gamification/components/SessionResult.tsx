@@ -26,6 +26,8 @@ export interface SessionResultProps {
   title?: string;
   /** Optional wrapper classes for domain layout integration. */
   className?: string;
+  /** Display scope for XP delta label; defaults to 'session' to preserve existing consumers. */
+  scope?: 'session' | 'activity';
 }
 
 function getUnsavedErrorMessage(errorCode: GamificationErrorCode, retryable: boolean): string {
@@ -71,6 +73,7 @@ export function SessionResult({
   isRetrying = false,
   title = 'Kết quả thành tích',
   className = '',
+  scope = 'session',
 }: SessionResultProps) {
   const headingId = useId();
   const descriptionId = useId();
@@ -139,7 +142,7 @@ export function SessionResult({
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-[#FFF1F2] text-[#BE185D]">
                   <TrendingUp aria-hidden="true" className="w-3.5 h-3.5" />
                 </span>
-                <span>XP phiên này</span>
+                <span>{scope === 'activity' ? 'XP hoạt động' : 'XP phiên này'}</span>
               </span>
             </div>
 
