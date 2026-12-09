@@ -215,6 +215,7 @@ function PersonalController({ userId, activityReference }: { userId: string; act
     progress={progress} settingsProgress={settingsProgress} badges={badges} history={history} activity={activity}
     hasActivity={!!activityReference} loading={loading} accessExpired={accessExpired} errors={errors}
     onRetry={() => void reload(true)} onPeriodChange={next => { setPeriod(next); void loadProgress(next); }}
-    onPause={pause} onContinueLearning={() => router.push('/app/progress/learn')} onSaveGoal={saveGoal} onSaveReminder={saveReminder}
+    onPause={pause} onContinueLearning={() => router.push('/app/progress/learn')} onPrivacy={() => router.push('/app/progress/privacy')}
+    onSaveGoal={saveGoal} onSaveReminder={saveReminder}
     onSaveBadges={ids => savePreferences({ selectedBadges: ids })} onSaveAppearance={savePreferences} onLoadMoreHistory={moreHistory} />;
 }

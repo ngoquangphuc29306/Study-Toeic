@@ -21,7 +21,7 @@ import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-moti
 import { motionTokens } from '../../../lib/animation/motionTokens';
 
 export type AdminAdjustmentObjectKind = 'receipt' | 'time';
-export type AdminAdjustmentAction = 'exclude' | 'restore';
+export type AdminAdjustmentAction = 'exclude' | 'restore' | 'add';
 
 export interface AdminAdjustmentChange {
   subjectId: string;
@@ -412,8 +412,18 @@ export function AchievementAdminPanel({
       setFormError('Cần xác định mã tài khoản mục tiêu (User ID) trước khi xem trước.');
       return;
     }
+    if (currentChange.objectKind === 'time' && currentChange.action === 'add') {
+      setFormError(
+        'Hành động bổ sung (add) không được hỗ trợ cho đối tượng thời gian (time). Chỉ hỗ trợ add cho biên nhận (receipt) đang pending/error bị thiếu phân bổ.',
+      );
+      return;
+    }
     if (!currentChange.objectId) {
-      setFormError('Bắt buộc nhập mã nguồn (Receipt ID hoặc Time Segment ID).');
+      setFormError(
+        currentChange.action === 'add'
+          ? 'Bắt buộc nhập mã biên nhận nguồn (Source Receipt ID) hiện có ở trạng thái pending/error.'
+          : 'Bắt buộc nhập mã nguồn (Receipt ID hoặc Time Segment ID).',
+      );
       return;
     }
     if (!currentChange.reason) {
@@ -716,7 +726,10 @@ export function AchievementAdminPanel({
             {/* Source Object ID */}
             <div className="space-y-1.5">
               <label htmlFor={objectIdInputId} className="block text-xs font-bold text-gray-800">
-                Mã nguồn (Source ID) <span aria-hidden="true" className="text-rose-600">*</span>
+                {action === 'add'
+                  ? 'Mã biên nhận nguồn (Source Receipt ID)'
+                  : 'Mã nguồn (Source ID)'}{' '}
+                <span aria-hidden="true" className="text-rose-600">*</span>
               </label>
               <input
                 id={objectIdInputId}
@@ -738,6 +751,11 @@ export function AchievementAdminPanel({
                 spellCheck={false}
                 className="w-full min-h-[44px] rounded-2xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
               />
+              {action === 'add' && objectKind === 'receipt' && (
+                <p className="text-[11px] text-[#9D174D]">
+                  Cần nhập đúng Source Receipt ID của biên nhận hợp lệ đang ở trạng thái pending/error bị thiếu phân bổ.
+                </p>
+              )}
             </div>
           </div>
 
@@ -780,6 +798,9 @@ export function AchievementAdminPanel({
                         checked={selected}
                         onChange={() => {
                           setObjectKind(option.value);
+                          if (option.value === 'time' && action === 'add') {
+                            setAction('exclude');
+                          }
                           invalidatePreviewIfNeeded();
                         }}
                         className="accent-[#DB2777]"
@@ -797,21 +818,29 @@ export function AchievementAdminPanel({
               <legend className="text-xs font-bold text-gray-800">
                 Hành động điều chỉnh
               </legend>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {(
                   [
-                    { value: 'exclude' as const, label: 'Loại bỏ (exclude)' },
-                    { value: 'restore' as const, label: 'Phục hồi (restore)' },
+                    { value: 'exclude' as const, label: 'Loại bỏ (exclude)', disabled: false },
+                    { value: 'restore' as const, label: 'Phục hồi (restore)', disabled: false },
+                    {
+                      value: 'add' as const,
+                      label: 'Bổ sung (add)',
+                      disabled: objectKind !== 'receipt',
+                    },
                   ] as const
                 ).map((option) => {
                   const selected = action === option.value;
                   return (
                     <label
                       key={option.value}
-                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
-                        selected
-                          ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                          : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA]'
+                      aria-disabled={option.disabled || undefined}
+                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                        option.disabled
+                          ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                          : selected
+                            ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
+                            : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
                       }`}
                     >
                       <input
@@ -819,11 +848,13 @@ export function AchievementAdminPanel({
                         name="action"
                         value={option.value}
                         checked={selected}
+                        disabled={option.disabled}
                         onChange={() => {
+                          if (option.disabled) return;
                           setAction(option.value);
                           invalidatePreviewIfNeeded();
                         }}
-                        className="accent-[#DB2777]"
+                        className="accent-[#DB2777] disabled:cursor-not-allowed"
                       />
                       <span>{option.label}</span>
                     </label>
@@ -833,11 +864,14 @@ export function AchievementAdminPanel({
             </fieldset>
           </div>
 
-          {/* Explicit unsupported notice for addition-by-source */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2 text-xs text-slate-700">
+          {/* Contract notice for add action */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
             <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-slate-600" />
             <p>
-              <strong className="font-semibold text-slate-900">Bổ sung tại nguồn (add): chưa được hỗ trợ</strong> cho đến khi có hợp đồng chứng cứ nguồn đáng tin cậy từ máy chủ. Biểu mẫu này chỉ hỗ trợ <code className="font-mono text-[11px]">exclude</code> và <code className="font-mono text-[11px]">restore</code>.
+              <strong className="font-semibold text-slate-900">
+                Bổ sung tại nguồn (add): chỉ hỗ trợ cho biên nhận (receipt)
+              </strong>{' '}
+              hợp lệ đang ở trạng thái <code className="font-mono text-[11px]">pending</code>/<code className="font-mono text-[11px]">error</code> bị thiếu phân bổ — bắt buộc có đúng <strong className="font-semibold text-slate-900">Source Receipt ID</strong>. Không bao giờ tạo XP tùy ý hay chứng cứ nguồn mới; đối tượng thời gian (<code className="font-mono text-[11px]">time</code>) không hỗ trợ <code className="font-mono text-[11px]">add</code>.
             </p>
           </div>
 
@@ -994,14 +1028,18 @@ export function AchievementAdminPanel({
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         item.action === 'exclude'
                           ? 'bg-rose-100 text-rose-900'
-                          : 'bg-emerald-100 text-emerald-900'
+                          : item.action === 'add'
+                            ? 'bg-sky-100 text-sky-900'
+                            : 'bg-emerald-100 text-emerald-900'
                       }`}
                     >
                       {item.action === 'exclude'
                         ? 'Loại bỏ'
                         : item.action === 'restore'
                           ? 'Phục hồi'
-                          : item.action}
+                          : item.action === 'add'
+                            ? 'Bổ sung'
+                            : item.action}
                     </span>
                     <span className="rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-0.5 font-mono text-[11px] text-[#9D174D]">
                       {item.objectKind}: {item.objectId}

@@ -10,6 +10,7 @@ grant execute on function public.has_learning_admin_access() to authenticated;
 create function gamification.adjustment_summary(p_subject uuid) returns jsonb
 language sql stable security definer set search_path=pg_catalog as $$
  select jsonb_build_object('sourceVersion',a.source_version,'totalXp',a.total_xp,'activeMs',a.total_active_ms,
+   'learningDays',(select count(*) from gamification.learning_days where user_id=p_subject and active_ms>=300000),
    'level',gamification.level_progress(a.total_xp,c.parameters->'level')->'level',
    'freezeCount',(select freeze_count from public.user_streak_freezes where user_id=p_subject),
    'currentStreak',(select streak_after from gamification.learning_days where user_id=p_subject order by local_day desc limit 1),
@@ -18,6 +19,19 @@ language sql stable security definer set search_path=pg_catalog as $$
  from gamification.account_state a cross join gamification.configs c where a.user_id=p_subject and c.is_active
 $$;
 revoke all on function gamification.adjustment_summary(uuid) from public,anon,authenticated,service_role;
+
+-- Source version alone does not change when a pending job updates derived state.
+create function gamification.adjustment_fingerprint(p_subject uuid) returns text
+language sql stable security definer set search_path=pg_catalog as $$
+ select md5(jsonb_build_object('summary',gamification.adjustment_summary(p_subject),
+   'receipts',(select jsonb_agg(jsonb_build_array(id,processing_status,processed_version,validity,
+     repair_claim_valid,recall_claim_valid) order by id) from gamification.activity_receipts where user_id=p_subject),
+   'entitlements',(select jsonb_agg(jsonb_build_array(id,revision) order by id) from gamification.xp_entitlements where user_id=p_subject),
+   'days',(select jsonb_agg(jsonb_build_array(local_day,revision) order by local_day) from gamification.learning_days where user_id=p_subject),
+   'goals',(select jsonb_agg(jsonb_build_array(id,completed,confirmed_at) order by id) from gamification.goals where user_id=p_subject),
+   'achievements',(select jsonb_agg(jsonb_build_array(id,validity) order by id) from gamification.achievements where user_id=p_subject))::text)
+$$;
+revoke all on function gamification.adjustment_fingerprint(uuid) from public,anon,authenticated,service_role;
 
 create function public.inspect_learning_account(p_subject uuid) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
@@ -111,7 +125,7 @@ revoke all on function gamification.correct_learning_source(uuid,text,uuid,text,
 
 create function public.preview_learning_adjustment(p_subject uuid,p_object_kind text,p_object_id uuid,p_action text,p_reason text)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
-declare before_value jsonb; result jsonb; revision bigint;
+declare before_value jsonb; result jsonb; revision bigint; fingerprint text;
 begin
  if not public.has_learning_admin_access() then raise insufficient_privilege; end if;
  if p_subject is null or p_object_id is null or p_object_kind is null or p_object_kind not in ('receipt','time')
@@ -120,11 +134,12 @@ begin
  perform gamification.source_gate();
  select source_version into strict revision from gamification.account_state where user_id=p_subject for update;
  before_value:=gamification.adjustment_summary(p_subject);
+ fingerprint:=gamification.adjustment_fingerprint(p_subject);
  -- A PostgreSQL subtransaction gives a real preview with no persisted corrections or audit.
  begin
    update gamification.account_state set source_version=source_version+1 where user_id=p_subject;
    perform gamification.correct_learning_source(p_subject,p_object_kind,p_object_id,p_action,gen_random_uuid());
-   result:=jsonb_build_object('subjectId',p_subject,'expectedVersion',revision,'before',before_value,
+   result:=jsonb_build_object('subjectId',p_subject,'expectedVersion',revision,'expectedFingerprint',fingerprint,'before',before_value,
      'after',gamification.adjustment_summary(p_subject),'objectKind',p_object_kind,'objectId',p_object_id,
      'action',p_action,'reason',btrim(p_reason));
    raise exception using errcode='PZ001',message='PREVIEW_ROLLBACK';
@@ -136,7 +151,7 @@ revoke all on function public.preview_learning_adjustment(uuid,text,uuid,text,te
 grant execute on function public.preview_learning_adjustment(uuid,text,uuid,text,text) to authenticated;
 
 create function public.apply_learning_adjustment(p_subject uuid,p_object_kind text,p_object_id uuid,p_action text,
- p_reason text,p_expected_version bigint,p_request_key uuid) returns jsonb
+ p_reason text,p_expected_version bigint,p_expected_fingerprint text,p_request_key uuid) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare actor uuid:=auth.uid(); existing gamification.adjustments; revision bigint; adjustment uuid:=gen_random_uuid();
  before_value jsonb; after_value jsonb; requested jsonb;
@@ -144,10 +159,11 @@ begin
  if not public.has_learning_admin_access() then raise insufficient_privilege; end if;
  if p_subject is null or p_object_id is null or p_request_key is null or p_expected_version is null or p_expected_version<0
    or p_object_kind is null or p_object_kind not in ('receipt','time') or p_action is null
-   or p_action not in ('exclude','restore','add') or p_reason is null or length(btrim(p_reason)) not between 1 and 1000 then
+   or p_action not in ('exclude','restore','add') or p_reason is null or length(btrim(p_reason)) not between 1 and 1000
+   or p_expected_fingerprint is null or p_expected_fingerprint!~'^[0-9a-f]{32}$' then
    raise invalid_parameter_value; end if;
  requested:=jsonb_build_object('kind',p_object_kind,'id',p_object_id,'action',p_action,'reason',btrim(p_reason),
-   'expectedVersion',p_expected_version);
+   'expectedVersion',p_expected_version,'expectedFingerprint',p_expected_fingerprint);
  perform gamification.source_gate();
  select source_version into strict revision from gamification.account_state where user_id=p_subject for update;
  select * into existing from gamification.adjustments where user_id=p_subject and request_key=p_request_key;
@@ -156,7 +172,8 @@ begin
      raise invalid_parameter_value using message='KEY_CONFLICT'; end if;
    return jsonb_build_object('adjustmentId',existing.id,'before',existing.before_state,'after',existing.after_state->'result');
  end if;
- if revision<>p_expected_version then raise serialization_failure using message='VERSION_CONFLICT'; end if;
+ if revision<>p_expected_version or gamification.adjustment_fingerprint(p_subject)<>p_expected_fingerprint then
+   raise serialization_failure using message='VERSION_CONFLICT'; end if;
  before_value:=gamification.adjustment_summary(p_subject);
  update gamification.account_state set source_version=source_version+1 where user_id=p_subject;
  perform gamification.correct_learning_source(p_subject,p_object_kind,p_object_id,p_action,adjustment);
@@ -167,8 +184,8 @@ begin
    jsonb_build_object('request',requested,'result',after_value),p_expected_version);
  return jsonb_build_object('adjustmentId',adjustment,'before',before_value,'after',after_value);
 end $$;
-revoke all on function public.apply_learning_adjustment(uuid,text,uuid,text,text,bigint,uuid) from public,anon,service_role;
-grant execute on function public.apply_learning_adjustment(uuid,text,uuid,text,text,bigint,uuid) to authenticated;
+revoke all on function public.apply_learning_adjustment(uuid,text,uuid,text,text,bigint,text,uuid) from public,anon,service_role;
+grant execute on function public.apply_learning_adjustment(uuid,text,uuid,text,text,bigint,text,uuid) to authenticated;
 
 create function public.get_learning_adjustment_history() returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$

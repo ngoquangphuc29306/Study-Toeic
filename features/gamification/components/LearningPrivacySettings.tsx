@@ -580,7 +580,7 @@ export function LearningPrivacySettings({
                             : 'bg-slate-100 text-slate-600'
                         }`}
                       >
-                        <Icon aria-hidden="true" className="h-4 w-4" />
+                        <Icon aria-hidden={true} className="h-4 w-4" />
                       </span>
                       <div className="space-y-0.5 min-w-0">
                         <label

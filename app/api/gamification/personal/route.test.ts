@@ -67,3 +67,14 @@ it('keeps privacy separate from appearance and requires a valid versioned patch'
   expect((await POST(post({ ownerId: owner, action: 'privacy', patch: { profile: true } }))).status).toBe(400);
   expect(mocked.rpc).toHaveBeenCalledTimes(count);
 });
+it('delegates admin permission to server RPC and rejects unversioned or arbitrary corrections', async () => {
+  mocked.rpc.mockResolvedValueOnce({ data: null, error: { code: '42501' } });
+  const change = { subjectId: owner, objectKind: 'receipt', objectId: owner, action: 'exclude', reason: 'Confirmed wrong source' };
+  expect((await POST(post({ ownerId: owner, action: 'admin_preview', change }))).status).toBe(403);
+  expect(mocked.rpc).toHaveBeenLastCalledWith('preview_learning_adjustment', { p_subject: owner, p_object_kind: 'receipt',
+    p_object_id: owner, p_action: 'exclude', p_reason: 'Confirmed wrong source' });
+  expect((await POST(post({ ownerId: owner, action: 'admin_apply', change }))).status).toBe(400);
+  expect((await POST(post({ ownerId: owner, action: 'admin_apply', change: { ...change, objectKind: 'total_xp' },
+    expectedVersion: 1, requestKey: owner }))).status).toBe(400);
+  expect(mocked.rpc).toHaveBeenCalledTimes(1);
+});

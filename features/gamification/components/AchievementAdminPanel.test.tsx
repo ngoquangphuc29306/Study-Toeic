@@ -135,16 +135,26 @@ afterEach(async () => {
 });
 
 describe('AchievementAdminPanel (U04)', () => {
-  it('renders read-only account summary without direct total editing inputs, inspects userId, and marks addition-by-source unsupported', async () => {
+  it('renders read-only account summary without direct total editing inputs, inspects userId, and explains receipt-only add contract', async () => {
     const onInspect = vi.fn().mockResolvedValue(undefined);
     dom = await mount(<AchievementAdminPanel {...makeProps({ onInspect })} />);
 
     // Summary shows read-only metrics and never exposes totalXp/level/freeze inputs
     expect(dom.container.textContent).toContain('420 XP');
     expect(dom.container.textContent).toContain('Lv.5');
-    expect(dom.container.textContent).toContain('Bổ sung tại nguồn (add): chưa được hỗ trợ');
+    expect(dom.container.textContent).toContain(
+      'Bổ sung tại nguồn (add): chỉ hỗ trợ cho biên nhận (receipt)',
+    );
+    expect(dom.container.textContent).toContain('Source Receipt ID');
+    expect(dom.container.textContent).toContain('pending/error');
+    expect(dom.container.textContent).toContain('không hỗ trợ add');
     expect(dom.container.querySelector('input[name="totalXp"]')).toBeNull();
-    expect(dom.container.querySelector('input[value="add"]')).toBeNull();
+
+    const addRadio = dom.container.querySelector<HTMLInputElement>(
+      'input[name="action"][value="add"]',
+    );
+    expect(addRadio).not.toBeNull();
+    expect(addRadio!.disabled).toBe(false);
 
     // Inspect lookup invokes onInspect with trimmed userId
     const inspectInput = dom.container.querySelector<HTMLInputElement>(
@@ -158,6 +168,83 @@ describe('AchievementAdminPanel (U04)', () => {
 
     expect(onInspect).toHaveBeenCalledTimes(1);
     expect(onInspect).toHaveBeenCalledWith('usr_target_99');
+  });
+
+  it('allows add for receipt with Source Receipt ID and required reason, but disables add and resets action for time', async () => {
+    const onPreview = vi.fn().mockResolvedValue({
+      token: 'prv_tok_add_receipt',
+      before: { totalXp: 420, level: 5 },
+      after: { totalXp: 430, level: 5 },
+    });
+    const onApply = vi.fn().mockResolvedValue(undefined);
+
+    dom = await mount(
+      <AchievementAdminPanel {...makeProps({ onPreview, onApply })} />,
+    );
+
+    const addRadio = dom.container.querySelector<HTMLInputElement>(
+      'input[name="action"][value="add"]',
+    )!;
+    const timeRadio = dom.container.querySelector<HTMLInputElement>(
+      'input[name="objectKind"][value="time"]',
+    )!;
+    const receiptRadio = dom.container.querySelector<HTMLInputElement>(
+      'input[name="objectKind"][value="receipt"]',
+    )!;
+    const objectIdInput = dom.container.querySelector<HTMLInputElement>(
+      'input[name="objectId"]',
+    )!;
+    const reasonInput = dom.container.querySelector<HTMLTextAreaElement>(
+      'textarea[name="reason"]',
+    )!;
+    const previewBtn = [...dom.container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (btn) => btn.textContent?.includes('Xem trước ảnh hưởng'),
+    )!;
+    const applyBtn = [...dom.container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (btn) => btn.textContent?.includes('Áp dụng điều chỉnh'),
+    )!;
+
+    // Select add while objectKind is receipt -> helper explains Source Receipt ID requirement
+    await click(addRadio);
+    expect(addRadio.checked).toBe(true);
+    expect(dom.container.textContent).toContain('Mã biên nhận nguồn (Source Receipt ID)');
+
+    // Missing source receipt ID still blocks preview
+    await click(previewBtn);
+    expect(onPreview).not.toHaveBeenCalled();
+    expect(dom.container.querySelector('[role="alert"]')?.textContent).toContain(
+      'Source Receipt ID',
+    );
+
+    // Fill source receipt ID + reason -> preview & apply succeed with action: 'add'
+    await setInputValue(objectIdInput, 'rcpt_pending_77');
+    await setTextareaValue(reasonInput, 'Khôi phục phân bổ bị thiếu từ biên nhận pending #77');
+    await click(previewBtn);
+
+    expect(onPreview).toHaveBeenCalledTimes(1);
+    expect(onPreview).toHaveBeenCalledWith({
+      subjectId: 'usr_learner_42',
+      objectKind: 'receipt',
+      objectId: 'rcpt_pending_77',
+      action: 'add',
+      reason: 'Khôi phục phân bổ bị thiếu từ biên nhận pending #77',
+    });
+    expect(applyBtn.disabled).toBe(false);
+
+    // Switching objectKind to time disables add, resets action away from add, and invalidates preview
+    await click(timeRadio);
+    expect(addRadio.disabled).toBe(true);
+    expect(addRadio.checked).toBe(false);
+    expect(applyBtn.disabled).toBe(true);
+
+    // Switch back to receipt -> add is re-enabled and can be previewed & applied
+    await click(receiptRadio);
+    expect(addRadio.disabled).toBe(false);
+    await click(addRadio);
+    await click(previewBtn);
+    await click(applyBtn);
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onApply).toHaveBeenCalledWith('prv_tok_add_receipt');
   });
 
   it('cannot apply without a valid preview and requires source ID plus reason before previewing', async () => {

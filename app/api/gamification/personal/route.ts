@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     const view = params.get('view') ?? 'overview';
     const period = params.get('period') ?? 'week';
     const reference = params.get('reference');
-    if (!['overview', 'badges', 'history', 'session', 'lesson', 'privacy'].includes(view) || !periods.has(period)
+    if (!['overview', 'badges', 'history', 'session', 'lesson', 'privacy', 'adjustments', 'admin', 'admin_access'].includes(view) || !periods.has(period)
       || (reference !== null && !uuid.test(reference)) || (view === 'session' && !reference)) return failure('INVALID_INPUT', 400);
     if (view === 'lesson') {
       const lesson: PreviewLessonData = { vocabularies: [], topics: [] };
@@ -52,7 +52,13 @@ export async function GET(request: Request) {
       lesson.topics = [...topics.values()];
       return NextResponse.json({ ownerId: access.userId, data: lesson }, { headers });
     }
-    const { data, error } = view === 'privacy' ? await access.client.rpc('get_learning_privacy') : await access.client.rpc('get_learning_progress', {
+    const subject = params.get('subject');
+    if (view === 'admin' && (!subject || !uuid.test(subject))) return failure('INVALID_INPUT', 400);
+    const { data, error } = view === 'privacy' ? await access.client.rpc('get_learning_privacy')
+      : view === 'adjustments' ? await access.client.rpc('get_learning_adjustment_history')
+      : view === 'admin_access' ? await access.client.rpc('has_learning_admin_access')
+      : view === 'admin' ? await access.client.rpc('inspect_learning_account', { p_subject: subject })
+      : await access.client.rpc('get_learning_progress', {
       p_view: view, p_reference: reference, p_period: period,
     });
     if (error) return rpcFailure(error);
@@ -74,7 +80,21 @@ export async function POST(request: Request) {
     if (!record(body)) return failure('INVALID_INPUT', 400);
     if (body.ownerId !== access.userId) return failure('ACCOUNT_CHANGED', 409);
     let name: string; let args: Record<string, unknown>;
-    if (body.action === 'goal' && record(body.change)) {
+    if (['admin_preview', 'admin_apply'].includes(String(body.action)) && record(body.change)) {
+      const c = body.change;
+      if (typeof c.subjectId !== 'string' || !uuid.test(c.subjectId) || typeof c.objectId !== 'string' || !uuid.test(c.objectId)
+        || !['receipt', 'time'].includes(String(c.objectKind)) || !['exclude', 'restore', 'add'].includes(String(c.action))
+        || (c.action === 'add' && c.objectKind !== 'receipt') || typeof c.reason !== 'string'
+        || c.reason.trim().length < 1 || c.reason.length > 1000) return failure('INVALID_INPUT', 400);
+      args = { p_subject: c.subjectId, p_object_kind: c.objectKind, p_object_id: c.objectId, p_action: c.action, p_reason: c.reason.trim() };
+      if (body.action === 'admin_apply') {
+        if (!Number.isSafeInteger(body.expectedVersion) || (body.expectedVersion as number) < 0
+          || typeof body.expectedFingerprint !== 'string' || !/^[0-9a-f]{32}$/.test(body.expectedFingerprint)
+          || typeof body.requestKey !== 'string' || !uuid.test(body.requestKey)) return failure('INVALID_INPUT', 400);
+        args.p_expected_version = body.expectedVersion; args.p_expected_fingerprint = body.expectedFingerprint; args.p_request_key = body.requestKey;
+        name = 'apply_learning_adjustment';
+      } else name = 'preview_learning_adjustment';
+    } else if (body.action === 'goal' && record(body.change)) {
       const g = body.change;
       if (!['day', 'week'].includes(String(g.periodKind)) || !['active_minutes', 'new_words', 'learning_days'].includes(String(g.metric))
         || !Number.isSafeInteger(g.target) || (g.target as number) < 1 || !Number.isSafeInteger(g.expectedRevision)

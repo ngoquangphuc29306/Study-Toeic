@@ -78,6 +78,8 @@ Wrapper chỉ grant EXECUTE cho đúng vai trò. Bảng nội bộ không expose
 
 ## 3. Thuật toán có thẩm quyền
 
+**Bổ sung T15/T16 đã kiểm chứng khi triển khai.** Quyền quản trị đọc từ `auth.users.raw_app_meta_data.achievement_admin` hiện hành, không kế thừa game_moderator hoặc tin user_metadata/JWT cũ. Preview trả `expectedVersion` và `expectedFingerprint` của metadata nguồn/derived liên quan. Apply nhận cả hai cùng request key; job có thể đổi kết quả mà không tăng source_version, nên fingerprint khác cũng trả VERSION_CONFLICT. Replay cùng key/payload vẫn trả audit trước khi so phiên bản mới. Dry-run dùng subtransaction rollback; không tạo kho preview. Bổ sung khoản thiếu chỉ xử lý lại Receipt hợp lệ đang pending/error, không nhận XP hoặc bằng chứng do client tự đặt. Lịch sử hiệu chỉnh riêng đọc bằng `get_learning_adjustment_history()`; API quản trị tiếp tục nằm sau gate tài khoản thử nghiệm, còn RPC luôn kiểm quyền riêng.
+
 Các đoạn dưới mô tả hành vi của helper PostgreSQL. Client chỉ định dạng kết quả. Mọi khoảng thời gian dùng dạng [đầu, cuối), dấu thời gian server, ngày lịch Asia/Ho_Chi_Minh. Mốc hạn nhận bằng cuối kỳ + 24 giờ được xét theo received_at bất biến, kể cả khi job chạy muộn.
 
 ### 3.1 Learning Target, XP và Level

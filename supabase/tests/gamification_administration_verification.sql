@@ -15,7 +15,7 @@ do $$ begin
    raise exception 'Unauthorized preview';
  exception when insufficient_privilege then null; end;
  begin
-   perform public.apply_learning_adjustment('d1000000-0000-4000-8000-000000000001','receipt',gen_random_uuid(),'exclude','Reason',0,gen_random_uuid());
+   perform public.apply_learning_adjustment('d1000000-0000-4000-8000-000000000001','receipt',gen_random_uuid(),'exclude','Reason',0,md5('denied'),gen_random_uuid());
    raise exception 'Unauthorized apply';
  exception when insufficient_privilege then null; end;
 end $$;
@@ -32,21 +32,21 @@ begin
  preview:=public.preview_learning_adjustment(subject,'receipt',source,'exclude','Invalid source confirmed');
  if public.inspect_learning_account(subject)<>initial then raise exception 'Preview persisted changes'; end if;
  applied:=public.apply_learning_adjustment(subject,'receipt',source,'exclude','Invalid source confirmed',
-   (preview->>'expectedVersion')::bigint,key);
+   (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',key);
  replay:=public.apply_learning_adjustment(subject,'receipt',source,'exclude','Invalid source confirmed',
-   (preview->>'expectedVersion')::bigint,key);
+   (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',key);
  if applied<>replay then raise exception 'Apply replay differs'; end if;
  begin
    perform public.apply_learning_adjustment(subject,'receipt',source,'restore','Different request',
-     (preview->>'expectedVersion')::bigint,key); raise exception 'Key reused with changed payload';
+     (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',key); raise exception 'Key reused with changed payload';
  exception when invalid_parameter_value then null; end;
  begin
    perform public.apply_learning_adjustment(subject,'receipt',source,'restore','Old preview',
-     (preview->>'expectedVersion')::bigint,gen_random_uuid()); raise exception 'Old preview accepted';
+     (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid()); raise exception 'Old preview accepted';
  exception when serialization_failure then null; end;
  preview:=public.preview_learning_adjustment(subject,'receipt',source,'restore','Exclusion was mistaken');
  perform public.apply_learning_adjustment(subject,'receipt',source,'restore','Exclusion was mistaken',
-   (preview->>'expectedVersion')::bigint,gen_random_uuid());
+   (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
  if (public.inspect_learning_account(subject)#>>'{summary,totalXp}')::bigint <>
    (initial#>>'{summary,totalXp}')::bigint then raise exception 'Restore failed to recover XP'; end if;
 end $$;
@@ -88,18 +88,18 @@ begin
  for source in select (r->>'id')::uuid from jsonb_array_elements(public.inspect_learning_account(subject)->'receipts')r loop
    preview:=public.preview_learning_adjustment(subject,'receipt',source,'exclude','Remove incorrect source');
    perform public.apply_learning_adjustment(subject,'receipt',source,'exclude','Remove incorrect source',
-     (preview->>'expectedVersion')::bigint,gen_random_uuid());
+     (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
  end loop;
  if public.inspect_learning_account(subject)#>>'{summary,totalXp}'<>'0' then raise exception 'XP not reversed after all sources excluded'; end if;
  for source in select (r->>'id')::uuid from jsonb_array_elements(public.inspect_learning_account(subject)->'receipts')r loop
    preview:=public.preview_learning_adjustment(subject,'receipt',source,'restore','Restore verified source');
    perform public.apply_learning_adjustment(subject,'receipt',source,'restore','Restore verified source',
-     (preview->>'expectedVersion')::bigint,gen_random_uuid());
+     (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
  end loop;
  if (public.inspect_learning_account(subject)#>>'{summary,totalXp}')::bigint<>initial_xp then raise exception 'XP restore drift'; end if;
  preview:=public.preview_learning_adjustment(subject,'time','d1000000-0000-4000-8000-000000000311','exclude','Wrong time source');
  perform public.apply_learning_adjustment(subject,'time','d1000000-0000-4000-8000-000000000311','exclude','Wrong time source',
-   (preview->>'expectedVersion')::bigint,gen_random_uuid());
+   (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
  if (public.inspect_learning_account(subject)#>>'{summary,activeMs}')::bigint<300000 then raise exception 'Valid overlap was lost'; end if;
 end $$;
 reset role;
@@ -119,10 +119,28 @@ begin
  before_xp:=(public.inspect_learning_account(subject)#>>'{summary,totalXp}')::bigint;
  preview:=public.preview_learning_adjustment(subject,'receipt',source,'add','Reprocess confirmed missing allocation');
  perform public.apply_learning_adjustment(subject,'receipt',source,'add','Reprocess confirmed missing allocation',
-   (preview->>'expectedVersion')::bigint,gen_random_uuid());
+   (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
  if (public.inspect_learning_account(subject)#>>'{summary,totalXp}')::bigint<>before_xp then raise exception 'Reprocess duplicated XP'; end if;
 end $$;
 reset role;
+-- A background allocation may change derived state without changing source_version.
+do $$
+declare subject uuid:='d1000000-0000-4000-8000-000000000001'; r gamification.activity_receipts; preview jsonb;
+begin
+ select * into strict r from gamification.activity_receipts where user_id=subject order by id limit 1;
+ perform set_config('request.jwt.claim.sub','d1000000-0000-4000-8000-000000000301',true);
+ preview:=public.preview_learning_adjustment(subject,'receipt',r.id,'exclude','Check derived state');
+ perform set_config('request.jwt.claim.sub',subject::text,true);
+ perform gamification.allocate_flashcard_target(subject,r.reward_target_id);
+ if (select source_version from gamification.account_state where user_id=subject)<>(preview->>'expectedVersion')::bigint then
+   raise exception 'Fixture changed source version'; end if;
+ perform set_config('request.jwt.claim.sub','d1000000-0000-4000-8000-000000000301',true);
+ begin
+   perform public.apply_learning_adjustment(subject,'receipt',r.id,'exclude','Check derived state',
+     (preview->>'expectedVersion')::bigint,preview->>'expectedFingerprint',gen_random_uuid());
+   raise exception 'Preview accepted after derived state changed';
+ exception when serialization_failure then null; end;
+end $$;
 update auth.users set raw_app_meta_data='{}' where id='d1000000-0000-4000-8000-000000000301';
 set local role authenticated;
 do $$ begin

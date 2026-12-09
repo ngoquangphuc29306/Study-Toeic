@@ -1,7 +1,10 @@
 import { badgeResponse, feedbackResponse, personalProgressResponse, sessionResultResponse, validGoal } from './gamificationService';
-import type { GoalChange, LearningHistoryPage, LearningPreferencesPatch, LearningPrivacy, LearningPrivacyPatch, PreviewLessonData, ProgressPeriod } from '../types';
+import type { GoalChange, LearningAdjustmentChange, LearningAdjustmentPreview, LearningAdjustment, LearningAdminInspection, LearningHistoryPage, LearningPreferencesPatch, LearningPrivacy, LearningPrivacyPatch, PreviewLessonData, ProgressPeriod } from '../types';
 
 export class PersonalPreviewAccessError extends Error {}
+export class PersonalPreviewRequestError extends Error {
+  constructor(readonly code: string, message: string) { super(message); }
+}
 
 function privacyResponse(value: unknown): LearningPrivacy {
   const data = value as LearningPrivacy | null;
@@ -26,13 +29,47 @@ export function createPersonalPreviewService(ownerId: string, fetcher: typeof fe
     if (!response.ok) {
       if (['FEATURE_UNAVAILABLE', 'ACCOUNT_CHANGED', 'FORBIDDEN'].includes(String(result.error)))
         throw new PersonalPreviewAccessError('Quyền truy cập hoặc tài khoản đã thay đổi. Hãy quay lại trang học.');
-      if (result.error === 'VERSION_CONFLICT') throw new Error('Dữ liệu đã thay đổi ở phiên khác. Lựa chọn của bạn vẫn được giữ; hãy tải lại trước khi lưu.');
-      throw new Error('Chưa thể cập nhật dữ liệu. Lựa chọn của bạn vẫn được giữ.');
+      if (result.error === 'VERSION_CONFLICT') throw new PersonalPreviewRequestError('VERSION_CONFLICT', 'Dữ liệu đã thay đổi ở phiên khác. Lựa chọn của bạn vẫn được giữ; hãy tải lại trước khi lưu.');
+      throw new PersonalPreviewRequestError(String(result.error), 'Chưa thể cập nhật dữ liệu. Lựa chọn của bạn vẫn được giữ.');
     }
     if (result.ownerId !== ownerId) throw new PersonalPreviewAccessError('Tài khoản đã thay đổi.');
     return result.data;
   }
   return {
+    async adjustments(signal?: AbortSignal): Promise<LearningAdjustment[]> {
+      const data = await request({ view: 'adjustments' }, undefined, signal);
+      if (!Array.isArray(data)) throw new Error('Lịch sử hiệu chỉnh không hợp lệ.');
+      return data.map(item => {
+        if (!item || typeof item.id !== 'string' || typeof item.reason !== 'string' || typeof item.object_kind !== 'string'
+          || typeof item.object_key !== 'string' || typeof item.created_at !== 'string'
+          || !item.before_state || typeof item.before_state !== 'object' || !item.after_state || typeof item.after_state !== 'object')
+          throw new Error('Lịch sử hiệu chỉnh không hợp lệ.');
+        return { id: item.id, reason: item.reason, objectKind: item.object_kind, objectId: item.object_key,
+          createdAt: item.created_at, before: item.before_state, after: item.after_state };
+      });
+    },
+    async inspect(subject: string, signal?: AbortSignal): Promise<LearningAdminInspection> {
+      const data = await request({ view: 'admin', subject }, undefined, signal) as LearningAdminInspection | null;
+      if (!data || data.subjectId !== subject || !Array.isArray(data.receipts) || !Array.isArray(data.adjustments)
+        || !Array.isArray(data.time) || !Array.isArray(data.ledger) || (data.summary !== null
+          && (!Number.isSafeInteger(data.summary?.sourceVersion) || !Number.isSafeInteger(data.summary?.totalXp))))
+        throw new Error('Dữ liệu quản trị không hợp lệ.');
+      return data;
+    },
+    async previewAdjustment(change: LearningAdjustmentChange): Promise<LearningAdjustmentPreview> {
+      const data = await request({}, { action: 'admin_preview', change }) as LearningAdjustmentPreview | null;
+      if (!data || !Number.isSafeInteger(data.expectedVersion) || data.expectedVersion < 0
+        || typeof data.expectedFingerprint !== 'string' || !/^[0-9a-f]{32}$/.test(data.expectedFingerprint)
+        || data.subjectId !== change.subjectId || data.objectId !== change.objectId || data.objectKind !== change.objectKind
+        || data.action !== change.action || data.reason !== change.reason.trim() || !data.before || !data.after)
+        throw new Error('Bản xem trước không hợp lệ.');
+      return data;
+    },
+    async applyAdjustment(change: LearningAdjustmentChange, expectedVersion: number, requestKey: string, expectedFingerprint: string) {
+      const data = await request({}, { action: 'admin_apply', change, expectedVersion, expectedFingerprint, requestKey }) as { adjustmentId?: unknown } | null;
+      if (!data || typeof data.adjustmentId !== 'string') throw new Error('Chưa xác nhận được hiệu chỉnh. Hãy kiểm tra lại bằng cùng mã yêu cầu.');
+      return data;
+    },
     async privacy(signal?: AbortSignal) { return privacyResponse(await request({ view: 'privacy' }, undefined, signal)); },
     async setPrivacy(patch: LearningPrivacyPatch, expectedVersion: number) {
       return privacyResponse(await request({}, { action: 'privacy', patch, expectedVersion }));

@@ -540,4 +540,44 @@ describe('PersonalWorkspace (T13)', () => {
       expectedRevision: originalSettingsProgress.dayGoal!.revision,
     });
   });
+
+  it('shows accessible privacy & support action outside tablist only when onPrivacy is provided, calls it, and hides when accessExpired', async () => {
+    // Absent onPrivacy: button is not rendered and existing tabs are preserved
+    dom = await mount(<PersonalWorkspace {...makeProps({ section: 'overview' })} />);
+
+    const findPrivacyBtn = () =>
+      [...dom!.container.querySelectorAll<HTMLButtonElement>('button')].find((btn) =>
+        btn.textContent?.includes('Quyền riêng tư và hỗ trợ'),
+      );
+
+    expect(findPrivacyBtn()).toBeUndefined();
+    expect(dom.container.querySelectorAll('[role="tab"]')).toHaveLength(4);
+
+    // Provided onPrivacy: button renders in header outside tablist and invokes callback
+    const onPrivacy = vi.fn();
+    await dom.render(
+      <PersonalWorkspace {...makeProps({ section: 'overview', onPrivacy })} />,
+    );
+
+    const privacyBtn = findPrivacyBtn();
+    expect(privacyBtn).toBeDefined();
+    expect(privacyBtn!.getAttribute('role')).toBeNull();
+    const tablist = dom.container.querySelector('[role="tablist"]');
+    expect(tablist).not.toBeNull();
+    expect(tablist!.contains(privacyBtn!)).toBe(false);
+    expect(dom.container.querySelectorAll('[role="tab"]')).toHaveLength(4);
+
+    await click(privacyBtn!);
+    expect(onPrivacy).toHaveBeenCalledTimes(1);
+
+    // accessExpired: hides privacy action even when onPrivacy is provided
+    await dom.render(
+      <PersonalWorkspace
+        {...makeProps({ section: 'overview', onPrivacy, accessExpired: true })}
+      />,
+    );
+
+    expect(findPrivacyBtn()).toBeUndefined();
+    expect(dom.container.textContent).not.toContain('Quyền riêng tư và hỗ trợ');
+  });
 });

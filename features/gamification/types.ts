@@ -186,3 +186,19 @@ export type LearningPrivacy = {
   version: number; leaderboard: boolean; hall: boolean; activity: boolean; profile: boolean; autoShareTypes: string[];
 };
 export type LearningPrivacyPatch = Partial<Omit<LearningPrivacy, 'version'>>;
+export type LearningAdjustment = {
+  id: string; objectKind: string; objectId: string; createdAt: string; reason: string;
+  before: Record<string, unknown>; after: Record<string, unknown>;
+};
+export type LearningAdjustmentChange = {
+  subjectId: string; objectKind: 'receipt' | 'time'; objectId: string; action: 'exclude' | 'restore' | 'add'; reason: string;
+};
+export type LearningAdjustmentPreview = LearningAdjustmentChange & {
+  expectedVersion: number; expectedFingerprint: string; before: Record<string, unknown>; after: Record<string, unknown>;
+};
+export type LearningAdminInspection = {
+  subjectId: string; summary: { sourceVersion: number; totalXp: number; activeMs: number; level: number;
+    learningDays: number; freezeCount: number | null } | null;
+  receipts: Record<string, unknown>[]; time: Record<string, unknown>[]; ledger: Record<string, unknown>[];
+  adjustments: Record<string, unknown>[];
+};

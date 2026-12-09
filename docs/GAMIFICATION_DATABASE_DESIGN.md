@@ -698,6 +698,8 @@ public.user_streak_freezes thu hồi INSERT/UPDATE/DELETE browser và policies g
 
 ## 11. Giả định kỹ thuật và điểm review
 
+**Ghi nhận triển khai T15.** Không thêm bảng/trường cho bản xem trước: RPC trả dấu fingerprint từ metadata nguồn và derived hiện hành bên cạnh source_version, apply kiểm lại cả hai dưới khóa account. Lưu fingerprint yêu cầu trong adjustments.after_state.request để replay kiểm payload; không coi source_version đơn lẻ là đủ khi pending job vừa phân bổ. Đây là điều kiện an toàn của contract, không thay mô hình dữ liệu đã duyệt.
+
 - Catalog triển khai có thể khác migration. Chưa kiểm khả năng áp dụng FK deferred, extension/cron và grant thực tế trên môi trường đích.
 - Cần đo contention của shared gate/cutover exclusive và row lock period ở publish, thời gian ghi metadata nhiều đồng hạng, các RPC game nhiều người. Tính nặng ngoài khóa publish, giới hạn transaction và retry có backoff.
 - Phải thử đồng thời hai thiết bị, sai thứ tự receipt, bonus evidence và đổi anchor. Unique quyền/ngày không thay thế validation bằng chứng và phép tính lại.
