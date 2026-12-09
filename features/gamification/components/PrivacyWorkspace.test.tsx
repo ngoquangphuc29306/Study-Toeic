@@ -137,6 +137,7 @@ describe('PrivacyWorkspace (U04)', () => {
     expect(dom.container.querySelector('[data-workspace-state="access-expired"]')).not.toBeNull();
     expect(dom.container.querySelectorAll('input[role="switch"]')).toHaveLength(0);
     expect(dom.container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
+    expect(dom.container.querySelectorAll('a[href^="https://mail.google.com/"]')).toHaveLength(0);
     expect(text).not.toContain('420 XP');
     expect(text).not.toContain('418 XP');
     expect(text).not.toContain('Đối soát loại bỏ biên nhận trùng lặp');
@@ -215,7 +216,7 @@ describe('PrivacyWorkspace (U04)', () => {
     expect(historySection.textContent).toContain('418 XP');
   });
 
-  it('renders mailto-only support links that explicitly open email without claiming sent, and explains unconfigured when null', async () => {
+  it('opens preaddressed Gmail compose links with a native email fallback without claiming sent', async () => {
     dom = await mount(
       <PrivacyWorkspace
         {...makeProps({
@@ -230,9 +231,20 @@ describe('PrivacyWorkspace (U04)', () => {
     const mailtoLinks = [
       ...supportSection.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]'),
     ];
-    expect(mailtoLinks).toHaveLength(2);
+    expect(mailtoLinks).toHaveLength(1);
     expect(mailtoLinks[0].href).toContain('mailto:help@studytoeic.example?subject=');
-    expect(mailtoLinks[1].href).toContain('mailto:help@studytoeic.example?subject=');
+    const browserLinks = [...supportSection.querySelectorAll<HTMLAnchorElement>('a[href^="https://mail.google.com/"]')];
+    expect(browserLinks).toHaveLength(2);
+    expect(browserLinks.map(link => new URL(link.href).searchParams.get('su'))).toEqual([
+      'Báo cáo sự cố / Phản ánh dữ liệu học tập', 'Yêu cầu xóa tài khoản và dữ liệu cá nhân',
+    ]);
+    for (const link of browserLinks) {
+      expect(new URL(link.href).searchParams.get('to')).toBe('help@studytoeic.example');
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toContain('noopener');
+      expect(link.rel).toContain('noreferrer');
+    }
+    expect(supportSection.textContent).toContain('Gmail');
     expect(supportSection.textContent).toContain('mở ứng dụng email');
     expect(supportSection.textContent).toContain('không tự động gửi');
     expect(supportSection.textContent).toContain('không xác nhận đã nhận');
@@ -250,6 +262,7 @@ describe('PrivacyWorkspace (U04)', () => {
     );
 
     expect(supportSection.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
+    expect(supportSection.querySelectorAll('a[href^="https://mail.google.com/"]')).toHaveLength(0);
     expect(supportSection.textContent).toContain('chưa được cấu hình');
     expect(supportSection.textContent).not.toContain('help@studytoeic.example');
     expect(supportSection.textContent).not.toContain('@');

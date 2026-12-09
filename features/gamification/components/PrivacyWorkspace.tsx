@@ -228,6 +228,10 @@ function buildMailtoHref(email: string, subject: string): string {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 }
 
+function buildGmailHref(email: string, subject: string): string {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}`;
+}
+
 export function PrivacyWorkspace({
   privacy,
   loading,
@@ -570,7 +574,7 @@ export function PrivacyWorkspace({
         )}
       </section>
 
-      {/* 3. Optional Support Email (mailto only — no ticket system or form) */}
+      {/* 3. Support email compose links; sending remains the user's action. */}
       <section
         data-privacy-reveal=""
         aria-labelledby={supportHeadingId}
@@ -595,26 +599,30 @@ export function PrivacyWorkspace({
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2.5">
               <a
-                href={buildMailtoHref(
+                href={buildGmailHref(
                   configuredSupportEmail,
                   'Báo cáo sự cố / Phản ánh dữ liệu học tập',
                 )}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF7FA] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
               >
                 <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
-                <span>Mở ứng dụng email để báo cáo</span>
+                <span>Soạn báo cáo bằng Gmail (tab mới)</span>
                 <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0 opacity-75" />
               </a>
 
               <a
-                href={buildMailtoHref(
+                href={buildGmailHref(
                   configuredSupportEmail,
                   'Yêu cầu xóa tài khoản và dữ liệu cá nhân',
                 )}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
               >
                 <Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-                <span>Mở ứng dụng email để yêu cầu xóa tài khoản</span>
+                <span>Yêu cầu xóa tài khoản qua Gmail (tab mới)</span>
                 <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0 opacity-75" />
               </a>
             </div>
@@ -622,7 +630,9 @@ export function PrivacyWorkspace({
             <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
               <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
               <p>
-                Các liên kết trên sẽ <strong className="font-semibold text-gray-900">mở ứng dụng email trên thiết bị của bạn</strong> với địa chỉ nhận <span className="font-mono font-semibold text-[#9D174D]">{configuredSupportEmail}</span>. Thao tác bấm liên kết không tự động gửi thư và hệ thống không xác nhận đã nhận yêu cầu cho đến khi bạn tự gửi email.
+                Các nút trên mở trang soạn thư Gmail trong tab mới, có thể yêu cầu đăng nhập Gmail. Bạn cũng có thể sao chép địa chỉ <span className="select-text break-all font-mono font-semibold text-[#9D174D]">{configuredSupportEmail}</span> để gửi từ dịch vụ email khác, hoặc{' '}
+                <a href={buildMailtoHref(configuredSupportEmail, 'Liên hệ hỗ trợ EasyTOEIC')} className="rounded font-semibold text-[#9D174D] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D]">mở ứng dụng email trên thiết bị</a>{' '}
+                nếu đã cấu hình. Thao tác bấm liên kết không tự động gửi thư và hệ thống không xác nhận đã nhận yêu cầu cho đến khi bạn tự gửi email.
               </p>
             </div>
           </div>
