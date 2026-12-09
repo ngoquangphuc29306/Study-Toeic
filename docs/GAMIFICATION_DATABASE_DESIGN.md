@@ -364,6 +364,8 @@ Lịch cấu hình đã áp dụng theo ngày/tuần, thay đổi bằng revisio
 
 UNIQUE(user_id,period_kind,starts_on,revision), partial unique current/user/kind/start. Day chỉ minutes/new_words, week chỉ learning_days. Revision giữ bản cũ, hiệu lực tuần tới theo BR. Không đặt default mục tiêu. claim_learning_feedback khóa account, kiểm tất cả revision cùng (user_id,period_kind,starts_on), xác nhận mục tiêu hiện hành đã đạt rồi đặt announced_at trên một revision trước khi trả lời chúc. Đổi revision giữ dấu đã claim của kỳ.
 
+Chi tiết triển khai T11: mốc bắt đầu thu đủ bằng chứng từ mới được cố định khi áp dụng migration trong helper private `new_word_capture_started_at()`, không suy từ ngày ra mắt XP danh nghĩa. Tài khoản/lịch sử không đủ căn cứ trả unknown; không ghi JSON null vào trường bằng chứng boolean. Lựa chọn mục tiêu ngày được tiếp nối sang ngày hiện tại bằng bản theo ngày, giữ lịch sử cũ; hủy thì dừng tiếp nối. Job chỉ chọn mục tiêu có thể đối soát, tránh mục tiêu chưa đủ bằng chứng chiếm hết batch.
+
 ### 4.13 gamification.achievements
 
 Mốc level/huy hiệu đã xác nhận, lịch sử và trạng thái đã thông báo. Không có nhóm huy hiệu mới.

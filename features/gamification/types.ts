@@ -127,3 +127,42 @@ export type SessionResultError = {
  * This is the contract the session-summary UI renders.
  */
 export type SessionResult = SessionResultConfirmed | SessionResultPending | SessionResultError;
+
+export type ProgressPeriod = 'day' | 'week' | 'month' | 'all';
+export type GoalMetric = 'active_minutes' | 'new_words' | 'learning_days';
+export type LearningGoal = {
+  id: string; periodKind: 'day' | 'week'; startsOn: string; metric: GoalMetric;
+  target: number; focus: string | null; repeatWeekly: boolean;
+  status: 'active' | 'orientation' | 'cancelled'; revision: number;
+  progress: number | null; pending: boolean; completed: boolean | null;
+};
+export type GoalChange = {
+  periodKind: 'day' | 'week'; metric: GoalMetric; target: number;
+  focus: string | null; repeatWeekly: boolean; action: 'set' | 'cancel' | 'stop_repeat';
+  expectedRevision: number;
+};
+export type LearningReminder = { enabled: boolean; days: number[]; time: string | null; paused: boolean };
+export type PersonalProgressData = {
+  asOf: string; period: ProgressPeriod; startsOn: string; endsOn: string;
+  xp: number; activeMs: number; learningDays: number; totalLearningDays: number;
+  levelProgress: LevelProgress;
+  comparison: { xp: number | null; activeMs: number | null; learningDays: number | null };
+  currentStreak: number | null; longestStreak: number | null; freezeCount: number;
+  freezeProgress: number | null; todayActiveMs: number; todayQualified: boolean;
+  baselineReady: boolean; timePaused: boolean; timeControlVersion: number;
+  heatmap: { day: string; activeMs: number; state: LearningDayState | 'protected_incident' | 'unknown' }[];
+  featureTotals: { key: string; activeMs: number }[];
+  focusTotals: { key: string; activeMs: number }[];
+  dayGoal: LearningGoal | null; weekGoal: LearningGoal | null; nextWeekGoal: LearningGoal | null;
+  newWordsSupported: boolean; pending: boolean; reminder: LearningReminder;
+};
+export type BadgeGroupCode = 'level_journey' | 'streak_rhythm' | 'active_time' | 'recall' | 'repair'
+  | 'words' | 'synonyms' | 'games' | 'toeic' | 'weekly_goals' | 'founder';
+export type BadgeGroupView = {
+  code: BadgeGroupCode; progress: number | null; supported: boolean; pending: boolean;
+  milestones: { value: number; achievementId: string | null; achievedAt: string | null }[];
+};
+export type ProfileAppearanceData = {
+  selectedBadges: string[]; avatarFrame: number | null; titleLevel: number | null;
+  availableFrames: number[]; celebrationEnabled: boolean;
+};
