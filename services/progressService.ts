@@ -24,6 +24,7 @@ export interface ProgressRecord {
 }
 
 export interface RatingResult {
+  activity?: { status: 'pending' | 'confirmed'; reference: string };
   status: 'success' | 'already_processed';
   vocabulary_id?: string;
   rating?: SrsRating;
@@ -35,6 +36,13 @@ export interface RatingResult {
 }
 
 export type SrsRating = 'again' | 'hard' | 'good' | 'easy' | 'mastered';
+
+export class SavedRatingSourceDeletedError extends Error {
+  constructor(readonly reference: string) {
+    super('Kết quả đã được lưu. Từ nguồn đã được xóa khỏi bộ học.');
+    this.name = 'SavedRatingSourceDeletedError';
+  }
+}
 
 export class IdempotencyConflictError extends Error {
   readonly code = 'IDEMPOTENCY_CONFLICT';
@@ -184,6 +192,11 @@ export async function submitVocabularyRating(
     throw new LegacyIdempotencyResultError(data.message);
   }
 
+  if (data?.status === 'source_deleted' && data.lesson_saved === true
+    && typeof data.activity?.reference === 'string') {
+    throw new SavedRatingSourceDeletedError(data.activity.reference);
+  }
+
   if (!isRatingResult(data)) {
     throw new Error('Không nhận được phản hồi từ máy chủ. Vui lòng thử lại.');
   }
@@ -197,10 +210,9 @@ export async function submitVocabularyRating(
 export async function resetProgress(vocabularyId: string): Promise<void> {
   const supabase = createClient();
 
-  const { error } = await supabase
-    .from('user_vocab_progress')
-    .delete()
-    .eq('vocabulary_id', vocabularyId);
+  const { error } = await supabase.rpc('reset_vocabulary_progress', {
+    p_vocabulary_id: vocabularyId,
+  });
 
   if (error) {
     console.error('resetProgress error:', error);
@@ -214,17 +226,9 @@ export async function resetProgress(vocabularyId: string): Promise<void> {
 export async function resetAllProgress(): Promise<void> {
   const supabase = createClient();
 
-  // Get current user
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-  }
-
-  const { error } = await supabase
-    .from('user_vocab_progress')
-    .delete()
-    .eq('user_id', user.id);
+  const { error } = await supabase.rpc('reset_vocabulary_progress', {
+    p_vocabulary_id: null,
+  });
 
   if (error) {
     console.error('resetAllProgress error:', error);
