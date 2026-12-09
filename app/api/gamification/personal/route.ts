@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     const view = params.get('view') ?? 'overview';
     const period = params.get('period') ?? 'week';
     const reference = params.get('reference');
-    if (!['overview', 'badges', 'history', 'session', 'lesson'].includes(view) || !periods.has(period)
+    if (!['overview', 'badges', 'history', 'session', 'lesson', 'privacy'].includes(view) || !periods.has(period)
       || (reference !== null && !uuid.test(reference)) || (view === 'session' && !reference)) return failure('INVALID_INPUT', 400);
     if (view === 'lesson') {
       const lesson: PreviewLessonData = { vocabularies: [], topics: [] };
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
       lesson.topics = [...topics.values()];
       return NextResponse.json({ ownerId: access.userId, data: lesson }, { headers });
     }
-    const { data, error } = await access.client.rpc('get_learning_progress', {
+    const { data, error } = view === 'privacy' ? await access.client.rpc('get_learning_privacy') : await access.client.rpc('get_learning_progress', {
       p_view: view, p_reference: reference, p_period: period,
     });
     if (error) return rpcFailure(error);
@@ -83,6 +83,12 @@ export async function POST(request: Request) {
         || (g.focus !== null && !['vocabulary', 'grammar', 'listening', 'reading'].includes(String(g.focus)))) return failure('INVALID_INPUT', 400);
       name = 'set_learning_goal'; args = { p_period_kind: g.periodKind, p_metric: g.metric, p_target: g.target,
         p_focus: g.focus, p_repeat_weekly: g.repeatWeekly, p_action: g.action, p_expected_revision: g.expectedRevision };
+    } else if (body.action === 'privacy' && record(body.patch)
+      && Number.isSafeInteger(body.expectedVersion) && (body.expectedVersion as number) >= 0) {
+      if (Object.entries(body.patch).some(([key, value]) => key === 'autoShareTypes'
+        ? !Array.isArray(value) || value.length > 12 || value.some(item => typeof item !== 'string' || item.length > 40)
+        : !['leaderboard', 'hall', 'activity', 'profile'].includes(key) || typeof value !== 'boolean')) return failure('INVALID_INPUT', 400);
+      name = 'set_learning_privacy'; args = { p_patch: body.patch, p_expected_privacy_version: body.expectedVersion };
     } else if (body.action === 'preferences' && record(body.patch)) {
       if (Object.keys(body.patch).some(key => !['selectedBadges', 'avatarFrame', 'titleLevel', 'celebrationEnabled',
         'reminderEnabled', 'reminderDays', 'reminderTime', 'reminderPaused'].includes(key))) return failure('INVALID_INPUT', 400);

@@ -56,3 +56,14 @@ it('preserves version conflicts without retrying the mutation', async () => {
   expect(await response.json()).toEqual({ error: 'VERSION_CONFLICT' });
   expect(mocked.rpc).toHaveBeenCalledTimes(1);
 });
+it('keeps privacy separate from appearance and requires a valid versioned patch', async () => {
+  mocked.rpc.mockResolvedValue({ data: { version: 1 }, error: null });
+  expect((await GET(new Request(`${url}?owner=${owner}&view=privacy`))).status).toBe(200);
+  expect(mocked.rpc).toHaveBeenLastCalledWith('get_learning_privacy');
+  expect((await POST(post({ ownerId: owner, action: 'privacy', patch: { profile: true }, expectedVersion: 0 }))).status).toBe(200);
+  expect(mocked.rpc).toHaveBeenLastCalledWith('set_learning_privacy', { p_patch: { profile: true }, p_expected_privacy_version: 0 });
+  const count = mocked.rpc.mock.calls.length;
+  expect((await POST(post({ ownerId: owner, action: 'privacy', patch: { profile: null }, expectedVersion: 0 }))).status).toBe(400);
+  expect((await POST(post({ ownerId: owner, action: 'privacy', patch: { profile: true } }))).status).toBe(400);
+  expect(mocked.rpc).toHaveBeenCalledTimes(count);
+});

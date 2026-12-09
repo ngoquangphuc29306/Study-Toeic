@@ -1,7 +1,16 @@
 import { badgeResponse, feedbackResponse, personalProgressResponse, sessionResultResponse, validGoal } from './gamificationService';
-import type { GoalChange, LearningHistoryPage, LearningPreferencesPatch, PreviewLessonData, ProgressPeriod } from '../types';
+import type { GoalChange, LearningHistoryPage, LearningPreferencesPatch, LearningPrivacy, LearningPrivacyPatch, PreviewLessonData, ProgressPeriod } from '../types';
 
 export class PersonalPreviewAccessError extends Error {}
+
+function privacyResponse(value: unknown): LearningPrivacy {
+  const data = value as LearningPrivacy | null;
+  if (!data || !Number.isSafeInteger(data.version) || data.version < 0
+    || [data.leaderboard, data.hall, data.activity, data.profile].some(flag => typeof flag !== 'boolean')
+    || !Array.isArray(data.autoShareTypes) || data.autoShareTypes.some(type => typeof type !== 'string'))
+    throw new Error('Phản hồi quyền công khai không hợp lệ.');
+  return data;
+}
 
 /** This transport can call only the account-gated API, never source learning RPCs. */
 export function createPersonalPreviewService(ownerId: string, fetcher: typeof fetch = fetch) {
@@ -24,6 +33,10 @@ export function createPersonalPreviewService(ownerId: string, fetcher: typeof fe
     return result.data;
   }
   return {
+    async privacy(signal?: AbortSignal) { return privacyResponse(await request({ view: 'privacy' }, undefined, signal)); },
+    async setPrivacy(patch: LearningPrivacyPatch, expectedVersion: number) {
+      return privacyResponse(await request({}, { action: 'privacy', patch, expectedVersion }));
+    },
     async lesson(signal?: AbortSignal): Promise<PreviewLessonData> {
       const data = await request({ view: 'lesson' }, undefined, signal) as PreviewLessonData | null;
       if (!data || !Array.isArray(data.vocabularies) || !Array.isArray(data.topics)

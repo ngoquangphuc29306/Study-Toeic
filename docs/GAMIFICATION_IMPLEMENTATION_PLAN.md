@@ -135,3 +135,9 @@ Mỗi dòng là một task có thể review riêng. Cột cuối ghi phép thử
 - **Điều kiện bắt đầu.** Người dùng duyệt bản kế hoạch này; Claude có checkout sạch phần thay đổi của mình và DB test cách ly để chạy T01, Codex nhận review, Antigravity nhận U01 khi DTO/fixture sẵn sàng. Chuẩn bị staging cho Phase 6 có thể làm song song về vận hành. Không cần chờ kiểm chứng production để viết test đầu tiên của Foundation.
 
 
+
+### T13–T14 · tình trạng triển khai riêng tư
+
+- T13 đã hoàn thành bản pilot tách biệt trong local: owner gate, progress/goals/badges/history và lesson Flashcard riêng, không mount vào entry point cũ. Kiểm thử hồi quy194, TypeScript và build đạt. Auth/projection thực trên tài khoản được người dùng chỉ định đạt; tài khoản chưa có từ cá nhân nên source→XP E2E vẫn chưa được xác nhận. Gate3 chưa được chứng nhận chỉ từ kết quả này.
+- T14 đã triển khai contract owner-only get_learning_privacy/set_learning_privacy, lịch sử quyền có version và optimistic concurrency. SQL mới27 chỉ có trong repo; chưa áp production. Kiểm thử PostgreSQL17 biệt lập, hai kết nối race, no-default-public và API/service đạt. Chưa có endpoint cộng đồng; T17/T19 phải nối invalidation/revoke trước mở cạnh tranh công khai.
+- Không push/merge/deploy. Các gate release và thông số TRIAL giữ nguyên; số tham chiếu AC không phải kết quả E2E.

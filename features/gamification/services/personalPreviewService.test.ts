@@ -22,3 +22,14 @@ it('never retries a conflicting mutation or submits a learning result', async ()
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetcher.mock.calls[0][1]!.body as string)).toEqual({ action: 'pause', paused: true, expectedVersion: 2, ownerId: 'owner' });
 });
+it('uses only the current owner privacy contract and rejects malformed consent', async () => {
+  const data = { version: 0, leaderboard: false, hall: false, activity: false, profile: false, autoShareTypes: [] };
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ ownerId: 'owner', data }))
+    .mockResolvedValueOnce(Response.json({ ownerId: 'owner', data: { ...data, version: 1, profile: true } }))
+    .mockResolvedValueOnce(Response.json({ ownerId: 'owner', data: { ...data, profile: null } }));
+  const api = createPersonalPreviewService('owner', fetcher);
+  expect(await api.privacy()).toEqual(data);
+  expect((await api.setPrivacy({ profile: true }, 0)).profile).toBe(true);
+  expect(JSON.parse(fetcher.mock.calls[1][1]!.body as string)).toEqual({ action: 'privacy', patch: { profile: true }, expectedVersion: 0, ownerId: 'owner' });
+  await expect(api.privacy()).rejects.toThrow('không hợp lệ');
+});

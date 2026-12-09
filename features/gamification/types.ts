@@ -182,3 +182,7 @@ export type LearningHistoryPage = {
   nextCursor: string | null;
 };
 export type PreviewLessonData = { vocabularies: import('@/lib/types').Vocabulary[]; topics: import('@/lib/types').Topic[] };
+export type LearningPrivacy = {
+  version: number; leaderboard: boolean; hall: boolean; activity: boolean; profile: boolean; autoShareTypes: string[];
+};
+export type LearningPrivacyPatch = Partial<Omit<LearningPrivacy, 'version'>>;
