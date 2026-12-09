@@ -3,21 +3,23 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 if (!process.env.GAMIFICATION_TEST_MODULES) throw new Error('Set GAMIFICATION_TEST_MODULES to the external test tools package.json');
 const testRequire = createRequire(resolve(process.env.GAMIFICATION_TEST_MODULES));
 const { default: EmbeddedPostgres } = await import(pathToFileURL(testRequire.resolve('embedded-postgres')).href);
 import { randomUUID } from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {cpSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
 const root=fileURLToPath(new URL('../',import.meta.url));
+const testRoot=mkdtempSync(join(tmpdir(),'easytoeic-gamification-'));
+const sourceDirectory=join(testRoot,'source');const testPassword=randomUUID();
 const cluster = new EmbeddedPostgres({
- databaseDir:join(tmpdir(),'easytoeic-pg17-'+randomUUID()),
- user:'postgres',password:randomUUID(),port:55446,persistent:false,
+ databaseDir:sourceDirectory,
+ user:'postgres',password:testPassword,port:55446,persistent:true,
  initdbFlags:['--encoding=UTF8','--locale=C'],
  postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:()=>{}
 });
 await cluster.initialise(); await cluster.start();
-const client=cluster.getPgClient(); await client.connect();
+let client=cluster.getPgClient(); await client.connect();
 const db={exec:sql=>client.query(sql),close:async()=>{await client.end();await cluster.stop();}};
 console.log('NATIVE POSTGRES', (await client.query('show server_version')).rows[0].server_version);
 try {
@@ -158,6 +160,8 @@ console.log('COMMUNITY SHARE PERMISSIONS AND REVOCATION PASS');
 await db.exec(readFileSync(root+'/supabase/migrations/20261209320000_gamification_account_cutover.sql','utf8'));
 await db.exec(readFileSync(root+'/supabase/tests/gamification_cutover_verification.sql','utf8'));
 console.log('ACCOUNT CUTOVER, LEGACY BALANCE AND UI ROLLBACK PASS');
+await db.exec(readFileSync(root+'/supabase/tests/gamification_trial_verification.sql','utf8'));
+console.log('TRIAL B PRICES AND LEVEL5/20/50/100 CURVE ARITHMETIC PASS (not observed learner sessions)');
 const timeWriter=cluster.getPgClient(),consentWriter=cluster.getPgClient();
 await timeWriter.connect(); await consentWriter.connect();
 try {
@@ -257,7 +261,74 @@ try {
  console.log('NATIVE POST-CUTOFF TRAFFIC: 20/20 publishes; writer ms p50='+percentile(writes,.5)+' p95='+percentile(writes,.95)
    +'; publish ms p50='+percentile(publishes,.5)+' p95='+percentile(publishes,.95)+' (not managed cron/end-to-end lag)');
 }finally{await liveWriter.end();}
-} catch(error) { console.error('ASSERTION FAILED',error.message,error.code,error.where); process.exitCode=1; } finally { try { await db.close(); } catch(error) { console.warn('CLEANUP ONLY',error.message); } }
+if(process.argv.includes('--recovery-drill')) {
+ const actor='d1000000-0000-4000-8000-000000000001',deletedOwner=randomUUID(),word=randomUUID(),requestKey=randomUUID();
+ await client.query('insert into auth.users(id) values($1)',[deletedOwner]);await client.query('select gamification.initialize_account($1)',[deletedOwner]);
+ const beforeXp=(await client.query('select total_xp::text xp from gamification.account_state where user_id=$1',[actor])).rows[0].xp;
+ // Cold physical backup, entirely inside this disposable test cluster's directory.
+ await client.end();await cluster.stop();cpSync(sourceDirectory,join(testRoot,'backup'),{recursive:true});
+ await cluster.start();client=cluster.getPgClient();await client.connect();
+ await client.query(`insert into public.vocabularies select (jsonb_populate_record(null::public.vocabularies,
+   to_jsonb(v)||jsonb_build_object('id',$1::uuid,'word','recovery-evidence','created_at',clock_timestamp(),'updated_at',clock_timestamp()))).*
+   from public.vocabularies v where id='d1000000-0000-4000-8000-000000000004'`,[word]);
+ await client.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);
+ await client.query('select public.submit_vocabulary_rating($1,$2,$3)',[word,'good',requestKey]);
+ const rowSpecs=[['public.vocabularies','id',word],['gamification.targets','id',null],['gamification.target_aliases','source_key',word],
+   ['public.review_logs','idempotency_key',requestKey],['public.user_vocab_progress','vocabulary_id',word],
+   ['gamification.activity_receipts','source_key',requestKey]];
+ const target=(await client.query("select target_id from gamification.target_aliases where user_id=$1 and source_kind='vocabulary' and source_key=$2",[actor,word])).rows[0].target_id;
+ rowSpecs[1][2]=target;
+ const preserved=[];
+ for(const [table,key,value] of rowSpecs) {
+   const row=(await client.query(`select to_jsonb(t) payload from ${table} t where user_id=$1 and ${key}::text=$2`,[actor,value])).rows;
+   if(row.length!==1)throw new Error('Recovery drill expected one owned '+table+' row');preserved.push([table,row[0].payload]);
+ }
+ const version=(await client.query('select public.get_learning_privacy() data')).rows[0].data.version;
+ await client.query('select public.set_learning_privacy($1,$2)',[{leaderboard:false,hall:false,activity:false,profile:false},version]);
+ await client.query('delete from auth.users where id=$1',[deletedOwner]);
+ cpSync(join(testRoot,'backup'),join(testRoot,'restored'),{recursive:true});
+ const restoredCluster=new EmbeddedPostgres({databaseDir:join(testRoot,'restored'),user:'postgres',password:testPassword,
+   port:55447,persistent:true,postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:()=>{}});
+ await restoredCluster.start();const restored=restoredCluster.getPgClient();await restored.connect();
+ try {
+   if((await restored.query('select count(*)::int n from public.review_logs where idempotency_key=$1',[requestKey])).rows[0].n!==0)
+     throw new Error('Recovery backup accidentally contained a later learning write');
+   await restored.query('begin');
+   // Replay the verified post-backup source rows with their original IDs/receipt timestamp.
+   await restored.query('alter table gamification.activity_receipts disable trigger receipt_admission');
+   for(const [table,payload] of preserved) await restored.query(`insert into ${table} select (jsonb_populate_record(null::${table},$1::jsonb)).*`,[payload]);
+   await restored.query('set constraints all immediate;set constraints all deferred');
+   await restored.query('alter table gamification.activity_receipts enable trigger receipt_admission');
+   // Requests recorded after the backup must be applied before serving any restored projection.
+   await restored.query('delete from auth.users where id=$1',[deletedOwner]);
+   await restored.query("select set_config('request.jwt.claim.sub',$1,true)",[actor]);
+   const oldVersion=(await restored.query('select public.get_learning_privacy() data')).rows[0].data.version;
+   await restored.query('select public.set_learning_privacy($1,$2)',[{leaderboard:false,hall:false,activity:false,profile:false},oldVersion]);
+   await restored.query('commit');
+   await restored.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);
+   const receipt=preserved.find(([table])=>table==='gamification.activity_receipts')[1];
+   await restored.query('select public.process_learning_activity($1)',[receipt.id]);
+   await restored.query('select public.submit_vocabulary_rating($1,$2,$3)',[word,'good',requestKey]);
+   await restored.query('select public.process_learning_activity($1)',[receipt.id]);
+   const checks=(await restored.query(`select
+     (select count(*)=1 from public.review_logs where user_id=$1 and idempotency_key=$2) one_review,
+     (select id::text=$3 from gamification.activity_receipts where user_id=$1 and source_key=$2::text) same_receipt,
+     (select total_xp=$4::bigint+1 from gamification.account_state where user_id=$1) xp_preserved,
+     not exists(select from auth.users where id=$5) deletion_applied,
+     not exists(select from gamification.account_state where user_id=$5) deleted_private_data,
+     not exists(select from gamification.privacy_history where user_id=$1 and valid_until is null and (leaderboard or hall or activity or profile)) withdrawal_applied`,
+     [actor,requestKey,receipt.id,beforeXp,deletedOwner])).rows[0];
+   if(Object.values(checks).some(value=>value!==true))throw new Error('Recovery preservation checks failed: '+JSON.stringify(checks));
+   console.log('COLD PHYSICAL BACKUP/RESTORE + POST-BACKUP RECEIPT/XP/DELETION/WITHDRAWAL PASS (native auth stub; not managed Auth/Storage)');
+ }finally{await restored.end();await restoredCluster.stop();}
+}
+} catch(error) { console.error('ASSERTION FAILED',error.message,error.code,error.where); process.exitCode=1; } finally {
+ try { await db.close();
+   const directory=realpathSync(testRoot),boundary=realpathSync(tmpdir())+sep;
+   if(!directory.startsWith(boundary+'easytoeic-gamification-'))throw new Error('Unsafe temporary cleanup path');
+   rmSync(directory,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+ } catch(error) { console.warn('CLEANUP ONLY',error.message); }
+}
 
 
 
