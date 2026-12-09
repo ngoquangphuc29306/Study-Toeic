@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   AlertTriangle,
   Brain,
@@ -18,6 +19,8 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { motionTokens } from '../../../lib/animation/motionTokens';
 import type { BadgeGroupCode, BadgeGroupView } from '../types';
 
 export interface BadgeCollectionProps {
@@ -297,7 +300,9 @@ function MedalEmblem({
       {isTierIII && <LaurelLeaves />}
       {isFounder && <FounderPetals />}
       <div
-        className={`relative flex h-12 w-12 items-center justify-center rounded-full ${ringClass}`}
+        className={`relative flex h-12 w-12 items-center justify-center rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+          supported ? 'motion-safe:group-hover:scale-[1.04] motion-safe:group-focus-within:scale-[1.04]' : ''
+        } ${ringClass}`}
       >
         <Icon aria-hidden={true} className="h-5 w-5" />
       </div>
@@ -330,6 +335,9 @@ export function BadgeCollection({
   onSave,
 }: BadgeCollectionProps) {
   const headingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasRevealedRef = useRef(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   // Map valid achieved achievement IDs from the groups prop
   const validAchievedIds = useMemo(() => {
@@ -361,6 +369,62 @@ export function BadgeCollection({
       (g): g is BadgeGroupView => Boolean(g),
     );
   }, [groups]);
+
+  // Restrained one-time first-entry reveal
+  useEffect(() => {
+    if (hasRevealedRef.current || !sectionRef.current) return;
+    hasRevealedRef.current = true;
+
+    const ctx = gsap.context(() => {
+      const items = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-reveal]');
+      if (!items || items.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(items, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: motionTokens.distance.medium },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.normal,
+          ease: motionTokens.ease.standard,
+          stagger: 0.03,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
+  // Short save-status / error transition
+  useEffect(() => {
+    if ((!saveError && !savedNotice) || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const notices = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-status]');
+      if (!notices || notices.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(notices, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        notices,
+        { opacity: 0, y: motionTokens.distance.small },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, saveError, savedNotice]);
 
   const toggleBadgeSelection = (achievementId: string) => {
     if (!validAchievedIds.has(achievementId) || saving) return;
@@ -403,11 +467,16 @@ export function BadgeCollection({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
+      data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
       className="space-y-5 text-left"
     >
       {/* Header & Selection Summary */}
-      <div className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_4px_20px_-6px_rgba(244,114,182,0.12)]">
+      <div
+        data-motion-reveal=""
+        className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_4px_20px_-6px_rgba(244,114,182,0.12)]"
+      >
         <div className="space-y-1">
           <h2
             id={headingId}
@@ -441,14 +510,14 @@ export function BadgeCollection({
       </div>
 
       {saveError && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-900">
+        <div role="alert" data-motion-status="" className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-900">
           <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
       {savedNotice && (
-        <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800">
+        <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800">
           <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
           <span>{savedNotice}</span>
         </div>
@@ -481,11 +550,12 @@ export function BadgeCollection({
             <article
               key={group.code}
               data-badge-group={group.code}
+              data-motion-reveal=""
               aria-label={`${meta.name} — ${tierLabel} — ${statusLabel}`}
-              className={`rounded-[22px] border p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_2px_14px_-4px_rgba(244,114,182,0.10)] ${
+              className={`group rounded-[22px] border p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_2px_14px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-safe:focus-within:-translate-y-0.5 hover:shadow-[0_8px_22px_-8px_rgba(219,39,119,0.16)] focus-within:shadow-[0_8px_22px_-8px_rgba(219,39,119,0.16)] motion-reduce:transition-none motion-reduce:transform-none ${
                 isSelected
                   ? 'border-[#DB2777] bg-[#FFF7FA]'
-                  : 'border-[#FCE7F3] bg-white'
+                  : 'border-[#FCE7F3] bg-white hover:border-[#F9A8D4]'
               }`}
             >
               <div className="flex items-start gap-3.5">
@@ -545,16 +615,13 @@ export function BadgeCollection({
                           className="h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
                         >
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-[width] motion-safe:duration-300"
+                            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
                             style={{
-                              width: `${
+                              transform: `scaleX(${
                                 nextMilestone.value > 0
-                                  ? Math.min(
-                                      100,
-                                      Math.round((group.progress / nextMilestone.value) * 100),
-                                    )
+                                  ? Math.min(1, Math.max(0, group.progress / nextMilestone.value))
                                   : 0
-                              }%`,
+                              })`,
                             }}
                           />
                         </div>

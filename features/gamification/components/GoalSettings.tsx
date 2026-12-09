@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   AlertTriangle,
   Bell,
@@ -12,6 +13,8 @@ import {
   Target,
   XCircle,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { motionTokens } from '../../../lib/animation/motionTokens';
 import type {
   GoalChange,
   GoalMetric,
@@ -86,6 +89,9 @@ export function GoalSettings({
   onSaveReminder,
 }: GoalSettingsProps) {
   const sectionHeadingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasRevealedRef = useRef(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const dayTargetInputId = useId();
   const weekDaysInputId = useId();
   const weekFocusSelectId = useId();
@@ -131,6 +137,80 @@ export function GoalSettings({
   const hasExistingUnsupportedNewWordsGoal =
     hasActiveDayGoal && dayGoal.metric === 'new_words' && !newWordsSupported;
   const hasActiveWeekGoal = weekGoal !== null && weekGoal.status !== 'cancelled';
+
+  // Restrained one-time first-entry reveal for setting cards
+  useEffect(() => {
+    if (hasRevealedRef.current || !sectionRef.current) return;
+    hasRevealedRef.current = true;
+
+    const ctx = gsap.context(() => {
+      const cards = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-reveal]');
+      if (!cards || cards.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(cards, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        cards,
+        { opacity: 0, y: motionTokens.distance.medium },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.normal,
+          ease: motionTokens.ease.standard,
+          stagger: 0.05,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
+  // Short save-status / error notice transition without remounting form drafts
+  useEffect(() => {
+    if (
+      !sectionRef.current ||
+      (!dayError &&
+        !daySavedNotice &&
+        !weekError &&
+        !weekSavedNotice &&
+        !reminderError &&
+        !reminderSavedNotice)
+    ) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const notices = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-status]');
+      if (!notices || notices.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(notices, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        notices,
+        { opacity: 0, y: motionTokens.distance.small },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [
+    dayError,
+    daySavedNotice,
+    prefersReducedMotion,
+    reminderError,
+    reminderSavedNotice,
+    weekError,
+    weekSavedNotice,
+  ]);
 
   const handleSelectDayMode = (mode: DayGoalDraftMode) => {
     if (mode === 'new_words' && !newWordsSupported) return;
@@ -348,7 +428,9 @@ export function GoalSettings({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={sectionHeadingId}
+      data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
       className="space-y-5 text-left"
     >
       <div className="space-y-1">
@@ -366,9 +448,10 @@ export function GoalSettings({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 1. Daily Goal Form */}
         <form
+          data-motion-reveal=""
           onSubmit={handleSaveDayGoal}
           aria-label="Cài đặt mục tiêu ngày"
-          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)]"
+          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-0.5">
@@ -388,7 +471,7 @@ export function GoalSettings({
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                   dayMode === 'none'
                     ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
                     : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF9FA]'
@@ -406,7 +489,7 @@ export function GoalSettings({
               </label>
 
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                   dayMode === 'active_minutes'
                     ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
                     : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF9FA]'
@@ -424,7 +507,7 @@ export function GoalSettings({
               </label>
 
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                   !newWordsSupported
                     ? dayMode === 'new_words'
                       ? 'border-amber-300 bg-amber-50 text-amber-900 cursor-not-allowed'
@@ -497,14 +580,14 @@ export function GoalSettings({
           )}
 
           {dayError && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
               <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{dayError}</span>
             </div>
           )}
 
           {daySavedNotice && (
-            <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
               <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
               <span>{daySavedNotice}</span>
             </div>
@@ -522,9 +605,10 @@ export function GoalSettings({
 
         {/* 2. Weekly Goal Form */}
         <form
+          data-motion-reveal=""
           onSubmit={handleSaveWeekGoal}
           aria-label="Cài đặt mục tiêu tuần"
-          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)]"
+          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
         >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -647,14 +731,14 @@ export function GoalSettings({
           )}
 
           {weekError && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
               <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{weekError}</span>
             </div>
           )}
 
           {weekSavedNotice && (
-            <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
               <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
               <span>{weekSavedNotice}</span>
             </div>
@@ -703,9 +787,10 @@ export function GoalSettings({
 
       {/* 3. In-Website Learning Reminder (off by default, calm, honest limitations) */}
       <form
+        data-motion-reveal=""
         onSubmit={handleSaveReminder}
         aria-label="Cài đặt nhắc học trong trang web"
-        className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)]"
+        className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
@@ -806,14 +891,14 @@ export function GoalSettings({
         )}
 
         {reminderError && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
             <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{reminderError}</span>
           </div>
         )}
 
         {reminderSavedNotice && (
-          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
             <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
             <span>{reminderSavedNotice}</span>
           </div>

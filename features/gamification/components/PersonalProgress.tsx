@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,6 +20,8 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { motionTokens } from '../../../lib/animation/motionTokens';
 import type {
   LearningDayState,
   LearningGoal,
@@ -209,9 +212,13 @@ function GoalSummaryItem({
 
   const unit = formatGoalMetricUnit(goal.metric);
   const isUnsupportedNewWords = goal.metric === 'new_words' && !newWordsSupported;
+  const goalRatio =
+    goal.progress !== null && goal.target > 0
+      ? Math.min(1, Math.max(0, goal.progress / goal.target))
+      : 0;
 
   return (
-    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 space-y-2 shadow-[0_2px_10px_-4px_rgba(244,114,182,0.10)]">
+    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 space-y-2 shadow-[0_2px_10px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-gray-600">{heading}</p>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -254,9 +261,9 @@ function GoalSummaryItem({
             className="h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-[width] motion-safe:duration-300"
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
               style={{
-                width: `${goal.target > 0 ? Math.min(100, Math.round((goal.progress / goal.target) * 100)) : 0}%`,
+                transform: `scaleX(${goalRatio})`,
               }}
             />
           </div>
@@ -293,7 +300,7 @@ function AxisBreakdownCard({
   const axisTotalMs = items.reduce((sum, item) => sum + Math.max(0, item.activeMs), 0);
 
   return (
-    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
       <div className="space-y-0.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-gray-900">{title}</h3>
@@ -333,8 +340,8 @@ function AxisBreakdownCard({
                   className="h-2 w-full overflow-hidden rounded-full bg-[#FFF1F2]"
                 >
                   <div
-                    className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 ${barColorClass}`}
-                    style={{ width: `${pct}%` }}
+                    className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none ${barColorClass}`}
+                    style={{ transform: `scaleX(${pct / 100})` }}
                   />
                 </div>
               </li>
@@ -356,8 +363,103 @@ export function PersonalProgress({
   onRetry,
 }: PersonalProgressProps) {
   const headingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasRevealedRef = useRef(false);
+  const prevPeriodRef = useRef<ProgressPeriod | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [pauseBusy, setPauseBusy] = useState(false);
   const [pauseError, setPauseError] = useState<string | null>(null);
+
+  const hasData = data !== null;
+  const activePeriod = data?.period ?? null;
+
+  // Restrained one-time first-entry reveal when progress data is present
+  useEffect(() => {
+    if (!hasData || hasRevealedRef.current || !sectionRef.current) return;
+    hasRevealedRef.current = true;
+
+    const ctx = gsap.context(() => {
+      const blocks = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-reveal]');
+      if (!blocks || blocks.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(blocks, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        blocks,
+        { opacity: 0, y: motionTokens.distance.medium },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.normal,
+          ease: motionTokens.ease.standard,
+          stagger: 0.04,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [hasData, prefersReducedMotion]);
+
+  // Subtle crossfade when switching stats period (no travel, no cell animation)
+  useEffect(() => {
+    if (!activePeriod || !sectionRef.current) return;
+    if (prevPeriodRef.current === null) {
+      prevPeriodRef.current = activePeriod;
+      return;
+    }
+    if (prevPeriodRef.current === activePeriod) return;
+    prevPeriodRef.current = activePeriod;
+
+    const ctx = gsap.context(() => {
+      const panels = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-period-panel]');
+      if (!panels || panels.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(panels, { clearProps: 'opacity' });
+        return;
+      }
+      gsap.fromTo(
+        panels,
+        { opacity: 0.72 },
+        {
+          opacity: 1,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'opacity',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [activePeriod, prefersReducedMotion]);
+
+  // Short status transition when inline alerts appear
+  useEffect(() => {
+    if (!hasData || (!pauseError && !error) || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const notices = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-status]');
+      if (!notices || notices.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(notices, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        notices,
+        { opacity: 0, y: motionTokens.distance.small },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [error, hasData, pauseError, prefersReducedMotion]);
 
   const handleTogglePause = async () => {
     if (!data || pauseBusy) return;
@@ -494,11 +596,16 @@ export function PersonalProgress({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
+      data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
       className="space-y-5 text-left"
     >
       {/* Hero: Learning First — Continue Learning + Today's Minimum Habit + Pause Control */}
-      <div className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 sm:p-6 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.14)]">
+      <div
+        data-motion-reveal=""
+        className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 sm:p-6 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.14)]"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4] via-[#DB2777] to-[#F472B6]"
@@ -546,8 +653,8 @@ export function PersonalProgress({
                 className="h-2 w-full max-w-md overflow-hidden rounded-full bg-[#FCE7F3]"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-[width] motion-safe:duration-300"
-                  style={{ width: `${todayHabitPct}%` }}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${todayHabitPct / 100})` }}
                 />
               </div>
               <p className="text-xs text-gray-600">
@@ -597,6 +704,7 @@ export function PersonalProgress({
         {pauseError && (
           <div
             role="alert"
+            data-motion-status=""
             className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-900"
           >
             {pauseError}
@@ -606,6 +714,7 @@ export function PersonalProgress({
         {error && (
           <div
             role="alert"
+            data-motion-status=""
             className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-900"
           >
             <span>{error}</span>
@@ -667,8 +776,12 @@ export function PersonalProgress({
       </div>
 
       {/* Totals + Same-Elapsed-Period Comparisons + Daily Average */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+      <div
+        data-motion-reveal=""
+        data-motion-period-panel=""
+        className="grid grid-cols-1 sm:grid-cols-3 gap-3.5"
+      >
+        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
             <TrendingUp aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>XP trong kỳ</span>
@@ -686,7 +799,7 @@ export function PersonalProgress({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
             <Clock aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>Thời gian học chủ động</span>
@@ -704,7 +817,7 @@ export function PersonalProgress({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
             <CalendarDays aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>Ngày thực học</span>
@@ -722,9 +835,9 @@ export function PersonalProgress({
       </div>
 
       {/* Server Level Progress + Streak & Freeze */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div data-motion-reveal="" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Level Progress (verbatim from server) */}
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-gray-900">Tiến độ cấp độ</h3>
@@ -747,8 +860,8 @@ export function PersonalProgress({
             className="h-2.5 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#DB2777] via-[#ED4F8E] to-[#F472B6] motion-safe:transition-[width] motion-safe:duration-300"
-              style={{ width: `${levelPct}%` }}
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] via-[#ED4F8E] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${levelPct / 100})` }}
             />
           </div>
 
@@ -763,7 +876,7 @@ export function PersonalProgress({
         </div>
 
         {/* Streak & Freeze (never fabricate 0 if baselineReady === false) */}
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-gray-900">Chuỗi ngày học & Freeze</h3>
             <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800 tabular-nums">
@@ -815,8 +928,11 @@ export function PersonalProgress({
         </div>
       </div>
 
-      {/* Heatmap with Text Legend */}
-      <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]">
+      {/* Heatmap with Text Legend (outer container reveal only; no per-cell animation) */}
+      <div
+        data-motion-reveal=""
+        className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-gray-900">Lịch sử ngày học</h3>
@@ -882,7 +998,7 @@ export function PersonalProgress({
       </div>
 
       {/* Independent Feature & Focus Charts (BR-TIME-03: never summed together) */}
-      <div className="space-y-2.5">
+      <div data-motion-reveal="" data-motion-period-panel="" className="space-y-2.5">
         <div className="flex items-center gap-2">
           <BarChart3 aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
           <h3 className="text-sm font-bold text-gray-900">Phân bổ thời gian theo hai trục độc lập</h3>
@@ -910,7 +1026,10 @@ export function PersonalProgress({
       </div>
 
       {/* Goals Read-Only Summary (editing lives in GoalSettings) */}
-      <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-4 sm:p-5 space-y-3">
+      <div
+        data-motion-reveal=""
+        className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-4 sm:p-5 space-y-3"
+      >
         <div className="flex items-center gap-2">
           <Target aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
           <h3 className="text-sm font-bold text-gray-900">Mục tiêu hiện tại</h3>

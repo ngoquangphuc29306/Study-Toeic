@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   AlertTriangle,
   Award,
@@ -9,6 +10,8 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { motionTokens } from '../../../lib/animation/motionTokens';
 import type { ProfileAppearanceData } from '../types';
 
 export interface ProfileAppearanceProps {
@@ -57,6 +60,11 @@ function getOptionMeta(level: number | null): MilestoneStyleOption | null {
 export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
   const headingId = useId();
   const celebrationHelpId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const previewFrameRef = useRef<HTMLDivElement>(null);
+  const hasRevealedRef = useRef(false);
+  const prevFrameRef = useRef<number | null | undefined>(undefined);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   // Respect existing choices verbatim — never auto-replace when higher levels unlock
   const [selectedFrame, setSelectedFrame] = useState<number | null>(() => data.avatarFrame);
@@ -78,6 +86,92 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
 
   const activeFrameMeta = getOptionMeta(selectedFrame);
   const activeTitleMeta = getOptionMeta(selectedTitle);
+
+  // Restrained one-time first-entry reveal
+  useEffect(() => {
+    if (hasRevealedRef.current || !sectionRef.current) return;
+    hasRevealedRef.current = true;
+
+    const ctx = gsap.context(() => {
+      const blocks = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-reveal]');
+      if (!blocks || blocks.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(blocks, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        blocks,
+        { opacity: 0, y: motionTokens.distance.medium },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.normal,
+          ease: motionTokens.ease.standard,
+          stagger: 0.05,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
+  // Subtle preview settle when user switches selected avatar frame (respects reduced motion)
+  useEffect(() => {
+    if (prevFrameRef.current === undefined) {
+      prevFrameRef.current = selectedFrame;
+      return;
+    }
+    if (prevFrameRef.current === selectedFrame || !previewFrameRef.current) return;
+    prevFrameRef.current = selectedFrame;
+
+    const ctx = gsap.context(() => {
+      if (!previewFrameRef.current) return;
+      if (prefersReducedMotion) {
+        gsap.set(previewFrameRef.current, { clearProps: 'transform' });
+        return;
+      }
+      gsap.fromTo(
+        previewFrameRef.current,
+        { scale: 0.96 },
+        {
+          scale: 1,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, selectedFrame]);
+
+  // Short save-status / error notice transition
+  useEffect(() => {
+    if ((!saveError && !savedNotice) || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const notices = sectionRef.current?.querySelectorAll<HTMLElement>('[data-motion-status]');
+      if (!notices || notices.length === 0) return;
+      if (prefersReducedMotion) {
+        gsap.set(notices, { clearProps: 'opacity,transform' });
+        return;
+      }
+      gsap.fromTo(
+        notices,
+        { opacity: 0, y: motionTokens.distance.small },
+        {
+          opacity: 1,
+          y: 0,
+          duration: motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+          clearProps: 'opacity,transform',
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, saveError, savedNotice]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -117,7 +211,9 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
+      data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
       className="space-y-5 text-left"
     >
       <div className="space-y-1">
@@ -135,12 +231,14 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
 
       {/* Live Preview Card */}
       <div
+        data-motion-reveal=""
         aria-label="Xem trước hiển thị cá nhân"
         className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 flex items-center gap-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)]"
       >
         <div
+          ref={previewFrameRef}
           data-preview-frame={selectedFrame ?? 'none'}
-          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${
+          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
             activeFrameMeta
               ? activeFrameMeta.frameRingClass
               : 'border border-[#FCE7F3] bg-white text-gray-500'
@@ -168,6 +266,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
       </div>
 
       <form
+        data-motion-reveal=""
         onSubmit={handleSubmit}
         aria-label="Tùy chỉnh khung, danh hiệu và hiệu ứng chúc mừng"
         className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-5 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.10)]"
@@ -179,10 +278,10 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <label
-              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                 selectedFrame === null
                   ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA]'
+                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
               }`}
             >
               <input
@@ -206,12 +305,12 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
               return (
                 <label
                   key={`frame-${option.level}`}
-                  className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold ${
+                  className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                     !unlocked
                       ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
                       : checked
-                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
+                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -252,10 +351,10 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <label
-              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                 selectedTitle === null
                   ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA]'
+                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
               }`}
             >
               <input
@@ -279,12 +378,12 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
               return (
                 <label
                   key={`title-${option.level}`}
-                  className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold ${
+                  className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                     !unlocked
                       ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
                       : checked
-                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
+                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -351,14 +450,14 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         </div>
 
         {saveError && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
             <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{saveError}</span>
           </div>
         )}
 
         {savedNotice && (
-          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
             <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
             <span>{savedNotice}</span>
           </div>

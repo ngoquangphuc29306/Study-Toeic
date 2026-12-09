@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -36,8 +37,25 @@ async function click(element: HTMLElement) {
 
 let dom: Awaited<ReturnType<typeof mount>> | null = null;
 
+function stubReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  stubReducedMotion(false);
 });
 
 afterEach(async () => {
@@ -193,5 +211,36 @@ describe('PersonalProgress (U02)', () => {
     )!;
     await click(retryBtn);
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('respects prefers-reduced-motion by skipping travel tweens and uses transform progress bars without per-cell heatmap animation', async () => {
+    stubReducedMotion(true);
+    const fromToSpy = vi.spyOn(gsap, 'fromTo');
+
+    dom = await mount(
+      <PersonalProgress
+        data={loadedPersonalProgressFixture}
+        loading={false}
+        error={null}
+        onPeriodChange={vi.fn()}
+        onPause={vi.fn().mockResolvedValue(undefined)}
+        onContinueLearning={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    const section = dom.container.querySelector('section');
+    expect(section?.getAttribute('data-reduced-motion')).toBe('true');
+    expect(fromToSpy).not.toHaveBeenCalled();
+
+    // Progress bars use GPU scaleX transform instead of layout width transitions
+    const progressBars = [...dom.container.querySelectorAll<HTMLElement>('[role="progressbar"] > div')];
+    expect(progressBars.length).toBeGreaterThan(0);
+    expect(progressBars.every((bar) => bar.style.transform.startsWith('scaleX('))).toBe(true);
+
+    // Individual heatmap cells are not marked for per-cell reveal animation
+    const heatmapCells = [...dom.container.querySelectorAll('ul[aria-label="Biểu đồ ngày học"] > li')];
+    expect(heatmapCells.length).toBeGreaterThan(0);
+    expect(heatmapCells.every((cell) => !cell.hasAttribute('data-motion-reveal'))).toBe(true);
   });
 });

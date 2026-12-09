@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -35,8 +36,25 @@ async function click(element: HTMLElement) {
 
 let dom: Awaited<ReturnType<typeof mount>> | null = null;
 
+function stubReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  stubReducedMotion(false);
 });
 
 afterEach(async () => {
@@ -148,5 +166,35 @@ describe('BadgeCollection (U03)', () => {
     expect(dom.container.querySelector('[role="alert"]')?.textContent).toContain(
       'Không thể lưu bộ sưu tập',
     );
+  });
+
+  it('respects prefers-reduced-motion on reveal and save notice, and uses transform-based progress bars', async () => {
+    stubReducedMotion(true);
+    const fromToSpy = vi.spyOn(gsap, 'fromTo');
+    const onSave = vi.fn().mockResolvedValue(undefined);
+
+    dom = await mount(
+      <BadgeCollection
+        groups={badgeGroupFixtures}
+        selectedBadges={['ach-level-100']}
+        onSave={onSave}
+      />,
+    );
+
+    expect(dom.container.querySelector('section')?.getAttribute('data-reduced-motion')).toBe('true');
+
+    const saveBtn = [...dom.container.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Lưu huy hiệu nổi bật'),
+    )!;
+    await click(saveBtn);
+
+    expect(fromToSpy).not.toHaveBeenCalled();
+    expect(dom.container.querySelector('[role="status"]')?.textContent).toContain(
+      'Đã lưu lựa chọn huy hiệu nổi bật.',
+    );
+
+    const progressBars = [...dom.container.querySelectorAll<HTMLElement>('[role="progressbar"] > div')];
+    expect(progressBars.length).toBeGreaterThan(0);
+    expect(progressBars.every((bar) => bar.style.transform.startsWith('scaleX('))).toBe(true);
   });
 });

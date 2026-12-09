@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -47,8 +48,25 @@ async function selectOption(select: HTMLSelectElement, value: string) {
 
 let dom: Awaited<ReturnType<typeof mount>> | null = null;
 
+function stubReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  stubReducedMotion(false);
 });
 
 afterEach(async () => {
@@ -338,6 +356,41 @@ describe('GoalSettings (U02)', () => {
         action: 'cancel',
         expectedRevision: 4,
       }),
+    );
+  });
+
+  it('respects prefers-reduced-motion on mount and save-status updates without resetting local drafts', async () => {
+    stubReducedMotion(true);
+    const fromToSpy = vi.spyOn(gsap, 'fromTo');
+    const onSaveGoal = vi.fn().mockResolvedValue(undefined);
+
+    dom = await mount(
+      <GoalSettings
+        dayGoal={null}
+        weekGoal={null}
+        nextWeekGoal={null}
+        newWordsSupported={true}
+        reminder={defaultOffReminderFixture}
+        onSaveGoal={onSaveGoal}
+        onSaveReminder={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+
+    expect(dom.container.querySelector('section')?.getAttribute('data-reduced-motion')).toBe('true');
+
+    const minutesRadio = dom.container.querySelector<HTMLInputElement>(
+      'input[name="dayGoalMode"][value="active_minutes"]',
+    )!;
+    await click(minutesRadio);
+    const saveDayBtn = [...dom.container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.includes('Lưu mục tiêu ngày'),
+    )!;
+    await click(saveDayBtn);
+
+    expect(fromToSpy).not.toHaveBeenCalled();
+    expect(minutesRadio.checked).toBe(true);
+    expect(dom.container.querySelector('[role="status"]')?.textContent).toContain(
+      'Đã lưu mục tiêu ngày.',
     );
   });
 });

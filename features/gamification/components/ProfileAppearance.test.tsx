@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -35,8 +36,25 @@ async function click(element: HTMLElement) {
 
 let dom: Awaited<ReturnType<typeof mount>> | null = null;
 
+function stubReducedMotion(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  stubReducedMotion(false);
 });
 
 afterEach(async () => {
@@ -138,6 +156,39 @@ describe('ProfileAppearance (U03)', () => {
     // Retry succeeds
     await click(saveBtn);
     expect(onSave).toHaveBeenCalledTimes(2);
+    expect(dom.container.querySelector('[role="status"]')?.textContent).toContain(
+      'Đã lưu tùy chỉnh hiển thị cá nhân',
+    );
+  });
+
+  it('respects prefers-reduced-motion on mount, frame switch, and save without resetting draft state', async () => {
+    stubReducedMotion(true);
+    const fromToSpy = vi.spyOn(gsap, 'fromTo');
+    const onSave = vi.fn().mockResolvedValue(undefined);
+
+    dom = await mount(
+      <ProfileAppearance
+        data={profileAppearanceAllUnlockedFixture}
+        onSave={onSave}
+      />,
+    );
+
+    expect(dom.container.querySelector('section')?.getAttribute('data-reduced-motion')).toBe('true');
+
+    const frame50 = dom.container.querySelector<HTMLInputElement>(
+      'input[name="avatarFrame"][value="50"]',
+    )!;
+    await click(frame50);
+    expect(frame50.checked).toBe(true);
+    expect(
+      dom.container.querySelector('[data-preview-frame]')?.getAttribute('data-preview-frame'),
+    ).toBe('50');
+
+    const saveBtn = dom.container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await click(saveBtn);
+
+    expect(fromToSpy).not.toHaveBeenCalled();
+    expect(frame50.checked).toBe(true);
     expect(dom.container.querySelector('[role="status"]')?.textContent).toContain(
       'Đã lưu tùy chỉnh hiển thị cá nhân',
     );
