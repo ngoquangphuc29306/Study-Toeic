@@ -6,6 +6,7 @@ import { useFlashcardRating } from './useFlashcardRating';
 import { clearPendingRatingAction, loadPendingRatingAction, savePendingRatingAction } from '../lib/session/storage';
 import { IdempotencyConflictError, LegacyIdempotencyResultError, type RatingResult } from '../services/progressService';
 import type { PreparedRating } from './useFlashcardSession';
+import { SavedRatingSourceDeletedError } from '../services/progressService';
 
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 
@@ -21,6 +22,16 @@ const deferred = <T,>() => {
 
 beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); sessionStorage.clear(); });
 const cleanups: Array<() => Promise<void>> = [];
+it('finishes a saved but deleted source without an endless rating retry', async () => {
+  const h = await setup();
+  h.update.mockRejectedValueOnce(new SavedRatingSourceDeletedError('receipt-id'));
+  await act(async () => { await h.result.current.submit(false, 'good'); });
+  expect(loadPendingRatingAction('user-a')).toBeNull();
+  expect(h.result.current.hasPendingRatingRetry).toBe(false);
+  expect(h.result.current.activityReference).toBe('receipt-id');
+  expect(h.result.current.submissionError).toContain('đã được lưu');
+  expect(h.committed).not.toHaveBeenCalled();
+});
 afterEach(async () => { for (const cleanup of cleanups.splice(0)) await cleanup(); vi.unstubAllGlobals(); });
 
 async function setup() {

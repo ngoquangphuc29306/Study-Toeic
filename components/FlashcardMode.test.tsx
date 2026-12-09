@@ -7,6 +7,7 @@ import { updateUserProgress } from '../services/vocabService';
 import type { RatingResult } from '../services/progressService';
 import type { FlashcardInitialFilter, Vocabulary } from '../lib/types';
 import type { StudySessionSnapshot } from '../lib/session/types';
+import { levelUpSessionResult } from '../features/gamification/__fixtures__/sessionResult.fixtures';
 import { button, change, click, mount } from '../features/synonym-practice/components/test-utils/dom';
 
 vi.mock('../contexts/ToastContext', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
@@ -190,6 +191,24 @@ async function rate(label = 'Tốt') {
   await click(button(dom.container, 'Đã thuộc'));
   await click(button(dom.container, new RegExp(`^${label}`)));
 }
+it('shows authoritative XP after the last card completes the session', async () => {
+  await dom.unmount();
+  sessionStorage.clear();
+  dom = await mount(contextView([vocabs[0]], 'new', 't'));
+  const reference = levelUpSessionResult.reference;
+  requests.rpc.mockImplementation(async (name: string) => {
+    if (name === 'submit_vocabulary_rating') return {
+      data: { ...savedRating, activity: { status: 'pending', reference } }, error: null,
+    };
+    if (name === 'process_learning_activity') return { data: null, error: null };
+    if (name === 'get_learning_progress') return { data: levelUpSessionResult, error: null };
+    throw new Error(name);
+  });
+  await rate();
+  expect(dom.container.textContent).toContain('Hoàn Thành Phiên Học');
+  expect(dom.container.textContent).toContain('Lv.2');
+  expect(dom.container.textContent).toContain('60');
+});
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (error: Error) => void;

@@ -32,6 +32,8 @@ import type { RatingResult } from '../services/progressService';
 import { useToast } from '../contexts/ToastContext';
 import { useFlashcardSession } from '../hooks/useFlashcardSession';
 import { useFlashcardRating } from '../hooks/useFlashcardRating';
+import { useGamificationProgress } from '../features/gamification/hooks/useGamificationProgress';
+import { SessionResult } from '../features/gamification/components/SessionResult';
 import { AddVocabModal } from './AddVocabModal';
 import gsap from 'gsap';
 import { motionTokens } from '../lib/animation/motionTokens';
@@ -725,6 +727,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   });
   const { isSubmitting, submissionError, hasPendingRatingRetry, isLocked, retry, dismissError } = rating;
   const handleRating = rating.submit;
+  const activityResult = useGamificationProgress(rating.activityReference, userId);
 
   // Handle Rating Selection from 4 evaluation buttons
   const handleSelectSrsRating = useCallback((srsRating: SrsRating) => {
@@ -1119,6 +1122,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   if (isCompleted) {
     return (
       <div ref={completionRef} data-session-completion className="max-w-2xl mx-auto my-8 p-8 bg-white rounded-[32px] border border-[#FCE7F3] shadow-lg text-center space-y-6 animate-fadeIn">
+        {activityResult && <SessionResult result={activityResult} />}
         <div data-completion-item className="w-20 h-20 mx-auto bg-gradient-to-tr from-[#ED4F8E] to-[#F472B6] rounded-[28px] flex items-center justify-center text-white shadow-md">
           <Award className="w-10 h-10" />
         </div>
@@ -1209,6 +1213,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5 pb-8 sm:pb-12 px-4 sm:px-0">
+      {activityResult && <SessionResult result={activityResult} />}
       {/* Top Header Navigation + Session Progress */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 sm:gap-4">

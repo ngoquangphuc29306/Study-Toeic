@@ -5,6 +5,7 @@ import { clearPendingRatingAction, loadPendingRatingAction, savePendingRatingAct
 import { IdempotencyConflictError, LegacyIdempotencyResultError, type RatingResult } from '../services/progressService';
 import type { SrsRating } from '../services/vocabService';
 import type { PreparedRating } from './useFlashcardSession';
+import { SavedRatingSourceDeletedError } from '../services/progressService';
 
 export interface FlashcardRatingOptions {
   userId: string | null;
@@ -19,6 +20,7 @@ const retryMessage = 'Đánh giá trước chưa được xác nhận. Hãy th�
 
 export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, prepareRating, onCommitted }: FlashcardRatingOptions) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activityReference, setActivityReference] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [hasPendingRatingRetry, setHasPendingRatingRetry] = useState(false);
   const lockRef = useRef(false);
@@ -54,6 +56,7 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
       pendingRef.current = null;
       lockRef.current = false;
       setIsSubmitting(false);
+      setActivityReference(null);
       setHasPendingRatingRetry(false);
       setSubmissionError(null);
     }
@@ -115,10 +118,15 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
     const sameCard = () => contextRef.current.vocabularyId === vocabularyId;
     try {
       const status = isMastered || srsRating === 'mastered' ? 'mastered' : 'learning';
-      await onUpdateProgress(vocabularyId, status, srsRating, pending.idempotencyKey);
+      const result = await onUpdateProgress(vocabularyId, status, srsRating, pending.idempotencyKey);
+      if (stillOwned() && result.activity && typeof result.activity.reference === 'string') {
+        setActivityReference(result.activity.reference);
+      }
     } catch (err) {
       if (stillOwned()) {
-        const permanent = err instanceof IdempotencyConflictError || err instanceof LegacyIdempotencyResultError;
+        const deletedSource = err instanceof SavedRatingSourceDeletedError;
+        const permanent = deletedSource || err instanceof IdempotencyConflictError || err instanceof LegacyIdempotencyResultError;
+        if (deletedSource) setActivityReference(err.reference);
         if (permanent) {
           rememberCleared(userId, pending.idempotencyKey);
           pendingRef.current = null;
@@ -180,5 +188,5 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
   }, [run, userId, vocabularyId, readPending]);
   const dismissError = useCallback(() => setSubmissionError(null), []);
 
-  return { isSubmitting, submissionError, hasPendingRatingRetry, isLocked, submit, retry, dismissError };
+  return { activityReference, isSubmitting, submissionError, hasPendingRatingRetry, isLocked, submit, retry, dismissError };
 }
