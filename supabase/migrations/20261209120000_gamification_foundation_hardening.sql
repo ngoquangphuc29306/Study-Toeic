@@ -408,7 +408,10 @@ create policy writer_reads_consent on gamification.privacy_history
 create policy writer_opens_consent on gamification.privacy_history
   for insert to gamification_writer with check (true);
 
+-- Managed PostgreSQL requires the recipient to have CREATE for ownership transfer.
+grant create on schema gamification to gamification_writer;
 alter function gamification.initialize_account(uuid) owner to gamification_writer;
+revoke create on schema gamification from gamification_writer;
 
 -- ---------------------------------------------------------------------------
 -- Re-assert default deny over everything created above.

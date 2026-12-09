@@ -113,6 +113,7 @@ create policy writer_reads_aliases on gamification.target_aliases for select to 
 create policy writer_inserts_aliases on gamification.target_aliases for insert to gamification_writer with check(user_id=auth.uid());
 create policy writer_reads_receipts on gamification.activity_receipts for select to gamification_writer using(user_id=auth.uid());
 create policy writer_inserts_receipts on gamification.activity_receipts for insert to gamification_writer with check(user_id=auth.uid());
+grant create on schema public to gamification_writer;
 alter function public.submit_vocabulary_rating(uuid,text,uuid) owner to gamification_writer;
 revoke all on function public.submit_vocabulary_rating(uuid,text,uuid) from public,anon,service_role;
 grant execute on function public.submit_vocabulary_rating(uuid,text,uuid) to authenticated;
@@ -134,6 +135,7 @@ grant delete on public.user_vocab_progress to gamification_writer;
 create policy gamification_resets_progress on public.user_vocab_progress for delete to gamification_writer
   using(user_id=auth.uid());
 alter function public.reset_vocabulary_progress(uuid) owner to gamification_writer;
+revoke create on schema public from gamification_writer;
 revoke all on function public.reset_vocabulary_progress(uuid) from public,anon,service_role;
 grant execute on function public.reset_vocabulary_progress(uuid) to authenticated;
 -- The receipt's pre-rating due evidence is trustworthy only when clients

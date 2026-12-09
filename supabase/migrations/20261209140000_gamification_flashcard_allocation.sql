@@ -123,9 +123,11 @@ create policy writer_reads_ledger on gamification.xp_ledger for select to gamifi
 create policy writer_adds_ledger on gamification.xp_ledger for insert to gamification_writer with check(true);
 create policy writer_processes_receipts on gamification.activity_receipts for update to gamification_writer using(true) with check(true);
 grant execute on function gamification.level_progress(bigint,jsonb),gamification.allocate_flashcard_target(uuid,uuid) to gamification_writer;
+grant create on schema gamification,public to gamification_writer;
 alter function gamification.allocate_flashcard_target(uuid,uuid) owner to gamification_writer;
 alter function public.process_learning_activity(uuid) owner to gamification_writer;
 alter function public.get_learning_progress(text,uuid) owner to gamification_writer;
+revoke create on schema gamification,public from gamification_writer;
 revoke all on function gamification.level_progress(bigint,jsonb),gamification.allocate_flashcard_target(uuid,uuid) from public,anon,authenticated,service_role;
 revoke all on function public.process_learning_activity(uuid),public.get_learning_progress(text,uuid) from public,anon,service_role;
 grant execute on function public.process_learning_activity(uuid),public.get_learning_progress(text,uuid) to authenticated;
