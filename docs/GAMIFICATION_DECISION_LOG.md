@@ -825,3 +825,9 @@ T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-orig
 - Khắc phục bằng migration 20261209250000: trả RPC game về hàm chấm/nộp gốc, tắt riêng trigger XP game, giữ dữ liệu đang có. Migration 20261209260000 dùng helper định danh private chạy với owner có sẵn quyền auth và cập nhật lời gọi trong các hàm của role mới; không mở quyền đọc auth hoặc quyền helper cho người dùng.
 - Kiểm chứng read-only trên production bằng chính role thực đã qua: gọi định danh và đọc có RLS; không tạo tài khoản, giả JWT, ghi lượt học hoặc thao tác ván chơi thật. Đây chưa phải xác nhận end-to-end của một ván mới. Không khẳng định các đáp án từng rollback đã được lưu hoặc tự phục dựng chúng.
 - Phần còn lại dùng module/RPC và entry point mới tách biệt, mặc định tắt phía server; chỉ mở cho tài khoản được chọn, giữ đường cũ độc lập. Không tự bật lại XP game hoặc gắn tính năng mới vào giao dịch đang dùng. Không đổi baseline nghiệp vụ Gamification; chỉ thay cách triển khai và mở tính năng.
+
+## Triển khai T17–T23 · 09/12/2026
+
+- Chủ website cho phép tiếp tục khi người dùng tạm nghỉ, vẫn yêu cầu giữ nguyên dữ liệu có sẵn. Đã áp migration29–32 bổ sung schema/RPC/jobs và đồng bộ ID lịch sử migration27–32; không thực hiện cutover tài khoản, đổi consent/SRS, bật XP game hoặc phát hành frontend. Sáu bảng dữ liệu học đã đối chiếu count/checksum không đổi.
+- Các sửa lỗi triển khai không đổi baseline: khóa invalidation XP→time→regularity; mọi ngày lịch sử lọc deadline; mở danh sách hoạt động bị thu gọn; khóa lại Freeze row sau INSERT ON CONFLICT trước xác nhận baseline. Đều có regression trước–sau và review độc lập.
+- Tiếp tục dùng B và ngưỡng TRIAL. NO-GO cho mở rộng công khai khi còn thiếu bằng chứng vận hành quan trọng; xem T21–T23 trong Implementation Plan. Tạm nghỉ của người dùng không được coi là cho phép reset, phục dựng hoặc sửa thành tích của họ.
