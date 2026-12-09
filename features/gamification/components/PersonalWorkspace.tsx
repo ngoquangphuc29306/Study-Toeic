@@ -18,6 +18,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
 import { motionTokens } from '../../../lib/animation/motionTokens';
@@ -69,6 +70,7 @@ export interface PersonalWorkspaceProps {
   }) => Promise<void>;
   onLoadMoreHistory: () => Promise<void>;
   onPrivacy?: () => void;
+  onCommunity?: () => void;
 }
 
 interface WorkspaceTabItem {
@@ -556,6 +558,7 @@ export function PersonalWorkspace({
   onSaveAppearance,
   onLoadMoreHistory,
   onPrivacy,
+  onCommunity,
 }: PersonalWorkspaceProps) {
   const workspaceHeadingId = useId();
   const expiredHeadingId = useId();
@@ -719,6 +722,17 @@ export function PersonalWorkspace({
               <Lock aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Chỉ mình bạn thấy</span>
             </span>
+
+            {onCommunity && (
+              <button
+                type="button"
+                onClick={onCommunity}
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#F472B6] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              >
+                <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
+                <span>Cộng đồng học tập</span>
+              </button>
+            )}
 
             {onPrivacy && (
               <button

@@ -580,4 +580,53 @@ describe('PersonalWorkspace (T13)', () => {
     expect(findPrivacyBtn()).toBeUndefined();
     expect(dom.container.textContent).not.toContain('Quyền riêng tư và hỗ trợ');
   });
+
+  it('shows accessible community action next to privacy only when onCommunity is provided, calls it, and hides when accessExpired', async () => {
+    // Absent onCommunity: button is not rendered and existing callers/tabs are preserved
+    dom = await mount(<PersonalWorkspace {...makeProps({ section: 'overview' })} />);
+
+    const findCommunityBtn = () =>
+      [...dom!.container.querySelectorAll<HTMLButtonElement>('button')].find((btn) =>
+        btn.textContent?.includes('Cộng đồng học tập'),
+      );
+
+    expect(findCommunityBtn()).toBeUndefined();
+    expect(dom.container.querySelectorAll('[role="tab"]')).toHaveLength(4);
+
+    // Provided onCommunity + onPrivacy: renders in header outside tablist and invokes callback
+    const onCommunity = vi.fn();
+    const onPrivacy = vi.fn();
+    await dom.render(
+      <PersonalWorkspace
+        {...makeProps({ section: 'overview', onCommunity, onPrivacy })}
+      />,
+    );
+
+    const communityBtn = findCommunityBtn();
+    expect(communityBtn).toBeDefined();
+    expect(communityBtn!.getAttribute('role')).toBeNull();
+    const tablist = dom.container.querySelector('[role="tablist"]');
+    expect(tablist).not.toBeNull();
+    expect(tablist!.contains(communityBtn!)).toBe(false);
+    expect(dom.container.querySelectorAll('[role="tab"]')).toHaveLength(4);
+
+    await click(communityBtn!);
+    expect(onCommunity).toHaveBeenCalledTimes(1);
+    expect(onPrivacy).not.toHaveBeenCalled();
+
+    // accessExpired: hides community action even when onCommunity is provided
+    await dom.render(
+      <PersonalWorkspace
+        {...makeProps({
+          section: 'overview',
+          onCommunity,
+          onPrivacy,
+          accessExpired: true,
+        })}
+      />,
+    );
+
+    expect(findCommunityBtn()).toBeUndefined();
+    expect(dom.container.textContent).not.toContain('Cộng đồng học tập');
+  });
 });
