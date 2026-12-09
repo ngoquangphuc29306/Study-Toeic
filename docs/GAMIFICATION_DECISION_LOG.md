@@ -817,6 +817,8 @@ Trình tự đã thống nhất: tổng hợp PRD, Business Rules và Acceptance
 
 ## Điều chỉnh vận hành 09/12/2026 — bảo vệ luồng production
 
+T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-origin mặc định đóng phía server. Người dùng cho phép một tài khoản thử nghiệm; ID chỉ cấu hình trong `.env.local` không commit, không bật rộng hoặc sửa production env. Giữ hook mới mặc định tắt ở caller legacy. Giao diện do Antigravity thực hiện cùng skill thiết kế, accessibility/motion và MCP phù hợp. Pilot không đồng nghĩa Gate 3 hoặc public release đã đạt; không push/merge khi chưa được phép.
+
 - Người dùng yêu cầu tiếp tục phát triển nhưng không ảnh hưởng người đang sử dụng. Không diễn giải việc cho phép dùng production thành cho phép làm gián đoạn luồng hiện hành.
 - Sự cố đã xác nhận qua log: ghi Receipt từ `submit_game_answer` gọi helper chạy bằng `gamification_writer`, role không có USAGE trên schema `auth`, làm nộp đáp án game lỗi 42501 và rollback giao dịch. Quyền EXECUTE của authenticated trên RPC game vẫn còn; thông báo trên UI là lỗi backend, không phải thu hồi quyền tài khoản.
 - Thiếu sót triển khai: đã dựa vào kiểm thử auth stub và kiểm EXECUTE mà chưa xác nhận schema USAGE thực trên Supabase managed; postgres không có grant option của schema auth do Supabase quản lý.

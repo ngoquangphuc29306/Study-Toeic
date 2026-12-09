@@ -268,10 +268,6 @@ export function createGameSessionService(client: GameSessionRpcClient) {
       });
       if (error) throw mapRpcError(error);
       const raw = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-      if (Array.isArray(raw.activities) && typeof raw.activities[0] === 'string') {
-        void Promise.resolve(client.rpc('process_learning_activity', { p_reference: raw.activities[0] }))
-          .catch(() => undefined);
-      }
       return {
         round: Number(raw.round ?? input.round),
         revision: typeof raw.revision === 'number' ? raw.revision : undefined,

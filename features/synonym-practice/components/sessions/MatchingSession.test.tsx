@@ -43,16 +43,13 @@ afterEach(async () => {
 });
 
 describe('matching first-attempt accuracy with the real session hook', () => {
-  it('records a first pair immediately without waiting for the whole session', async () => {
+  it('keeps legacy matching sessions free of new XP requests', async () => {
     await render(3);
     await choose(0, 1);
-    expect(receipts.save).toHaveBeenCalledTimes(1);
-    expect(receipts.save.mock.calls[0]).toEqual([
-      'owner', 'matching', expect.objectContaining({ vocabularyId: 'v0', isCorrect: false }), expect.any(String),
-    ]);
+    expect(receipts.save).not.toHaveBeenCalled();
     await clearWrong();
     await choose(0, 0);
-    expect(receipts.save).toHaveBeenCalledTimes(1);
+    expect(receipts.save).not.toHaveBeenCalled();
     expect(results).toHaveLength(0);
   });
   it('keeps a newer left selection when the old wrong-attempt deadline passes', async () => {

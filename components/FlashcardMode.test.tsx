@@ -194,7 +194,7 @@ async function rate(label = 'Tốt') {
 it('shows authoritative XP after the last card completes the session', async () => {
   await dom.unmount();
   sessionStorage.clear();
-  dom = await mount(contextView([vocabs[0]], 'new', 't'));
+  dom = await mount(contextView([vocabs[0]], 'new', 't', undefined, true));
   const reference = levelUpSessionResult.reference;
   requests.rpc.mockImplementation(async (name: string) => {
     if (name === 'submit_vocabulary_rating') return {
@@ -346,8 +346,8 @@ const sessionSnapshot = (overrides: Partial<StudySessionSnapshot> = {}): StudySe
   currentIndex: 1, selectedTopicId: 'all', initialStatus: 'new',
   startedAt: '2026-11-16T00:00:00Z', updatedAt: '2026-11-16T00:00:00Z', ...overrides,
 });
-const contextView = (pool: Vocabulary[], initialStatus: FlashcardInitialFilter = 'new', selectedTopicId = 'all', onStudySessionCompleted = vi.fn()) => (
-  <FlashcardMode userId="user-a" vocabularies={pool} topics={[]} selectedTopicId={selectedTopicId}
+const contextView = (pool: Vocabulary[], initialStatus: FlashcardInitialFilter = 'new', selectedTopicId = 'all', onStudySessionCompleted = vi.fn(), enableGamification = false) => (
+  <FlashcardMode enableGamification={enableGamification} userId="user-a" vocabularies={pool} topics={[]} selectedTopicId={selectedTopicId}
     initialStatus={initialStatus} onUpdateProgress={onUpdateProgress} onBackToDashboard={() => {}}
     onSwitchToSynonyms={() => {}} onStudySessionCompleted={onStudySessionCompleted} />
 );

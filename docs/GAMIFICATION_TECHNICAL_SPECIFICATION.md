@@ -19,6 +19,12 @@
 
 ## 2. Hợp đồng RPC
 
+### Rollout riêng tư T13 sau sự cố production
+
+`/app/progress` và `/app/progress/learn` kiểm server `GAMIFICATION_PREVIEW_USER_IDS` qua `getUser()`. Danh sách rỗng mặc định đóng; không dùng biến NEXT_PUBLIC hoặc consent làm quyền rollout. `/api/gamification/personal` kiểm cùng gate và owner từng request, response `private, no-store`; POST kiểm same-origin, chỉ nhận operation định sẵn. Không có RPC tùy ý hoặc thay đổi quyền công khai qua API này.
+
+Trang tiến bộ nối overview/goals/badges/history và kết quả theo Activity Receipt, không giả tổng phiên. Goal giữ revision lúc mở form, preference write tuần tự; đổi user hủy/ẩn dữ liệu cũ. Lịch sử điều chỉnh do T15 bổ sung. Lesson riêng tái sử dụng Flashcard và SRS hiện có, đọc từ vựng owner cùng progress đã lưu; không thay lịch SRS. Hook ghi thời gian/đọc Gamification mặc định tắt ở caller cũ, lesson mới opt-in. Không mount vào Navbar/Dashboard/Account đang phục vụ production, không tự bật XP game. Hợp nhất nhắc học legacy vẫn là điều kiện trước mở rộng frontend, không sửa luồng cũ trong pilot.
+
 ### 2.1 Quy ước chung
 
 RPC cho người học yêu cầu authenticated. Lấy actor từ auth.uid(); đối chiếu owner/membership **trước khi trả kết quả kể cả replay**. Chỉ nhận trường đã định nghĩa, kiểm kiểu, độ dài, số phần tử, trạng thái phiên, phiên bản và quyền tới nguồn. ID cơ hội do server tạo hoặc xác minh từ nguồn. UUID request do client tạo dùng chống gửi lại, riêng nó không chứng minh việc học. Server xác định ngày Việt Nam, config, quyền, số XP và mốc thời gian. Bảo toàn kiểu kết quả cũ của domain, phần bổ sung là tùy chọn với client cũ.

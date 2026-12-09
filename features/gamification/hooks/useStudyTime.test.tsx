@@ -22,9 +22,15 @@ afterEach(async () => {
   vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
 function Harness({ source }: { source: string | null }) {
-  useStudyTime('toeic', source, 'reading', 'owner');
+  useStudyTime('toeic', source, 'reading', 'owner', false, true);
   return null;
 }
+it('does not open or checkpoint a session in legacy callers by default', async () => {
+  function Legacy() { useStudyTime('toeic', 'lesson', 'reading', 'owner'); return null; }
+  const dom = await mount(<Legacy />);
+  cleanups.push(dom.unmount);
+  expect(rpc).not.toHaveBeenCalled();
+});
 it('uses a fresh server session when the same lesson is opened again', async () => {
   const dom = await mount(<Harness source="lesson" />);
   cleanups.push(dom.unmount);

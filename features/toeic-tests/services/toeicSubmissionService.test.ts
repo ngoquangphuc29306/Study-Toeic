@@ -17,6 +17,12 @@ function clientFor(data: unknown, error: { message: string } | null = null): Toe
 }
 
 describe('TOEIC submission service', () => {
+  it('does not start Gamification work from a legacy Exam response', async () => {
+    const calls: string[] = [];
+    const client: ToeicSubmissionRpcClient = { rpc: async name => { calls.push(name); return { data: { ...result, activities: [key] }, error: null }; } };
+    await createToeicSubmissionService(client).submitToeicAttempt({ attemptId, idempotencyKey: key });
+    expect(calls).toEqual(['submit_toeic_attempt']);
+  });
   it('sends the exact answer version and preserves a version conflict', async () => {
     let captured: Record<string, unknown> = {};
     const service = createToeicSubmissionService({ rpc: async (_name, args) => {

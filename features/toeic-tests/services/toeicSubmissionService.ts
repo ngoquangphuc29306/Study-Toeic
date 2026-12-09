@@ -53,10 +53,6 @@ export function createToeicSubmissionService(client: ToeicSubmissionRpcClient) {
         ...(input.expectedAnswersVersion === undefined ? {} : { p_expected_answers_version: input.expectedAnswersVersion }),
       });
       if (error) throw mapRpcError(error, 'SUBMIT_FAILED');
-      const activities = (data as { activities?: unknown } | null)?.activities;
-      if (Array.isArray(activities) && typeof activities[0] === 'string' && UUID_PATTERN.test(activities[0])) {
-        void client.rpc('process_learning_activity', { p_reference: activities[0] }).catch(() => undefined);
-      }
       return mapToeicAttemptResultResponse(data);
     },
     async getToeicAttemptResult(attemptId: string): Promise<ToeicAttemptResultSummary> {

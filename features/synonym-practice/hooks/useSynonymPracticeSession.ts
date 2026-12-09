@@ -3,20 +3,22 @@ import { flushSynonymReceipts, saveSynonymReceipt } from '../services/synonymRec
 import type { SynonymPracticeMode, SynonymPracticeResult, SynonymSessionAnswer } from '../types';
 
 interface UseSynonymPracticeSessionOptions {
+  enableGamification?: boolean;
   ownerId?: string;
   mode: SynonymPracticeMode;
   totalQuestions: number;
   onComplete: (result: SynonymPracticeResult) => void;
 }
 
-export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ownerId }: UseSynonymPracticeSessionOptions) {
+export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ownerId, enableGamification = false }: UseSynonymPracticeSessionOptions) {
   const opportunities = useRef(new Map<string, string>());
   useEffect(() => {
+    if (!enableGamification) return;
     const flush = () => { if (ownerId) void flushSynonymReceipts(ownerId).catch(() => undefined); };
     flush();
     window.addEventListener('online', flush);
     return () => window.removeEventListener('online', flush);
-  }, [ownerId]);
+  }, [ownerId, enableGamification]);
   const [startedAt] = useState(() => Date.now());
   const scoreRef = useRef(0);
   const streakRef = useRef(0);
@@ -30,7 +32,7 @@ export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ow
   const recordAnswer = useCallback((answer: SynonymSessionAnswer) => {
     let key = opportunities.current.get(answer.vocabularyId);
     if (!key) { key = crypto.randomUUID(); opportunities.current.set(answer.vocabularyId, key); }
-    if (ownerId) void saveSynonymReceipt(ownerId, mode, answer, key).catch(() => undefined);
+    if (enableGamification && ownerId) void saveSynonymReceipt(ownerId, mode, answer, key).catch(() => undefined);
     answersRef.current = [...answersRef.current, answer];
     setAnswers(answersRef.current);
     if (answer.isCorrect) {
@@ -42,7 +44,7 @@ export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ow
     } else {
       streakRef.current = 0;
     }
-  }, [mode, ownerId]);
+  }, [mode, ownerId, enableGamification]);
 
   const next = useCallback(() => {
     if (questionIndex + 1 < totalQuestions) {

@@ -6,13 +6,13 @@ import { createClient } from '@/lib/supabase/client';
 type Feature = 'flashcard' | 'synonym' | 'game' | 'toeic';
 type Focus = 'vocabulary' | 'grammar' | 'listening' | 'reading' | 'unknown';
 
-/** Source identifiers are verified by the server before a session is opened. */
-export function useStudyTime(feature: Feature, sourceId: string | null, focus: Focus, owner?: string | null, longRead = false) {
+/** Off in legacy callers; enable only from an authorized rollout entry. Source ownership is verified by the server. */
+export function useStudyTime(feature: Feature, sourceId: string | null, focus: Focus, owner?: string | null, longRead = false, enabled = false) {
   const identity = useRef<{ scope: string; key: string } | null>(null);
   const readingContext = useRef(longRead);
   readingContext.current = longRead;
   useEffect(() => {
-    if (!sourceId || owner === null) return;
+    if (!enabled || !sourceId || owner === null) return;
     const scope = [feature, sourceId, owner].join(':');
     if (identity.current?.scope !== scope) identity.current = { scope, key: crypto.randomUUID() };
     const key = identity.current.key;
@@ -131,5 +131,5 @@ export function useStudyTime(feature: Feature, sourceId: string | null, focus: F
       for (const name of mediaEvents) document.removeEventListener(name, onMedia, true);
       void checkpoint(true);
     };
-  }, [feature, sourceId, focus, owner]);
+  }, [feature, sourceId, focus, owner, enabled]);
 }

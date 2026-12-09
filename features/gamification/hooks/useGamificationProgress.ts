@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { loadActivityResult } from '../services/gamificationService';
 import type { SessionResult } from '../types';
 
-export function useGamificationProgress(reference: string | null, userId: string | null) {
+/** Legacy screens stay quiet until an authorized integration explicitly opts in. */
+export function useGamificationProgress(reference: string | null, userId: string | null, enabled = false) {
   const [snapshot, setSnapshot] = useState<{ reference: string; owner: string; result: SessionResult } | null>(null);
   useEffect(() => {
-    if (!reference || !userId) return;
+    if (!enabled || !reference || !userId) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const pending: SessionResult = {
@@ -29,6 +30,6 @@ export function useGamificationProgress(reference: string | null, userId: string
     }
     void refresh();
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [reference, userId]);
-  return snapshot?.reference === reference && snapshot?.owner === userId ? snapshot.result : null;
+  }, [reference, userId, enabled]);
+  return enabled && snapshot?.reference === reference && snapshot?.owner === userId ? snapshot.result : null;
 }

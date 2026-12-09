@@ -39,6 +39,12 @@ it('does not start the timer when alignment is rate limited', async () => {
 });
 
 describe('createGameSessionService', () => {
+  it('does not start Gamification work from a legacy game response', async () => {
+    const rpc = vi.fn<GameSessionRpcClient['rpc']>().mockResolvedValue({ data: { round: 1, finalized: true, activities: [REQ_ID] }, error: null });
+    await createGameSessionService({ rpc }).submitGameAnswer({ sessionId: SESSION_ID, round: 1, answer: 0 });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc.mock.calls[0][0]).toBe('submit_game_answer');
+  });
   it('serializes test/collection scope using the server-expected "id" key', async () => {
     const rpc = vi.fn<GameSessionRpcClient['rpc']>().mockResolvedValue({ data: SESSION_ID, error: null });
     const service = createGameSessionService({ rpc });

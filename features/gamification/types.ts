@@ -175,3 +175,10 @@ export type LearningFeedback = {
   levels: number[]; badges: { group: BadgeGroupCode; milestone: number }[];
   goals: LearningGoal[]; reminder: boolean; statusChanged: boolean;
 };
+export type ProgressSection = 'overview' | 'goals' | 'badges' | 'history' | 'activity';
+export type LearningHistoryPage = {
+  items: { id: string; kind: 'level' | 'badge'; groupCode: string; milestone: number;
+    achievedAt: string; validity: 'valid' | 'excluded' }[];
+  nextCursor: string | null;
+};
+export type PreviewLessonData = { vocabularies: import('@/lib/types').Vocabulary[]; topics: import('@/lib/types').Topic[] };

@@ -11,7 +11,7 @@ function goalError(message?: string): Error {
     : 'Chưa thể lưu mục tiêu. Lựa chọn của bạn vẫn được giữ.');
 }
 
-function validGoal(value: unknown): value is LearningGoal {
+export function validGoal(value: unknown): value is LearningGoal {
   if (!value || typeof value !== 'object') return false;
   const goal = value as LearningGoal;
   return typeof goal.id === 'string' && ['day', 'week'].includes(goal.periodKind)
@@ -37,6 +37,11 @@ export async function loadPersonalProgress(period: ProgressPeriod): Promise<Pers
     p_view: 'overview', p_reference: null, p_period: period,
   });
   if (error || !data || typeof data !== 'object') throw new Error('Chưa thể tải tiến bộ cá nhân.');
+  return personalProgressResponse(data, period);
+}
+
+export function personalProgressResponse(data: unknown, period: ProgressPeriod): PersonalProgressData {
+  if (!data || typeof data !== 'object') throw new Error('Phản hồi tiến bộ không hợp lệ.');
   const result = data as PersonalProgressData;
   if (result.period !== period || !Number.isFinite(Date.parse(result.asOf))
     || !isCount(result.xp) || !isCount(result.activeMs) || !isCount(result.learningDays)
@@ -61,7 +66,7 @@ const badgeCodes = new Set(['level_journey', 'streak_rhythm', 'active_time', 're
   'words', 'synonyms', 'games', 'toeic', 'weekly_goals', 'founder']);
 const frames = new Set([5, 20, 50, 100]);
 
-function badgeResponse(value: unknown): BadgeCollectionData {
+export function badgeResponse(value: unknown): BadgeCollectionData {
   const data = value as BadgeCollectionData | null;
   if (!data || !Number.isFinite(Date.parse(data.asOf)) || !Array.isArray(data.groups)
     || data.groups.length !== badgeCodes.size || new Set(data.groups.map(group => group.code)).size !== badgeCodes.size
@@ -94,6 +99,11 @@ export async function setLearningPreferences(patch: LearningPreferencesPatch): P
 export async function claimLearningFeedback(context: 'overview' | 'results', reference: string | null = null): Promise<LearningFeedback> {
   const { data, error } = await createClient().rpc('claim_learning_feedback', { p_context: context, p_reference: reference });
   if (error || !data || typeof data !== 'object') throw new Error('Chưa thể xác nhận thông báo học tập.');
+  return feedbackResponse(data);
+}
+
+export function feedbackResponse(data: unknown): LearningFeedback {
+  if (!data || typeof data !== 'object') throw new Error('Phản hồi thông báo không hợp lệ.');
   const feedback = data as LearningFeedback;
   if (!Array.isArray(feedback.levels) || feedback.levels.some(level => !isCount(level) || level < 2)
     || !Array.isArray(feedback.badges) || feedback.badges.some(badge => !badgeCodes.has(badge.group) || !isCount(badge.milestone))
@@ -114,6 +124,11 @@ export async function loadActivityResult(reference: string): Promise<SessionResu
   if (error || !data || typeof data !== 'object') {
     throw new Error('Chưa thể tải thành tích đã lưu.');
   }
+  return sessionResultResponse(data, reference);
+}
+
+export function sessionResultResponse(data: unknown, reference: string): SessionResult {
+  if (!data || typeof data !== 'object') throw new Error('Phản hồi thành tích không hợp lệ.');
   const result = data as Record<string, unknown>;
   if (result.reference !== reference || result.lessonSaved !== true
     || typeof result.asOf !== 'string' || !Number.isFinite(Date.parse(result.asOf))) {

@@ -29,12 +29,13 @@ export async function syncStreakWithFreeze(
   supabase: ReturnType<typeof createClient>,
   userId: string,
   studiedDates: ReadonlySet<string>,
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  useAuthoritativeStatus = false
 ): Promise<StreakFreezeSyncResult> {
   try {
     // Accounts remain on the legacy writer until their verified cutover
     // baseline is installed. A migrated account only reads server outcomes.
-    if (typeof supabase.rpc === 'function') {
+    if (useAuthoritativeStatus && typeof supabase.rpc === 'function') {
       const { data: status } = await supabase.rpc('get_learning_day_status');
       if (status?.baselineReady === true && Number.isSafeInteger(status.currentStreak)
         && Number.isSafeInteger(status.freezeCount) && status.freezeCount >= 0) {
