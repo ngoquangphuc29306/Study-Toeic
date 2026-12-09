@@ -63,14 +63,7 @@ export function createToeicAutosaveController({
     enqueue(mutation) {
       if (disposed) return;
       pending.set(mutation.questionId, mutation);
-      // A newer local mutation starts a new logical batch for this question.
-      if (retryBatch) {
-        const originalSize = retryBatch.length;
-        retryBatch = retryBatch.filter((item) => item.questionId !== mutation.questionId);
-        if (retryBatch.length !== originalSize) retryMutationKey = null;
-        if (retryBatch.length === 0) retryBatch = null;
-        if (!retryBatch) retryMutationKey = null;
-      }
+      // An unknown outcome must be acknowledged with its original key first.
       updatePendingState();
       schedule();
     },
@@ -104,10 +97,8 @@ export function createToeicAutosaveController({
           }
         } catch (error) {
           if (disposed) return;
-          const newerQuestions = new Set(pending.keys());
-          const retryableBatch = batch.filter((item) => !newerQuestions.has(item.questionId));
-          retryBatch = retryableBatch.length > 0 ? retryableBatch : null;
-          retryMutationKey = retryableBatch.length === batch.length ? mutationKey : null;
+          retryBatch = batch;
+          retryMutationKey = mutationKey;
           emit({
             status: 'error',
             pendingCount: pending.size + (retryBatch?.length ?? 0),
@@ -115,7 +106,7 @@ export function createToeicAutosaveController({
           });
         } finally {
           activeRequest = null;
-          if (!disposed && pending.size > 0) schedule();
+          if (!disposed && state.status !== 'error' && pending.size > 0) schedule();
         }
       })();
       await activeRequest;

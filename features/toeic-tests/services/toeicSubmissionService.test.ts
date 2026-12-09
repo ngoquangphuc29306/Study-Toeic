@@ -17,6 +17,17 @@ function clientFor(data: unknown, error: { message: string } | null = null): Toe
 }
 
 describe('TOEIC submission service', () => {
+  it('sends the exact answer version and preserves a version conflict', async () => {
+    let captured: Record<string, unknown> = {};
+    const service = createToeicSubmissionService({ rpc: async (_name, args) => {
+      captured = args; return { data: result, error: null };
+    } });
+    await service.submitToeicAttempt({ attemptId, idempotencyKey: key, expectedAnswersVersion: 7 });
+    expect(captured.p_expected_answers_version).toBe(7);
+    await expect(createToeicSubmissionService(clientFor(null, { message: 'VERSION_CONFLICT' }))
+      .submitToeicAttempt({ attemptId, idempotencyKey: key, expectedAnswersVersion: 6 }))
+      .rejects.toMatchObject({ code: 'VERSION_CONFLICT' });
+  });
   it('passes the idempotency key to submit RPC', async () => {
     const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
     const client: ToeicSubmissionRpcClient = { rpc: async (name, args) => { calls.push({ name, args }); return { data: result, error: null }; } };

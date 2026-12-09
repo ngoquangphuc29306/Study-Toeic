@@ -404,14 +404,18 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   );
   const [savingAllVocabulary, setSavingAllVocabulary] = useState(false);
   const submitKeyRef = useRef<string | null>(null);
+  const answersVersionRef = useRef<number | undefined>(undefined);
   const [resources, setResources] = useState(createAttemptResources);
   const { parts: partCache, media: mediaClient } = resources;
   const expiryChecked = useRef(false);
   const mountedRef = useRef(true);
 
   const save = useCallback(
-    (input: Parameters<typeof saveToeicAttemptAnswers>[0]) =>
-      saveToeicAttemptAnswers(input),
+    async (input: Parameters<typeof saveToeicAttemptAnswers>[0]) => {
+      const result = await saveToeicAttemptAnswers({ ...input, expectedAnswersVersion: answersVersionRef.current });
+      answersVersionRef.current = result.answersVersion;
+      return result;
+    },
     [],
   );
   const autosaveOptions = useMemo(
@@ -428,6 +432,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
       const nextSession = launch?.session ?? await getToeicAttemptSession(attemptId);
       if (launch && mountedRef.current) setResources(launch.resources);
       if (!mountedRef.current) return;
+      answersVersionRef.current = nextSession.answersVersion;
       setSession(nextSession);
       setAnswers(sessionAnswersToMap(nextSession));
       setIsExpired(nextSession.remainingSeconds === 0 || nextSession.status === "expired");
@@ -1202,7 +1207,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
         );
       const idempotencyKey = submitKeyRef.current ?? crypto.randomUUID();
       submitKeyRef.current = idempotencyKey;
-      const result = await submitToeicAttempt({ attemptId, idempotencyKey });
+      const result = await submitToeicAttempt({ attemptId, idempotencyKey, expectedAnswersVersion: answersVersionRef.current });
       router.replace(`/app/tests/attempts/${result.attemptId}/result`);
     } catch (cause) {
       setSubmitError(

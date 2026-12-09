@@ -184,6 +184,7 @@ function mapSession(value: unknown): ToeicAttemptSession {
     answers: mappedAnswers,
     serverNow: requiredDateString(record, 'serverNow', 'response'),
     remainingSeconds,
+    ...(record.answersVersion === undefined ? {} : { answersVersion: requiredInteger(record, 'answersVersion', 'response') }),
   };
 }
 
@@ -201,6 +202,7 @@ export function mapSaveToeicAttemptAnswersResponse(value: unknown): SaveToeicAtt
   return {
     attemptId: requiredUuid(record, 'attemptId', 'response'),
     saved: record.saved.map(mapAnswer),
+    ...(record.answersVersion === undefined ? {} : { answersVersion: requiredInteger(record, 'answersVersion', 'response') }),
     serverNow: requiredDateString(record, 'serverNow', 'response'),
   };
 }

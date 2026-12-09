@@ -11,6 +11,25 @@ const mutation = (answer: 'A' | 'B') => ({
 });
 
 describe('TOEIC autosave controller', () => {
+  it('acknowledges a lost response before saving a newer edit', async () => {
+    let rejectFirst!: (error: Error) => void;
+    let version = 0;
+    let key = 0;
+    const save = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectFirst = reject; }))
+      .mockImplementation(async () => { version += 1; });
+    const controller = createToeicAutosaveController({ attemptId: 'attempt', save, createMutationKey: () => String(++key) });
+    controller.enqueue(mutation('A'));
+    const first = controller.flush();
+    controller.enqueue(mutation('B'));
+    rejectFirst(new Error('response lost after commit'));
+    await first;
+    await controller.retry();
+    expect(save.mock.calls.map(([input]) => [input.mutationKey, input.answers[0].selectedAnswer]))
+      .toEqual([['1', 'A'], ['1', 'A'], ['2', 'B']]);
+    expect(version).toBe(2);
+    expect(controller.getState().status).toBe('saved');
+    controller.dispose();
+  });
   it('debounces and coalesces changes', async () => {
     vi.useFakeTimers();
     const save = vi.fn().mockResolvedValue({});

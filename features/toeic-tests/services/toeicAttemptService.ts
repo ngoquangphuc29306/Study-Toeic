@@ -61,6 +61,9 @@ function validateActiveAttemptInput(input: GetActiveToeicAttemptInput): void {
 }
 
 function validateSaveInput(input: SaveToeicAttemptAnswersInput): void {
+  if (input.expectedAnswersVersion !== undefined && (!Number.isSafeInteger(input.expectedAnswersVersion) || input.expectedAnswersVersion < 0)) {
+    throw new ToeicAttemptError('INVALID_INPUT', 'Invalid TOEIC answer version');
+  }
   validateUuid(input.attemptId, 'attempt id');
   validateUuid(input.mutationKey, 'autosave mutation key');
   if (!Array.isArray(input.answers) || input.answers.length < 1 || input.answers.length > 50) {
@@ -87,6 +90,7 @@ function validateSaveInput(input: SaveToeicAttemptAnswersInput): void {
 }
 
 const KNOWN_ERROR_CODES: ReadonlyArray<ToeicAttemptError['code']> = [
+  'VERSION_CONFLICT',
   'UNAUTHENTICATED',
   'INVALID_INPUT',
   'TEST_NOT_FOUND',
@@ -107,6 +111,9 @@ function mapRpcError(
 ): ToeicAttemptError {
   const marker = `${error.code ?? ''} ${error.message ?? ''}`.toUpperCase();
   const code = KNOWN_ERROR_CODES.find((candidate) => marker.includes(candidate));
+  if (code === 'VERSION_CONFLICT') {
+    return new ToeicAttemptError(code, 'Đáp án đã thay đổi ở phiên khác. Bản nháp hiện tại vẫn được giữ; hãy đối chiếu trước khi tiếp tục.', { cause: error });
+  }
   return new ToeicAttemptError(
     code ?? fallback,
     code ? `TOEIC attempt ${code.toLowerCase().replaceAll('_', ' ')}` : 'Unable to process TOEIC attempt',
@@ -147,6 +154,7 @@ export function createToeicAttemptService(client: ToeicAttemptRpcClient) {
         p_attempt_id: input.attemptId,
         p_answers: input.answers,
         p_mutation_key: input.mutationKey,
+        ...(input.expectedAnswersVersion === undefined ? {} : { p_expected_answers_version: input.expectedAnswersVersion }),
       });
       if (error) throw mapRpcError(error, 'SAVE_FAILED');
       return mapSaveToeicAttemptAnswersResponse(data);

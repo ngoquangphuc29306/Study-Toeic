@@ -30,6 +30,21 @@ function clientFor(data: unknown, error: { message: string } | null = null): Toe
 }
 
 describe('TOEIC attempt service', () => {
+  it('sends the server answer version and retains the confirmed version', async () => {
+    let captured: Record<string, unknown> = {};
+    const service = createToeicAttemptService({ rpc: async (_name, args) => {
+      captured = args;
+      return { data: { attemptId, saved: [], serverNow: now, answersVersion: 4 }, error: null };
+    } });
+    const saved = await service.saveToeicAttemptAnswers({ attemptId, mutationKey: key, expectedAnswersVersion: 3,
+      answers: [{ questionId, selectedAnswer: 'A', isFlagged: false, answeredAt: now, timeSpentSeconds: null, clientMutationId: key }] });
+    expect(captured.p_expected_answers_version).toBe(3);
+    expect(saved.answersVersion).toBe(4);
+    await expect(createToeicAttemptService(clientFor(null, { message: 'VERSION_CONFLICT' }))
+      .saveToeicAttemptAnswers({ attemptId, mutationKey: key, expectedAnswersVersion: 3,
+        answers: [{ questionId, selectedAnswer: 'A', isFlagged: false, answeredAt: now, timeSpentSeconds: null, clientMutationId: key }] }))
+      .rejects.toMatchObject({ code: 'VERSION_CONFLICT' });
+  });
   it('rejects empty exam part selection before the RPC', async () => {
     const service = createToeicAttemptService(clientFor(session));
     await expect(service.startToeicAttempt({

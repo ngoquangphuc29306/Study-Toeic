@@ -29,6 +29,7 @@ export interface ToeicAttemptAnswerState {
 }
 
 export interface ToeicAttemptSession {
+  answersVersion?: number;
   attemptId: string;
   testId: string;
   mode: ToeicTestMode;
@@ -53,18 +54,21 @@ export interface ToeicAttemptAnswerMutation {
 }
 
 export interface SaveToeicAttemptAnswersInput {
+  expectedAnswersVersion?: number;
   attemptId: string;
   answers: ReadonlyArray<ToeicAttemptAnswerMutation>;
   mutationKey: string;
 }
 
 export interface SaveToeicAttemptAnswersResult {
+  answersVersion?: number;
   attemptId: string;
   saved: ReadonlyArray<ToeicAttemptAnswerState>;
   serverNow: string;
 }
 
 export type ToeicAttemptErrorCode =
+  | 'VERSION_CONFLICT'
   | 'UNAUTHENTICATED'
   | 'INVALID_INPUT'
   | 'TEST_NOT_FOUND'

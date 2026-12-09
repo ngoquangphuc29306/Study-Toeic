@@ -1,6 +1,7 @@
 import type { ToeicOptionKey, ToeicTestMode, ToeicTestPart } from './types';
 
 export interface SubmitToeicAttemptInput {
+  expectedAnswersVersion?: number;
   attemptId: string;
   idempotencyKey: string;
 }
@@ -42,6 +43,7 @@ export interface ToeicAttemptReview {
 }
 
 export type ToeicSubmissionErrorCode =
+  | 'VERSION_CONFLICT'
   | 'UNAUTHENTICATED'
   | 'INVALID_INPUT'
   | 'ATTEMPT_NOT_FOUND'
