@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import type { AuthChangeEvent } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { clearNavigationSnapshot, readNavigationSnapshot } from '@/features/gamification/services/navigationSnapshot';
 
 /**
  * AuthEventBridge
@@ -31,7 +32,9 @@ export function AuthEventBridge() {
   useEffect(() => {
     const supabase = createClient();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: AuthChangeEvent) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
+      if (process.env.NODE_ENV === 'development' && (event === 'SIGNED_OUT'
+        || (session?.user.id && !readNavigationSnapshot(session.user.id)))) clearNavigationSnapshot();
       if (event === 'PASSWORD_RECOVERY') {
         // User clicked password recovery link from email
         // Set marker with timestamp for /reset-password page

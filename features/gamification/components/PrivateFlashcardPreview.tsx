@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -11,6 +11,7 @@ import { FlashcardMode } from '@/components/FlashcardMode';
 import { createPersonalPreviewService, PersonalPreviewAccessError } from '../services/personalPreviewService';
 import type { PreviewLessonData } from '../types';
 import { PrivateLessonFrame } from './PrivateLessonFrame';
+import { runNavigationMutation } from '../services/navigationSnapshot';
 
 export function PrivateFlashcardPreview({ userId }: { userId: string }) {
   return <PrivateFlashcardController key={userId} userId={userId} />;
@@ -23,7 +24,8 @@ function PrivateFlashcardController({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
   const generation = useRef(0); const active = useRef(false); const blocked = useRef(false);
-  const lessonRef = useRef(lesson); lessonRef.current = lesson;
+  const lessonRef = useRef(lesson);
+  useLayoutEffect(() => { lessonRef.current = lesson; });
   const owned = useCallback((token: number) => active.current && !blocked.current && token === generation.current, []);
   const close = useCallback(() => { blocked.current = true; generation.current += 1; setExpired(true); setLesson(null); setLoading(false); }, []);
   const load = useCallback(async (signal?: AbortSignal) => {
@@ -54,7 +56,7 @@ function PrivateFlashcardController({ userId }: { userId: string }) {
     if (!owned(token) || !key || !lessonRef.current?.vocabularies.some(word => word.id === id && word.user_id === userId))
       throw new Error('Phiên học hoặc tài khoản đã thay đổi.');
     // Reuse the existing owner-checked, idempotent SRS RPC, without replacing it.
-    const result = await updateUserProgress(id, status, rating, key, mode);
+    const result = await runNavigationMutation(userId, () => updateUserProgress(id, status, rating, key, mode));
     if (owned(token)) setLesson(previous => previous && { ...previous,
       vocabularies: previous.vocabularies.map(word => word.id === id ? applyRatingResult(word, result) : word) });
     return result;

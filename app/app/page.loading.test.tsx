@@ -32,7 +32,7 @@ vi.mock('../../services/appDataService', () => ({ loadAppCoreData: mocks.core, l
 vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update, addCollection: mocks.addCollection, addTopic: mocks.addTopic, bulkAddVocabularies: mocks.bulkAdd }));
 vi.mock('../../services/vocabularyService', () => ({ updateVocabulary: mocks.edit }));
 vi.mock('../../features/review-reminder/hooks/useReviewReminder', () => ({ useReviewReminder: () => ({}) }));
-vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak }: { currentStreak: number | null }) => <output data-streak>{currentStreak === null ? 'loading' : currentStreak}</output> }));
+vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak, localProgressUserId }: { currentStreak: number | null; localProgressUserId?: string }) => <output data-streak data-progress-owner={localProgressUserId}>{currentStreak === null ? 'loading' : currentStreak}</output> }));
 vi.mock('../../components/Dashboard', () => ({ Dashboard: (props: ComponentProps<typeof Dashboard>) => {
   mocks.props = props;
   return <><output data-words>{JSON.stringify(props.vocabularies)}</output><button onClick={() => props.onSelectTopicForFlashcard('all')}>Study</button></>;
@@ -68,6 +68,47 @@ async function auth(userId: string | null) {
   await act(async () => mocks.listener!(userId ? 'SIGNED_IN' : 'SIGNED_OUT', userId ? { user: { id: userId } } : null));
   await tick();
 }
+it('removes the local progress menu permission immediately on account switch', async () => {
+  dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  expect(dom.container.querySelector('[data-progress-owner]')?.getAttribute('data-progress-owner')).toBe('user-a');
+  await auth('user-b');
+  expect(dom.container.querySelector('[data-progress-owner]')).toBeNull();
+});
+it('returns from progress without reloading fresh collections, topics and vocabulary', async () => {
+  dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  expect(mocks.core).toHaveBeenCalledTimes(1);
+  await dom.unmount(); dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  expect(mocks.core).toHaveBeenCalledTimes(1);
+  expect(dom.container.textContent).toContain('agenda');
+});
+it('refreshes the returning page when an old page mutation commits after navigation', async () => {
+  const write = deferred<void>(); mocks.edit.mockReturnValue(write.promise);
+  dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  await click(button(dom.container, 'Study')); await tick();
+  await click(button(dom.container, 'Edit vocabulary'));
+  await dom.unmount(); dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  mocks.core.mockResolvedValue(core('confirmed-server-word'));
+  await act(async () => write.resolve()); await tick();
+  expect(dom.container.textContent).toContain('confirmed-server-word');
+  const reads = mocks.core.mock.calls.length;
+  await dom.unmount(); dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  expect(mocks.core).toHaveBeenCalledTimes(reads);
+  expect(dom.container.textContent).toContain('confirmed-server-word');
+});
+it('rejects a pre-commit core response after an external learning mutation settles', async () => {
+  const { runNavigationMutation } = await import('../../features/gamification/services/navigationSnapshot');
+  const write = deferred<void>(); const oldRead = deferred<AppCoreData>();
+  const writing = runNavigationMutation('user-a', () => write.promise);
+  mocks.core.mockReturnValueOnce(oldRead.promise).mockResolvedValue(core('confirmed-server-word'));
+  dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  await act(async () => write.resolve()); await writing; await tick();
+  await act(async () => oldRead.resolve(core('stale-word'))); await tick();
+  expect(dom.container.textContent).toContain('confirmed-server-word');
+  expect(dom.container.textContent).not.toContain('stale-word');
+  await dom.unmount(); dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
+  expect(mocks.core).toHaveBeenCalledTimes(2);
+  expect(dom.container.textContent).toContain('confirmed-server-word');
+});
 beforeEach(async () => {
   vi.resetModules();
   AppPage = (await import('./AppPageContent')).default;

@@ -5,6 +5,7 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Navbar } from '../../components/Navbar';
+import { clearNavigationSnapshot, NAVIGATION_DATA_CHANGED, readNavigationSnapshot, runNavigationMutation, saveNavigationSnapshot } from '../../features/gamification/services/navigationSnapshot';
 import { Dashboard } from '../../components/Dashboard';
 import { ToeicCatalogIntro } from '../../features/toeic-tests/components/ToeicCatalogIntro';
 import { useToast } from '../../contexts/ToastContext';
@@ -135,7 +136,7 @@ type DataStatus = 'idle' | 'loading' | 'success' | 'error';
 const DATA_STALE_MS = 5 * 60 * 1000;
 const RESUME_DEBOUNCE_MS = 750;
 
-export default function AppPage() {
+export default function AppPage({ localProgressUserId }: { localProgressUserId?: string } = {}) {
   const [coreDataCoordinator] = useState(() => createRequestCoordinator<AppCoreData>());
   const [derivedDataCoordinator] = useState(() => createRequestCoordinator<AppDerivedData>());
   const mountedRef = useRef(false);
@@ -217,6 +218,11 @@ export default function AppPage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [lastDataLoadedAt, setLastDataLoadedAt] = useState<number | null>(null);
   const [lastStudySessionCompletedAt, setLastStudySessionCompletedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && authUserId === localProgressUserId && authUserId
+      && authStatus === 'authenticated' && dataStatus === 'success' && lastDataLoadedAt !== null)
+      saveNavigationSnapshot(authUserId, { collections, topics, vocabularies, stats }, lastDataLoadedAt);
+  }, [authUserId, authStatus, localProgressUserId, dataStatus, lastDataLoadedAt, collections, topics, vocabularies, stats]);
 
   const previousUserIdRef = useRef<string | null>(null);
   const authStatusRef = useRef<AuthStatus>('loading');
@@ -232,6 +238,11 @@ export default function AppPage() {
   const ratingDerivedNeedsRetryRef = useRef(false);
   const ratingDerivedWarningShownRef = useRef(false);
   const ratingDerivedRefreshRef = useRef<() => void>(() => undefined);
+  const mutate = useCallback(<T,>(action: () => Promise<T>): Promise<T> => {
+    const owner = authUserIdRef.current;
+    return owner && owner === localProgressUserId
+      ? runNavigationMutation(owner, action, () => !mountedRef.current || dataStatusRef.current === 'loading') : action();
+  }, [localProgressUserId]);
   const authFailureHandlerRef = useRef<(userId: string) => void>(() => undefined);
   const authRetryBlockedRef = useRef(false);
   const sessionCheckResolvedRef = useRef(false);
@@ -253,7 +264,7 @@ export default function AppPage() {
   }, []);
 
   // Core and aggregates start together and commit independently.
-  const refreshAppData = useCallback(async () => {
+  const refreshAppData = useCallback(async (allowNavigationSnapshot = false) => {
     const currentUserId = authUserIdRef.current;
     if (!mountedRef.current || authStatusRef.current !== 'authenticated' || !currentUserId) return;
 
@@ -276,8 +287,12 @@ export default function AppPage() {
       ratingDerivedRetryTimerRef.current = null;
     }
     // A new refresh must not relabel an older in-flight response as fresh.
+    const navigation = allowNavigationSnapshot && process.env.NODE_ENV !== 'production' && localProgressUserId === currentUserId
+      ? readNavigationSnapshot(currentUserId) : null;
+    if (!navigation) clearNavigationSnapshot(currentUserId);
     coreDataCoordinator.clear(currentUserId);
-    const request = coreDataCoordinator.getOrCreate(currentUserId, () => loadAppCoreData(currentUserId));
+    const request = navigation ? Promise.resolve(navigation.core)
+      : coreDataCoordinator.getOrCreate(currentUserId, () => loadAppCoreData(currentUserId));
     ratingDerivedRefreshRef.current();
 
     try {
@@ -298,7 +313,7 @@ export default function AppPage() {
       dataStatusRef.current = 'success';
       setDataStatus('success');
       setDataError(null);
-      const loadedAt = Date.now();
+      const loadedAt = navigation?.savedAt ?? Date.now();
       lastDataLoadedAtRef.current = loadedAt;
       setLastDataLoadedAt(loadedAt);
     } catch (err) {
@@ -313,7 +328,15 @@ export default function AppPage() {
       setDataStatus('error');
       setDataError(err instanceof Error ? err.message : 'Unable to load data. Please try again.');
     }
-  }, [coreDataCoordinator]);
+  }, [coreDataCoordinator, localProgressUserId]);
+  useEffect(() => {
+    if (!localProgressUserId || process.env.NODE_ENV === 'production') return;
+    const changed = (event: Event) => {
+      if ((event as CustomEvent<{ ownerId: string }>).detail?.ownerId === authUserIdRef.current) void refreshAppData();
+    };
+    window.addEventListener(NAVIGATION_DATA_CHANGED, changed);
+    return () => window.removeEventListener(NAVIGATION_DATA_CHANGED, changed);
+  }, [localProgressUserId, refreshAppData]);
 
   // Phase 2C Fix: Auth state change listener
   // Phase 6 Fix: Track user identity to detect actual user switches
@@ -556,6 +579,7 @@ export default function AppPage() {
   }, [derivedDataCoordinator]);
 
   const clearAppData = useCallback((outgoingUserId: string | null) => {
+    clearNavigationSnapshot(outgoingUserId ?? undefined);
     ratingIdentityGenerationRef.current += 1;
     initialSessionUserIdRef.current = null;
     if (authDataLoadTimerRef.current) clearTimeout(authDataLoadTimerRef.current);
@@ -704,7 +728,7 @@ export default function AppPage() {
       if (authDataLoadTimerRef.current) clearTimeout(authDataLoadTimerRef.current);
       authDataLoadTimerRef.current = setTimeout(() => {
         authDataLoadTimerRef.current = null;
-        void refreshAppData();
+        void refreshAppData(true);
       }, 0);
     } else if (event === 'TOKEN_REFRESHED') {
       scheduleResumeRefresh();
@@ -912,9 +936,9 @@ export default function AppPage() {
     // Callers that own a retry lifecycle provide the original key. Legacy or
     // non-retrying callers still get one key per logical mutation invocation.
     const mutationIdempotencyKey = idempotencyKey || crypto.randomUUID();
-    const ratingResult = mode
-      ? await updateUserProgress(vocabId, status, rating, mutationIdempotencyKey, mode)
-      : await updateUserProgress(vocabId, status, rating, mutationIdempotencyKey);
+    const ratingResult = await mutate(() => mode
+      ? updateUserProgress(vocabId, status, rating, mutationIdempotencyKey, mode)
+      : updateUserProgress(vocabId, status, rating, mutationIdempotencyKey));
 
     // A completed RPC stays successful, but cannot patch another auth session,
     // including a sign-out followed by signing back into the same account.
@@ -931,11 +955,11 @@ export default function AppPage() {
 
     debouncedRefreshRatingDerivedData();
     return ratingResult;
-  }, [commitVocabularies, debouncedRefreshRatingDerivedData]);
+  }, [commitVocabularies, debouncedRefreshRatingDerivedData, mutate]);
 
   const handleAddCollection = async (newCol: Omit<Collection, 'id'>) => {
     try {
-      const col = await addCollection(newCol);
+      const col = await mutate(() => addCollection(newCol));
 
       // Batch Fix Phase 2: Only update collections state, do NOT refetch all app data
       // Add operation only changes collections table (1 row added)
@@ -955,7 +979,7 @@ export default function AppPage() {
     try {
       // Batch Fix Phase 3: Update local state immediately, then save to server
       // No refetch needed - only 1 collection modified, no dependencies changed
-      await updateCollection(colId, updates);
+      await mutate(() => updateCollection(colId, updates));
 
       setCollections((prev) => prev.map((c) => (c.id === colId ? { ...c, ...updates } : c)));
       showToast('Cập nhật bộ sưu tập thành công! ✨', 'success');
@@ -970,7 +994,7 @@ export default function AppPage() {
     try {
       // Batch Fix Phase 5: Update local state immediately, then save to server
       // No refetch needed - only 1 topic modified, no dependencies changed
-      await updateTopic(topicId, updates);
+      await mutate(() => updateTopic(topicId, updates));
 
       setTopics((prev) => prev.map((t) => (t.id === topicId ? { ...t, ...updates } : t)));
       showToast('Cập nhật học phần thành công! ✨', 'success');
@@ -983,7 +1007,7 @@ export default function AppPage() {
 
   const handleDeleteCollection = async (colId: string) => {
     try {
-      await deleteCollection(colId);
+      await mutate(() => deleteCollection(colId));
 
       setCollections((currentCollections) => currentCollections.filter((collection) => collection.id !== colId));
       showToast('Xóa bộ sưu tập thành công! ✨', 'success');
@@ -1001,7 +1025,7 @@ export default function AppPage() {
 
   const handleAddTopic = async (newTopic: Omit<Topic, 'id'>) => {
     try {
-      const topic = await addTopic(newTopic);
+      const topic = await mutate(() => addTopic(newTopic));
 
       // Batch Fix Phase 4: Only update topics state, do NOT refetch all app data
       // Add operation only changes topics table (1 row added)
@@ -1019,7 +1043,7 @@ export default function AppPage() {
 
   const handleDeleteTopic = async (topicId: string) => {
     try {
-      await deleteTopic(topicId);
+      await mutate(() => deleteTopic(topicId));
 
       // RC1 Fix: Only update topics state, do NOT refetch all app data
       // Delete operation only changes topics table (1 row removed)
@@ -1046,7 +1070,7 @@ export default function AppPage() {
 
   const handleAddVocabulary = async (newVocab: Omit<Vocabulary, 'id'>) => {
     try {
-      const createdVocab = await addVocabulary(newVocab);
+      const createdVocab = await mutate(() => addVocabulary(newVocab));
 
       // Batch Fix Phase 6: Add vocabulary with default progress + targeted refetch
       // New vocabulary has no progress yet (status='new', review_count=0)
@@ -1077,7 +1101,7 @@ export default function AppPage() {
     updates: VocabularyUpdate
   ): Promise<void> => {
     try {
-      await updateVocabulary(vocabId, updates);
+      await mutate(() => updateVocabulary(vocabId, updates));
 
       commitVocabularies((currentVocabularies) =>
         currentVocabularies.map((vocabulary) =>
@@ -1108,7 +1132,7 @@ export default function AppPage() {
 
   const handleBulkAddVocabularies = async (items: Omit<Vocabulary, 'id'>[]) => {
     try {
-      const createdVocabs = await bulkAddVocabularies(items);
+      const createdVocabs = await mutate(() => bulkAddVocabularies(items));
 
       // Batch Fix Phase 7: Add all vocabularies with default progress + targeted refetch
       // New vocabularies have no progress yet (status='new', review_count=0)
@@ -1136,7 +1160,7 @@ export default function AppPage() {
 
   const handleDeleteVocabulary = async (vocabId: string) => {
     try {
-      await deleteVocabulary(vocabId);
+      await mutate(() => deleteVocabulary(vocabId));
 
       // Batch Fix Phase 8: Remove vocabulary from state + targeted refetch
       // Deletion affects vocabulary count, so stats and metrics must be refetched
@@ -1247,10 +1271,10 @@ export default function AppPage() {
         (c) => c.title.trim().toLowerCase() === STARTER_COLLECTION_TITLE.toLowerCase()
       );
       if (!starterCollection) {
-        starterCollection = await addCollection({
+        starterCollection = await mutate(() => addCollection({
           title: STARTER_COLLECTION_TITLE,
           description: STARTER_COLLECTION_DESCRIPTION,
-        });
+        }));
         if (!isCurrent()) return;
         setCollections((prev) => [...prev, starterCollection!]);
       }
@@ -1261,13 +1285,13 @@ export default function AppPage() {
           t.title.trim().toLowerCase() === STARTER_TOPIC_TITLE.toLowerCase()
       );
       if (!starterTopic) {
-        starterTopic = await addTopic({
+        starterTopic = await mutate(() => addTopic({
           collection_id: starterCollection.id,
           title: STARTER_TOPIC_TITLE,
           description: STARTER_TOPIC_DESCRIPTION,
           icon: 'Sparkles',
           category: 'Starter',
-        });
+        }));
         if (!isCurrent()) return;
         setTopics((prev) => [...prev, starterTopic!]);
       }
@@ -1285,7 +1309,7 @@ export default function AppPage() {
       }));
 
       if (toInsert.length > 0) {
-        const created = await bulkAddVocabularies(toInsert);
+        const created = await mutate(() => bulkAddVocabularies(toInsert));
         if (!isCurrent()) return;
         const withDefaults: Vocabulary[] = created.map((vocab) => ({
           ...vocab,
@@ -1317,6 +1341,7 @@ export default function AppPage() {
     collections,
     commitVocabularies,
     flushDebouncedRefresh,
+    mutate,
     showToast,
     topics,
     vocabularies,
@@ -1510,6 +1535,7 @@ export default function AppPage() {
     <div key={authUserId} className="min-h-screen bg-[#FFF9FA] text-[#4A4A4A] flex flex-col selection:bg-pink-200 selection:text-pink-900">
       {/* Navigation Bar */}
       <Navbar
+        localProgressUserId={localProgressUserId === authUserId ? localProgressUserId : undefined}
         activeTab={activeTab}
         setActiveTab={handleSelectNavTab}
         stats={stats}

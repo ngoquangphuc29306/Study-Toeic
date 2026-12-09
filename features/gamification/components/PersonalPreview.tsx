@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
@@ -8,6 +8,7 @@ import { createPersonalPreviewService, PersonalPreviewAccessError } from '../ser
 import type { BadgeCollectionData, GoalChange, LearningHistoryPage, LearningPreferencesPatch, LearningReminder,
   PersonalProgressData, ProgressPeriod, ProgressSection, SessionResult } from '../types';
 import { PersonalWorkspace } from './PersonalWorkspace';
+import { useProgressHeader } from './progressHeader';
 
 type Errors = { progress: string | null; badges: string | null; history: string | null; activity: string | null };
 const emptyErrors: Errors = { progress: null, badges: null, history: null, activity: null };
@@ -18,6 +19,7 @@ export function PersonalPreview({ userId, activityReference = null }: { userId: 
 
 function PersonalController({ userId, activityReference }: { userId: string; activityReference: string | null }) {
   const api = useMemo(() => createPersonalPreviewService(userId), [userId]);
+  const header = useProgressHeader();
   const router = useRouter();
   const { showToast } = useToast();
   const [section, setSection] = useState<ProgressSection>('overview');
@@ -30,6 +32,10 @@ function PersonalController({ userId, activityReference }: { userId: string; act
   const [errors, setErrors] = useState<Errors>(emptyErrors);
   const [loading, setLoading] = useState(true);
   const [accessExpired, setAccessExpired] = useState(false);
+  useEffect(() => {
+    if (progress && !accessExpired && header?.userId === userId)
+      header.update({ currentStreak: progress.currentStreak, freezeCount: progress.freezeCount });
+  }, [accessExpired, progress, header, userId]);
   const generation = useRef(0);
   const mounted = useRef(false);
   const expired = useRef(false);
@@ -40,7 +46,7 @@ function PersonalController({ userId, activityReference }: { userId: string; act
   const historyBusy = useRef(false);
   const feedbackBusy = useRef(false);
   const current = useRef({ section, period, history, progress });
-  current.current = { section, period, history, progress };
+  useLayoutEffect(() => { current.current = { section, period, history, progress }; });
   const owned = useCallback((token: number) => mounted.current && !expired.current && generation.current === token, []);
   const expire = useCallback(() => {
     expired.current = true;

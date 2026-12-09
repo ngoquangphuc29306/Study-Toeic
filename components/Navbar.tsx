@@ -18,6 +18,7 @@ import {
   Loader2,
   CircleHelp,
   FileSpreadsheet,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import { StudyStats } from '../lib/types';
 import { getCurrentProfile } from '@/services/profileService';
@@ -40,7 +41,7 @@ export type NavbarTab =
   | 'games';
 
 interface NavbarProps {
-  activeTab: NavbarTab | 'account';
+  activeTab: NavbarTab | 'account' | 'progress';
   setActiveTab: (tab: NavbarTab) => void;
   stats?: StudyStats;
   currentStreak: number | null; // Null until the authoritative aggregate succeeds.
@@ -49,6 +50,8 @@ interface NavbarProps {
   onOpenAddModal?: () => void;
   onNavigate?: (href: string) => void;
   onOpenGuide?: (tab?: 'roadmap' | 'ai-excel') => void;
+  localProgressUserId?: string;
+  trackForegroundTime?: boolean;
 }
 
 const STUDY_TICK_SECONDS = 15;
@@ -61,6 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   streakFreezeCount,
   onNavigate,
   onOpenGuide,
+  localProgressUserId,
+  trackForegroundTime = true,
 }) => {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -103,6 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   // Track real active foreground study time in the app today
   useEffect(() => {
+    if (!trackForegroundTime) return;
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         const totalSeconds = addTodayStudySeconds(STUDY_TICK_SECONDS);
@@ -121,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [trackForegroundTime]);
 
   // Cleanup close timer on unmount
   useEffect(() => {
@@ -304,6 +310,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Action Badges & User Profile Hover Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 justify-self-end">
+          {process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId && (
+            <Link
+              href="/app/progress"
+              prefetch={false}
+              aria-label="Tiến độ học tập"
+              aria-current={activeTab === 'progress' ? 'page' : undefined}
+              title="Tiến độ học tập"
+              onClick={(event) => {
+                if (onNavigate) { event.preventDefault(); onNavigate('/app/progress'); }
+              }}
+              className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg bg-pink-50 px-2.5 py-2 text-sm font-semibold text-pink-700 transition-colors hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500"
+            >
+              <ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" />
+              <span className="hidden sm:inline">Tiến độ học tập</span>
+            </Link>
+          )}
           {/* Quick Guide Trigger */}
           {onOpenGuide && (
             <button
