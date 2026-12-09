@@ -216,3 +216,11 @@ Migration36 bật trigger game đã kiểm chứng nhưng vẫn chỉ capture t�
 Native full-schema đạt matching nhiều đơn vị, TOEIC practice/exam, đồng nghĩa, retry và quyền chéo tài khoản; hai race cutover vẫn đạt. Review độc lập không có Critical/Important. Các kiểm chứng managed/browser và bộ hồi quy cuối phải được ghi nhận riêng trước phát hành; không thay các giới hạn T21–T23 thành kết quả đã đạt.
 
 **Kiểm chứng T13 cuối:**1041test pass/1skip trên201file (Vitest forks2, timeout UI15giây, Supabase URL/key giả cho test); TypeScript và lint phần thay đổi đạt. Native full-schema và hai kết nối PostgreSQL đạt. Managed RPC tổng kết phiên game của tài khoản thử trả đúng1XP; local mobile390px, refresh giữ kết quả và không tràn ngang. Kết quả học/nút ôn sai đứng trước thẻ XP. Không coi các lần chạy bị dừng hoặc timeout do cấu hình test là kết quả đạt. Migration37 chỉ thêm RPC tổng kết, không sửa nguồn/SRS. Review độc lập không có Critical/Important trong phần bổ sung; cần smoke preview mới trước phát hành.
+
+### Kiểm tra Vercel dd687ed và điều kiện mở rộng
+
+Preview dd687ed build READY. Trình duyệt xác nhận nguồn game đã lưu→summary1XP, refresh không đổi tổng, kết quả học đứng trước XP, Navbar giữ giữa progress/Community, cùng document, warm roundtrip có0GET collections/topics/vocabularies, mobile390px không tràn. Sửa một dòng hướng dẫn onboarding cũ để không hứa vài thẻ bất kể thời gian sẽ giữ streak;6test onboarding đạt.
+
+Review độc lập không thấy blocker code mới. Khi operator cutover tài khoản còn lại, phải tính baseline **trong cùng giao dịch sau khi lấy exclusive cutover gate và khóa account→Freeze row thực tế**, không dùng giá trị đọc trước làm đầu vào cố định. Ngày Freeze chỉ nối khoảng trống, không tăng số ngày học; historical longest thiếu căn cứ giữNULL. Đối chiếu Freeze/source/SRS và consent, từng giao dịch ngắn. Chưa thực hiện cutover rộng.
+
+T22/T23 chưa hoàn thành kiểm chứng khôi phục managed; native recovery không thay thế bằng chứng đó. Đã yêu cầu chủ website chọn giữ pilot hoặc chấp nhận giới hạn này cho phát hành thử rộng. Không tự coi yêu cầu triển khai trước đây là waiver của Gate6. Trong khi chờ, production giữ server gatefalse và allowlist đã duyệt; không tăng quyền công khai. Các ngưỡng B/level/thời gian vẫn TRIAL, audio thiết bị và hiệu quả học thật chưa được chứng nhận bằng unit test.

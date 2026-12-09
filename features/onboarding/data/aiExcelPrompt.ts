@@ -24,7 +24,7 @@ export const ONBOARDING_TOUR_STEPS: readonly TourStepDefinition[] = [
     title: 'Theo dõi tiến độ & giữ chuỗi Streak mỗi ngày',
     description:
       'Màn Tổng Quan gom gọn các từ đến hạn ôn hôm nay, mục tiêu ngày và chuỗi Streak (kèm Freeze tự động giữ chuỗi khi lỡ 1 ngày).',
-    tip: 'Mỗi ngày chỉ cần ôn vài thẻ Flashcard hoặc làm 1 bài luyện đề để duy trì chuỗi.',
+    tip: 'Xem tiến độ ngày học trên Tổng quan; bạn có thể cộng dồn nhiều phiên học ngắn.',
   },
   {
     id: 'vocab',
