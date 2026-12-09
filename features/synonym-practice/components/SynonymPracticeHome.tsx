@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useStudyTime } from '@/features/gamification/hooks/useStudyTime';
 import gsap from 'gsap';
 import { Brain, CheckCircle2, Filter, GitCompareArrows, Keyboard, Layers, ListChecks, Play, Sparkles } from 'lucide-react';
 import type { Collection, Topic, Vocabulary } from '../../../lib/types';
@@ -69,6 +70,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   const [result, setResult] = useState<SynonymPracticeResult | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
+  useStudyTime('synonym', view === 'session' ? sessionData?.items[0]?.vocabularyId ?? null : null, 'vocabulary');
   const [coverageByScope, setCoverageByScope] = useState<Record<string, SessionCoverage>>({});
   const [showAllMissing, setShowAllMissing] = useState(false);
 

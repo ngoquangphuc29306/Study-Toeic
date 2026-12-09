@@ -8,7 +8,7 @@ import { SynonymSessionHeader } from '../SynonymSessionHeader';
 interface SelectAllSynonymsSessionProps { questions: SelectAllQuestion[]; onComplete: (result: SynonymPracticeResult) => void; onExit: () => void; }
 
 export function SelectAllSynonymsSession({ questions, onComplete, onExit }: SelectAllSynonymsSessionProps) {
-  const session = useSynonymPracticeSession({ mode: 'select-all', totalQuestions: questions.length, onComplete });
+  const session = useSynonymPracticeSession({ mode: 'select-all', totalQuestions: questions.length, onComplete, ownerId: questions[0]?.item.source.user_id });
   const question = questions[session.questionIndex];
   const [selected, setSelected] = React.useState<string[]>([]);
   const [submitted, setSubmitted] = React.useState(false);

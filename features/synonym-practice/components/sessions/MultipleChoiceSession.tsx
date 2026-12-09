@@ -12,7 +12,7 @@ interface MultipleChoiceSessionProps {
 }
 
 export function MultipleChoiceSession({ questions, onComplete, onExit }: MultipleChoiceSessionProps) {
-  const session = useSynonymPracticeSession({ mode: 'multiple-choice', totalQuestions: questions.length, onComplete });
+  const session = useSynonymPracticeSession({ mode: 'multiple-choice', totalQuestions: questions.length, onComplete, ownerId: questions[0]?.item.source.user_id });
   const question = questions[session.questionIndex];
   const [selected, setSelected] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);

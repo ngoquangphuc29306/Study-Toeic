@@ -8,7 +8,7 @@ import { SynonymSessionHeader } from '../SynonymSessionHeader';
 interface TypingSynonymsSessionProps { items: SynonymPracticeItem[]; onComplete: (result: SynonymPracticeResult) => void; onExit: () => void; }
 
 export function TypingSynonymsSession({ items, onComplete, onExit }: TypingSynonymsSessionProps) {
-  const session = useSynonymPracticeSession({ mode: 'typing', totalQuestions: items.length, onComplete });
+  const session = useSynonymPracticeSession({ mode: 'typing', totalQuestions: items.length, onComplete, ownerId: items[0]?.source.user_id });
   const item = items[session.questionIndex];
   const [value, setValue] = React.useState('');
   const [submitted, setSubmitted] = React.useState(false);

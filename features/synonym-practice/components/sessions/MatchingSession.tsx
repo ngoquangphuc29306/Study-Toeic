@@ -8,7 +8,7 @@ import { SynonymSessionHeader } from '../SynonymSessionHeader';
 interface MatchingSessionProps { question: MatchingQuestion; onComplete: (result: SynonymPracticeResult) => void; onExit: () => void; }
 
 export function MatchingSession({ question, onComplete, onExit }: MatchingSessionProps) {
-  const session = useSynonymPracticeSession({ mode: 'matching', totalQuestions: question.pairs.length, onComplete });
+  const session = useSynonymPracticeSession({ mode: 'matching', totalQuestions: question.pairs.length, onComplete, ownerId: question.pairs[0]?.item.source.user_id });
   const [shuffledPairs] = React.useState(() => seededShuffle(question.pairs, `${question.id}:display`));
   const [leftId, setLeftId] = React.useState<string | null>(null);
   const [matched, setMatched] = React.useState<string[]>([]);

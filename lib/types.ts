@@ -33,6 +33,7 @@ export interface Topic {
 
 export interface Vocabulary {
   id: string;
+  user_id?: string;
   topic_id: string; // section/topic ID
   word: string;
   phonetic_uk?: string; // IPA-UK
