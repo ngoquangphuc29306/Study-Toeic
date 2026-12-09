@@ -32,6 +32,22 @@ export async function syncStreakWithFreeze(
   referenceDate: Date = new Date()
 ): Promise<StreakFreezeSyncResult> {
   try {
+    // Accounts remain on the legacy writer until their verified cutover
+    // baseline is installed. A migrated account only reads server outcomes.
+    if (typeof supabase.rpc === 'function') {
+      const { data: status } = await supabase.rpc('get_learning_day_status');
+      if (status?.baselineReady === true && Number.isSafeInteger(status.currentStreak)
+        && Number.isSafeInteger(status.freezeCount) && status.freezeCount >= 0) {
+        setCachedStreakFreezeCount(status.freezeCount);
+        return {
+          streak: status.currentStreak,
+          freezeCount: status.freezeCount,
+          frozenDates: Array.isArray(status.frozenDates) ? status.frozenDates : [],
+          freezeUsedForDate: status.freezeUsedForDate ?? null,
+          earnedFreeze: false,
+        };
+      }
+    }
     const { data, error } = await supabase
       .from('user_streak_freezes')
       .select('user_id, freeze_count, frozen_dates, last_milestone_awarded')

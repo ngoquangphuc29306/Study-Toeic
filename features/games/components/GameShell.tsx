@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useStudyTime } from '@/features/gamification/hooks/useStudyTime';
 import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 import { useRouter } from 'next/navigation';
 import {
@@ -137,6 +138,7 @@ function formatReviewAnswer(value: unknown, choices: string[]): string {
 export function GameShell({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [state, setState] = useState<GameSessionState | null>(null);
+  useStudyTime('game', state && !state.finishedAt && !state.left ? sessionId : null, 'unknown');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

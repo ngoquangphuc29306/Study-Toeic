@@ -262,6 +262,7 @@ Phiên tham gia thống nhất cho nhận thời gian, hoạt động và chia s
 | last_checkpoint_at | timestamptz | Không | clock_timestamp() | server | Checkpoint gần nhất |
 | last_payload_hash | bytea | Có | NULL | length=32 | Retry cùng sequence khác payload |
 | play_state | text | Không | paused | active,playing,paused,ended | Trạng thái đã nhận |
+| checkpoint_context | jsonb | Không | {} | object≤1KB, server allowlist | Chỉ trạng thái checkpoint mới nhất để neo idle, tương tác và vị trí audio; ghi đè, không lưu lịch sử heartbeat |
 | time_control_version | bigint | Không | — | >=0 | Phiên bản điều khiển thời gian được xác nhận |
 | writer_epoch | bigint | Không | — | FK configs(writer_epoch) | Thế hệ đầu ghi |
 

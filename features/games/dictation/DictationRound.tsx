@@ -240,6 +240,7 @@ export function DictationRound({
       {/* Hidden native audio element */}
       {audioUrl && (
         <audio
+          data-learning-audio
           ref={audioRef}
           src={audioUrl}
           preload="auto"

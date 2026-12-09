@@ -33,6 +33,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useFlashcardSession } from '../hooks/useFlashcardSession';
 import { useFlashcardRating } from '../hooks/useFlashcardRating';
 import { useGamificationProgress } from '../features/gamification/hooks/useGamificationProgress';
+import { useStudyTime } from '../features/gamification/hooks/useStudyTime';
 import { SessionResult } from '../features/gamification/components/SessionResult';
 import { AddVocabModal } from './AddVocabModal';
 import gsap from 'gsap';
@@ -728,6 +729,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   const { isSubmitting, submissionError, hasPendingRatingRetry, isLocked, retry, dismissError } = rating;
   const handleRating = rating.submit;
   const activityResult = useGamificationProgress(rating.activityReference, userId);
+  useStudyTime('flashcard', isCompleted ? null : currentVocabId ?? null, 'vocabulary', userId);
 
   // Handle Rating Selection from 4 evaluation buttons
   const handleSelectSrsRating = useCallback((srsRating: SrsRating) => {

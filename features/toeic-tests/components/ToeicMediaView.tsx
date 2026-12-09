@@ -280,6 +280,7 @@ export function ToeicMediaView({
         aria-label="Điều khiển audio"
       >
         <audio
+          data-learning-audio
           ref={audioRef}
           preload="metadata"
           src={url}

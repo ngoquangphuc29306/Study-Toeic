@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useStudyTime } from "@/features/gamification/hooks/useStudyTime";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -222,6 +223,7 @@ function ReviewAnswerOptions({
 export function ToeicAttemptReviewPage({ attemptId }: { attemptId: string }) {
   const mediaClient = useMemo(() => createBrowserToeicMediaClient(), []);
   const [review, setReview] = useState<ToeicAttemptReview | null>(null);
+  useStudyTime('toeic', review ? attemptId : null, 'reading', undefined, true);
   const [learningContent, setLearningContent] =
     useState<ToeicAttemptReviewLearningContent | null>(null);
   const [partPayloads, setPartPayloads] = useState<

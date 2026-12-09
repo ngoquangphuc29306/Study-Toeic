@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useStudyTime } from "@/features/gamification/hooks/useStudyTime";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -470,6 +471,8 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
 
   const currentRef = session?.questions[currentIndex] ?? null;
   const currentPart = currentRef?.part ?? null;
+  useStudyTime('toeic', session?.status === 'in_progress' ? attemptId : null, 'reading', undefined,
+    currentPart === 6 || currentPart === 7);
 
   useEffect(() => {
     if (!session || !currentPart || loadedParts[currentPart]) return;
