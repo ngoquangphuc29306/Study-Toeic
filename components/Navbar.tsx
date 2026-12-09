@@ -31,6 +31,7 @@ import {
   getTodayStudyMinutes,
 } from '@/lib/studyTimeTracker';
 import Image from 'next/image';
+import { useLearningRollout } from '@/features/gamification/components/LearningRollout';
 
 export type NavbarTab =
   | 'dashboard'
@@ -68,6 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   trackForegroundTime = true,
 }) => {
   const router = useRouter();
+  const rollout = useLearningRollout();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -310,7 +312,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Action Badges & User Profile Hover Dropdown */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 justify-self-end">
-          {process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId && (
+          {((rollout.enabled && profile?.id === rollout.ownerId)
+            || (process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId)) && (
             <Link
               href="/app/progress"
               prefetch={false}

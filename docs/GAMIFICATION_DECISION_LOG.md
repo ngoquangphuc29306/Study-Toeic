@@ -831,3 +831,12 @@ T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-orig
 - Chủ website cho phép tiếp tục khi người dùng tạm nghỉ, vẫn yêu cầu giữ nguyên dữ liệu có sẵn. Đã áp migration29–32 bổ sung schema/RPC/jobs và đồng bộ ID lịch sử migration27–32; không thực hiện cutover tài khoản, đổi consent/SRS, bật XP game hoặc phát hành frontend. Sáu bảng dữ liệu học đã đối chiếu count/checksum không đổi.
 - Các sửa lỗi triển khai không đổi baseline: khóa invalidation XP→time→regularity; mọi ngày lịch sử lọc deadline; mở danh sách hoạt động bị thu gọn; khóa lại Freeze row sau INSERT ON CONFLICT trước xác nhận baseline. Đều có regression trước–sau và review độc lập.
 - Tiếp tục dùng B và ngưỡng TRIAL. NO-GO cho mở rộng công khai khi còn thiếu bằng chứng vận hành quan trọng; xem T21–T23 trong Implementation Plan. Tạm nghỉ của người dùng không được coi là cho phép reset, phục dựng hoặc sửa thành tích của họ.
+
+## Hoàn thiện tích hợp và chuẩn bị Vercel · quyết định tiếp theo
+
+- Người dùng hủy restore, yêu cầu tiếp tục đến phát hành và xác nhận Vercel tự deploy qua Git; đã đăng nhập CLI để cấu hình. Việc chuẩn bị preview không tự xác nhận đã phát hành rộng.
+- Giữ server gate mặc định tắt và allowlist pilot; thêm công tắc server `GAMIFICATION_ENABLED` cho bước rollout đã kiểm chứng. Dùng chung kết quả admission theo owner cho các luồng học hiện có; không thêm framework hay thay SRS.
+- Bảo toàn cả ngày hiện tại đã được luật legacy công nhận khi chuyển đổi: dùng trường `legacy_verified` và dấu `protection=legacy` có sẵn, kiểm nguồn review hoặc TOEIC **đã nộp**, không tạo XP/thời gian giả. Baseline marker riêng không phải ngày học; bảng xếp hạng vẫn kiểm cutoff của nguồn. Đây là thực thi BR-DATA-01/02, không thay ngưỡng300giây cho ngày học mới.
+- Admission mới không tự đoán baseline của người dùng trước ngày config hoặc có lịch sử cũ. Hai đường operator/automatic đều drain writer cũ bằng gate trước khi chuyển ranh giới tài khoản. Ghi XP game chỉ chuẩn bị cho tài khoản đã chuyển đổi, chưa bật toàn cục từ migration.
+- Các kiểm tra managed dùng tài khoản/tệp tạm của phép thử, đã rollback hoặc hard-delete và đối chiếu sạch. Không cấp admin thật, không đổi consent hoặc xóa dữ liệu của người dùng hiện hữu. Bucket avatar public có sẵn được giữ nguyên; quyền thu hồi Gamification không đồng nghĩa thu hồi URL public từ các chức năng cũ.
+- Xem bằng chứng và phần T21–T23 còn thiếu trong Implementation Plan; B và các ngưỡng vẫn TRIAL.

@@ -17,3 +17,11 @@ it('reads authoritative status only when the migrated caller explicitly opts in'
   expect(client.from).not.toHaveBeenCalled();
   expect(result).toMatchObject({ streak: 10, freezeCount: 2 });
 });
+it.each([
+  { data: null, error: { code: 'NETWORK_ERROR' } },
+  { data: { baselineReady: true, currentStreak: null, freezeCount: 2 } },
+])('never falls through to the legacy writer when authoritative status is unavailable', async response => {
+  const client = { rpc: vi.fn().mockResolvedValue(response), from: vi.fn() };
+  await expect(syncStreakWithFreeze(client, 'owner', new Set(), new Date(), true)).rejects.toThrow();
+  expect(client.from).not.toHaveBeenCalled();
+});

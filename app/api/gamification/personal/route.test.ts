@@ -4,6 +4,13 @@ vi.mock('@/features/gamification/server/previewAccess', () => ({ personalPreview
 import { GET, POST } from './route';
 const owner = '11111111-1111-4111-8111-111111111111';
 const url = 'http://localhost:3001/api/gamification/personal';
+it('confirms rollout admission without loading learning data or writing a receipt', async () => {
+  const response = await GET(new Request(`${url}?owner=${owner}&view=access`));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ownerId: owner, data: { enabled: true } });
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(mocked.rpc).not.toHaveBeenCalled();
+});
 beforeEach(() => { vi.clearAllMocks(); mocked.access.mockResolvedValue({ userId: owner, client: { rpc: mocked.rpc } }); });
 const post = (body: unknown, origin = 'http://localhost:3001') => new Request(url, {
   method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body),

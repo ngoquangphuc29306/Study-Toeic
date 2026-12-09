@@ -1,4 +1,5 @@
 import { InvitationListener } from '@/features/games/components/InvitationListener';
+import { LearningRolloutProvider } from '@/features/gamification/components/LearningRollout';
 
 /**
  * Scoped to the authenticated /app/** route tree only. InvitationListener
@@ -8,9 +9,9 @@ import { InvitationListener } from '@/features/games/components/InvitationListen
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <LearningRolloutProvider>
       <InvitationListener />
       {children}
-    </>
+    </LearningRolloutProvider>
   );
 }

@@ -8,7 +8,7 @@ if (!process.env.GAMIFICATION_TEST_MODULES) throw new Error('Set GAMIFICATION_TE
 const testRequire = createRequire(resolve(process.env.GAMIFICATION_TEST_MODULES));
 const { default: EmbeddedPostgres } = await import(pathToFileURL(testRequire.resolve('embedded-postgres')).href);
 import { randomUUID } from 'node:crypto';
-import {cpSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
+import {cpSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync} from 'node:fs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const testRoot=mkdtempSync(join(tmpdir(),'easytoeic-gamification-'));
 const sourceDirectory=join(testRoot,'source');const testPassword=randomUUID();
@@ -30,6 +30,69 @@ create schema auth; create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;
 grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`);
+if(process.argv.includes('--full-schema')) {
+ await db.exec(`alter table auth.users add column created_at timestamptz not null default clock_timestamp(),
+   add column raw_app_meta_data jsonb not null default '{}',add column raw_user_meta_data jsonb not null default '{}',add column email text;
+   create schema storage;
+   create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,owner uuid);
+   create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+   create function storage.foldername(text) returns text[] language sql immutable as $$select string_to_array($1,'/')$$;
+   grant usage on schema storage to authenticated,service_role;
+   alter default privileges in schema public grant select,insert,update,delete on tables to authenticated,service_role;`);
+ for(const name of readdirSync(root+'/supabase/migrations').filter(name=>name.endsWith('.sql')).sort()) {
+   let sql=readFileSync(root+'/supabase/migrations/'+name,'utf8');
+   if(name==='20261209330000_gamification_gated_game_capture.sql' && process.argv.includes('--game-admission-red'))
+     sql=sql.replace(' perform gamification.source_gate();','');
+   if(name==='20261209340000_gamification_account_admission.sql' && process.argv.includes('--activation-admission-red'))
+     sql=sql.replace("perform pg_advisory_xact_lock(hashtext('gamification.cutover'),0);",'perform gamification.source_gate();');
+   await db.exec('begin;'+sql+';commit;');
+   console.log('APPLIED FULL SCHEMA',name);
+ }
+ for(const name of ['game_sessions_verification.sql','game_sentence_preparation_verification.sql']) {
+   await db.exec(readFileSync(root+'/supabase/tests/'+name,'utf8'));
+   console.log('FULL SCHEMA PASS',name);
+ }
+ await db.exec(readFileSync(root+'/supabase/tests/gamification_game_rollout_verification.sql','utf8'));
+ console.log('FULL SCHEMA GAME CAPTURE, RETRY, POLL, EXPIRY AND LEAVE PASS');
+ // Keep a real legacy submission open while the operator attempts account cutover.
+ const fixture=readFileSync(root+'/supabase/tests/gamification_game_rollout_verification.sql','utf8');
+ await db.exec(fixture.split("set local request.jwt.claim.sub=")[0]+'commit;');
+ for(const automatic of [false,true]) {
+ const actor=automatic?'b1000000-0000-4000-8000-000000000001':'b1000000-0000-4000-8000-000000000002';
+ await client.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);
+ const sid=(await client.query("select public.start_game_solo('quiz','{\"type\":\"shared\"}',10,gen_random_uuid()) sid")).rows[0].sid;
+ const a=cluster.getPgClient(),b=cluster.getPgClient();await a.connect();await b.connect();
+ try {
+   await a.query('begin;set role authenticated');
+   await a.query("select set_config('request.jwt.claim.sub',$1,true)",[actor]);
+   const legacy=(await a.query("select public.submit_game_answer($1,1,'0') data",[sid])).rows[0].data;
+   if('activities' in legacy)throw new Error('Legacy response changed before cutover');
+   const bpid=(await b.query('select pg_backend_pid() pid')).rows[0].pid;
+   await b.query("set statement_timeout='5s'");
+   if(automatic)await b.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);
+   const cutting=automatic?b.query('select public.activate_learning_account()')
+     :b.query("select gamification.cutover_learning_account($1,(select writer_epoch from gamification.configs where is_active),(clock_timestamp() at time zone 'Asia/Ho_Chi_Minh')::date-1,0,null,1)",[actor]);
+   // Attach rejection immediately while observing the database wait state.
+   const outcome=cutting.then(value=>({value}),error=>({error}));
+   let waiting=false;
+   for(let i=0;i<50;i++) {
+     waiting=(await client.query("select wait_event='advisory' waiting from pg_stat_activity where pid=$1",[bpid])).rows[0]?.waiting===true;
+     if(waiting)break;
+     await new Promise(resolve=>setTimeout(resolve,10));
+   }
+   await a.query('commit');
+   const cut=await outcome;
+   if(cut.error)throw cut.error;
+   if(!waiting)throw new Error('Cutover did not drain the legacy game submission');
+   await a.query("select set_config('request.jwt.claim.sub',$1,false)",[actor]);
+   const fresh=(await a.query("select public.submit_game_answer($1,2,'0') data",[sid])).rows[0].data;
+   if(fresh.activities?.length!==1)throw new Error('Migrated submit did not capture the next new unit');
+   const oldCount=(await client.query("select count(*)::int n from gamification.activity_receipts where user_id=$1 and source_key=$2",[actor,sid+':1:0'])).rows[0].n;
+   if(oldCount!==0)throw new Error('Cutover backfilled the legacy game unit');
+   console.log('TWO CONNECTION LEGACY GAME SUBMIT / '+(automatic?'AUTOMATIC ADMISSION':'OPERATOR CUTOVER')+' DRAIN PASS');
+ } finally {await a.end();await b.end();}
+ }
+} else {
 for (const name of ['20260730184631_initial_vertical_slice_schema.sql','20260731093114_create_user_vocab_progress.sql','20260731093115_create_review_logs.sql','20260804000000_harden_rating_idempotency_contract.sql','20261209000000_gamification_foundation.sql','20261209120000_gamification_foundation_hardening.sql',...(process.argv.includes('--red')?[]:['20261209130000_gamification_rating_receipt.sql'])]) {
  if(name==='20261209130000_gamification_rating_receipt.sql') {
    await db.exec(readFileSync(root+'/supabase/tests/gamification_foundation_verification.sql','utf8'));
@@ -321,6 +384,7 @@ if(process.argv.includes('--recovery-drill')) {
    if(Object.values(checks).some(value=>value!==true))throw new Error('Recovery preservation checks failed: '+JSON.stringify(checks));
    console.log('COLD PHYSICAL BACKUP/RESTORE + POST-BACKUP RECEIPT/XP/DELETION/WITHDRAWAL PASS (native auth stub; not managed Auth/Storage)');
  }finally{await restored.end();await restoredCluster.stop();}
+}
 }
 } catch(error) { console.error('ASSERTION FAILED',error.message,error.code,error.where); process.exitCode=1; } finally {
  try { await db.close();

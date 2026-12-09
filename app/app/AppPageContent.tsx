@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Navbar } from '../../components/Navbar';
 import { clearNavigationSnapshot, NAVIGATION_DATA_CHANGED, readNavigationSnapshot, runNavigationMutation, saveNavigationSnapshot } from '../../features/gamification/services/navigationSnapshot';
+import { useLearningRollout } from '@/features/gamification/components/LearningRollout';
 import { Dashboard } from '../../components/Dashboard';
 import { ToeicCatalogIntro } from '../../features/toeic-tests/components/ToeicCatalogIntro';
 import { useToast } from '../../contexts/ToastContext';
@@ -136,7 +137,7 @@ type DataStatus = 'idle' | 'loading' | 'success' | 'error';
 const DATA_STALE_MS = 5 * 60 * 1000;
 const RESUME_DEBOUNCE_MS = 750;
 
-export default function AppPage({ localProgressUserId }: { localProgressUserId?: string } = {}) {
+export default function AppPage({ localProgressUserId: previewOwner }: { localProgressUserId?: string } = {}) {
   const [coreDataCoordinator] = useState(() => createRequestCoordinator<AppCoreData>());
   const [derivedDataCoordinator] = useState(() => createRequestCoordinator<AppDerivedData>());
   const mountedRef = useRef(false);
@@ -147,6 +148,8 @@ export default function AppPage({ localProgressUserId }: { localProgressUserId?:
   // Auth state
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const rollout = useLearningRollout(authUserId);
+  const localProgressUserId = previewOwner ?? (rollout.enabled ? rollout.ownerId ?? undefined : undefined);
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games'>('dashboard');
   const [vocabFocusTarget, setVocabFocusTarget] = useState<{ collectionTitle?: string; topicTitle: string } | null>(null);
@@ -219,7 +222,7 @@ export default function AppPage({ localProgressUserId }: { localProgressUserId?:
   const [lastDataLoadedAt, setLastDataLoadedAt] = useState<number | null>(null);
   const [lastStudySessionCompletedAt, setLastStudySessionCompletedAt] = useState<number | null>(null);
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' && authUserId === localProgressUserId && authUserId
+    if (authUserId === localProgressUserId && authUserId
       && authStatus === 'authenticated' && dataStatus === 'success' && lastDataLoadedAt !== null)
       saveNavigationSnapshot(authUserId, { collections, topics, vocabularies, stats }, lastDataLoadedAt);
   }, [authUserId, authStatus, localProgressUserId, dataStatus, lastDataLoadedAt, collections, topics, vocabularies, stats]);
@@ -287,7 +290,7 @@ export default function AppPage({ localProgressUserId }: { localProgressUserId?:
       ratingDerivedRetryTimerRef.current = null;
     }
     // A new refresh must not relabel an older in-flight response as fresh.
-    const navigation = allowNavigationSnapshot && process.env.NODE_ENV !== 'production' && localProgressUserId === currentUserId
+    const navigation = allowNavigationSnapshot && localProgressUserId === currentUserId
       ? readNavigationSnapshot(currentUserId) : null;
     if (!navigation) clearNavigationSnapshot(currentUserId);
     coreDataCoordinator.clear(currentUserId);
@@ -330,7 +333,7 @@ export default function AppPage({ localProgressUserId }: { localProgressUserId?:
     }
   }, [coreDataCoordinator, localProgressUserId]);
   useEffect(() => {
-    if (!localProgressUserId || process.env.NODE_ENV === 'production') return;
+    if (!localProgressUserId) return;
     const changed = (event: Event) => {
       if ((event as CustomEvent<{ ownerId: string }>).detail?.ownerId === authUserIdRef.current) void refreshAppData();
     };

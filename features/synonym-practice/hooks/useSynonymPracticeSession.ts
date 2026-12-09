@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLearningRollout } from '@/features/gamification/components/LearningRollout';
 import { flushSynonymReceipts, saveSynonymReceipt } from '../services/synonymReceiptService';
 import type { SynonymPracticeMode, SynonymPracticeResult, SynonymSessionAnswer } from '../types';
 
@@ -10,7 +11,9 @@ interface UseSynonymPracticeSessionOptions {
   onComplete: (result: SynonymPracticeResult) => void;
 }
 
-export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ownerId, enableGamification = false }: UseSynonymPracticeSessionOptions) {
+export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ownerId, enableGamification: requestedGamification }: UseSynonymPracticeSessionOptions) {
+  const rollout = useLearningRollout(ownerId);
+  const enableGamification = requestedGamification ?? rollout.enabled;
   const opportunities = useRef(new Map<string, string>());
   useEffect(() => {
     if (!enableGamification) return;

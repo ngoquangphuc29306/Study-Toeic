@@ -1,19 +1,23 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useLearningRollout } from '../components/LearningRollout';
 
 type Feature = 'flashcard' | 'synonym' | 'game' | 'toeic';
 type Focus = 'vocabulary' | 'grammar' | 'listening' | 'reading' | 'unknown';
 
 /** Off in legacy callers; enable only from an authorized rollout entry. Source ownership is verified by the server. */
-export function useStudyTime(feature: Feature, sourceId: string | null, focus: Focus, owner?: string | null, longRead = false, enabled = false) {
+export function useStudyTime(feature: Feature, sourceId: string | null, focus: Focus, owner?: string | null, longRead = false, enabled?: boolean) {
+  const rollout = useLearningRollout(owner);
+  const active = enabled ?? rollout.enabled;
+  const accountOwner = owner ?? rollout.ownerId;
   const identity = useRef<{ scope: string; key: string } | null>(null);
   const readingContext = useRef(longRead);
-  readingContext.current = longRead;
+  useLayoutEffect(() => { readingContext.current = longRead; }, [longRead]);
   useEffect(() => {
-    if (!enabled || !sourceId || owner === null) return;
-    const scope = [feature, sourceId, owner].join(':');
+    if (!active || !sourceId || owner === null) return;
+    const scope = [feature, sourceId, accountOwner].join(':');
     if (identity.current?.scope !== scope) identity.current = { scope, key: crypto.randomUUID() };
     const key = identity.current.key;
     const client = createClient();
@@ -131,5 +135,5 @@ export function useStudyTime(feature: Feature, sourceId: string | null, focus: F
       for (const name of mediaEvents) document.removeEventListener(name, onMedia, true);
       void checkpoint(true);
     };
-  }, [feature, sourceId, focus, owner, enabled]);
+  }, [feature, sourceId, focus, accountOwner, owner, active]);
 }

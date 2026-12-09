@@ -14,10 +14,14 @@ const mocks = vi.hoisted(() => ({
   core: vi.fn(), snapshot: vi.fn(), derived: vi.fn(), update: vi.fn(), edit: vi.fn(), replace: vi.fn(), toast: vi.fn(),
   emitInitialSession: false,
   viewer: 'user-a',
+  rolloutOwner: null as string | null,
   addCollection: vi.fn(), addTopic: vi.fn(), bulkAdd: vi.fn(),
   getSession: vi.fn(),
   props: undefined as undefined | ComponentProps<typeof Dashboard>,
 }));
+vi.mock('@/features/gamification/components/LearningRollout', () => ({ useLearningRollout: () => ({
+  enabled: mocks.rolloutOwner !== null, ownerId: mocks.rolloutOwner, ready: true,
+}) }));
 vi.mock('next/navigation', () => { const router = { replace: mocks.replace }; return { useRouter: () => router }; });
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {
   onAuthStateChange: (listener: typeof mocks.listener) => {
@@ -80,6 +84,16 @@ it('returns from progress without reloading fresh collections, topics and vocabu
   await dom.unmount(); dom = await mount(<AppPage localProgressUserId="user-a" />); await tick();
   expect(mocks.core).toHaveBeenCalledTimes(1);
   expect(dom.container.textContent).toContain('agenda');
+});
+it('reuses navigation data for a server-admitted production owner without a development-only prop', async () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  mocks.rolloutOwner = 'user-a';
+  try {
+    await start();
+    expect(dom!.container.querySelector('[data-progress-owner]')?.getAttribute('data-progress-owner')).toBe('user-a');
+    await dom!.unmount(); await start();
+    expect(mocks.core).toHaveBeenCalledTimes(1);
+  } finally { mocks.rolloutOwner = null; vi.unstubAllEnvs(); }
 });
 it('refreshes the returning page when an old page mutation commits after navigation', async () => {
   const write = deferred<void>(); mocks.edit.mockReturnValue(write.promise);

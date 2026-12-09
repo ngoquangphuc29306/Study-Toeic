@@ -34,6 +34,7 @@ import { useFlashcardSession } from '../hooks/useFlashcardSession';
 import { useFlashcardRating } from '../hooks/useFlashcardRating';
 import { useGamificationProgress } from '../features/gamification/hooks/useGamificationProgress';
 import { useStudyTime } from '../features/gamification/hooks/useStudyTime';
+import { useLearningRollout } from '../features/gamification/components/LearningRollout';
 import { SessionResult } from '../features/gamification/components/SessionResult';
 import { AddVocabModal } from './AddVocabModal';
 import gsap from 'gsap';
@@ -118,7 +119,7 @@ export const FlashcardMode: React.FC<FlashcardModeProps> = (props) => (
 );
 
 const FlashcardSession: React.FC<FlashcardModeProps> = ({
-  enableGamification = false,
+  enableGamification: requestedGamification,
   userId,
   vocabularies,
   topics,
@@ -131,6 +132,8 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   onDeleteVocabulary,
   onEditVocabulary,
 }) => {
+  const rollout = useLearningRollout(userId);
+  const enableGamification = requestedGamification ?? rollout.enabled;
   const { showToast } = useToast();
   const session = useFlashcardSession({ userId, vocabularies, selectedTopicId, initialStatus, onCompleted: onStudySessionCompleted });
   const { filterTopic, filterStatus, sessionStats, subMode, currentIndex, isCompleted,

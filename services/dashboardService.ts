@@ -192,7 +192,7 @@ export async function getDashboardMetrics(authenticatedUserId?: string): Promise
       newVocabularyStudiedToday: newWordsStudiedToday,
       studyStreak: streak,
       difficultVocabulary: difficultCount,
-      studiedToday: studiedToday || reviewsToday > 0 || newWordsStudiedToday > 0 || toeicAttemptsToday > 0,
+      studiedToday,
       toeicAttemptsToday,
       streakFreezeCount,
       frozenDates,
@@ -267,11 +267,11 @@ async function calculateStudyStreak(
     if (dateKey === todayKey) toeicAttemptsToday += 1;
   }
 
-  const freezeSync = await syncStreakWithFreeze(supabase, userId, studiedDates, today);
+  const freezeSync = await syncStreakWithFreeze(supabase, userId, studiedDates, today, true);
 
   return {
     streak: freezeSync.streak,
-    studiedToday: studiedDates.has(todayKey),
+    studiedToday: freezeSync.qualifiedToday ?? studiedDates.has(todayKey),
     toeicAttemptsToday,
     streakFreezeCount: freezeSync.freezeCount,
     frozenDates: freezeSync.frozenDates,

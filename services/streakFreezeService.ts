@@ -19,6 +19,7 @@ export interface StreakFreezeSyncResult {
   frozenDates: string[];
   freezeUsedForDate: string | null;
   earnedFreeze: boolean;
+  qualifiedToday?: boolean;
 }
 
 /**
@@ -36,7 +37,8 @@ export async function syncStreakWithFreeze(
     // Accounts remain on the legacy writer until their verified cutover
     // baseline is installed. A migrated account only reads server outcomes.
     if (useAuthoritativeStatus && typeof supabase.rpc === 'function') {
-      const { data: status } = await supabase.rpc('get_learning_day_status');
+      const { data: status, error } = await supabase.rpc('get_learning_day_status');
+      if (error || typeof status?.baselineReady !== 'boolean') throw new Error('Chưa thể xác nhận chuỗi học.');
       if (status?.baselineReady === true && Number.isSafeInteger(status.currentStreak)
         && Number.isSafeInteger(status.freezeCount) && status.freezeCount >= 0) {
         setCachedStreakFreezeCount(status.freezeCount);
@@ -46,8 +48,10 @@ export async function syncStreakWithFreeze(
           frozenDates: Array.isArray(status.frozenDates) ? status.frozenDates : [],
           freezeUsedForDate: status.freezeUsedForDate ?? null,
           earnedFreeze: false,
+          qualifiedToday: status.qualified === true,
         };
       }
+      if (status.baselineReady) throw new Error('Chưa thể xác nhận chuỗi học.');
     }
     const { data, error } = await supabase
       .from('user_streak_freezes')
@@ -108,7 +112,8 @@ export async function syncStreakWithFreeze(
       freezeUsedForDate: resolved.freezeUsedForDate,
       earnedFreeze: resolved.earnedFreeze,
     };
-  } catch {
+  } catch (error) {
+    if (useAuthoritativeStatus) throw error;
     // Graceful fallback when migration is not applied or in mocked unit tests
     return {
       streak: getConsecutiveLocalStreak(studiedDates, referenceDate),

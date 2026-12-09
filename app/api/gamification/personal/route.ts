@@ -24,6 +24,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     if (params.get('owner') !== access.userId) return failure('ACCOUNT_CHANGED', 409);
     const view = params.get('view') ?? 'overview';
+    if (view === 'access') return NextResponse.json({ ownerId: access.userId, data: { enabled: true } }, { headers });
     const period = params.get('period') ?? 'week';
     const reference = params.get('reference');
     if (!['overview', 'badges', 'history', 'session', 'lesson', 'privacy', 'adjustments', 'admin', 'admin_access'].includes(view) || !periods.has(period)
