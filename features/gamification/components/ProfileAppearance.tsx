@@ -43,12 +43,12 @@ const MILESTONE_OPTIONS: readonly MilestoneStyleOption[] = [
   {
     level: 50,
     label: 'Vững nhịp',
-    frameRingClass: 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-gradient-to-br from-[#FCE7F3] to-[#FFF1F2] text-[#9D174D]',
+    frameRingClass: 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
   },
   {
     level: 100,
     label: 'Đường dài',
-    frameRingClass: 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-gradient-to-br from-[#FBCFE8] via-[#FCE7F3] to-[#FFF7FA] text-[#831843]',
+    frameRingClass: 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]',
   },
 ];
 
@@ -233,7 +233,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
       <div
         data-motion-reveal=""
         aria-label="Xem trước hiển thị cá nhân"
-        className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 flex items-center gap-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)]"
+        className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 flex items-center gap-4"
       >
         <div
           ref={previewFrameRef}
@@ -241,7 +241,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
           className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
             activeFrameMeta
               ? activeFrameMeta.frameRingClass
-              : 'border border-[#FCE7F3] bg-white text-gray-500'
+              : 'border border-[#F3C6DB] bg-white text-gray-500'
           }`}
         >
           <User aria-hidden="true" className="h-7 w-7" />
@@ -269,7 +269,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         data-motion-reveal=""
         onSubmit={handleSubmit}
         aria-label="Tùy chỉnh khung, danh hiệu và hiệu ứng chúc mừng"
-        className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-5 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-5"
       >
         {/* Avatar Frame Selection */}
         <fieldset className="space-y-2.5">
@@ -281,7 +281,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
               className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                 selectedFrame === null
                   ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
+                  : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
               }`}
             >
               <input
@@ -310,7 +310,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                       ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
                       : checked
                         ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
-                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -354,7 +354,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
               className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                 selectedTitle === null
                   ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
+                  : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
               }`}
             >
               <input
@@ -383,7 +383,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                       ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
                       : checked
                         ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
-                        : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -418,7 +418,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         </fieldset>
 
         {/* Celebration Toggle */}
-        <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
               <Sparkles aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />

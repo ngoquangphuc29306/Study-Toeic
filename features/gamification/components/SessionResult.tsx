@@ -10,6 +10,8 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { AnimatedNumber } from './AnimatedNumber';
 import type {
   GamificationErrorCode,
   SessionResult as SessionResultData,
@@ -78,6 +80,9 @@ export function SessionResult({
   const headingId = useId();
   const descriptionId = useId();
   const formattedAsOf = formatAsOfTime(result.asOf);
+  const reduced = usePrefersReducedMotion();
+  // A freshly finished session celebrates once on mount; a stored receipt never replays it.
+  const celebrate = scope === 'session' && !reduced;
 
   if (result.status === 'confirmed') {
     const { xpDelta, totalXp, leveledUp, levelProgress } = result.xp;
@@ -94,27 +99,13 @@ export function SessionResult({
         aria-labelledby={headingId}
         data-session-result-status="confirmed"
         data-lesson-saved="true"
-        className={`relative overflow-hidden rounded-[24px] border border-[#FBCFE8]/80 bg-gradient-to-b from-[#FFF7FA] to-[#FFFDFD] p-4 sm:p-5 text-left space-y-3.5 shadow-[0_6px_22px_-6px_rgba(237,79,142,0.10),0_1px_3px_rgba(15,23,42,0.03)] ${className}`.trim()}
+        className={`rounded-2xl border border-[#F3C6DB] bg-white text-left ${className}`.trim()}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4]/70 via-[#ED4F8E]/80 to-[#FBCFE8]/70"
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white border border-[#FCE7F3] text-[#059669] shadow-2xs">
-              <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
-            </span>
-            <h3
-              id={headingId}
-              className="text-sm font-bold tracking-tight text-gray-900 truncate"
-            >
-              {title}
-            </h3>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs font-semibold">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
+          <h3 id={headingId} className="text-base font-bold tracking-tight text-gray-900">
+            {title}
+          </h3>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
             <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
             <span>Đã lưu bài học · Đã xác nhận</span>
           </span>
@@ -124,31 +115,28 @@ export function SessionResult({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2.5 rounded-2xl border border-[#F9A8D4]/80 bg-gradient-to-r from-[#FFF0F6] via-[#FFF7FA] to-white px-3.5 py-2.5 text-[#9D174D] shadow-2xs"
+            className={`mx-5 mt-4 flex items-center gap-3 rounded-xl bg-[#DB2777] px-4 py-3 text-white ${celebrate ? 'gm-pop' : ''}`}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#FCE7F3] text-[#BE185D]">
-              <Sparkles aria-hidden="true" className="w-4 h-4" />
-            </span>
-            <p className="text-xs sm:text-sm font-bold leading-snug">
+            <Sparkles aria-hidden="true" className="w-5 h-5 shrink-0" />
+            <p className="text-sm font-bold leading-snug">
               Chúc mừng! Bạn đã đạt Lv.{level}.
             </p>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-[#FCE7F3] bg-white/95 p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-[0_2px_10px_-4px_rgba(244,114,182,0.12)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-[#FFF1F2] text-[#BE185D]">
-                  <TrendingUp aria-hidden="true" className="w-3.5 h-3.5" />
-                </span>
-                <span>{scope === 'activity' ? 'XP hoạt động' : 'XP phiên này'}</span>
-              </span>
-            </div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#F8D7E6] border-t border-[#F8D7E6]">
+          <div className="p-5 flex flex-col justify-between gap-3">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600">
+              <TrendingUp aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+              <span>{scope === 'activity' ? 'XP hoạt động' : 'XP phiên này'}</span>
+            </span>
 
             <div className="space-y-1">
-              <p className="text-2xl sm:text-[26px] leading-none font-black tracking-tight text-gray-900 tabular-nums">
-                +{xpDelta} XP
+              <p className="text-4xl leading-none font-black tracking-tight text-gray-900 tabular-nums">
+                <span className="sr-only">+{xpDelta} XP</span>
+                <span aria-hidden="true">
+                  +<AnimatedNumber value={xpDelta} from={celebrate ? 0 : undefined} durationMs={800} /> XP
+                </span>
               </p>
               <p className="text-xs text-gray-600 tabular-nums">
                 Tổng tích lũy:{' '}
@@ -157,12 +145,12 @@ export function SessionResult({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#FCE7F3] bg-white/95 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 shadow-[0_2px_10px_-4px_rgba(244,114,182,0.12)]">
+          <div className="p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-gray-600">
+              <span className="text-sm font-semibold text-gray-600">
                 Cấp độ hiện tại
               </span>
-              <span className="inline-flex items-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-2.5 py-0.5 text-sm font-black tracking-tight text-[#BE185D] tabular-nums">
+              <span className="inline-flex items-center rounded-lg bg-[#FFF1F2] px-2.5 py-0.5 text-base font-black tracking-tight text-[#BE185D] tabular-nums">
                 Lv.{level}
               </span>
             </div>
@@ -175,10 +163,10 @@ export function SessionResult({
                 aria-valuemin={0}
                 aria-valuemax={levelSpan}
                 aria-valuetext={`${xpIntoLevel}/${levelSpan} XP, còn thiếu ${xpToNextLevel} XP để lên Lv.${nextLevel}`}
-                className="h-2.5 w-full overflow-hidden rounded-full bg-[#FCE7F3] ring-1 ring-inset ring-[#FBCFE8]/70"
+                className="h-3 w-full overflow-hidden rounded-full bg-[#F8D7E6]"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#DB2777] via-[#ED4F8E] to-[#F472B6] motion-safe:transition-[width] motion-safe:duration-300"
+                  className={`h-full rounded-full bg-[#DB2777] ${celebrate ? 'gm-fill' : ''}`}
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -200,11 +188,9 @@ export function SessionResult({
         </div>
 
         {formattedAsOf && (
-          <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-[#FCE7F3]/80">
-            <p className="text-xs text-gray-600 tabular-nums">
-              Xác nhận lúc {formattedAsOf}
-            </p>
-          </div>
+          <p className="border-t border-[#F8D7E6] px-5 py-3 text-xs text-gray-600 tabular-nums">
+            Xác nhận lúc {formattedAsOf}
+          </p>
         )}
       </section>
     );
@@ -216,12 +202,8 @@ export function SessionResult({
         aria-labelledby={headingId}
         data-session-result-status="pending"
         data-lesson-saved="true"
-        className={`relative overflow-hidden rounded-[24px] border border-amber-200/90 bg-gradient-to-b from-[#FFFBF2] to-[#FFFDF8] p-4 sm:p-5 text-left shadow-[0_4px_18px_-6px_rgba(217,119,6,0.10)] ${className}`.trim()}
+        className={`relative overflow-hidden rounded-2xl border border-amber-200/90 bg-[#FFFBF2] p-4 sm:p-5 text-left ${className}`.trim()}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-200 via-amber-300 to-amber-200"
-        />
 
         <div
           role="status"
@@ -266,12 +248,8 @@ export function SessionResult({
         aria-labelledby={headingId}
         data-session-result-status="error"
         data-lesson-saved="true"
-        className={`relative overflow-hidden rounded-[24px] border border-amber-200/90 bg-gradient-to-b from-[#FFFBF2] to-[#FFFDF8] p-4 sm:p-5 text-left shadow-[0_4px_18px_-6px_rgba(217,119,6,0.10)] ${className}`.trim()}
+        className={`relative overflow-hidden rounded-2xl border border-amber-200/90 bg-[#FFFBF2] p-4 sm:p-5 text-left ${className}`.trim()}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-200 via-amber-300 to-amber-200"
-        />
 
         <div
           role="status"
@@ -313,12 +291,8 @@ export function SessionResult({
       aria-labelledby={headingId}
       data-session-result-status="error"
       data-lesson-saved="false"
-      className={`relative overflow-hidden rounded-[24px] border border-rose-200/90 bg-gradient-to-b from-[#FFF5F7] to-[#FFFDFD] p-4 sm:p-5 text-left space-y-3.5 shadow-[0_6px_20px_-6px_rgba(225,29,72,0.10)] ${className}`.trim()}
+      className={`relative overflow-hidden rounded-2xl border border-rose-200/90 bg-[#FFF5F7] p-4 sm:p-5 text-left space-y-3.5 ${className}`.trim()}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-300 via-rose-400 to-rose-300"
-      />
 
       <div
         role="alert"

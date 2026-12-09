@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
 import { motionTokens } from '../../../lib/animation/motionTokens';
+import { useSlidingIndicator } from './useSlidingIndicator';
 import type {
   BadgeCollectionData,
   BadgeGroupCode,
@@ -144,7 +145,7 @@ function SectionLoadingCard({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-gray-900">{title}</h2>
@@ -173,7 +174,7 @@ function SectionErrorCard({
   onContinueLearning?: () => void;
 }) {
   return (
-    <div className="rounded-[28px] border border-rose-200 bg-gradient-to-b from-[#FFF5F7] to-white p-5 sm:p-6 space-y-4">
+    <div className="rounded-2xl border border-rose-200 bg-[#FFF5F7] p-5 sm:p-6 space-y-4">
       <div role="alert" className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
           <AlertTriangle aria-hidden="true" className="w-5 h-5" />
@@ -246,7 +247,7 @@ function SectionEmptyCard({
   onContinueLearning?: () => void;
 }) {
   return (
-    <div className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4">
+    <div className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4">
       <div className="space-y-1">
         <h2 className="text-lg font-bold text-gray-900">{title}</h2>
         <p className="text-sm text-gray-700 leading-relaxed">{description}</p>
@@ -344,7 +345,7 @@ function AchievementHistoryView({
 
   return (
     <section aria-labelledby={headingId} className="space-y-5 text-left">
-      <div className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 space-y-1.5 shadow-[0_4px_20px_-6px_rgba(244,114,182,0.12)]">
+      <div className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id={headingId}
@@ -366,7 +367,7 @@ function AchievementHistoryView({
       {error && <InlineErrorBanner message={error} onRetry={onRetry} />}
 
       {history.items.length === 0 ? (
-        <div className="rounded-[24px] border border-[#FCE7F3] bg-white p-6 text-center space-y-3">
+        <div className="rounded-2xl border border-[#F3C6DB] bg-white p-6 text-center space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
             <Clock aria-hidden="true" className="w-6 h-6" />
           </div>
@@ -390,10 +391,10 @@ function AchievementHistoryView({
           </div>
         </div>
       ) : (
-        <div className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.10)]">
+        <div className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4">
           <ol
             aria-label="Dòng thời gian thành tích 90 ngày"
-            className="relative border-s-2 border-[#FCE7F3] ms-4 space-y-5"
+            className="relative border-s-2 border-[#F3C6DB] ms-4 space-y-5"
           >
             {history.items.map((item) => {
               const isLevel = item.kind === 'level';
@@ -441,7 +442,7 @@ function AchievementHistoryView({
                     className={`rounded-2xl border p-4 space-y-2 ${
                       isExcluded
                         ? 'border-amber-200/90 bg-amber-50/40'
-                        : 'border-[#FCE7F3] bg-[#FFFDFD]'
+                        : 'border-[#F3C6DB] bg-[#FFFDFD]'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -451,7 +452,7 @@ function AchievementHistoryView({
                             className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                               isLevel
                                 ? 'border-[#FBCFE8] bg-[#FFF1F2] text-[#9D174D]'
-                                : 'border-[#FCE7F3] bg-white text-gray-700'
+                                : 'border-[#F3C6DB] bg-white text-gray-700'
                             }`}
                           >
                             {isLevel ? 'Cấp độ' : 'Huy hiệu'}
@@ -481,7 +482,7 @@ function AchievementHistoryView({
 
                       <time
                         dateTime={item.achievedAt}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#FCE7F3] bg-white px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums shrink-0"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#F3C6DB] bg-white px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums shrink-0"
                       >
                         <Clock aria-hidden="true" className="w-3.5 h-3.5 text-gray-500" />
                         <span>{formattedTime}</span>
@@ -509,7 +510,7 @@ function AchievementHistoryView({
             </div>
           )}
 
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#FCE7F3]">
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#F3C6DB]">
             {history.nextCursor ? (
               <button
                 type="button"
@@ -567,6 +568,8 @@ export function PersonalWorkspace({
   const tabRefs = useRef<Partial<Record<ProgressSection, HTMLButtonElement | null>>>({});
   const prevSectionRef = useRef<ProgressSection | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { containerRef: tabListRef, indicatorStyle, indicatorAnimated } =
+    useSlidingIndicator<HTMLDivElement>(`${section}:${hasActivity}`);
 
   const visibleTabs = useMemo<readonly WorkspaceTabItem[]>(
     () => (hasActivity ? [...BASE_TABS, ACTIVITY_TAB] : BASE_TABS),
@@ -630,7 +633,7 @@ export function PersonalWorkspace({
       <section
         aria-labelledby={expiredHeadingId}
         data-workspace-state="access-expired"
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FBCFE8] bg-gradient-to-b from-[#FFF7FA] to-white p-6 sm:p-8 text-left space-y-5 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
@@ -698,27 +701,22 @@ export function PersonalWorkspace({
       className="mx-auto max-w-5xl space-y-5 text-left"
     >
       {/* Workspace Header & Single-Row Accessible Navigation */}
-      <header className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/60 p-5 sm:p-6 space-y-4 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4] via-[#DB2777] to-[#F472B6]"
-        />
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="space-y-1">
+      <header className="space-y-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 space-y-1">
             <h1
               id={workspaceHeadingId}
-              className="text-xl sm:text-2xl font-black tracking-tight text-gray-900"
+              className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-gray-900"
             >
               Không gian học tập cá nhân
             </h1>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            <p className="max-w-prose text-sm text-gray-600 leading-relaxed">
               Theo dõi tiến bộ, mục tiêu tự nguyện, bộ sưu tập huy hiệu và lịch sử thành tích riêng tư của bạn.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3 py-1 text-xs font-semibold text-[#9D174D]">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3]/70 px-3 py-1.5 text-xs font-semibold text-[#9D174D]">
               <Lock aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Chỉ mình bạn thấy</span>
             </span>
@@ -727,7 +725,7 @@ export function PersonalWorkspace({
               <button
                 type="button"
                 onClick={onCommunity}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#F472B6] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#F3C6DB] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
               >
                 <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
                 <span>Cộng đồng học tập</span>
@@ -738,7 +736,7 @@ export function PersonalWorkspace({
               <button
                 type="button"
                 onClick={onPrivacy}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#F472B6] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#F3C6DB] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
               >
                 <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0" />
                 <span>Quyền riêng tư và hỗ trợ</span>
@@ -749,10 +747,22 @@ export function PersonalWorkspace({
 
         <nav aria-labelledby={workspaceHeadingId}>
           <div
+            ref={tabListRef}
             role="tablist"
             aria-label="Các mục không gian học tập cá nhân"
-            className="flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#FCE7F3] bg-white/95 p-1.5 shadow-2xs"
+            className="relative flex flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl bg-[#FCE7F3]/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
+            {indicatorStyle && (
+              <span
+                aria-hidden="true"
+                style={indicatorStyle}
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-white shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
+                  indicatorAnimated
+                    ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
+                    : ''
+                } motion-reduce:transition-none`}
+              />
+            )}
             {visibleTabs.map((tab, index) => {
               const Icon = tab.icon;
               const isSelected = activeSection === tab.id;
@@ -770,10 +780,8 @@ export function PersonalWorkspace({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => onSectionChange(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`relative shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold motion-safe:transition-[background-color,color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#FFF1F2] text-[#9D174D] border border-[#F472B6] after:content-[""] after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-[3px] after:border-[#DB2777] after:rounded-full'
-                      : 'border border-transparent text-gray-700 hover:bg-[#FFF7FA] hover:text-[#9D174D]'
+                  className={`relative z-10 shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-[#9D174D]' : 'text-gray-700 hover:text-[#9D174D]'
                   }`}
                 >
                   <Icon aria-hidden={true} className="w-4 h-4 shrink-0" />
@@ -926,7 +934,7 @@ export function PersonalWorkspace({
           hidden={activeSection !== 'activity'}
         >
           <div className="space-y-4">
-            <div className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 space-y-1 shadow-[0_4px_20px_-6px_rgba(244,114,182,0.12)]">
+            <div className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 space-y-1">
               <h2 className="text-lg sm:text-xl font-black tracking-tight text-gray-900 flex items-center gap-2">
                 <Sparkles aria-hidden="true" className="w-5 h-5 text-[#BE185D]" />
                 <span>Kết quả hoạt động</span>

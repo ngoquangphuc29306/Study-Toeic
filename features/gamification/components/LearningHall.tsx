@@ -153,7 +153,7 @@ function HallAvatar({ person }: { person: CommunityPerson }) {
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className="h-10 w-10 shrink-0 rounded-full border border-[#FCE7F3] object-cover"
+        className="h-10 w-10 shrink-0 rounded-full border border-[#F3C6DB] object-cover"
       />
     );
   }
@@ -242,16 +242,12 @@ export function LearningHall({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="soft-card p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
     >
       {/* Header */}
       <div data-motion-reveal className="space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-              <Award className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
-              <span>Ghi nhận bình đẳng</span>
-            </div>
             <h2 id={headingId} className="text-xl sm:text-2xl font-bold text-[#1F2937]">
               Đại sảnh vinh danh
             </h2>
@@ -261,7 +257,7 @@ export function LearningHall({
             </p>
           </div>
           {data && !isHiddenByState && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FCE7F3] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums">
               <Clock className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
               Dữ liệu tại {formatDateTime(data.asOf)}
             </span>
@@ -287,7 +283,7 @@ export function LearningHall({
           aria-live="polite"
           className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#FCE7F3]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#F3C6DB]">
             <Lock className="h-6 w-6" aria-hidden={true} />
           </div>
           <h3 className="text-base font-semibold text-[#1F2937]">
@@ -333,7 +329,7 @@ export function LearningHall({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-6 space-y-4"
+          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-4"
         >
           <p className="text-sm font-medium text-[#4B5563]">Đang tải Đại sảnh vinh danh...</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-hidden="true">
@@ -374,7 +370,7 @@ export function LearningHall({
                     return (
                       <li
                         key={card.id}
-                        className="rounded-xl border border-[#FCE7F3] bg-white p-4 space-y-2.5 shadow-xs"
+                        className="rounded-xl border border-[#F3C6DB] bg-white p-4 space-y-2.5 shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -458,7 +454,7 @@ export function LearningHall({
                       className={`toeic-pressable inline-flex min-h-[44px] items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${
                         active
                           ? 'bg-[#EC4899] text-white'
-                          : 'border border-[#FCE7F3] bg-white text-[#4B5563] hover:border-[#F472B6] hover:bg-[#FFF1F2]'
+                          : 'border border-[#F3C6DB] bg-white text-[#4B5563] hover:border-[#F472B6] hover:bg-[#FFF1F2]'
                       }`}
                     >
                       {opt.label}
@@ -478,7 +474,7 @@ export function LearningHall({
                     return (
                       <li
                         key={card.id}
-                        className="rounded-xl border border-[#FCE7F3] bg-white p-4 space-y-2.5 shadow-xs"
+                        className="rounded-xl border border-[#F3C6DB] bg-white p-4 space-y-2.5 shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -534,7 +530,7 @@ export function LearningHall({
           <div
             data-motion-reveal
             data-hall-section="records"
-            className="rounded-2xl border-2 border-sky-200 bg-gradient-to-r from-sky-50/80 via-white to-[#FFF9FA] p-5 space-y-4"
+            className="rounded-2xl border-2 border-sky-200 bg-sky-50/80 p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">

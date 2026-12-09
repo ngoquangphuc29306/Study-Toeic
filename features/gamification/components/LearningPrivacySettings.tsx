@@ -356,7 +356,7 @@ export function LearningPrivacySettings({
       <section
         ref={sectionRef}
         aria-labelledby={headingId}
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -391,7 +391,7 @@ export function LearningPrivacySettings({
             {[0, 1, 2, 3].map((slot) => (
               <div
                 key={slot}
-                className="h-24 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA]"
+                className="h-24 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]"
               />
             ))}
           </div>
@@ -423,7 +423,7 @@ export function LearningPrivacySettings({
         )}
 
         {!loading && !error && (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-4 text-xs text-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-4 text-xs text-gray-700">
             <div className="flex items-start gap-2.5">
               <EyeOff aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
               <p>
@@ -448,7 +448,7 @@ export function LearningPrivacySettings({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-5 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5"
     >
       {/* Header */}
       <header data-motion-reveal="" className="flex flex-wrap items-start justify-between gap-3">
@@ -488,7 +488,7 @@ export function LearningPrivacySettings({
       {/* Privacy guarantee + Phase 4 no-public-endpoint notice */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
         <div className="flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
           <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
@@ -565,10 +565,10 @@ export function LearningPrivacySettings({
                   data-motion-reveal=""
                   className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 motion-safe:transition-[border-color,background-color,box-shadow] motion-safe:duration-150 motion-reduce:transition-none ${
                     changed
-                      ? 'border-[#DB2777] bg-[#FFF5F8] shadow-[0_4px_14px_-4px_rgba(219,39,119,0.16)]'
+                      ? 'border-[#DB2777] bg-[#FFF5F8]'
                       : checked
                         ? 'border-[#F9A8D4] bg-[#FFFDFD]'
-                        : 'border-[#FCE7F3] bg-white'
+                        : 'border-[#F3C6DB] bg-white'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -605,17 +605,29 @@ export function LearningPrivacySettings({
                       >
                         {checked ? 'Đang bật' : 'Đang tắt'}
                       </span>
-                      <input
-                        id={switchId}
-                        name={item.key}
-                        type="checkbox"
-                        role="switch"
-                        aria-describedby={descId}
-                        checked={checked}
-                        disabled={isBusy}
-                        onChange={(e) => handleToggle(item.key, e.target.checked)}
-                        className="h-5 w-5 accent-[#DB2777] cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
-                      />
+                      <span className="relative inline-flex h-11 w-14 items-center justify-center">
+                        <input
+                          id={switchId}
+                          name={item.key}
+                          type="checkbox"
+                          role="switch"
+                          aria-describedby={descId}
+                          checked={checked}
+                          disabled={isBusy}
+                          onChange={(e) => handleToggle(item.key, e.target.checked)}
+                          className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="relative block h-7 w-12 rounded-full bg-slate-300 motion-safe:transition-colors motion-safe:duration-200 peer-checked:bg-[#DB2777] peer-disabled:opacity-60 peer-focus-visible:ring-2 peer-focus-visible:ring-[#BE185D] peer-focus-visible:ring-offset-2 motion-reduce:transition-none"
+                        >
+                          <span
+                            className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                              checked ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </span>
+                      </span>
                     </div>
                   </div>
 

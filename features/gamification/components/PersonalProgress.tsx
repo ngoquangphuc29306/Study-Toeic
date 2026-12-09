@@ -8,10 +8,13 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  Check,
   CheckCircle2,
   Clock,
   Flame,
   HelpCircle,
+  Minus,
+  MoreHorizontal,
   Pause,
   Play,
   RefreshCw,
@@ -21,6 +24,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
+import { AnimatedNumber } from './AnimatedNumber';
+import { useSlidingIndicator } from './useSlidingIndicator';
 import { motionTokens } from '../../../lib/animation/motionTokens';
 import type {
   LearningDayState,
@@ -50,53 +55,53 @@ type HeatmapVisualState = LearningDayState | 'protected_incident' | 'unknown';
 
 const HEATMAP_STATE_META: Record<
   HeatmapVisualState,
-  { label: string; shortMark: string; cellClass: string; legendClass: string }
+  { label: string; mark: React.ReactNode; cellClass: string; legendClass: string }
 > = {
   learned: {
     label: 'Đã học',
-    shortMark: '✓',
+    mark: <Check className="w-3.5 h-3.5" strokeWidth={3} />,
     cellClass: 'bg-emerald-100 border-emerald-300 text-emerald-900',
     legendClass: 'bg-emerald-100 border-emerald-300 text-emerald-900',
   },
   qualified: {
     label: 'Đạt hôm nay',
-    shortMark: '✓',
+    mark: <Check className="w-3.5 h-3.5" strokeWidth={3} />,
     cellClass: 'bg-emerald-100 border-emerald-400 text-emerald-900 ring-1 ring-emerald-300',
     legendClass: 'bg-emerald-100 border-emerald-400 text-emerald-900',
   },
   protected: {
     label: 'Bảo vệ (Freeze)',
-    shortMark: '❄',
+    mark: <Snowflake className="w-3.5 h-3.5" />,
     cellClass: 'bg-sky-100 border-sky-300 text-sky-900',
     legendClass: 'bg-sky-100 border-sky-300 text-sky-900',
   },
   protected_incident: {
     label: 'Bảo vệ sự cố',
-    shortMark: '🛡',
+    mark: <Shield className="w-3.5 h-3.5" />,
     cellClass: 'bg-indigo-50 border-indigo-300 text-indigo-900',
     legendClass: 'bg-indigo-50 border-indigo-300 text-indigo-900',
   },
   pending: {
     label: 'Đang xác nhận',
-    shortMark: '…',
+    mark: <MoreHorizontal className="w-3.5 h-3.5" />,
     cellClass: 'bg-amber-50 border-amber-300 border-dashed text-amber-900',
     legendClass: 'bg-amber-50 border-amber-300 border-dashed text-amber-900',
   },
   open: {
     label: 'Đang học',
-    shortMark: '•',
+    mark: <span className="block h-1.5 w-1.5 rounded-full bg-current" />,
     cellClass: 'bg-[#FFF1F2] border-[#F9A8D4] text-[#9D174D]',
     legendClass: 'bg-[#FFF1F2] border-[#F9A8D4] text-[#9D174D]',
   },
   missed: {
     label: 'Chưa đạt',
-    shortMark: '–',
+    mark: <Minus className="w-3.5 h-3.5" />,
     cellClass: 'bg-white border-gray-200 text-gray-500',
     legendClass: 'bg-white border-gray-200 text-gray-500',
   },
   unknown: {
     label: 'Chưa rõ dữ liệu',
-    shortMark: '?',
+    mark: <HelpCircle className="w-3.5 h-3.5" />,
     cellClass: 'bg-slate-100 border-slate-300 border-dotted text-slate-700',
     legendClass: 'bg-slate-100 border-slate-300 border-dotted text-slate-700',
   },
@@ -200,7 +205,7 @@ function GoalSummaryItem({
 }) {
   if (!goal || goal.status === 'cancelled') {
     return (
-      <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-3.5 space-y-1">
+      <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-3.5 space-y-1">
         <p className="text-xs font-semibold text-gray-600">{heading}</p>
         <p className="text-sm font-semibold text-gray-800">Chưa đặt mục tiêu</p>
         <p className="text-xs text-gray-600">
@@ -218,7 +223,7 @@ function GoalSummaryItem({
       : 0;
 
   return (
-    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 space-y-2 shadow-[0_2px_10px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
+    <div className="rounded-2xl border border-[#F3C6DB] bg-white p-3.5 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-gray-600">{heading}</p>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -261,7 +266,7 @@ function GoalSummaryItem({
             className="h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
           >
             <div
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
+              className="h-full w-full origin-left rounded-full bg-[#DB2777] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
               style={{
                 transform: `scaleX(${goalRatio})`,
               }}
@@ -300,7 +305,7 @@ function AxisBreakdownCard({
   const axisTotalMs = items.reduce((sum, item) => sum + Math.max(0, item.activeMs), 0);
 
   return (
-    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
+    <div className="rounded-2xl border border-[#F3C6DB] bg-white p-4 space-y-3">
       <div className="space-y-0.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-gray-900">{title}</h3>
@@ -369,6 +374,11 @@ export function PersonalProgress({
   const prefersReducedMotion = usePrefersReducedMotion();
   const [pauseBusy, setPauseBusy] = useState(false);
   const [pauseError, setPauseError] = useState<string | null>(null);
+  const {
+    containerRef: periodRef,
+    indicatorStyle: periodIndicator,
+    indicatorAnimated: periodAnimated,
+  } = useSlidingIndicator<HTMLDivElement>(data?.period ?? 'none');
 
   const hasData = data !== null;
   const activePeriod = data?.period ?? null;
@@ -484,7 +494,7 @@ export function PersonalProgress({
         aria-labelledby={headingId}
         aria-busy="true"
         role="status"
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id={headingId} className="text-lg font-bold text-gray-900">
@@ -507,7 +517,7 @@ export function PersonalProgress({
     return (
       <section
         aria-labelledby={headingId}
-        className="rounded-[28px] border border-rose-200 bg-gradient-to-b from-[#FFF5F7] to-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-rose-200 bg-[#FFF5F7] p-5 sm:p-6 space-y-4"
       >
         <div role="alert" className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
@@ -546,7 +556,7 @@ export function PersonalProgress({
     return (
       <section
         aria-labelledby={headingId}
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <h2 id={headingId} className="text-lg font-bold text-gray-900">
           Tiến bộ của bạn
@@ -599,24 +609,19 @@ export function PersonalProgress({
       ref={sectionRef}
       aria-labelledby={headingId}
       data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-      className="space-y-5 text-left"
+      className="space-y-6 text-left"
     >
       {/* Hero: Learning First — Continue Learning + Today's Minimum Habit + Pause Control */}
       <div
         data-motion-reveal=""
-        className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 sm:p-6 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.14)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-[#FFF8FB] p-5 sm:p-6"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4] via-[#DB2777] to-[#F472B6]"
-        />
-
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-3 max-w-2xl flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2
                 id={headingId}
-                className="text-xl sm:text-2xl font-black tracking-tight text-gray-900"
+                className="text-xl sm:text-2xl font-black tracking-tight text-balance text-gray-900"
               >
                 Tiến bộ học tập của bạn
               </h2>
@@ -624,7 +629,7 @@ export function PersonalProgress({
                 <span
                   role="status"
                   aria-live="polite"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#BE185D]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#BE185D]"
                 >
                   <RefreshCw aria-hidden="true" className="w-3 h-3 motion-safe:animate-spin" />
                   Đang cập nhật...
@@ -642,7 +647,7 @@ export function PersonalProgress({
                 : ' — còn cần thêm thời gian để chạm ngưỡng thói quen tối thiểu.'}
             </p>
 
-            <div className="space-y-1.5 pt-1">
+            <div className="space-y-1.5">
               <div
                 role="progressbar"
                 aria-label="Ngưỡng thói quen tối thiểu 5 phút hôm nay"
@@ -650,10 +655,10 @@ export function PersonalProgress({
                 aria-valuemin={0}
                 aria-valuemax={5}
                 aria-valuetext={`${todayMinutes}/5 phút cho ngưỡng thói quen tối thiểu hôm nay`}
-                className="h-2 w-full max-w-md overflow-hidden rounded-full bg-[#FCE7F3]"
+                className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-[#F8D7E6]"
               >
                 <div
-                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
+                  className="h-full w-full origin-left rounded-full bg-[#DB2777] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
                   style={{ transform: `scaleX(${todayHabitPct / 100})` }}
                 />
               </div>
@@ -663,11 +668,11 @@ export function PersonalProgress({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onContinueLearning}
-              className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[48px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#DB2777] px-6 py-3 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
             >
               <BookOpen aria-hidden="true" className="w-4 h-4 shrink-0" />
               <span>Tiếp tục học</span>
@@ -680,10 +685,10 @@ export function PersonalProgress({
               disabled={pauseBusy}
               aria-busy={pauseBusy || undefined}
               aria-pressed={data.timePaused}
-              className={`toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-2 text-xs sm:text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
+              className={`toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
                 data.timePaused
                   ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                  : 'border-[#FBCFE8] bg-white text-gray-800 hover:bg-[#FFF1F2]'
+                  : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF1F2]'
               }`}
             >
               {data.timePaused ? (
@@ -705,7 +710,7 @@ export function PersonalProgress({
           <div
             role="alert"
             data-motion-status=""
-            className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-900"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {pauseError}
           </div>
@@ -715,13 +720,13 @@ export function PersonalProgress({
           <div
             role="alert"
             data-motion-status=""
-            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-900"
+            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900"
           >
             <span>{error}</span>
             <button
               type="button"
               onClick={onRetry}
-              className="min-h-[36px] rounded-xl border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer"
+              className="min-h-[36px] rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer"
             >
               Thử lại
             </button>
@@ -732,7 +737,7 @@ export function PersonalProgress({
           <div
             role="status"
             aria-live="polite"
-            className="mt-3 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900"
           >
             <Clock aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
             <p>
@@ -745,10 +750,22 @@ export function PersonalProgress({
       {/* Period Selector + Range Info */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div
+          ref={periodRef}
           role="group"
           aria-label="Chọn kỳ thống kê"
-          className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#FCE7F3] bg-white p-1.5 shadow-2xs"
+          className="relative grid grid-cols-4 gap-1 rounded-2xl bg-[#FCE7F3]/60 p-1 sm:inline-flex sm:self-start"
         >
+          {periodIndicator && (
+            <span
+              aria-hidden="true"
+              style={periodIndicator}
+              className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-[#DB2777] ${
+                periodAnimated
+                  ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
+                  : ''
+              } motion-reduce:transition-none`}
+            />
+          )}
           {PERIOD_OPTIONS.map((option) => {
             const selected = data.period === option.value;
             return (
@@ -757,10 +774,8 @@ export function PersonalProgress({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onPeriodChange(option.value)}
-                className={`toeic-pressable min-h-[44px] scroll-my-4 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
-                  selected
-                    ? 'bg-[#DB2777] text-white shadow-xs'
-                    : 'text-gray-700 hover:bg-[#FFF1F2] hover:text-[#9D174D]'
+                className={`toeic-pressable relative z-10 min-h-[44px] scroll-my-4 whitespace-nowrap rounded-xl px-2 sm:px-4 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
+                  selected ? 'text-white' : 'text-gray-700 hover:text-[#9D174D]'
                 }`}
               >
                 {option.label}
@@ -775,145 +790,160 @@ export function PersonalProgress({
         </p>
       </div>
 
-      {/* Totals + Same-Elapsed-Period Comparisons + Daily Average */}
-      <div
+      {/* Totals + Same-Elapsed-Period Comparisons + Daily Average (one surface, three columns) */}
+      <dl
         data-motion-reveal=""
         data-motion-period-panel=""
-        className="grid grid-cols-1 sm:grid-cols-3 gap-3.5"
+        className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#F8D7E6] overflow-hidden rounded-2xl border border-[#F3C6DB] bg-white"
       >
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
-          <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+        <div className="p-5 space-y-1.5">
+          <dt className="flex items-center gap-2 text-sm font-semibold text-gray-600">
             <TrendingUp aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>XP trong kỳ</span>
-          </div>
-          <p className="text-2xl font-black text-gray-900 tabular-nums">
-            {data.xp} XP
-          </p>
-          <p className="text-xs text-gray-600 tabular-nums">
-            {formatComparisonDelta(data.comparison.xp, 'xp')}
-          </p>
-          {avgXpPerDay !== null && (
-            <p className="text-xs text-gray-500 tabular-nums">
-              Trung bình: {avgXpPerDay} XP/ngày ({daySpan} ngày)
+          </dt>
+          <dd className="space-y-1">
+            <p className="text-3xl font-black tracking-tight text-gray-900 tabular-nums">
+              <AnimatedNumber value={data.xp} /> XP
             </p>
-          )}
+            <p className="text-xs text-gray-600 tabular-nums">
+              {formatComparisonDelta(data.comparison.xp, 'xp')}
+            </p>
+            {avgXpPerDay !== null && (
+              <p className="text-xs text-gray-500 tabular-nums">
+                Trung bình: {avgXpPerDay} XP/ngày ({daySpan} ngày)
+              </p>
+            )}
+          </dd>
         </div>
 
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
-          <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+        <div className="p-5 space-y-1.5">
+          <dt className="flex items-center gap-2 text-sm font-semibold text-gray-600">
             <Clock aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>Thời gian học chủ động</span>
-          </div>
-          <p className="text-2xl font-black text-gray-900 tabular-nums">
-            {formatDurationMs(data.activeMs)}
-          </p>
-          <p className="text-xs text-gray-600 tabular-nums">
-            {formatComparisonDelta(data.comparison.activeMs, 'ms')}
-          </p>
-          {avgActiveMsPerDay !== null && (
-            <p className="text-xs text-gray-500 tabular-nums">
-              Trung bình: {formatDurationMs(avgActiveMsPerDay)}/ngày ({daySpan} ngày)
+          </dt>
+          <dd className="space-y-1">
+            <p className="text-3xl font-black tracking-tight text-gray-900 tabular-nums">
+              <AnimatedNumber value={data.activeMs} format={formatDurationMs} />
             </p>
-          )}
+            <p className="text-xs text-gray-600 tabular-nums">
+              {formatComparisonDelta(data.comparison.activeMs, 'ms')}
+            </p>
+            {avgActiveMsPerDay !== null && (
+              <p className="text-xs text-gray-500 tabular-nums">
+                Trung bình: {formatDurationMs(avgActiveMsPerDay)}/ngày ({daySpan} ngày)
+              </p>
+            )}
+          </dd>
         </div>
 
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 space-y-1.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
-          <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+        <div className="p-5 space-y-1.5">
+          <dt className="flex items-center gap-2 text-sm font-semibold text-gray-600">
             <CalendarDays aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
             <span>Ngày thực học</span>
-          </div>
-          <p className="text-2xl font-black text-gray-900 tabular-nums">
-            {data.learningDays} ngày
-          </p>
-          <p className="text-xs text-gray-600 tabular-nums">
-            {formatComparisonDelta(data.comparison.learningDays, 'days')}
-          </p>
-          <p className="text-xs text-gray-500 tabular-nums">
-            Tổng cộng dồn: {data.totalLearningDays} ngày thực học
-          </p>
+          </dt>
+          <dd className="space-y-1">
+            <p className="text-3xl font-black tracking-tight text-gray-900 tabular-nums">
+              <AnimatedNumber value={data.learningDays} /> ngày
+            </p>
+            <p className="text-xs text-gray-600 tabular-nums">
+              {formatComparisonDelta(data.comparison.learningDays, 'days')}
+            </p>
+            <p className="text-xs text-gray-500 tabular-nums">
+              Tổng cộng dồn: {data.totalLearningDays} ngày thực học
+            </p>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       {/* Server Level Progress + Streak & Freeze */}
       <div data-motion-reveal="" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Level Progress (verbatim from server) */}
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-gray-900">Tiến độ cấp độ</h3>
+        <div className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4">
+          <div className="flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#DB2777] text-white"
+            >
+              <span className="text-[10px] font-bold uppercase leading-none opacity-90">Lv</span>
+              <span className="text-2xl font-black leading-none tabular-nums">{level}</span>
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-gray-900">Tiến độ cấp độ</h3>
               <p className="text-xs text-gray-600">
                 Tổng XP tích lũy trọn đời: <strong className="text-gray-900 tabular-nums">{totalXp} XP</strong>
               </p>
+              <span className="sr-only">Lv.{level}</span>
             </div>
-            <span className="inline-flex items-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-sm font-black text-[#BE185D] tabular-nums">
-              Lv.{level}
-            </span>
           </div>
 
-          <div
-            role="progressbar"
-            aria-label="Tiến độ cấp độ"
-            aria-valuenow={xpIntoLevel}
-            aria-valuemin={0}
-            aria-valuemax={levelSpan}
-            aria-valuetext={`${xpIntoLevel}/${levelSpan} XP, còn thiếu ${xpToNextLevel} XP lên Lv.${level + 1}`}
-            className="h-2.5 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
-          >
+          <div className="space-y-2">
             <div
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] via-[#ED4F8E] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
-              style={{ transform: `scaleX(${levelPct / 100})` }}
-            />
-          </div>
+              role="progressbar"
+              aria-label="Tiến độ cấp độ"
+              aria-valuenow={xpIntoLevel}
+              aria-valuemin={0}
+              aria-valuemax={levelSpan}
+              aria-valuetext={`${xpIntoLevel}/${levelSpan} XP, còn thiếu ${xpToNextLevel} XP lên Lv.${level + 1}`}
+              className="h-3 w-full overflow-hidden rounded-full bg-[#F8D7E6]"
+            >
+              <div
+                className="h-full w-full origin-left rounded-full bg-[#DB2777] motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{ transform: `scaleX(${levelPct / 100})` }}
+              />
+            </div>
 
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-gray-600 tabular-nums">
-            <span className="font-bold text-gray-900">
-              {xpIntoLevel}/{levelSpan} XP
-            </span>
-            <span>
-              Còn thiếu <strong className="text-gray-900">{xpToNextLevel} XP</strong> lên Lv.{level + 1}
-            </span>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-gray-600 tabular-nums">
+              <span className="font-bold text-gray-900">
+                {xpIntoLevel}/{levelSpan} XP
+              </span>
+              <span>
+                Còn thiếu <strong className="text-gray-900">{xpToNextLevel} XP</strong> lên Lv.{level + 1}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Streak & Freeze (never fabricate 0 if baselineReady === false) */}
-        <div className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:border-[#F9A8D4] motion-reduce:transition-none motion-reduce:transform-none">
+        <div className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-gray-900">Chuỗi ngày học & Freeze</h3>
-            <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800 tabular-nums">
+            <h3 className="text-base font-bold text-gray-900">Chuỗi ngày học & Freeze</h3>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800 tabular-nums">
               <Snowflake aria-hidden="true" className="w-3.5 h-3.5" />
               <span>{data.freezeCount} Freeze</span>
             </span>
           </div>
 
           {!data.baselineReady ? (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+            <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700">
               <HelpCircle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-slate-600" />
               <div className="space-y-1">
                 <p className="font-semibold text-slate-900">
                   Chuỗi học: Chưa xác định (chưa đủ dữ liệu nền)
                 </p>
-                <p>
+                <p className="text-xs leading-relaxed">
                   Hệ thống đang hoàn thiện mốc lịch sử tin cậy và không hiển thị số 0 giả định.
                 </p>
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#FCE7F3] bg-[#FFFDFD] p-3">
-                <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                  <Flame aria-hidden="true" className="w-3.5 h-3.5 text-[#DB2777]" />
+              <div className="rounded-xl bg-[#FFF1F2] p-3.5">
+                <p className="text-xs font-medium text-gray-600 flex items-center gap-1.5">
+                  <Flame aria-hidden="true" className="gm-flame w-4 h-4 text-[#DB2777]" />
                   <span>Chuỗi hiện tại</span>
                 </p>
-                <p className="mt-1 text-lg font-black text-gray-900 tabular-nums">
-                  {data.currentStreak !== null ? `${data.currentStreak} ngày` : 'Chưa rõ'}
+                <p className="mt-1 text-2xl font-black text-gray-900 tabular-nums">
+                  {data.currentStreak !== null ? (
+                    <><AnimatedNumber value={data.currentStreak} /> ngày</>
+                  ) : 'Chưa rõ'}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#FCE7F3] bg-[#FFFDFD] p-3">
-                <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                  <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[#BE185D]" />
+              <div className="rounded-xl bg-[#FFF1F2] p-3.5">
+                <p className="text-xs font-medium text-gray-600 flex items-center gap-1.5">
+                  <Shield aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
                   <span>Kỷ lục chuỗi</span>
                 </p>
-                <p className="mt-1 text-lg font-black text-gray-900 tabular-nums">
+                <p className="mt-1 text-2xl font-black text-gray-900 tabular-nums">
                   {data.longestStreak !== null ? `${data.longestStreak} ngày` : 'Chưa rõ'}
                 </p>
               </div>
@@ -931,54 +961,62 @@ export function PersonalProgress({
       {/* Heatmap with Text Legend (outer container reveal only; no per-cell animation) */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#FCE7F3] bg-white p-4 sm:p-5 space-y-3.5 shadow-[0_2px_12px_-4px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-gray-900">Lịch sử ngày học</h3>
-            <p className="text-xs text-gray-600">
-              Phân biệt rõ ngày thực học, ngày được bảo vệ (Freeze/sự cố), đang xác nhận và chưa rõ dữ liệu.
-            </p>
-          </div>
+        <div className="space-y-0.5">
+          <h3 className="text-base font-bold text-gray-900">Lịch sử ngày học</h3>
+          <p className="text-xs text-gray-600">
+            Phân biệt rõ ngày thực học, ngày được bảo vệ (Freeze/sự cố), đang xác nhận và chưa rõ dữ liệu.
+          </p>
         </div>
 
         {data.heatmap.length === 0 ? (
-          <p className="text-xs text-gray-600 py-2">Chưa có dữ liệu lịch sử ngày học.</p>
+          <p className="text-sm text-gray-600 py-2">Chưa có dữ liệu lịch sử ngày học.</p>
         ) : (
-          <ul
-            aria-label="Biểu đồ ngày học"
-            className="grid grid-cols-4 sm:grid-cols-7 gap-2"
-          >
-            {data.heatmap.map((cell) => {
-              const meta = HEATMAP_STATE_META[cell.state];
-              const minutesText =
-                cell.state === 'unknown'
-                  ? 'Chưa rõ thời lượng'
-                  : formatDurationMs(cell.activeMs);
-              return (
-                <li
-                  key={cell.day}
-                  title={`${formatShortDate(cell.day)} · ${meta.label} · ${minutesText}`}
-                  aria-label={`${formatShortDate(cell.day)}: ${meta.label}, ${minutesText}`}
-                  className={`rounded-xl border px-2 py-2 text-center space-y-0.5 ${meta.cellClass}`}
-                >
-                  <span className="block text-[11px] font-bold tabular-nums">
-                    {formatShortDate(cell.day)}
-                  </span>
-                  <span className="block text-xs font-semibold leading-tight">
-                    <span aria-hidden="true" className="mr-0.5">{meta.shortMark}</span>
-                    <span>{meta.label}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="@container">
+            <ul
+              aria-label="Biểu đồ ngày học"
+              style={
+                data.heatmap.length <= 14
+                  ? { gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', maxWidth: '19.25rem' }
+                  : {
+                      gridTemplateColumns: `repeat(${Math.ceil(data.heatmap.length / 7)}, minmax(0, 1fr))`,
+                      maxWidth: `${Math.ceil(data.heatmap.length / 7) * 2.75}rem`,
+                    }
+              }
+              className={`grid gap-1 @min-[30rem]:gap-1.5 ${data.heatmap.length <= 14 ? '' : 'grid-flow-col grid-rows-7'}`}
+            >
+              {data.heatmap.map((cell, cellIndex) => {
+                const meta = HEATMAP_STATE_META[cell.state];
+                const minutesText =
+                  cell.state === 'unknown'
+                    ? 'Chưa rõ thời lượng'
+                    : formatDurationMs(cell.activeMs);
+                return (
+                  <li
+                    key={cell.day}
+                    title={`${formatShortDate(cell.day)} · ${meta.label} · ${minutesText}`}
+                    aria-label={`${formatShortDate(cell.day)}: ${meta.label}, ${minutesText}`}
+                    style={{ '--i': cellIndex } as React.CSSProperties}
+                    className={`gm-cell flex aspect-square flex-col items-center justify-center rounded-md border @min-[30rem]:rounded-lg ${meta.cellClass}`}
+                  >
+                    <span className="hidden text-[10px] font-bold leading-none tabular-nums @min-[30rem]:block">
+                      {cell.day.slice(-2)}
+                    </span>
+                    <span aria-hidden="true" className="flex items-center justify-center opacity-80 [&>svg]:h-3 [&>svg]:w-3 @min-[30rem]:mt-0.5">
+                      {meta.mark}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
 
         {/* Text Legend (never rely on color alone) */}
         <div
           aria-label="Chú giải trạng thái ngày học"
-          className="flex flex-wrap gap-2 pt-2 border-t border-[#FCE7F3]"
+          className="flex flex-wrap gap-x-3 gap-y-2 pt-3 border-t border-[#F8D7E6]"
         >
           {(
             ['learned', 'protected', 'protected_incident', 'pending', 'missed', 'unknown'] as const
@@ -987,9 +1025,14 @@ export function PersonalProgress({
             return (
               <span
                 key={stateKey}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.legendClass}`}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700"
               >
-                <span aria-hidden="true">{meta.shortMark}</span>
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 items-center justify-center rounded-md border ${meta.legendClass}`}
+                >
+                  {meta.mark}
+                </span>
                 <span>{meta.label}</span>
               </span>
             );
@@ -998,14 +1041,16 @@ export function PersonalProgress({
       </div>
 
       {/* Independent Feature & Focus Charts (BR-TIME-03: never summed together) */}
-      <div data-motion-reveal="" data-motion-period-panel="" className="space-y-2.5">
-        <div className="flex items-center gap-2">
-          <BarChart3 aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
-          <h3 className="text-sm font-bold text-gray-900">Phân bổ thời gian theo hai trục độc lập</h3>
+      <div data-motion-reveal="" data-motion-period-panel="" className="space-y-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <BarChart3 aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+            <h3 className="text-base font-bold text-gray-900">Phân bổ thời gian theo hai trục độc lập</h3>
+          </div>
+          <p className="text-xs text-gray-600">
+            Hai biểu đồ bên dưới thể hiện cùng tổng thời gian học chủ động theo hai góc nhìn khác nhau — không cộng gộp hai trục với nhau.
+          </p>
         </div>
-        <p className="text-xs text-gray-600">
-          Hai biểu đồ bên dưới thể hiện cùng tổng thời gian học chủ động theo hai góc nhìn khác nhau — không cộng gộp hai trục với nhau.
-        </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <AxisBreakdownCard
@@ -1013,14 +1058,14 @@ export function PersonalProgress({
             subtitle="Phân bổ theo tính năng bạn đã học"
             items={data.featureTotals}
             labelMap={FEATURE_LABELS}
-            barColorClass="bg-gradient-to-r from-[#DB2777] to-[#F472B6]"
+            barColorClass="bg-[#DB2777]"
           />
           <AxisBreakdownCard
             title="Theo trọng tâm học"
             subtitle="Phân bổ theo kỹ năng / nội dung trọng tâm"
             items={data.focusTotals}
             labelMap={FOCUS_LABELS}
-            barColorClass="bg-gradient-to-r from-[#9D174D] to-[#EC4899]"
+            barColorClass="bg-[#9D174D]"
           />
         </div>
       </div>
@@ -1028,11 +1073,11 @@ export function PersonalProgress({
       {/* Goals Read-Only Summary (editing lives in GoalSettings) */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-4 sm:p-5 space-y-3"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4"
       >
         <div className="flex items-center gap-2">
           <Target aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
-          <h3 className="text-sm font-bold text-gray-900">Mục tiêu hiện tại</h3>
+          <h3 className="text-base font-bold text-gray-900">Mục tiêu hiện tại</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

@@ -291,7 +291,7 @@ export function PrivacyWorkspace({
       <section
         aria-labelledby={expiredHeadingId}
         data-workspace-state="access-expired"
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FBCFE8] bg-gradient-to-b from-[#FFF7FA] to-white p-6 sm:p-8 text-left space-y-5 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
@@ -334,12 +334,8 @@ export function PrivacyWorkspace({
       {/* Workspace Header with Back Navigation */}
       <header
         data-privacy-reveal=""
-        className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/60 p-5 sm:p-6 space-y-4 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]"
+        className="relative overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 sm:p-6 space-y-4"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4] via-[#DB2777] to-[#F472B6]"
-        />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -358,7 +354,7 @@ export function PrivacyWorkspace({
         </div>
 
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FCE7F3] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#F3C6DB] text-[#BE185D]">
             <Shield aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1">
@@ -391,7 +387,7 @@ export function PrivacyWorkspace({
         data-privacy-reveal=""
         aria-labelledby={historyHeadingId}
         data-section="private-adjustment-history"
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -460,8 +456,8 @@ export function PrivacyWorkspace({
               <span>Đang tải lịch sử hiệu chỉnh...</span>
             </span>
             <div aria-hidden="true" className="space-y-2.5">
-              <div className="h-20 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA]" />
-              <div className="h-20 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA]" />
+              <div className="h-20 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]" />
+              <div className="h-20 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]" />
             </div>
           </div>
         )}
@@ -512,7 +508,7 @@ export function PrivacyWorkspace({
                 <li
                   key={item.id}
                   data-adjustment-id={item.id}
-                  className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-4 space-y-3"
+                  className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1 min-w-0">
@@ -526,7 +522,7 @@ export function PrivacyWorkspace({
 
                     <time
                       dateTime={item.createdAt}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#FCE7F3] bg-white px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums shrink-0"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#F3C6DB] bg-white px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums shrink-0"
                     >
                       <Clock aria-hidden="true" className="h-3.5 w-3.5 text-gray-500" />
                       <span>{formattedDate}</span>
@@ -534,11 +530,11 @@ export function PrivacyWorkspace({
                   </div>
 
                   {totals.length === 0 ? (
-                    <p className="text-xs text-gray-500 border-t border-[#FCE7F3]/80 pt-2.5">
+                    <p className="text-xs text-gray-500 border-t border-[#F3C6DB]/80 pt-2.5">
                       Không có thay đổi tổng chỉ số hiển thị.
                     </p>
                   ) : (
-                    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 border-t border-[#FCE7F3]/80 pt-3">
+                    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 border-t border-[#F3C6DB]/80 pt-3">
                       {totals.map((metric) => (
                         <div
                           key={metric.id}
@@ -579,7 +575,7 @@ export function PrivacyWorkspace({
         data-privacy-reveal=""
         aria-labelledby={supportHeadingId}
         data-section="privacy-support"
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
@@ -623,7 +619,7 @@ export function PrivacyWorkspace({
               </a>
             </div>
 
-            <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
+            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
               <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
               <p>
                 Các liên kết trên sẽ <strong className="font-semibold text-gray-900">mở ứng dụng email trên thiết bị của bạn</strong> với địa chỉ nhận <span className="font-mono font-semibold text-[#9D174D]">{configuredSupportEmail}</span>. Thao tác bấm liên kết không tự động gửi thư và hệ thống không xác nhận đã nhận yêu cầu cho đến khi bạn tự gửi email.

@@ -171,7 +171,7 @@ function SnapshotBox({ title, data }: { title: string; data: unknown }) {
   if (isPlainRecord(data)) {
     const entries = Object.entries(data);
     return (
-      <div className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 space-y-2">
+      <div className="rounded-2xl border border-[#F3C6DB] bg-white p-3.5 space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-wide text-[#9D174D]">{title}</p>
         {entries.length === 0 ? (
           <p className="text-xs text-gray-500">Không có trường thay đổi.</p>
@@ -197,7 +197,7 @@ function SnapshotBox({ title, data }: { title: string; data: unknown }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 space-y-2">
+    <div className="rounded-2xl border border-[#F3C6DB] bg-white p-3.5 space-y-2">
       <p className="text-[11px] font-bold uppercase tracking-wide text-[#9D174D]">{title}</p>
       <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[11px] text-gray-800">
         {safeFormatUnknown(data)}
@@ -500,7 +500,7 @@ export function AchievementAdminPanel({
       {/* Header & Governance Banner */}
       <div
         data-motion-reveal=""
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -535,7 +535,7 @@ export function AchievementAdminPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
+        <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
           <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
           <p>
             Màn quản trị chỉ hiển thị tóm tắt an toàn và mã nguồn kiểm toán — không hiển thị nội dung học cá nhân nguyên văn (từ vựng riêng, ghi chú hay câu trả lời chi tiết).
@@ -614,7 +614,7 @@ export function AchievementAdminPanel({
       {/* Read-only Account Summary */}
       <div
         data-motion-reveal=""
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-gray-900">
@@ -650,25 +650,25 @@ export function AchievementAdminPanel({
             </div>
 
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5">
+              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
                 <dt className="text-[11px] font-semibold text-gray-600">Tổng XP xác nhận</dt>
                 <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
                   {accountSummary.totalXp.toLocaleString('vi-VN')} XP
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5">
+              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
                 <dt className="text-[11px] font-semibold text-gray-600">Level hiện tại</dt>
                 <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
                   Lv.{accountSummary.level}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5">
+              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
                 <dt className="text-[11px] font-semibold text-gray-600">Ngày học hợp lệ</dt>
                 <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
                   {accountSummary.learningDays} ngày
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3.5">
+              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
                 <dt className="text-[11px] font-semibold text-gray-600">Thời gian xác thực</dt>
                 <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
                   {formatDurationMinutes(accountSummary.activeMs)}
@@ -682,7 +682,7 @@ export function AchievementAdminPanel({
       {/* Source-based Adjustment Form + Mandatory Preview */}
       <div
         data-motion-reveal=""
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-5 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5"
       >
         <div className="space-y-1">
           <h3 id={adjustHeadingId} className="text-base font-bold text-gray-900">
@@ -788,7 +788,7 @@ export function AchievementAdminPanel({
                       className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                         selected
                           ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                          : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA]'
+                          : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA]'
                       }`}
                     >
                       <input
@@ -840,7 +840,7 @@ export function AchievementAdminPanel({
                           ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
                           : selected
                             ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                            : 'border-[#FCE7F3] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
+                            : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
                       }`}
                     >
                       <input
@@ -999,7 +999,7 @@ export function AchievementAdminPanel({
       {/* Audit History */}
       <div
         data-motion-reveal=""
-        className="rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <History aria-hidden="true" className="h-4 w-4 text-[#BE185D]" />
@@ -1020,7 +1020,7 @@ export function AchievementAdminPanel({
             {history.map((item) => (
               <li
                 key={item.id}
-                className="rounded-2xl border border-[#FCE7F3] bg-[#FFFDFD] p-3.5 space-y-1.5 text-xs"
+                className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-3.5 space-y-1.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">

@@ -451,7 +451,7 @@ export function GoalSettings({
           data-motion-reveal=""
           onSubmit={handleSaveDayGoal}
           aria-label="Cài đặt mục tiêu ngày"
-          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+          className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-0.5">
@@ -474,7 +474,7 @@ export function GoalSettings({
                 className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                   dayMode === 'none'
                     ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                    : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF9FA]'
+                    : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA]'
                 }`}
               >
                 <input
@@ -492,7 +492,7 @@ export function GoalSettings({
                 className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
                   dayMode === 'active_minutes'
                     ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                    : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF9FA]'
+                    : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA]'
                 }`}
               >
                 <input
@@ -514,7 +514,7 @@ export function GoalSettings({
                       : 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
                     : dayMode === 'new_words'
                       ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                      : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF9FA] cursor-pointer'
+                      : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA] cursor-pointer'
                 }`}
               >
                 <input
@@ -608,7 +608,7 @@ export function GoalSettings({
           data-motion-reveal=""
           onSubmit={handleSaveWeekGoal}
           aria-label="Cài đặt mục tiêu tuần"
-          className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+          className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
         >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -636,7 +636,7 @@ export function GoalSettings({
             </div>
           )}
 
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-[#FCE7F3] bg-[#FFFDFD] px-3.5 py-2.5 min-h-[44px] cursor-pointer">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-[#FFFDFD] px-3.5 py-2.5 min-h-[44px] cursor-pointer">
             <span className="text-xs sm:text-sm font-semibold text-gray-800">
               Bật kế hoạch mục tiêu tuần (gợi ý 3 ngày)
             </span>
@@ -679,7 +679,7 @@ export function GoalSettings({
                         className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-sm font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer ${
                           active
                             ? 'border-[#DB2777] bg-[#DB2777] text-white'
-                            : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF1F2]'
+                            : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF1F2]'
                         }`}
                       >
                         {days}
@@ -790,7 +790,7 @@ export function GoalSettings({
         data-motion-reveal=""
         onSubmit={handleSaveReminder}
         aria-label="Cài đặt nhắc học trong trang web"
-        className="rounded-[24px] border border-[#FCE7F3] bg-white p-5 space-y-4 shadow-[0_4px_18px_-6px_rgba(244,114,182,0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
@@ -842,7 +842,7 @@ export function GoalSettings({
                       className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer ${
                         selected
                           ? 'border-[#DB2777] bg-[#DB2777] text-white'
-                          : 'border-[#FCE7F3] bg-white text-gray-700 hover:bg-[#FFF1F2]'
+                          : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF1F2]'
                       }`}
                     >
                       {item.label}

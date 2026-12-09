@@ -84,7 +84,7 @@ function PreviewAvatar({ person }: { person: CommunityPerson }) {
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className="h-11 w-11 shrink-0 rounded-full border border-[#FCE7F3] object-cover"
+        className="h-11 w-11 shrink-0 rounded-full border border-[#F3C6DB] object-cover"
       />
     );
   }
@@ -180,15 +180,11 @@ export function SharePreview({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="soft-card p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
     >
       {/* Header */}
       <div data-motion-reveal className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-            <Eye className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
-            <span>Xem trước công khai</span>
-          </div>
           <h2 id={headingId} className="text-xl font-bold text-[#1F2937]">
             Xem trước thẻ chia sẻ
           </h2>
@@ -202,7 +198,7 @@ export function SharePreview({
           type="button"
           onClick={onCancel}
           aria-label="Đóng xem trước chia sẻ"
-          className="toeic-pressable inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#FCE7F3] bg-white text-[#4B5563] hover:bg-[#FFF1F2] hover:text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+          className="toeic-pressable inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#F3C6DB] bg-white text-[#4B5563] hover:bg-[#FFF1F2] hover:text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
         >
           <X className="h-5 w-5" aria-hidden={true} />
         </button>
@@ -266,7 +262,7 @@ export function SharePreview({
             <button
               type="button"
               onClick={onCancel}
-              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-[#FCE7F3] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-[#F3C6DB] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
             >
               Hủy
             </button>
@@ -277,7 +273,7 @@ export function SharePreview({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-6 space-y-3"
+          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-3"
         >
           <p className="text-sm font-medium text-[#4B5563]">Đang chuẩn bị thẻ xem trước...</p>
           <div className="h-28 rounded-xl bg-[#FCE7F3]/50" aria-hidden="true" />
@@ -287,7 +283,7 @@ export function SharePreview({
           {/* Exact public card preview */}
           <div
             data-share-preview-card
-            className="rounded-2xl border-2 border-[#FBCFE8] bg-gradient-to-br from-[#FFF1F2] via-white to-[#FFF9FA] p-5 space-y-3"
+            className="rounded-2xl border-2 border-[#FBCFE8] bg-[#FFF1F2] p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-semibold text-[#9D174D]">
@@ -313,7 +309,7 @@ export function SharePreview({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#FCE7F3] bg-white p-3.5 space-y-1">
+            <div className="rounded-xl border border-[#F3C6DB] bg-white p-3.5 space-y-1">
               <p className="text-sm font-bold text-[#831843]">
                 {GROUP_LABELS[data.card.group] ?? data.card.group}
               </p>
