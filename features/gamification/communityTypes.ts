@@ -21,3 +21,9 @@ export type LearningSharePreviewData = { sourceRef: string; sourceKind: 'achieve
   sensitive: boolean };
 export type LearningPublicProfileData = { person: CommunityPerson; badges: { group: string; milestone: number }[];
   avatarFrame: number | null; titleLevel: number | null };
+export type CommunitySection = 'leaderboard' | 'hall' | 'activity' | 'share' | 'profile';
+export type LearningShareSource = {
+  sourceRef: string; sourceKind: LearningSharePreviewData['sourceKind']; group: string; milestone: number | null;
+  value: number | null; unit: string; achievedAt: string; published: boolean; revoked: boolean; blocked: string | null;
+};
+export type LearningShareSourcesData = { items: LearningShareSource[]; nextCursor: string | null };

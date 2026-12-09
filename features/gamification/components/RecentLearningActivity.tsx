@@ -179,10 +179,12 @@ export function RecentLearningActivity({
   }, [prefersReducedMotion]);
 
   const isHiddenByState = accessExpired || Boolean(error) || (loading && !data);
+  const [expanded, setExpanded] = useState(false);
 
   // Compact view: newest order preserved as provided, max 5 distinct people
   const compactItems = useMemo(() => {
     if (!data || isHiddenByState) return [] as LearningPublicCard[];
+    if (expanded) return data.items;
     const seenUsers = new Set<string>();
     const result: LearningPublicCard[] = [];
     for (const item of data.items) {
@@ -192,7 +194,7 @@ export function RecentLearningActivity({
       if (result.length >= MAX_COMPACT_PEOPLE) break;
     }
     return result;
-  }, [data, isHiddenByState]);
+  }, [data, isHiddenByState, expanded]);
 
   const hasMore = Boolean(
     data && !isHiddenByState && (data.nextCursor !== null || data.items.length > compactItems.length),
@@ -387,7 +389,7 @@ export function RecentLearningActivity({
                 <button
                   type="button"
                   disabled={loading}
-                  onClick={onMore}
+                  onClick={() => { setExpanded(true); if (data?.nextCursor !== null) onMore(); }}
                   className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-4 py-2 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
                 >
                   {loading ? 'Đang tải thêm...' : 'Xem thêm'}

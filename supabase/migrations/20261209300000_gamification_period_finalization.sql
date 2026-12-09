@@ -85,7 +85,8 @@ begin
  for p in select * from gamification.periods
    where (p_criterion is null or criterion=p_criterion)
      and ((p_eligibility and kind='live') or (not p_eligibility and starts_at<p_to and coalesce(ends_at,'infinity')>p_from))
-   order by criterion,case when kind='record_cutoff' then slot_at else starts_at end,id for update loop
+   order by case criterion when 'xp' then 0 when 'time' then 1 else 2 end,
+     case when kind='record_cutoff' then slot_at else starts_at end,id for update loop
    if p_eligibility or p_from<greatest(p.data_cutoff,coalesce(p.build_cutoff,p.data_cutoff)) then
      published_affected:=p.generation>0 and (p_eligibility or p_from<p.data_cutoff);
      update gamification.periods set input_revision=input_revision+1,

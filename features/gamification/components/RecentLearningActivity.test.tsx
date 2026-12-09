@@ -76,6 +76,18 @@ beforeEach(() => {
   stubReducedMotion(true);
 });
 
+  it('expands locally hidden cards when the server has no further page', async () => {
+    const data = { ...activityFeedFixture, nextCursor: null };
+    const onMore = vi.fn();
+    dom = await mount(<RecentLearningActivity {...makeProps({ data, onMore })} />);
+    const before = dom.container.textContent;
+    const button = [...dom.container.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent === 'Xem thêm')!;
+    await click(button);
+    expect(dom.container.textContent).not.toEqual(before);
+    expect(onMore).not.toHaveBeenCalled();
+    expect([...dom.container.querySelectorAll('button')].some(item => item.textContent === 'Xem thêm')).toBe(false);
+  });
+
 afterEach(async () => {
   if (dom) {
     await dom.unmount();

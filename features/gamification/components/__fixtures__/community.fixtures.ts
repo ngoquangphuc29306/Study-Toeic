@@ -110,7 +110,7 @@ export const leaderboardDistinctPodiumFixture: LearningLeaderboardData = {
   entries: [...distinctTopEntries, ...listEntriesOutsideTop],
   me: personalOutsideTopEntry,
   nearby: nearbyOutsideTopEntries,
-  nextCursor: 'cursor-page-2',
+  nextCursor: '20',
   participating: true,
 };
 
@@ -313,7 +313,7 @@ export const hallPopulatedFixture: LearningHallData = {
   leaders: [hallLeaderWeekCard, hallLeaderMonthCard],
   journeys: [hallJourneyRecallCard, hallJourneyWeeklyGoalCard],
   records: [hallRecordXpCard, hallRecordLongestStreakCard],
-  nextCursor: 'hall-cursor-2',
+  nextCursor: '20',
 };
 
 export const hallEmptyFixture: LearningHallData = {
@@ -427,7 +427,7 @@ export const activityFeedFixture: LearningActivityData = {
       period: null,
     },
   ],
-  nextCursor: 'activity-cursor-2',
+  nextCursor: '20',
 };
 
 export const activityEmptyFixture: LearningActivityData = {

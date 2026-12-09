@@ -69,7 +69,37 @@ create function gamification.ranked_regularity(p_user uuid,p_period text,p_start
 language plpgsql stable security definer set search_path=pg_catalog as $$
 declare last_day date:=((p_cutoff-interval '1 microsecond') at time zone 'Asia/Ho_Chi_Minh')::date;
  qualified boolean; prior_streak bigint:=0; longest bigint:=0; days bigint;
+ opening gamification.learning_days; d date; first_day date; balance integer:=1; progress integer:=0; protected_run integer:=0;
 begin
+ -- Closed periods use deadline-eligible evidence for every day, never later mutable totals.
+ if p_receive_until is not null then
+   if p_period in ('week','month') then
+     select count(*) into days from generate_series((p_start at time zone 'Asia/Ho_Chi_Minh')::date::timestamp,
+       last_day::timestamp,interval '1 day') day where gamification.ranked_active_ms(p_user,
+         day at time zone 'Asia/Ho_Chi_Minh',least(p_cutoff,(day+interval '1 day') at time zone 'Asia/Ho_Chi_Minh'),p_receive_until)>=300000;
+     return days;
+   end if;
+   select * into opening from gamification.learning_days where user_id=p_user and legacy_verified and local_day<last_day
+     order by local_day desc limit 1;
+   prior_streak:=coalesce(opening.streak_after,0); longest:=coalesce(opening.longest_after,0);
+   balance:=coalesce(opening.freeze_balance_after,1); progress:=coalesce(opening.freeze_progress_after,0);
+   select coalesce(opening.local_day+1,min((start_at at time zone 'Asia/Ho_Chi_Minh')::date),last_day) into first_day
+     from gamification.time_segments where user_id=p_user and segment_kind='learning' and start_at<p_cutoff;
+   for d in select generate_series(first_day::timestamp,last_day::timestamp,interval '1 day')::date loop
+     qualified:=gamification.ranked_active_ms(p_user,d::timestamp at time zone 'Asia/Ho_Chi_Minh',
+       least(p_cutoff,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh'),p_receive_until)>=300000;
+     if qualified then
+       prior_streak:=prior_streak+1; longest:=greatest(longest,prior_streak); protected_run:=0; progress:=progress+1;
+       if progress=7 then progress:=0; if balance<3 then balance:=balance+1; end if; end if;
+     elsif d<last_day and prior_streak>0 and exists(select from gamification.learning_days where user_id=p_user and local_day=d and incident_ref is not null) then
+       protected_run:=0;
+     elsif d<last_day and prior_streak>0 and balance>0 and protected_run<3 then
+       balance:=balance-1; protected_run:=protected_run+1;
+     elsif d<last_day then prior_streak:=0; protected_run:=0;
+     end if;
+   end loop;
+   return case when p_period='day' then case when qualified then prior_streak else 0 end else longest end;
+ end if;
  qualified:=gamification.ranked_active_ms(p_user,last_day::timestamp at time zone 'Asia/Ho_Chi_Minh',p_cutoff,p_receive_until)>=300000;
  select coalesce((select streak_after from gamification.learning_days where user_id=p_user and local_day<last_day
    order by local_day desc limit 1),0),coalesce((select max(longest_after) from gamification.learning_days
@@ -180,7 +210,8 @@ begin
  for p in select * from gamification.periods
    where (p_criterion is null or criterion=p_criterion)
      and ((p_eligibility and kind='live') or (not p_eligibility and starts_at<p_to and coalesce(ends_at,'infinity')>p_from))
-   order by id for update loop
+   order by case criterion when 'xp' then 0 when 'time' then 1 else 2 end,
+     case when kind='record_cutoff' then slot_at else starts_at end,id for update loop
    if p_eligibility or p_from<greatest(p.data_cutoff,coalesce(p.build_cutoff,p.data_cutoff)) then
      published_affected:=p.generation>0 and (p_eligibility or p_from<p.data_cutoff);
      update gamification.periods set input_revision=input_revision+1,
@@ -196,6 +227,8 @@ begin
  if tg_op<>'INSERT' then old_data:=to_jsonb(old); end if;
  if tg_op<>'DELETE' then new_data:=to_jsonb(new); end if;
  if tg_table_name='privacy_history' then
+   -- Account creation's default-private consent cannot affect any rank.
+   if tg_op='INSERT' and new.version=0 and not new.leaderboard then return null; end if;
    perform gamification.invalidate_learning_periods(null,'-infinity','infinity',true);
    return null;
  elsif tg_table_name in ('xp_ledger','activity_receipts') then

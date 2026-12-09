@@ -116,4 +116,33 @@ do $$ declare stamp timestamptz; begin
  if not gamification.learning_admission_clear(date_trunc('day',clock_timestamp())) then
    raise exception 'Unrelated current-day admission blocked an older cutoff'; end if;
 end $$;
+-- Every day in a historical regularity period must honor the receipt deadline.
+do $$
+declare u uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); late uuid:=gen_random_uuid(); epoch bigint;
+ d date:=(clock_timestamp() at time zone 'Asia/Ho_Chi_Minh')::date-8; cutoff timestamptz; deadline timestamptz;
+begin
+ insert into auth.users(id) values(u); perform gamification.initialize_account(u);
+ cutoff:=(d+3)::timestamp at time zone 'Asia/Ho_Chi_Minh'; deadline:=cutoff+interval '1 day';
+ select writer_epoch into epoch from gamification.configs where is_active;
+ insert into gamification.learning_days(user_id,local_day,legacy_verified,freeze_balance_after) values(u,d,true,1);
+ insert into gamification.study_sessions(id,user_id,client_session_key,feature,time_control_version,writer_epoch)
+ values(s,u,s,'flashcard',0,epoch);
+ insert into gamification.time_segments(id,user_id,session_id,time_control_version,verification_status,first_sequence,last_sequence,
+   start_at,end_at,feature,focus,activity_state)
+ values(late,u,s,0,'confirmed',1,2,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh',
+   ((d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh')+interval '5 minutes','flashcard','vocabulary','foreground');
+ update gamification.time_segments set received_at=deadline+interval '1 second' where id=late;
+ insert into gamification.time_segments(user_id,session_id,time_control_version,verification_status,first_sequence,last_sequence,
+   start_at,end_at,feature,focus,activity_state)
+ values(u,s,0,'confirmed',3,4,(d+2)::timestamp at time zone 'Asia/Ho_Chi_Minh',
+   ((d+2)::timestamp at time zone 'Asia/Ho_Chi_Minh')+interval '5 minutes','flashcard','vocabulary','foreground');
+ update gamification.time_segments set received_at=deadline-interval '1 second' where user_id=u and id<>late;
+ insert into gamification.learning_days(user_id,local_day,active_ms,feature_ms,focus_ms,streak_after,longest_after)
+ values(u,d+1,300000,'{"flashcard":300000}','{"vocabulary":300000}',1,1),
+   (u,d+2,300000,'{"flashcard":300000}','{"vocabulary":300000}',2,2);
+ if gamification.ranked_regularity(u,'week',d::timestamp at time zone 'Asia/Ho_Chi_Minh',cutoff,deadline)<>1 then
+   raise exception 'Earlier-day late data changed finalized Learning Days'; end if;
+ if gamification.ranked_regularity(u,'all',d::timestamp at time zone 'Asia/Ho_Chi_Minh',cutoff,deadline)<>1 then
+   raise exception 'Earlier-day late data changed finalized Longest Streak'; end if;
+end $$;
 rollback;
