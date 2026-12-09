@@ -491,6 +491,7 @@ export function PersonalProgress({
   if (loading && !data) {
     return (
       <section
+        key="progress-skeleton"
         aria-labelledby={headingId}
         aria-busy="true"
         role="status"
@@ -606,6 +607,7 @@ export function PersonalProgress({
 
   return (
     <section
+      key="progress-confirmed"
       ref={sectionRef}
       aria-labelledby={headingId}
       data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}

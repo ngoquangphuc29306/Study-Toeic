@@ -68,6 +68,19 @@ afterEach(async () => {
 });
 
 describe('PersonalProgress (U02)', () => {
+  it('replaces skeleton elements with confirmed controls but keeps confirmed DOM across period changes', async () => {
+    stubReducedMotion(true);
+    const callbacks = { onPeriodChange: vi.fn(), onPause: vi.fn(), onContinueLearning: vi.fn(), onRetry: vi.fn() };
+    dom = await mount(<PersonalProgress {...callbacks} data={null} loading error={null} />);
+    const skeleton = dom.container.querySelector('section');
+    await dom.render(<PersonalProgress {...callbacks} data={loadedPersonalProgressFixture} loading={false} error={null} />);
+    const confirmed = dom.container.querySelector('section');
+    expect(confirmed).not.toBe(skeleton);
+    expect(skeleton?.isConnected).toBe(false);
+    await dom.render(<PersonalProgress {...callbacks} data={{ ...loadedPersonalProgressFixture, period: 'month' }} loading={false} error={null} />);
+    expect(dom.container.querySelector('section')).toBe(confirmed);
+  });
+
   it('prioritizes Continue Learning, renders server level progress, 5-min habit framing, heatmap legend, and independent charts', async () => {
     const onPeriodChange = vi.fn();
     const onPause = vi.fn().mockResolvedValue(undefined);

@@ -244,3 +244,9 @@ Dùng core-web-vitals/performance: CrUX/PSI không khả dụng (429); số đo 
 Xác nhận Vercel hiện tại iad1, Supabase ap-southeast-1. Thay một cấu hình vercel.json regions=[sin1] để colocate server với database; không thay Auth/RLS, thêm cache hoặc di chuyển database. Căn cứ: https://vercel.com/docs/functions/configuring-functions/region. Phải đo lại trên deployment thực và cùng điều kiện trước khi báo cải thiện.
 
 Migration20261210010000 đổi4default true, native full-schema/red→green và hai race đạt;7tài khoản version0 được chuyển qua RPC hiện có, expectedVersion0 trong giao dịch ngắn. Assertion không ghi nguồn public/game_content;1tài khoản đã tự chọn version1 được giữ nguyên. Không thay auto_share_types hoặc tái công khai thẻ đã thu hồi. UI và bộ tài liệu nghiệp vụ được đồng bộ mặc định mới.
+
+### Kết quả đo sau đổi vùng xử lý
+
+Deployment462940e READY, regions=[sin1], response x-vercel-id xác nhận hkg1::sin1. Cùng điều kiện lab: ba lần đổi kỳ622/491/500ms (median500ms, trước3074ms); ba lần tải API overview1086/362/340ms, có lượt đầu cold. LCP lab2500/1388/1340ms (median1388ms; trước4960/5772/4516ms, median4960ms). CLS vẫn0.547–0.555 nên chưa coi đã sửa. Không thêm cache hoặc bỏ xác thực.
+
+Bổ sung hai key phân biệt cây DOM skeleton/confirmed trong PersonalProgress: khung chờ và bộ lọc thật không còn bị React tái sử dụng như cùng một phần tử. Key confirmed ổn định khi đổi kỳ nên không reset điều khiển. Regression red→green,16test vùng ảnh hưởng đạt; review cho phép và yêu cầu đo CLS thực sau deploy. Đây không phải thay đổi thiết kế hoặc bảo đảm field CWV.
