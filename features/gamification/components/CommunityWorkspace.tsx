@@ -22,6 +22,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { useSlidingIndicator } from './useSlidingIndicator';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
 import { motionTokens } from '../../../lib/animation/motionTokens';
 import type { ProgressPeriod } from '../types';
@@ -235,6 +236,8 @@ export function CommunityWorkspace({
   const workspaceHeadingId = useId();
   const expiredHeadingId = useId();
   const tabIdPrefix = useId();
+  const { containerRef: tabListRef, indicatorStyle, indicatorAnimated } =
+    useSlidingIndicator<HTMLDivElement>(section);
   const shareHeadingId = useId();
   const surfaceGroupLabelId = useId();
   const sourceListLabelId = useId();
@@ -322,7 +325,7 @@ export function CommunityWorkspace({
       <section
         aria-labelledby={expiredHeadingId}
         data-workspace-state="access-expired"
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FBCFE8] bg-gradient-to-b from-[#FFF7FA] to-white p-6 sm:p-8 text-left space-y-5 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
@@ -413,11 +416,7 @@ export function CommunityWorkspace({
       className="mx-auto max-w-5xl space-y-5 text-left"
     >
       {/* Workspace Header: Back to Personal Progress, Voluntary Framing, asOf Semantics, Tabs */}
-      <header className="relative overflow-hidden rounded-[28px] border border-[#FBCFE8] bg-gradient-to-br from-[#FFF7FA] via-white to-[#FFF1F2]/60 p-5 sm:p-6 space-y-4 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F9A8D4] via-[#DB2777] to-[#F472B6]"
-        />
+      <header className="space-y-4">
 
         {/* Top priority utility row: Back to Personal Progress + Privacy + Voluntary/asOf badges */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -439,7 +438,7 @@ export function CommunityWorkspace({
             {activeAsOf && (
               <span
                 data-community-as-of={activeAsOf}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#FCE7F3] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-gray-700 tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-gray-700 tabular-nums"
               >
                 <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#BE185D]" />
                 <span>Cập nhật định kỳ tại {formatDateTime(activeAsOf)}</span>
@@ -460,11 +459,11 @@ export function CommunityWorkspace({
         <div className="space-y-1">
           <h1
             id={workspaceHeadingId}
-            className="text-xl sm:text-2xl font-black tracking-tight text-gray-900"
+            className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-gray-900"
           >
             Cộng đồng học tập
           </h1>
-          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
+          <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">
             Tham gia hoàn toàn tự nguyện và không ảnh hưởng tiến bộ cá nhân. Dữ liệu bảng xếp hạng,
             Đại sảnh và hoạt động được cập nhật định kỳ theo từng mốc thời gian; cấp độ chỉ phản ánh
             nhịp tự học, không đại diện cho trình độ hay điểm TOEIC.
@@ -474,10 +473,22 @@ export function CommunityWorkspace({
         {/* Single-row Accessible Keyboard & Responsive Tablist */}
         <nav aria-labelledby={workspaceHeadingId}>
           <div
+            ref={tabListRef}
             role="tablist"
             aria-label="Các mục cộng đồng học tập"
-            className="flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#FCE7F3] bg-white/95 p-1.5 shadow-2xs"
+            className="relative flex flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl bg-[#FCE7F3]/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
+            {indicatorStyle && (
+              <span
+                aria-hidden="true"
+                style={indicatorStyle}
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-white shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
+                  indicatorAnimated
+                    ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
+                    : ''
+                } motion-reduce:transition-none`}
+              />
+            )}
             {COMMUNITY_TABS.map((tab, index) => {
               const Icon = tab.icon;
               const isSelected = section === tab.id;
@@ -495,10 +506,8 @@ export function CommunityWorkspace({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => onSectionChange(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`relative shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold motion-safe:transition-[background-color,color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#FFF1F2] text-[#9D174D] border border-[#F472B6] after:content-[""] after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-[3px] after:border-[#DB2777] after:rounded-full'
-                      : 'border border-transparent text-gray-700 hover:bg-[#FFF7FA] hover:text-[#9D174D]'
+                  className={`relative z-10 shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-[#9D174D]' : 'text-gray-700 hover:text-[#9D174D]'
                   }`}
                 >
                   <Icon aria-hidden={true} className="h-4 w-4 shrink-0" />
@@ -584,14 +593,10 @@ export function CommunityWorkspace({
           {/* Private Share Source Picker + Surface Choice + Explicit Preview */}
           <section
             aria-labelledby={shareHeadingId}
-            className="soft-card p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+            className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-                  <Share2 aria-hidden="true" className="h-4 w-4 text-[#EC4899]" />
-                  <span>Chia sẻ tự nguyện</span>
-                </div>
                 <h2 id={shareHeadingId} className="text-xl font-bold text-[#1F2937]">
                   Chọn thành tích để xem trước và chia sẻ
                 </h2>
@@ -631,14 +636,14 @@ export function CommunityWorkspace({
                       className={`toeic-pressable min-h-[44px] scroll-my-4 flex items-start gap-3 rounded-2xl border p-3.5 text-left motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer ${
                         isActive
                           ? 'border-[#DB2777] bg-[#FFF1F2] text-[#831843] shadow-xs'
-                          : 'border-[#FCE7F3] bg-white text-[#374151] hover:border-[#F472B6] hover:bg-[#FFF9FA]'
+                          : 'border-[#F3C6DB] bg-white text-[#374151] hover:border-[#F472B6] hover:bg-[#FFF9FA]'
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                           isActive
                             ? 'border-[#F472B6] bg-white text-[#BE185D]'
-                            : 'border-[#FCE7F3] bg-[#FFF9FA] text-[#9D174D]'
+                            : 'border-[#F3C6DB] bg-[#FFF9FA] text-[#9D174D]'
                         }`}
                       >
                         <Icon aria-hidden={true} className="h-4 w-4" />
@@ -698,7 +703,7 @@ export function CommunityWorkspace({
                 role="status"
                 aria-live="polite"
                 aria-busy="true"
-                className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-5 space-y-3"
+                className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-5 space-y-3"
               >
                 <p className="text-sm font-medium text-[#4B5563]">
                   Đang tải danh sách thành tích có thể chia sẻ...
@@ -732,7 +737,7 @@ export function CommunityWorkspace({
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#F3C6DB] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
                   >
                     <RefreshCw aria-hidden="true" className="h-4 w-4" />
                     <span>Tải lại</span>
@@ -774,13 +779,13 @@ export function CommunityWorkspace({
                                   : 'border-[#DB2777] bg-[#FFF1F2]/80 shadow-xs'
                                 : isBlocked
                                   ? 'border-amber-200 bg-amber-50/30 hover:border-amber-300'
-                                  : 'border-[#FCE7F3] bg-white hover:border-[#F472B6] hover:bg-[#FFF9FA]'
+                                  : 'border-[#F3C6DB] bg-white hover:border-[#F472B6] hover:bg-[#FFF9FA]'
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2.5">
                               <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="inline-flex items-center rounded-full border border-[#FCE7F3] bg-[#FFF9FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D174D]">
+                                  <span className="inline-flex items-center rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D174D]">
                                     {kindLabel}
                                   </span>
 
@@ -816,7 +821,7 @@ export function CommunityWorkspace({
                               <div className="flex flex-col items-end gap-1.5 shrink-0">
                                 <time
                                   dateTime={source.achievedAt}
-                                  className="inline-flex items-center gap-1 rounded-xl border border-[#FCE7F3] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] tabular-nums"
+                                  className="inline-flex items-center gap-1 rounded-xl border border-[#F3C6DB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] tabular-nums"
                                 >
                                   <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />
                                   <span>{formattedTime}</span>
@@ -857,7 +862,7 @@ export function CommunityWorkspace({
                 )}
 
                 {/* Explicit Preview Action Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#FCE7F3] pt-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#F3C6DB] pt-4">
                   <div className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                     {!selectedSource ? (
                       <span>Chọn một thành tích ở trên, sau đó bấm Xem trước thẻ chia sẻ.</span>
@@ -939,7 +944,7 @@ export function CommunityWorkspace({
             <section
               aria-labelledby={privateProfileHeadingId}
               data-profile-state="private"
-              className="soft-card p-5 sm:p-6 space-y-4 text-[#4A4A4A]"
+              className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4 text-[#4A4A4A]"
             >
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] text-[#BE185D]">
@@ -987,7 +992,7 @@ export function CommunityWorkspace({
               />
 
               {!loading && !errors.profile && profile !== null && (
-                <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#4B5563]">
+                <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#4B5563]">
                   <span className="flex items-start gap-2">
                     <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-[#BE185D] mt-0.5" />
                     <span>

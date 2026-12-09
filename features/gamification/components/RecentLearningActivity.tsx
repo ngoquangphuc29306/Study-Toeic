@@ -119,7 +119,7 @@ function ActivityAvatar({ person }: { person: CommunityPerson }) {
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className="h-9 w-9 shrink-0 rounded-full border border-[#FCE7F3] object-cover"
+        className="h-9 w-9 shrink-0 rounded-full border border-[#F3C6DB] object-cover"
       />
     );
   }
@@ -220,15 +220,11 @@ export function RecentLearningActivity({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="soft-card p-4 sm:p-5 space-y-4 text-[#4A4A4A]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-4 sm:p-5 space-y-4 text-[#4A4A4A]"
     >
       {/* Compact Header */}
       <div data-motion-reveal className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-            <Activity className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
-            <span>Nhịp học cộng đồng</span>
-          </div>
           <h2 id={headingId} className="text-lg font-bold text-[#1F2937]">
             Hoạt động học gần đây
           </h2>
@@ -237,7 +233,7 @@ export function RecentLearningActivity({
           </p>
         </div>
         {data && !isHiddenByState && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#FCE7F3] bg-[#FFF9FA] px-2.5 py-1 text-xs text-[#4B5563] tabular-nums">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-2.5 py-1 text-xs text-[#4B5563] tabular-nums">
             <Clock className="h-3 w-3 text-[#EC4899]" aria-hidden={true} />
             {formatCompactTime(data.asOf)}
           </span>
@@ -304,7 +300,7 @@ export function RecentLearningActivity({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="space-y-2 rounded-xl border border-[#FCE7F3] bg-[#FFF9FA] p-4"
+          className="space-y-2 rounded-xl border border-[#F3C6DB] bg-[#FFF9FA] p-4"
         >
           <p className="text-xs font-medium text-[#4B5563]">Đang tải hoạt động gần đây...</p>
           <div className="h-12 rounded-lg bg-[#FCE7F3]/50" aria-hidden="true" />
@@ -317,7 +313,7 @@ export function RecentLearningActivity({
           </div>
         ) : (
           <div data-motion-reveal className="space-y-3">
-            <ol className="divide-y divide-[#FCE7F3] rounded-xl border border-[#FCE7F3] bg-white">
+            <ol className="divide-y divide-[#FCE7F3] rounded-xl border border-[#F3C6DB] bg-white">
               {compactItems.map((item) => {
                 const KindIcon = item.kind === 'honor' ? Award : Sparkles;
                 const isMilestoneGroup = isDailyMilestonesGroup(item);

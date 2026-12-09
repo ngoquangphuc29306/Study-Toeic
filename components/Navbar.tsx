@@ -352,7 +352,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {currentStreak === null ? (
                 <span
-                  className="inline-block h-3 w-4 rounded bg-pink-200/70 animate-pulse"
+                  className="inline-block h-3 w-4 rounded bg-pink-200/70 motion-safe:animate-pulse"
                   aria-hidden="true"
                 />
               ) : (

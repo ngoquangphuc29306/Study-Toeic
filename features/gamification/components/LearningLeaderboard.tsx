@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useSlidingIndicator } from './useSlidingIndicator';
 import gsap from 'gsap';
 import {
   AlertTriangle,
@@ -154,7 +155,7 @@ function PersonAvatar({
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className={`${sizeClass} shrink-0 rounded-full border border-[#FCE7F3] object-cover`}
+        className={`${sizeClass} shrink-0 rounded-full border border-[#F3C6DB] object-cover`}
       />
     );
   }
@@ -252,6 +253,10 @@ export function LearningLeaderboard({
 
   const activeCriterion = criterion;
   const activePeriod = period;
+  const { containerRef: criterionRef, indicatorStyle: criterionIndicator, indicatorAnimated: criterionAnimated } =
+    useSlidingIndicator<HTMLDivElement>(activeCriterion);
+  const { containerRef: periodRef, indicatorStyle: periodIndicator, indicatorAnimated: periodAnimated } =
+    useSlidingIndicator<HTMLDivElement>(activePeriod);
 
   // Fail-closed: hide all identities/numbers on accessExpired, error, or updating status
   const isHiddenByState =
@@ -324,16 +329,12 @@ export function LearningLeaderboard({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="soft-card p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
     >
       {/* Header & Filter Bar */}
       <div data-motion-reveal className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-              <Trophy className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
-              <span>Cộng đồng học tập</span>
-            </div>
             <h2 id={headingId} className="text-xl sm:text-2xl font-bold text-[#1F2937]">
               Bảng xếp hạng học tập
             </h2>
@@ -348,7 +349,7 @@ export function LearningLeaderboard({
           <div className="flex flex-wrap items-center gap-2">
             {formattedAsOf && (
               <span
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#FCE7F3] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums"
                 aria-live="polite"
               >
                 <Clock className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
@@ -367,12 +368,24 @@ export function LearningLeaderboard({
         </div>
 
         {/* Criterion & Period Filters */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
+            ref={criterionRef}
             role="group"
             aria-label="Chọn tiêu chí xếp hạng"
-            className="flex flex-wrap items-center gap-2"
+            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-[#FCE7F3]/60 p-1"
           >
+            {criterionIndicator && (
+              <span
+                aria-hidden="true"
+                style={criterionIndicator}
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-[#DB2777] ${
+                  criterionAnimated
+                    ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
+                    : ''
+                } motion-reduce:transition-none`}
+              />
+            )}
             {CRITERION_OPTIONS.map((opt) => {
               const Icon = opt.icon;
               const isSelected = activeCriterion === opt.value;
@@ -382,10 +395,8 @@ export function LearningLeaderboard({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onFilter(opt.value, activePeriod)}
-                  className={`toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${
-                    isSelected
-                      ? 'bg-[#EC4899] text-white shadow-sm'
-                      : 'border border-[#FCE7F3] bg-white text-[#4A4A4A] hover:border-[#F472B6] hover:bg-[#FFF1F2]'
+                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-white' : 'text-[#4A4A4A] hover:text-[#9D174D]'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden={true} />
@@ -396,10 +407,22 @@ export function LearningLeaderboard({
           </div>
 
           <div
+            ref={periodRef}
             role="group"
             aria-label="Chọn kỳ xếp hạng"
-            className="flex flex-wrap items-center gap-1.5"
+            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-[#FCE7F3]/60 p-1"
           >
+            {periodIndicator && (
+              <span
+                aria-hidden="true"
+                style={periodIndicator}
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-white shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
+                  periodAnimated
+                    ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
+                    : ''
+                } motion-reduce:transition-none`}
+              />
+            )}
             {PERIOD_OPTIONS.map((opt) => {
               const isSelected = activePeriod === opt.value;
               return (
@@ -408,10 +431,8 @@ export function LearningLeaderboard({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onFilter(activeCriterion, opt.value)}
-                  className={`toeic-pressable inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${
-                    isSelected
-                      ? 'bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6]'
-                      : 'border border-transparent bg-white text-[#4B5563] hover:border-[#FCE7F3] hover:bg-[#FFF1F2]'
+                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-[#9D174D]' : 'text-[#4B5563] hover:text-[#9D174D]'
                   }`}
                 >
                   {opt.label}
@@ -429,7 +450,7 @@ export function LearningLeaderboard({
           aria-live="polite"
           className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#FCE7F3]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#F3C6DB]">
             <Lock className="h-6 w-6" aria-hidden={true} />
           </div>
           <h3 className="text-base font-semibold text-[#1F2937]">
@@ -486,7 +507,7 @@ export function LearningLeaderboard({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-6 space-y-4"
+          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-4"
         >
           <p className="text-sm font-medium text-[#4B5563]">Đang tải bảng xếp hạng học tập...</p>
           <div className="space-y-2.5" aria-hidden="true">
@@ -527,7 +548,7 @@ export function LearningLeaderboard({
             data-motion-reveal
             data-section="personal-standing"
             aria-label="Vị trí của bạn"
-            className="rounded-2xl border border-[#FBCFE8] bg-gradient-to-br from-[#FFF1F2] via-white to-[#FFF9FA] p-4 sm:p-5 space-y-4"
+            className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-4 sm:p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#831843] flex items-center gap-2">
@@ -540,7 +561,7 @@ export function LearningLeaderboard({
             </div>
 
             {!data.participating ? (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-[#FCE7F3] bg-white p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-4">
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-[#1F2937]">
                     Bạn đang học ở chế độ riêng tư
@@ -599,7 +620,7 @@ export function LearningLeaderboard({
                             className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm ${
                               isMe
                                 ? 'border border-[#F472B6] bg-[#FFF1F2] font-semibold text-[#831843]'
-                                : 'border border-[#FCE7F3] bg-white text-[#374151]'
+                                : 'border border-[#F3C6DB] bg-white text-[#374151]'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
@@ -631,7 +652,7 @@ export function LearningLeaderboard({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-[#FCE7F3] bg-white p-4 text-sm text-[#4B5563]">
+              <div className="rounded-xl border border-[#F3C6DB] bg-white p-4 text-sm text-[#4B5563]">
                 Bạn chưa có thành tích đủ điều kiện trong kỳ này. Mọi lượt học hợp lệ sẽ được cập
                 nhật vào nhịp đồng bộ tiếp theo.
               </div>
@@ -640,7 +661,7 @@ export function LearningLeaderboard({
 
           {/* 2. TOP 3 (PODIUM ONLY WHEN DISTINCT 1/2/3; GROUPED CARDS ON TIES) */}
           {topEntries.length === 0 && remainingEntries.length === 0 ? (
-            <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-6 text-center space-y-2">
+            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 text-center space-y-2">
               <p className="text-base font-semibold text-[#1F2937]">
                 Chưa có người học nào trong bảng kỳ này
               </p>
@@ -670,14 +691,15 @@ export function LearningLeaderboard({
                         .map((entry) => {
                           const orderClass =
                             entry.rank === 1
-                              ? 'md:order-2 border-[#F472B6] bg-gradient-to-b from-[#FFF1F2] to-white md:pb-6'
+                              ? 'md:order-2 border-[#F472B6] bg-[#FFF1F2] md:pb-6'
                               : entry.rank === 2
-                                ? 'md:order-1 border-[#FCE7F3] bg-white'
-                                : 'md:order-3 border-[#FCE7F3] bg-white';
+                                ? 'md:order-1 border-[#F3C6DB] bg-white'
+                                : 'md:order-3 border-[#F3C6DB] bg-white';
                           return (
                             <li
                               key={entry.entryId}
-                              className={`rounded-2xl border-2 p-4 text-center space-y-2.5 shadow-sm ${orderClass}`}
+                              style={{ '--i': entry.rank } as React.CSSProperties}
+                              className={`gm-rise rounded-2xl border-2 p-4 text-center space-y-2.5 shadow-sm ${orderClass}`}
                             >
                               <div className="inline-flex items-center gap-1 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
                                 <Medal className="h-3.5 w-3.5" aria-hidden={true} />
@@ -715,7 +737,8 @@ export function LearningLeaderboard({
                         return (
                           <div
                             key={group.rank}
-                            className="rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-4 space-y-3"
+                            style={{ '--i': group.rank } as React.CSSProperties}
+                            className="gm-rise rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-4 space-y-3"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
@@ -736,7 +759,7 @@ export function LearningLeaderboard({
                               {group.entries.map((entry) => (
                                 <li
                                   key={entry.entryId}
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#FCE7F3] bg-white p-3"
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-3"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
                                     <PersonAvatar person={entry} />
@@ -777,15 +800,16 @@ export function LearningLeaderboard({
                     Danh sách tiếp theo
                   </h3>
                   <ol className="space-y-2" aria-label="Danh sách xếp hạng tiếp theo">
-                    {remainingEntries.map((entry) => {
+                    {remainingEntries.map((entry, entryIndex) => {
                       const isMe = data.me?.entryId === entry.entryId;
                       return (
                         <li
                           key={entry.entryId}
-                          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+                          style={{ '--i': entryIndex } as React.CSSProperties}
+                          className={`gm-rise flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
                             isMe
                               ? 'border-[#F472B6] bg-[#FFF1F2]'
-                              : 'border-[#FCE7F3] bg-white'
+                              : 'border-[#F3C6DB] bg-white'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">

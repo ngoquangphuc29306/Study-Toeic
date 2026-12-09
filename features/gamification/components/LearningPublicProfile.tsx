@@ -53,12 +53,12 @@ const FRAME_TITLE_META: Record<number, FrameTitleMeta> = {
   50: {
     label: 'Vững nhịp',
     frameClass:
-      'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-gradient-to-br from-[#FCE7F3] to-[#FFF1F2] text-[#9D174D]',
+      'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
   },
   100: {
     label: 'Đường dài',
     frameClass:
-      'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-gradient-to-br from-[#FBCFE8] via-[#FCE7F3] to-[#FFF7FA] text-[#831843]',
+      'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]',
   },
 };
 
@@ -179,12 +179,8 @@ export function LearningPublicProfile({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="soft-card p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
     >
-      <div data-motion-reveal className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#BE185D]">
-        <UserCheck className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
-        <h2 id={headingId}>Hồ sơ học tập công khai</h2>
-      </div>
 
       {accessExpired ? (
         <div
@@ -236,7 +232,7 @@ export function LearningPublicProfile({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FA] p-5 space-y-3"
+          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-5 space-y-3"
         >
           <p className="text-sm font-medium text-[#4B5563]">Đang tải hồ sơ công khai...</p>
           <div className="h-16 rounded-xl bg-[#FCE7F3]/50" aria-hidden="true" />
@@ -244,7 +240,7 @@ export function LearningPublicProfile({
       ) : data ? (
         <div data-motion-reveal className="space-y-5">
           {/* Identity + Selected Frame + Selected Title */}
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#FCE7F3] bg-gradient-to-r from-[#FFF1F2]/70 via-white to-[#FFF9FA] p-4">
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#F3C6DB] bg-[#FFF1F2]/70 p-4">
             <ProfileAvatar person={data.person} frameLevel={data.avatarFrame} />
 
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -268,7 +264,7 @@ export function LearningPublicProfile({
                   </span>
                 )}
                 {frameMeta && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#FCE7F3] bg-white px-2.5 py-1 font-medium text-[#4B5563]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F3C6DB] bg-white px-2.5 py-1 font-medium text-[#4B5563]">
                     Khung: {frameMeta.label}
                   </span>
                 )}
@@ -301,7 +297,7 @@ export function LearningPublicProfile({
                     <li
                       key={`${badge.group}-${badge.milestone}-${index}`}
                       data-featured-badge
-                      className="rounded-xl border border-[#FCE7F3] bg-white p-3.5 flex items-center gap-3 shadow-xs"
+                      className="rounded-xl border border-[#F3C6DB] bg-white p-3.5 flex items-center gap-3 shadow-xs"
                     >
                       <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] text-[#BE185D]">
                         <Icon className="h-5 w-5" aria-hidden={true} />

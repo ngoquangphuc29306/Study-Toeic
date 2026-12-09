@@ -82,7 +82,7 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="access-expired"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FBCFE8] bg-gradient-to-b from-[#FFF7FA] to-white p-6 sm:p-8 text-left space-y-5 shadow-[0_8px_28px_-8px_rgba(237,79,142,0.12)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
@@ -122,7 +122,7 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="loading"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FCE7F3] bg-white p-5 sm:p-6 text-left space-y-4 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 text-left space-y-4"
       >
         <div
           role="status"
@@ -170,7 +170,7 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="error"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-[28px] border border-rose-200 bg-gradient-to-b from-[#FFF5F7] to-white p-6 sm:p-7 text-left space-y-5 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-[#FFF5F7] p-6 sm:p-7 text-left space-y-5"
       >
         <div role="alert" className="flex items-start gap-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
@@ -218,7 +218,7 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="empty"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-[28px] border border-[#FCE7F3] bg-gradient-to-b from-[#FFF7FA] to-white p-6 sm:p-8 text-left space-y-5 shadow-[0_6px_24px_-6px_rgba(244,114,182,0.10)]"
+        className="mx-auto max-w-2xl rounded-2xl border border-[#F3C6DB] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
       >
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
@@ -261,7 +261,7 @@ export function PrivateLessonFrame({
         <button
           type="button"
           onClick={onBack}
-          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center gap-1.5 rounded-2xl border border-[#FCE7F3] bg-white/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#FBCFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 motion-safe:transition-colors motion-reduce:transition-none cursor-pointer"
+          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center gap-1.5 rounded-2xl border border-[#F3C6DB] bg-white/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#FBCFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 motion-safe:transition-colors motion-reduce:transition-none cursor-pointer"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4 shrink-0" />
           <span>Quay lại tiến bộ cá nhân</span>

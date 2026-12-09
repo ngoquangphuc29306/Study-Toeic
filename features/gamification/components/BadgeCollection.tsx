@@ -284,12 +284,12 @@ function MedalEmblem({
     ringClass = 'border-2 border-[#DB2777] ring-2 ring-[#F9A8D4] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]';
   } else if (tier === 'III') {
     // Tier III: double border + leaves
-    ringClass = 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-gradient-to-br from-[#FCE7F3] to-[#FFF1F2] text-[#9D174D]';
+    ringClass = 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]';
   } else if (tier === 'III_100') {
     // Level 100: Tier III double border + leaves + distinct 100 seal
-    ringClass = 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-gradient-to-br from-[#FBCFE8] via-[#FCE7F3] to-[#FFF7FA] text-[#831843]';
+    ringClass = 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]';
   } else if (isFounder) {
-    ringClass = 'border-2 border-[#EC4899] ring-2 ring-[#FBCFE8] ring-offset-2 bg-gradient-to-br from-[#FFF0F6] to-[#FCE7F3] text-[#BE185D]';
+    ringClass = 'border-2 border-[#EC4899] ring-2 ring-[#FBCFE8] ring-offset-2 bg-[#FFF0F6] text-[#BE185D]';
   }
 
   return (
@@ -475,12 +475,12 @@ export function BadgeCollection({
       {/* Header & Selection Summary */}
       <div
         data-motion-reveal=""
-        className="rounded-[24px] border border-[#FBCFE8] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFF1F2]/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_4px_20px_-6px_rgba(244,114,182,0.12)]"
+        className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="space-y-1">
           <h2
             id={headingId}
-            className="text-lg sm:text-xl font-black tracking-tight text-gray-900 flex items-center gap-2"
+            className="text-xl sm:text-2xl font-black tracking-tight text-balance text-gray-900 flex items-center gap-2"
           >
             <Sparkles aria-hidden="true" className="w-5 h-5 text-[#BE185D]" />
             <span>Bộ sưu tập huy hiệu</span>
@@ -525,7 +525,7 @@ export function BadgeCollection({
 
       {/* 10 Learning Groups + Founder */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {orderedGroups.map((group) => {
+        {orderedGroups.map((group, groupIndex) => {
           const meta = BADGE_GROUP_META[group.code];
           const { tier, tierLabel, latestAchieved, nextMilestone } = resolveGroupTier(group);
           const selectableId = group.supported && latestAchieved?.achievementId ? latestAchieved.achievementId : null;
@@ -550,13 +550,14 @@ export function BadgeCollection({
             <article
               key={group.code}
               data-badge-group={group.code}
+              style={{ '--i': groupIndex } as React.CSSProperties}
               data-motion-reveal=""
               aria-label={`${meta.name} — ${tierLabel} — ${statusLabel}`}
-              className={`group rounded-[22px] border p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_2px_14px_-4px_rgba(244,114,182,0.10)] motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-safe:focus-within:-translate-y-0.5 hover:shadow-[0_8px_22px_-8px_rgba(219,39,119,0.16)] focus-within:shadow-[0_8px_22px_-8px_rgba(219,39,119,0.16)] motion-reduce:transition-none motion-reduce:transform-none ${
+              className={`gm-rise group rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 motion-safe:transition-[border-color,background-color] motion-safe:duration-200 motion-reduce:transition-none ${
                 isSelected
                   ? 'border-[#DB2777] bg-[#FFF7FA]'
-                  : 'border-[#FCE7F3] bg-white hover:border-[#F9A8D4]'
-              }`}
+                  : 'border-[#F3C6DB] bg-white'
+              } ${group.supported && !latestAchieved ? 'bg-[#FFFCFD]' : ''}`}
             >
               <div className="flex items-start gap-3.5">
                 <MedalEmblem
@@ -577,9 +578,21 @@ export function BadgeCollection({
                     </span>
                   </div>
 
-                  <p className="text-xs font-semibold text-[#9D174D]">
-                    {tierLabel}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-semibold text-[#9D174D]">
+                      {tierLabel}
+                    </p>
+                    {group.supported && group.milestones.length > 1 && (
+                      <span aria-hidden="true" className="flex items-center gap-1">
+                        {group.milestones.map((m) => (
+                          <span
+                            key={`${group.code}-pip-${m.value}`}
+                            className={`h-1.5 w-4 rounded-full ${m.achievedAt ? 'bg-[#DB2777]' : 'bg-[#F8D7E6]'}`}
+                          />
+                        ))}
+                      </span>
+                    )}
+                  </div>
 
                   <p className="text-xs text-gray-600 leading-relaxed">
                     {meta.conditionText}
@@ -591,7 +604,7 @@ export function BadgeCollection({
               </div>
 
               {/* Progress / Unsupported / Achieved Dates */}
-              <div className="space-y-2 pt-1 border-t border-[#FCE7F3]/80">
+              <div className="space-y-2 pt-1 border-t border-[#F3C6DB]/80">
                 {!group.supported ? (
                   <p className="text-xs text-slate-700">
                     Chưa hỗ trợ xác thực cho luồng học này nên chưa ghi nhận tiến độ.
@@ -612,10 +625,10 @@ export function BadgeCollection({
                           aria-valuenow={Math.min(group.progress, nextMilestone.value)}
                           aria-valuemin={0}
                           aria-valuemax={nextMilestone.value}
-                          className="h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]"
+                          className="h-2 w-full overflow-hidden rounded-full bg-[#F8D7E6]"
                         >
                           <div
-                            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-reduce:transition-none"
+                            className="h-full w-full origin-left rounded-full bg-[#DB2777] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
                             style={{
                               transform: `scaleX(${
                                 nextMilestone.value > 0
@@ -636,7 +649,7 @@ export function BadgeCollection({
                           .map((m) => (
                             <span
                               key={`${group.code}-${m.value}`}
-                              className="inline-flex items-center rounded-lg border border-[#FCE7F3] bg-[#FFFDFD] px-2 py-0.5 text-[11px] text-gray-700 tabular-nums"
+                              className="inline-flex items-center rounded-lg border border-[#F3C6DB] bg-[#FFFDFD] px-2 py-0.5 text-[11px] text-gray-700 tabular-nums"
                             >
                               {meta.isFounder
                                 ? `Đạt ngày ${formatAchievedDate(m.achievedAt!)}`

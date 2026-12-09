@@ -232,3 +232,7 @@ Sau khi được giải thích phần diễn tập restore managed chưa hoàn t
 Đã chuyển đổi7tài khoản còn lại bằng từng giao dịch ngắn, lock_timeout1giây/statement_timeout3giây. Baseline được tính sau exclusive gate và account→Freeze lock, ngay trong giao dịch; bảo toàn freeze_count/frozen_dates/last_milestone_awarded và XP bằng assertion. Kiểm không có ghi nguồn học/SRS/game trong từng giao dịch. Longest thiếu căn cứ giữNULL. Tổng8/8tài khoản đã có baseline, pending0, quyền công khai0, tài khoản thử giữ1XP. Không reset/restore hoặc quy đổi lịch sử thành XP.
 
 Đã bật GAMIFICATION_ENABLED=true chỉ cho môi trường Production ở Vercel. Bảng B,168giờ,5phút và đường cong level vẫn TRIAL; không giới hạn tổng XP hoặc thời gian học. Phần khôi phục managed và calibration thiết bị/người học tiếp tục được ghi nhận là chưa kiểm chứng. Không tự bật consent; người học chủ động chọn tham gia cộng đồng.
+
+### Bổ sung giao diện Claude đã được người dùng duyệt
+
+Bản5e67a4e thiếu nhánh local refactor/gamification-ui-polish (2fd08d6). Đã merge nhánh gốc vào bản chức năng hiện tại, bảo toàn commit trong lịch sử; không thay backend/schema hoặc dữ liệu production. Khôi phục đầy đủ20file UI/CSS của Claude. Sửa tối thiểu hook indicator để nền tab bám cả chiều dọc khi filter xuống hàng trên mobile; có regression red→green.104test UI/24file đạt,24test vùng ảnh hưởng sau sửa hook đạt; TypeScript và lint0errors, review độc lập không còn Important. Trình duyệt local390px xác nhận giao diện mới, indicator thẳng hàng và không tràn ngang. Không đổi baseline nghiệp vụ hoặc quyền công khai.
