@@ -5,6 +5,11 @@ import type { MatchingQuestion, SynonymPracticeResult } from '../../types';
 import { button, click, mount } from '../test-utils/dom';
 import { MatchingSession } from './MatchingSession';
 
+const receipts = vi.hoisted(() => ({ save: vi.fn(async () => undefined) }));
+vi.mock('../../services/synonymReceiptService', () => ({
+  saveSynonymReceipt: receipts.save, flushSynonymReceipts: async () => undefined,
+}));
+
 let dom: Awaited<ReturnType<typeof mount>>;
 let results: SynonymPracticeResult[];
 const question = (count = 2): MatchingQuestion => ({
@@ -13,7 +18,7 @@ const question = (count = 2): MatchingQuestion => ({
     id: `pair-${index}`, synonym: `synonym ${index}`,
     item: { vocabularyId: `v${index}`, word: `word ${index}`, meaning: `meaning ${index}`,
       synonyms: [`synonym ${index}`],
-      source: { id: `v${index}`, word: `word ${index}`, meaning: `meaning ${index}`, synonyms: `synonym ${index}`, topic_id: 't1', part_of_speech: 'noun' },
+      source: { id: `v${index}`, user_id: 'owner', word: `word ${index}`, meaning: `meaning ${index}`, synonyms: `synonym ${index}`, topic_id: 't1', part_of_speech: 'noun' },
     },
   })),
 });
@@ -30,6 +35,7 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.useFakeTimers();
   results = [];
+  receipts.save.mockClear();
 });
 afterEach(async () => {
   if (dom) await dom.unmount();
@@ -37,6 +43,18 @@ afterEach(async () => {
 });
 
 describe('matching first-attempt accuracy with the real session hook', () => {
+  it('records a first pair immediately without waiting for the whole session', async () => {
+    await render(3);
+    await choose(0, 1);
+    expect(receipts.save).toHaveBeenCalledTimes(1);
+    expect(receipts.save.mock.calls[0]).toEqual([
+      'owner', 'matching', expect.objectContaining({ vocabularyId: 'v0', isCorrect: false }), expect.any(String),
+    ]);
+    await clearWrong();
+    await choose(0, 0);
+    expect(receipts.save).toHaveBeenCalledTimes(1);
+    expect(results).toHaveLength(0);
+  });
   it('keeps a newer left selection when the old wrong-attempt deadline passes', async () => {
     await render(3); await choose(0, 1);
     await act(async () => vi.advanceTimersByTime(200));

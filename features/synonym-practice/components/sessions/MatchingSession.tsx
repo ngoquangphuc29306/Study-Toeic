@@ -36,18 +36,18 @@ export function MatchingSession({ question, onComplete, onExit }: MatchingSessio
     if (!firstAttempts.current.has(leftId)) {
       const leftPair = question.pairs.find(pair => pair.id === leftId)!;
       const rightPair = question.pairs.find(pair => pair.id === pairId)!;
-      firstAttempts.current.set(leftId, {
+      const answer: SynonymSessionAnswer = {
         vocabularyId: leftPair.item.vocabularyId, word: leftPair.item.word,
         userAnswers: [rightPair.synonym], correctAnswers: [leftPair.synonym], isCorrect: leftId === pairId,
-      });
+      };
+      firstAttempts.current.set(leftId, answer);
+      session.recordAnswer(answer);
     }
     if (leftId === pairId) {
       const nextMatched = [...matched, pairId];
       setMatched(nextMatched);
       setLeftId(null);
       if (nextMatched.length === question.pairs.length) {
-        // Map insertion order preserves first-attempt streaks, even when corrections happen later.
-        firstAttempts.current.forEach(answer => session.recordAnswer(answer));
         session.finish();
       }
     } else {

@@ -26,7 +26,7 @@ import {
   Pencil
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { FlashcardInitialFilter, Vocabulary, Topic } from '../lib/types';
+import { FlashcardInitialFilter, Vocabulary, Topic, VocabularyStudyMode } from '../lib/types';
 import { SrsRating } from '../services/vocabService';
 import type { RatingResult } from '../services/progressService';
 import { useToast } from '../contexts/ToastContext';
@@ -98,7 +98,8 @@ interface FlashcardModeProps {
     vocabId: string,
     status: 'learning' | 'mastered',
     rating?: SrsRating,
-    idempotencyKey?: string
+    idempotencyKey?: string,
+    mode?: VocabularyStudyMode
   ) => Promise<RatingResult>;
   onBackToDashboard: () => void;
   onSwitchToSynonyms: (topicId: string) => void;
@@ -720,6 +721,7 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
   }, [prefersReducedMotion, stopRecognition]);
 
   const rating = useFlashcardRating({
+    mode: subMode === 'quiz' ? 'vocab_quiz' : subMode === 'pronounce' ? 'pronunciation' : subMode === 'typing' ? 'typing' : undefined,
     userId,
     vocabularyId: currentVocabId,
     onUpdateProgress,

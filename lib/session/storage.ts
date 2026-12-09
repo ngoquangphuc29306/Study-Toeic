@@ -5,11 +5,13 @@
  */
 
 import type { StudySessionSnapshot } from './types';
+import type { VocabularyStudyMode } from '../types';
 
 const SESSION_STORAGE_KEY_PREFIX = 'vocab_study_session_v1';
 const PENDING_RATING_STORAGE_KEY_PREFIX = 'vocab_pending_rating_v1';
 
 export interface PendingRatingAction {
+  mode?: VocabularyStudyMode;
   vocabularyId: string;
   isMastered: boolean;
   rating: 'again' | 'hard' | 'good' | 'easy' | 'mastered';
@@ -62,6 +64,7 @@ export function loadPendingRatingAction(userId: string): PendingRatingAction | n
       vocabularyId: action.vocabularyId as string,
       isMastered: action.isMastered as boolean,
       rating: action.rating as PendingRatingAction['rating'],
+      ...(['flashcard', 'vocab_quiz', 'typing', 'pronunciation'].includes(action.mode ?? '') ? { mode: action.mode } : {}),
       idempotencyKey: action.idempotencyKey as string,
       startedAt: typeof action.startedAt === 'number' ? action.startedAt : Date.now(),
       status: action.status === 'confirmed' || action.status === 'retrying' ? action.status : 'pending',

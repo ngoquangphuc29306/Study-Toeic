@@ -1,6 +1,7 @@
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'phrase' | 'preposition' | 'conjunction';
 
 export type LearningStatus = 'new' | 'learning' | 'mastered';
+export type VocabularyStudyMode = 'flashcard' | 'vocab_quiz' | 'typing' | 'pronunciation';
 
 export type FlashcardInitialFilter = 'all' | 'new' | 'learning' | 'mastered' | 'due';
 

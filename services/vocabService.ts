@@ -1,4 +1,4 @@
-import { Collection, Topic, Vocabulary, StudyStats, LearningStatus } from '../lib/types';
+import { Collection, Topic, Vocabulary, StudyStats, LearningStatus, VocabularyStudyMode } from '../lib/types';
 import {
   getCollections as getCollectionsFromSupabase,
   createCollection as createCollectionInSupabase,
@@ -255,7 +255,8 @@ export async function updateUserProgress(
   vocabId: string,
   status: LearningStatus,
   rating: SrsRating | undefined,
-  idempotencyKey: string
+  idempotencyKey: string,
+  mode?: VocabularyStudyMode
 ): Promise<RatingResult> {
   // Phase 5: Submit rating via atomic Supabase RPC
   // Server calculates schedule, updates progress, and inserts review log atomically
@@ -264,7 +265,9 @@ export async function updateUserProgress(
 
   try {
     // Submit rating via RPC - server handles all scheduling logic
-    const ratingResult = await submitRatingViaRpc(vocabId, effectiveRating, idempotencyKey);
+    const ratingResult = mode
+      ? await submitRatingViaRpc(vocabId, effectiveRating, idempotencyKey, mode)
+      : await submitRatingViaRpc(vocabId, effectiveRating, idempotencyKey);
 
     // Phase 7: No longer update localStorage study dates
     // Dashboard now queries review_logs directly for streak calculation.

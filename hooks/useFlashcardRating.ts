@@ -8,9 +8,10 @@ import type { PreparedRating } from './useFlashcardSession';
 import { SavedRatingSourceDeletedError } from '../services/progressService';
 
 export interface FlashcardRatingOptions {
+  mode?: PendingRatingAction['mode'];
   userId: string | null;
   vocabularyId: string | undefined;
-  onUpdateProgress: (vocabId: string, status: 'learning' | 'mastered', rating?: SrsRating, idempotencyKey?: string) => Promise<RatingResult>;
+  onUpdateProgress: (vocabId: string, status: 'learning' | 'mastered', rating?: SrsRating, idempotencyKey?: string, mode?: PendingRatingAction['mode']) => Promise<RatingResult>;
   prepareRating: (rating: SrsRating, isMastered: boolean) => PreparedRating | null;
   onCommitted: (action: Pick<PendingRatingAction, 'vocabularyId' | 'rating' | 'isMastered'>, prepared: PreparedRating) => boolean;
 }
@@ -18,7 +19,7 @@ export interface FlashcardRatingOptions {
 const confirmedMessage = 'Đánh giá trước đã được lưu nhưng phiên học chưa hoàn tất. Hãy tiếp tục với cùng kết quả.';
 const retryMessage = 'Đánh giá trước chưa được xác nhận. Hãy thử lại với cùng kết quả.';
 
-export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, prepareRating, onCommitted }: FlashcardRatingOptions) {
+export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, prepareRating, onCommitted, mode }: FlashcardRatingOptions) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activityReference, setActivityReference] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -101,6 +102,7 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
     setHasPendingRatingRetry(false);
     const pending: PendingRatingAction = existing ?? {
       vocabularyId, isMastered, rating: srsRating, idempotencyKey: crypto.randomUUID(), startedAt: Date.now(), status: 'pending',
+      ...(mode ? { mode } : {}),
     };
     // A confirmed RPC result stays confirmed while its local commit is retried.
     const retrying: PendingRatingAction = { ...pending, status: pending.status === 'confirmed' ? 'confirmed' : 'retrying' };
@@ -118,7 +120,9 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
     const sameCard = () => contextRef.current.vocabularyId === vocabularyId;
     try {
       const status = isMastered || srsRating === 'mastered' ? 'mastered' : 'learning';
-      const result = await onUpdateProgress(vocabularyId, status, srsRating, pending.idempotencyKey);
+      const result = pending.mode
+        ? await onUpdateProgress(vocabularyId, status, srsRating, pending.idempotencyKey, pending.mode)
+        : await onUpdateProgress(vocabularyId, status, srsRating, pending.idempotencyKey);
       if (stillOwned() && result.activity && typeof result.activity.reference === 'string') {
         setActivityReference(result.activity.reference);
       }
@@ -178,7 +182,7 @@ export function useFlashcardRating({ userId, vocabularyId, onUpdateProgress, pre
       setSubmissionError(confirmedMessage);
     }
     release();
-  }, [userId, vocabularyId, onUpdateProgress, prepareRating, onCommitted, readPending, rememberCleared]);
+  }, [userId, vocabularyId, onUpdateProgress, prepareRating, onCommitted, readPending, rememberCleared, mode]);
 
   const submit = useCallback((isMastered: boolean, rating?: SrsRating) => run(isMastered, rating), [run]);
   const retry = useCallback(() => {

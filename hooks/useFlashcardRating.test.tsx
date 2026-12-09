@@ -2,7 +2,7 @@
 import { act, useEffect } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mount } from '../features/synonym-practice/components/test-utils/dom';
-import { useFlashcardRating } from './useFlashcardRating';
+import { useFlashcardRating, type FlashcardRatingOptions } from './useFlashcardRating';
 import { clearPendingRatingAction, loadPendingRatingAction, savePendingRatingAction } from '../lib/session/storage';
 import { IdempotencyConflictError, LegacyIdempotencyResultError, type RatingResult } from '../services/progressService';
 import type { PreparedRating } from './useFlashcardSession';
@@ -39,6 +39,7 @@ async function setup() {
   const update = vi.fn<() => Promise<RatingResult>>().mockResolvedValue(result());
   const committed = vi.fn<() => boolean>(() => true);
   const props = { userId: 'user-a' as string | null, vocabularyId: 'v1' as string | undefined,
+    mode: undefined as FlashcardRatingOptions['mode'],
     onUpdateProgress: update, prepareRating: prepare, onCommitted: committed };
   const resultRef = { current: null as ReturnType<typeof useFlashcardRating> | null };
   function Harness(p: typeof props) {
@@ -52,6 +53,18 @@ async function setup() {
     rerender: (p: typeof props) => dom.render(<Harness {...p} />), unmount: dom.unmount,
     props, prepare, update, committed };
 }
+
+it('keeps the original exercise mode on a pending retry after switching modes', async () => {
+  const h = await setup();
+  await h.rerender({ ...h.props, mode: 'typing' });
+  h.update.mockRejectedValueOnce(new Error('response lost'));
+  await act(async () => { await h.result.current.submit(false, 'good'); });
+  const pending = loadPendingRatingAction('user-a');
+  expect(pending?.mode).toBe('typing');
+  await h.rerender({ ...h.props, mode: undefined });
+  await act(async () => { await h.result.current.retry(); });
+  expect(h.update).toHaveBeenLastCalledWith('v1', 'learning', 'good', pending?.idempotencyKey, 'typing');
+});
 
 it.each(['success', 'already_processed'] as const)('saves retrying before %s and clears only after accepted local commit', async status => {
   const h = await setup();

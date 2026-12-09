@@ -7,7 +7,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { AuthSessionExpiredError, isUnauthorizedError, throwIfUnauthorized } from '@/lib/supabase/authRetry';
-import type { LearningStatus } from '@/lib/types';
+import type { LearningStatus, VocabularyStudyMode } from '@/lib/types';
 
 export interface ProgressRecord {
   id: string;
@@ -157,7 +157,8 @@ export async function getProgressForVocabulary(
 export async function submitVocabularyRating(
   vocabularyId: string,
   rating: SrsRating,
-  idempotencyKey: string
+  idempotencyKey: string,
+  mode?: VocabularyStudyMode
 ): Promise<RatingResult> {
   const supabase = createClient();
 
@@ -165,6 +166,7 @@ export async function submitVocabularyRating(
     p_vocabulary_id: vocabularyId,
     p_rating: rating,
     p_idempotency_key: idempotencyKey,
+    ...(mode ? { p_mode: mode } : {}),
   });
 
   if (error) {

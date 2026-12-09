@@ -109,7 +109,7 @@ import {
 import { applyRatingResult } from '../../lib/srs/applyRatingResult';
 import { deriveStudyStats, mergeVocabularyProgressIntoMetrics } from '../../lib/srs/deriveProgress';
 
-import { Collection, FlashcardInitialFilter, Topic, Vocabulary, StudyStats, LearningStatus } from '../../lib/types';
+import { Collection, FlashcardInitialFilter, Topic, Vocabulary, StudyStats, LearningStatus, VocabularyStudyMode } from '../../lib/types';
 import type { DashboardMetrics } from '../../services/dashboardService';
 
 type CreateModalMode = 'collection' | 'section';
@@ -900,7 +900,8 @@ export default function AppPage() {
     vocabId: string,
     status: LearningStatus,
     rating?: SrsRating,
-    idempotencyKey?: string
+    idempotencyKey?: string,
+    mode?: VocabularyStudyMode
   ): Promise<RatingResult> => {
     const actionUserId = authUserIdRef.current;
     const identityGeneration = ratingIdentityGenerationRef.current;
@@ -911,7 +912,9 @@ export default function AppPage() {
     // Callers that own a retry lifecycle provide the original key. Legacy or
     // non-retrying callers still get one key per logical mutation invocation.
     const mutationIdempotencyKey = idempotencyKey || crypto.randomUUID();
-    const ratingResult = await updateUserProgress(vocabId, status, rating, mutationIdempotencyKey);
+    const ratingResult = mode
+      ? await updateUserProgress(vocabId, status, rating, mutationIdempotencyKey, mode)
+      : await updateUserProgress(vocabId, status, rating, mutationIdempotencyKey);
 
     // A completed RPC stays successful, but cannot patch another auth session,
     // including a sign-out followed by signing back into the same account.
