@@ -292,6 +292,7 @@ Căn cứ đoạn thời gian theo nguồn, bằng chứng đã nhận đang ch�
 | verification | jsonb | Không | {} | object≤1KB, whitelist | Căn cứ server neo/play, không transcript |
 | validity | text | Không | valid | valid,excluded | Hiệu lực |
 | revision | bigint | Không | 1 | >0 | Hiệu chỉnh |
+| validity | text | Không | valid | valid,excluded | Giữ nguồn kỷ lục mất hiệu lực để bảo toàn liên kết thẻ và audit |
 | adjustment_id | uuid | Có | NULL | owner FK adjustments | Nguồn điều chỉnh |
 
 UNIQUE(session_id,start_at,end_at) cho đoạn learning; CHECK learning có session, sequence, end_at và đầy đủ ngữ cảnh ưu tiên; account_pause có session/ngữ cảnh NULL và trạng thái confirmed. Partial UNIQUE(user_id) WHERE segment_kind=account_pause AND end_at IS NULL. Pending không đóng góp daily hoặc bảng. Đoạn confirmed gộp chỉ khi cùng phiên/ngữ cảnh/căn cứ và không mất thông tin ưu tiên. received_at và chuỗi checkpoint đủ phân loại cửa sổ nhận phải được giữ, không gộp bằng chứng pending qua ranh giới ngày/cửa sổ 24 giờ.
@@ -450,6 +451,8 @@ Giai đoạn giữ kỷ lục, liên kết mốc đã chốt. Không đếm số
 | revision | bigint | Không | 1 | >0 | Hiệu chỉnh |
 
 UNIQUE(user_id,criterion,established_cutoff). Partial unique(user_id,criterion) WHERE ended_cutoff IS NULL. Cho nhiều người khác nhau cùng giữ một giá trị. Ngưỡng lịch sử còn hợp lệ tính từ MAX record_value, không lấy người đứng đầu live thay thế.
+
+Làm rõ kỹ thuật T19: hiệu chỉnh không xóa vật lý một giai đoạn đã được share tham chiếu. Đánh dấu excluded, kết thúc khoảng giữ và giữ nguyên ID; nếu khôi phục đúng nguồn/kỳ thì dùng lại ID. Thêm validity theo cùng mẫu achievements để giải quyết FK/provenance thực tế, không thêm bảng hoặc chức năng. Ngưỡng khi dựng lịch sử lấy từ các snapshot đã xác nhận đến đúng predecessor, tránh đọc giá trị holder đã cập nhật ở cutoff tương lai. Thẻ giữ published_snapshot cũ khi bị ẩn; khi chủ sở hữu xác nhận cập nhật thẻ, audit lưu snapshot tối thiểu trước/sau và giữ published_at.
 
 ### 4.17 gamification.shares
 

@@ -33,6 +33,7 @@ export interface RecentLearningActivityProps {
 const MAX_COMPACT_PEOPLE = 5;
 
 const GROUP_PUBLIC_TITLES: Record<string, string> = {
+  daily_milestones: 'Dấu mốc học tập',
   level_journey: 'Hành trình tích lũy',
   streak_rhythm: 'Nhịp học riêng',
   active_time: 'Phiên học chủ động',
@@ -45,6 +46,10 @@ const GROUP_PUBLIC_TITLES: Record<string, string> = {
   weekly_goals: 'Hoàn thành mục tiêu tuần',
   founder: 'Người đồng hành đầu tiên',
 };
+
+function isDailyMilestonesGroup(card: LearningPublicCard): boolean {
+  return card.group === 'daily_milestones';
+}
 
 function getInitials(displayName: string): string {
   const parts = displayName
@@ -313,6 +318,11 @@ export function RecentLearningActivity({
             <ol className="divide-y divide-[#FCE7F3] rounded-xl border border-[#FCE7F3] bg-white">
               {compactItems.map((item) => {
                 const KindIcon = item.kind === 'honor' ? Award : Sparkles;
+                const isMilestoneGroup = isDailyMilestonesGroup(item);
+                const revokeButtonText = isMilestoneGroup ? 'Gỡ nhóm hoạt động' : 'Gỡ thẻ';
+                const revokeAriaLabel = isMilestoneGroup
+                  ? 'Gỡ toàn bộ nhóm hoạt động dấu mốc học tập đã chia sẻ trong ngày này'
+                  : 'Gỡ thẻ hoạt động của bạn';
                 return (
                   <li
                     key={item.id}
@@ -339,6 +349,11 @@ export function RecentLearningActivity({
                           <KindIcon className="h-3.5 w-3.5 shrink-0 text-[#EC4899]" aria-hidden={true} />
                           <span>{describePublicActivity(item)}</span>
                         </p>
+                        {item.isMine && isMilestoneGroup && (
+                          <p className="text-xs text-[#4B5563]">
+                            Gỡ sẽ ẩn toàn bộ nhóm hoạt động dấu mốc đã chia sẻ trong ngày này.
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -354,11 +369,11 @@ export function RecentLearningActivity({
                           type="button"
                           disabled={revokingId === item.id}
                           onClick={() => handleRevoke(item.id)}
-                          aria-label={`Gỡ thẻ hoạt động của bạn`}
+                          aria-label={revokeAriaLabel}
                           className="toeic-pressable inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
-                          {revokingId === item.id ? 'Đang gỡ...' : 'Gỡ thẻ'}
+                          {revokingId === item.id ? 'Đang gỡ...' : revokeButtonText}
                         </button>
                       )}
                     </div>

@@ -99,7 +99,7 @@ begin
    proposal:=gamification.prepare_learning_records(affected_period,g);
    if not gamification.confirm_learning_records(affected_period,g,proposal) then raise exception 'Corrected record suffix did not publish'; end if;
  end loop;
- if (select count(*) from gamification.record_holders)<>1 or not exists(select from gamification.record_holders
+ if (select count(*) from gamification.record_holders h where coalesce(to_jsonb(h)->>'validity','valid')='valid')<>1 or not exists(select from gamification.record_holders
    where user_id=bob and established_cutoff=c1 and record_value=100 and ended_cutoff is null) then raise exception 'Record correction retained false holder or duplicated interval'; end if;
  window_period:=gamification.register_learning_period('final','time','week',c1-interval '7 days',c1,c1);
  update gamification.periods set receive_until=clock_timestamp()+interval '1 hour' where id=window_period;

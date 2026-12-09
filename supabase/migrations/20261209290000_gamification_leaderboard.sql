@@ -333,7 +333,8 @@ begin
  select rank into own_rank from gamification.period_entries where period_id=p.id and generation=p.generation and user_id=actor;
  with rows as materialized (
    select e.rank,e.user_id,jsonb_build_object('entryId',e.id,'userId',e.user_id,
-     'displayName',coalesce(nullif(btrim(profile.display_name),''),'Người học'),'avatarUrl',null,
+     'displayName',coalesce(nullif(btrim(profile.display_name),''),'Người học'),
+     'avatarUrl',case when profile.avatar_path is not null then '/api/gamification/avatar?user='||e.user_id||'&surface=leaderboard&reference='||e.id end,
      'level',(gamification.level_progress(a.total_xp,c.parameters->'level')->>'level')::bigint,
      'value',e.value,'rank',e.rank,'delta',(select old.rank-e.rank from gamification.period_entries old
        join gamification.periods cp on cp.id=old.period_id and cp.generation=old.generation

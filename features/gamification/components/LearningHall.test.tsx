@@ -94,6 +94,65 @@ describe('LearningHall (U05)', () => {
     expect(journeys!.textContent).toContain('Nhớ lại sau khoảng nghỉ');
     expect(records!.textContent).toContain('Thảo Vy');
     expect(records!.textContent).toContain('Kỷ lục có căn cứ');
+    // Existing fixtures have undefined recordState and remain clean without forced badges
+    expect(records!.textContent).not.toContain('Đang giữ kỷ lục');
+    expect(records!.textContent).not.toContain('Từng giữ kỷ lục');
+  });
+
+  it('visibly distinguishes current and past record holders with readable text while preserving undefined records and equal Leaders/Journeys sections', async () => {
+    const dataWithRecordStates = {
+      ...hallPopulatedFixture,
+      records: [
+        {
+          ...hallPopulatedFixture.records[0],
+          id: 'hall-record-current',
+          recordState: 'current' as const,
+        },
+        {
+          ...hallPopulatedFixture.records[1],
+          id: 'hall-record-past',
+          recordState: 'past' as const,
+        },
+        {
+          ...hallPopulatedFixture.records[0],
+          id: 'hall-record-unspecified',
+          person: {
+            ...hallPopulatedFixture.records[0].person,
+            userId: 'user-unspecified-record',
+            displayName: 'Hoàng Nam',
+          },
+          recordState: undefined,
+        },
+      ],
+    };
+
+    dom = await mount(<LearningHall {...makeProps({ data: dataWithRecordStates })} />);
+
+    const leaders = dom.container.querySelector('[data-hall-section="leaders"]');
+    const journeys = dom.container.querySelector('[data-hall-section="journeys"]');
+    const records = dom.container.querySelector('[data-hall-section="records"]');
+    expect(leaders).not.toBeNull();
+    expect(journeys).not.toBeNull();
+    expect(records).not.toBeNull();
+
+    const currentCard = records!.querySelector<HTMLLIElement>('[data-record-state="current"]');
+    const pastCard = records!.querySelector<HTMLLIElement>('[data-record-state="past"]');
+    const allRecordCards = [...records!.querySelectorAll<HTMLLIElement>('li')];
+
+    expect(currentCard).not.toBeNull();
+    expect(pastCard).not.toBeNull();
+    expect(allRecordCards).toHaveLength(3);
+
+    expect(currentCard!.textContent).toContain('Đang giữ kỷ lục');
+    expect(currentCard!.textContent).not.toContain('Từng giữ kỷ lục');
+    expect(pastCard!.textContent).toContain('Từng giữ kỷ lục');
+    expect(pastCard!.textContent).not.toContain('Đang giữ kỷ lục');
+
+    const unspecifiedCard = allRecordCards.find((li) => li.textContent?.includes('Hoàng Nam'));
+    expect(unspecifiedCard).toBeDefined();
+    expect(unspecifiedCard!.getAttribute('data-record-state')).toBeNull();
+    expect(unspecifiedCard!.textContent).not.toContain('Đang giữ kỷ lục');
+    expect(unspecifiedCard!.textContent).not.toContain('Từng giữ kỷ lục');
   });
 
   it('invokes onFilter for journey groups, onRevoke for own cards, and onMore when nextCursor exists', async () => {

@@ -58,7 +58,8 @@ create table gamification.record_holders (
  criterion text not null check(criterion in ('xp','time','regularity')),established_cutoff timestamptz not null,
  ended_cutoff timestamptz,record_value bigint not null check(record_value>0),
  period_id uuid not null references gamification.periods(id),confirmed_at timestamptz not null default clock_timestamp(),
- revision bigint not null default 1 check(revision>0),unique(user_id,id),unique(user_id,criterion,established_cutoff),
+ revision bigint not null default 1 check(revision>0),validity text not null default 'valid' check(validity in ('valid','excluded')),
+ unique(user_id,id),unique(user_id,criterion,established_cutoff),
  check(ended_cutoff is null or ended_cutoff>=established_cutoff)
 );
 create unique index record_holders_current on gamification.record_holders(user_id,criterion) where ended_cutoff is null;
@@ -107,7 +108,7 @@ begin
    into first_cutoff from gamification.configs;
  if p.build_cutoff>first_cutoff then
    select * into predecessor from gamification.periods where kind='record_cutoff' and criterion=p.criterion
-     and period_kind='all' and slot_at=p.build_cutoff-interval '1 day';
+     and period_kind='all' and starts_at=p.starts_at and slot_at=p.build_cutoff-interval '1 day';
    if predecessor.id is null or predecessor.state<>'published' or predecessor.input_revision is distinct from predecessor.built_input_revision then
      update gamification.periods set error_code='WAIT_PREDECESSOR' where id=p.id and build_generation=p_generation;
      return null;
@@ -115,23 +116,23 @@ begin
  elsif p.build_cutoff<>first_cutoff then raise invalid_parameter_value using message='INVALID_RECORD_CUTOFF'; end if;
  select coalesce(max(e.value),0) into prior_max from gamification.period_entries e join gamification.periods history
    on history.id=e.period_id and history.generation=e.generation where history.kind='record_cutoff' and history.criterion=p.criterion
-   and history.slot_at<p.build_cutoff and history.state='published' and e.rank=1;
+   and history.starts_at=p.starts_at and history.slot_at<p.build_cutoff and history.state='published' and e.rank=1;
  select coalesce(max(value),0) into current_max from gamification.period_entries where period_id=p.id and generation=p_generation;
  select coalesce(array_agg(user_id),'{}') into winner_ids from gamification.period_entries
    where period_id=p.id and generation=p_generation and value=current_max and current_max>=prior_max;
  select coalesce(jsonb_agg(id),'[]') into removals from gamification.record_holders
    where criterion=p.criterion and established_cutoff>=p.build_cutoff;
  -- Existing intervals before C are trusted; rebuild only their suffix and future intervals.
- for h in select * from gamification.record_holders where criterion=p.criterion and established_cutoff<p.build_cutoff
+ for h in select * from gamification.record_holders where criterion=p.criterion and validity='valid' and established_cutoff<p.build_cutoff
    and (ended_cutoff is null or ended_cutoff>=p.build_cutoff) order by id loop
    select max(e.value) into previous_value from gamification.period_entries e join gamification.periods history
      on history.id=e.period_id and history.generation=e.generation where e.user_id=h.user_id and history.kind='record_cutoff'
-     and history.criterion=p.criterion and history.slot_at>=h.established_cutoff and history.slot_at<p.build_cutoff
+     and history.criterion=p.criterion and history.starts_at=p.starts_at and history.slot_at>=h.established_cutoff and history.slot_at<p.build_cutoff
      and history.state='published' and e.rank=1;
    if previous_value is null then raise exception 'Missing predecessor record evidence' using errcode='55000'; end if;
    select history.id into previous_period from gamification.period_entries e join gamification.periods history
      on history.id=e.period_id and history.generation=e.generation where e.user_id=h.user_id and history.kind='record_cutoff'
-     and history.criterion=p.criterion and history.slot_at<p.build_cutoff and history.state='published' and e.value=previous_value
+     and history.criterion=p.criterion and history.starts_at=p.starts_at and history.slot_at<p.build_cutoff and history.state='published' and e.value=previous_value
      order by history.slot_at desc limit 1;
    updates:=updates||jsonb_build_array(jsonb_build_object('id',h.id,'userId',h.user_id,
      'endedCutoff',case when current_max>prior_max and not h.user_id=any(winner_ids) then p.build_cutoff end,
@@ -140,7 +141,8 @@ begin
  end loop;
  foreach new_holder in array winner_ids loop
    if not exists(select from jsonb_array_elements(updates) u where u->>'userId'=new_holder::text) then
-     additions:=additions||jsonb_build_array(jsonb_build_object('id',gen_random_uuid(),'userId',new_holder,'value',current_max));
+     additions:=additions||jsonb_build_array(jsonb_build_object('id',coalesce((select id from gamification.record_holders
+       where user_id=new_holder and criterion=p.criterion and established_cutoff=p.build_cutoff),gen_random_uuid()),'userId',new_holder,'value',current_max));
    end if;
  end loop;
  update gamification.periods set record_predecessor_id=predecessor.id,record_predecessor_generation=nullif(predecessor.generation,0)
@@ -171,8 +173,9 @@ begin
      or predecessor.generation<>p.record_predecessor_generation or predecessor.slot_at<>p.build_cutoff-interval '1 day' then return false; end if;
  end if;
  if not gamification.publish_learning_period_projection(p_period,p_generation) then return false; end if;
- delete from gamification.record_holders where criterion=p.criterion and id in
-   (select value::uuid from jsonb_array_elements_text(p_proposal->'remove'));
+ -- Keep invalidated source IDs for share provenance and audit; never erase a published reference.
+ update gamification.record_holders set validity='excluded',ended_cutoff=greatest(established_cutoff,p.build_cutoff),revision=revision+1
+   where criterion=p.criterion and validity='valid' and id in (select value::uuid from jsonb_array_elements_text(p_proposal->'remove'));
  for proposed in select value from jsonb_array_elements(p_proposal->'update') loop
    update gamification.record_holders set ended_cutoff=(proposed.value->>'endedCutoff')::timestamptz,
      record_value=(proposed.value->>'value')::bigint,period_id=(proposed.value->>'periodId')::uuid,
@@ -183,7 +186,9 @@ begin
  for proposed in select value from jsonb_array_elements(p_proposal->'add') loop
    insert into gamification.record_holders(id,user_id,criterion,established_cutoff,record_value,period_id)
    values((proposed.value->>'id')::uuid,(proposed.value->>'userId')::uuid,p.criterion,p.build_cutoff,
-     (proposed.value->>'value')::bigint,p.id);
+     (proposed.value->>'value')::bigint,p.id)
+   on conflict(user_id,criterion,established_cutoff) do update set validity='valid',ended_cutoff=null,
+     record_value=excluded.record_value,period_id=excluded.period_id,revision=gamification.record_holders.revision+1,confirmed_at=clock_timestamp();
  end loop;
  return true;
 end $$;
@@ -256,7 +261,7 @@ begin
    for candidate in
      select cutoff from generate_series(first_cutoff,
        (date_trunc('day',at_time at time zone 'Asia/Ho_Chi_Minh')-interval '1 day') at time zone 'Asia/Ho_Chi_Minh',interval '1 day') cutoff
-     left join gamification.periods p on p.kind='record_cutoff' and p.criterion=metric_code and p.period_kind='all' and p.slot_at=cutoff
+     left join gamification.periods p on p.kind='record_cutoff' and p.criterion=metric_code and p.period_kind='all' and p.starts_at=launched and p.slot_at=cutoff
      where p.id is null or p.state<>'published' or p.input_revision is distinct from p.built_input_revision order by cutoff limit p_limit
    loop
      period_id:=gamification.register_learning_period('record_cutoff',metric_code,'all',launched,null,candidate.cutoff);

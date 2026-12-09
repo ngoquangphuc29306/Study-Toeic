@@ -188,6 +188,8 @@ Hai trường đã được đồng bộ vào DB §4.12 và §4.17; số bảng 
 
 ### 3.4 Bảng xếp hạng, Đại sảnh và chia sẻ
 
+Triển khai T19 bổ sung projection owner `get_learning_share_sources(surface,cursor)` để người học chọn thành tích bằng tên và mốc, không nhập UUID. `get_learning_share(id)` áp cùng quyền hiện hành cho deep link. Nhóm milestone cùng người/ngày thành một hoạt động, giữ timestamp sớm nhất; revoke nhóm chỉ gỡ các milestone feed của đúng người/ngày, không ảnh hưởng Hall. `resolve_learning_avatar(user,surface,reference)` chỉ service_role được gọi; Next.js phải xác thực người xem qua gate trước, kiểm đường dẫn owner và trả ảnh no-store, không cung cấp signed Storage URL cho cộng đồng.
+
 ~~~text
 rank(criterion, period, cutoff):
   lấy tập tham gia hợp lệ tại mốc xét

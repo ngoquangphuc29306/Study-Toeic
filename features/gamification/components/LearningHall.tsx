@@ -119,6 +119,30 @@ function getGroupIcon(group: string) {
   }
 }
 
+function getRecordStateMeta(recordState: LearningPublicCard['recordState']) {
+  if (recordState === 'current') {
+    return {
+      label: 'Đang giữ kỷ lục',
+      badgeClass: 'border-sky-300 bg-sky-100 text-sky-950',
+      cardClass: 'border-sky-300 bg-white ring-1 ring-sky-200/70',
+      groupClass: 'text-sky-800',
+      valueClass: 'text-sky-950',
+      Icon: Award,
+    };
+  }
+  if (recordState === 'past') {
+    return {
+      label: 'Từng giữ kỷ lục',
+      badgeClass: 'border-slate-300 bg-slate-100 text-slate-700',
+      cardClass: 'border-slate-200 bg-slate-50/80',
+      groupClass: 'text-slate-700',
+      valueClass: 'text-slate-800',
+      Icon: Clock,
+    };
+  }
+  return null;
+}
+
 function HallAvatar({ person }: { person: CommunityPerson }) {
   const [imgError, setImgError] = useState(false);
   const hasAvatar = Boolean(person.avatarUrl && person.avatarUrl.trim().length > 0 && !imgError);
@@ -534,43 +558,68 @@ export function LearningHall({
               </div>
             ) : (
               <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {data.records.map((record) => (
-                  <li
-                    key={record.id}
-                    className="rounded-xl border border-sky-200 bg-white p-4 space-y-2.5"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wide text-sky-800">
-                      {GROUP_LABELS[record.group] ?? record.group}
-                    </p>
-                    <div className="flex items-center gap-3 min-w-0">
-                      <HallAvatar person={record.person} />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#1F2937]">
-                          {record.person.displayName}
+                {data.records.map((record) => {
+                  const stateMeta = getRecordStateMeta(record.recordState);
+                  const StateIcon = stateMeta?.Icon ?? null;
+                  return (
+                    <li
+                      key={record.id}
+                      data-record-state={record.recordState}
+                      className={`rounded-xl border p-4 space-y-2.5 ${
+                        stateMeta?.cardClass ?? 'border-sky-200 bg-white'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p
+                          className={`text-xs font-bold uppercase tracking-wide ${
+                            stateMeta?.groupClass ?? 'text-sky-800'
+                          }`}
+                        >
+                          {GROUP_LABELS[record.group] ?? record.group}
                         </p>
-                        <p className="text-xs text-[#6B7280] tabular-nums">
-                          Lv.{record.person.level}
-                        </p>
+                        {stateMeta && StateIcon && (
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stateMeta.badgeClass}`}
+                          >
+                            <StateIcon className="h-3.5 w-3.5" aria-hidden={true} />
+                            {stateMeta.label}
+                          </span>
+                        )}
                       </div>
-                    </div>
-                    {record.value !== null && (
-                      <p className="text-lg font-bold text-sky-950 tabular-nums">
-                        {record.value.toLocaleString('vi-VN')} {record.unit}
-                      </p>
-                    )}
-                    {record.isMine && (
-                      <button
-                        type="button"
-                        disabled={revokingId === record.id}
-                        onClick={() => handleRevoke(record.id)}
-                        className="toeic-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
-                        {revokingId === record.id ? 'Đang gỡ...' : 'Gỡ khỏi Đại sảnh'}
-                      </button>
-                    )}
-                  </li>
-                ))}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <HallAvatar person={record.person} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#1F2937]">
+                            {record.person.displayName}
+                          </p>
+                          <p className="text-xs text-[#6B7280] tabular-nums">
+                            Lv.{record.person.level}
+                          </p>
+                        </div>
+                      </div>
+                      {record.value !== null && (
+                        <p
+                          className={`text-lg font-bold tabular-nums ${
+                            stateMeta?.valueClass ?? 'text-sky-950'
+                          }`}
+                        >
+                          {record.value.toLocaleString('vi-VN')} {record.unit}
+                        </p>
+                      )}
+                      {record.isMine && (
+                        <button
+                          type="button"
+                          disabled={revokingId === record.id}
+                          onClick={() => handleRevoke(record.id)}
+                          className="toeic-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
+                          {revokingId === record.id ? 'Đang gỡ...' : 'Gỡ khỏi Đại sảnh'}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

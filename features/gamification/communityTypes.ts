@@ -11,6 +11,7 @@ export type LearningPublicCard = {
   id: string; person: CommunityPerson; group: string; milestone: number | null; value: number | null;
   unit: string; achievedAt: string; publishedAt: string; asOf: string; isMine: boolean;
   kind: 'milestone' | 'session' | 'honor'; period: 'week' | 'month' | 'all' | null;
+  recordState?: 'current' | 'past';
 };
 export type LearningHallData = { asOf: string; leaders: LearningPublicCard[]; journeys: LearningPublicCard[];
   records: LearningPublicCard[]; nextCursor: string | null };
