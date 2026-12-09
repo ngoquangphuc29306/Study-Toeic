@@ -46,6 +46,50 @@ do $$ begin
   exception when check_violation then null; end;
 end $$;
 
+-- A validator built from nullable JSON extractions returns NULL for incomplete
+-- input, and a CHECK constraint accepts NULL. Every one of these is the seeded
+-- TRIAL parameters with exactly one thing wrong, so each isolates the
+-- NULL-passes-the-CHECK bug rather than some other rejection.
+do $$
+declare good jsonb; variants jsonb[]; variant jsonb; epoch bigint:=10;
+begin
+  select parameters into strict good from gamification.configs where is_active;
+  variants := array[
+    good - 'level',                                           -- mandatory key removed
+    good - 'mode_xp',
+    good - 'bonus_xp',
+    good - 'idle_ms',
+    good - 'base_window_hours',
+    good - 'day_qualify_ms',
+    good - 'xp_table',
+    good || '{"unexpected":1}'::jsonb,                         -- unknown root key
+    jsonb_set(good,'{xp_table}','1'::jsonb),                   -- wrong root type
+    jsonb_set(good,'{level,base}','"60"'::jsonb),              -- wrong nested type
+    jsonb_set(good,'{level}',(good->'level')-'cap'),           -- nested key removed
+    jsonb_set(good,'{level}',(good->'level')||'{"extra":1}'::jsonb),
+    jsonb_set(good,'{mode_xp}',(good->'mode_xp')-'flashcard'), -- incomplete XP table
+    jsonb_set(good,'{mode_xp,flashcard}','9'::jsonb),          -- outside 1..4
+    jsonb_set(good,'{mode_xp,flashcard}','"1"'::jsonb),        -- wrong value type
+    jsonb_set(good,'{bonus_xp,recall}','1'::jsonb),            -- unapproved value
+    '[]'::jsonb,                                               -- not an object
+    'null'::jsonb
+  ];
+  foreach variant in array variants loop
+    epoch := epoch + 1;
+    -- FALSE, not NULL: a CHECK constraint accepts NULL, so a validator built
+    -- from nullable JSON extractions would let every one of these through.
+    assert gamification.is_config_parameters(variant) is false,
+      format('validator did not return false for variant %s', variant);
+    begin
+      insert into gamification.configs(effective_at,is_active,writer_epoch,parameters)
+        values (clock_timestamp()+make_interval(days=>epoch::int),false,epoch,variant);
+      raise exception 'invalid config parameters accepted: %', variant;
+    exception when check_violation then null; end;
+  end loop;
+  assert gamification.is_config_parameters(null) is false;
+  assert gamification.is_config_parameters(good);
+end $$;
+
 -- Creating an account twice is still 0 XP / Lv.1 with all four public
 -- toggles off, and never a second consent row.
 do $$ declare uid uuid:='c1000000-0000-4000-8000-000000000001'; first gamification.account_state;
@@ -109,9 +153,12 @@ begin
       assert (select relrowsecurity and relforcerowsecurity from pg_class c
                 join pg_namespace n on n.oid=c.relnamespace
                 where n.nspname='gamification' and c.relname=t), format('%s lacks RLS/FORCE RLS',t);
-      -- Access is RPC-only, so no table carries a policy that could leak rows.
+      -- Access is RPC-only: the only policies in the schema belong to the
+      -- NOLOGIN execution owner, so no client role can reach a row through one.
       assert (select count(*)=0 from pg_policies p
-                where p.schemaname='gamification' and p.tablename=t), format('%s has a policy',t);
+                where p.schemaname='gamification' and p.tablename=t
+                  and p.roles::text[] <> array['gamification_writer']),
+        format('%s carries a policy reachable by something other than the execution owner',t);
     end loop;
   end loop;
 end $$;
@@ -230,6 +277,12 @@ begin
   perform set_config('gamification_test.receipt',rid::text,true);
   assert (select processing_status='pending' and validity='valid' and not repair_claim_valid
             and not recall_claim_valid from gamification.activity_receipts where id=rid);
+  -- Issuing a receipt holds the config pricing gate shared for the rest of the
+  -- transaction, so a concurrent reprice of that config has to wait for this
+  -- receipt to commit or roll back before it can look for receipts.
+  assert (select count(*)>0 from pg_locks
+            where locktype='advisory' and pid=pg_backend_pid() and mode='ShareLock'),
+    'issuing a receipt did not take the config pricing gate';
 
   begin
     insert into gamification.activity_receipts(user_id,source_kind,source_key,source_version,payload_hash,
@@ -286,6 +339,87 @@ begin
     update gamification.activity_receipts set received_at=clock_timestamp() where id=rid;
     raise exception 'received_at rewritten';
   exception when check_violation then null; end;
+end $$;
+
+-- Evidence is a typed business shape, not merely a whitelisted key set: a known
+-- key with an unexpected value type used to pass.
+do $$
+declare a uuid:='c1000000-0000-4000-8000-000000000001';
+  t1 uuid:=current_setting('gamification_test.anchor')::uuid;
+  t2 uuid:=current_setting('gamification_test.sense')::uuid;
+  cfg uuid; bad jsonb; shapes jsonb[]; n int:=0;
+  occurred timestamptz:=timestamptz '2026-12-09 17:30:00+00';
+begin
+  select id into strict cfg from gamification.configs where is_active;
+  shapes := array[
+    '{"completion":{"unexpected":true}}'::jsonb,      -- object where a flag belongs
+    '{"completion":"true"}'::jsonb,                   -- string where a flag belongs
+    '{"completion":1}'::jsonb,
+    '{"independent":[]}'::jsonb,
+    '{"answer_exposed":null}'::jsonb,
+    '{"new_word_known":"yes"}'::jsonb,
+    '{"schedule_ref":42}'::jsonb,                     -- number where a ref belongs
+    '{"schedule_ref":""}'::jsonb,                     -- empty ref
+    '{"submitted_answer_version":"3"}'::jsonb,
+    '{"submitted_answer_version":-1}'::jsonb,
+    '{"submitted_answer_version":1.5}'::jsonb,
+    '{"total_xp":9999}'::jsonb,                       -- unknown key
+    '[]'::jsonb
+  ];
+  foreach bad in array shapes loop
+    n := n + 1;
+    assert gamification.is_receipt_evidence(bad) is false, format('evidence shape accepted: %s', bad);
+    begin
+      insert into gamification.activity_receipts(user_id,source_kind,source_key,source_version,payload_hash,
+          target_id,reward_target_id,mapping_version,occurred_at,local_day,config_id,mode,evidence)
+        values (a,'vocabulary_rating','evidence:'||n,0,sha256(convert_to('e'||n,'UTF8')),t2,t1,1,occurred,
+          date '2026-12-10',cfg,'flashcard',bad);
+      raise exception 'invalid evidence accepted: %', bad;
+    exception when check_violation then null; end;
+  end loop;
+  assert gamification.is_receipt_evidence(null) is false;
+  -- A ref at exactly the byte ceiling is fine; one byte over is not.
+  assert gamification.is_receipt_evidence(jsonb_build_object('schedule_ref', repeat('x',256)));
+  assert gamification.is_receipt_evidence(jsonb_build_object('schedule_ref', repeat('x',257))) is false;
+  -- 86 three-byte characters are 258 bytes but only 86 characters: a
+  -- character-counting limit would have let this through.
+  assert octet_length(repeat('中',86))=258 and length(repeat('中',86))=86;
+  assert gamification.is_receipt_evidence(jsonb_build_object('schedule_ref', repeat('中',86))) is false;
+  assert gamification.is_receipt_evidence(
+    '{"completion":true,"independent":true,"answer_exposed":false,'
+    '"new_word_known":true,"schedule_ref":"review:1","submitted_answer_version":3}');
+end $$;
+
+-- A root's own anchor-relevant fields are validated against its inbound links:
+-- changing the root does not fire its dependents' triggers, so the root has to
+-- check them.
+do $$
+declare a uuid:='c1000000-0000-4000-8000-000000000001';
+  t1 uuid:=current_setting('gamification_test.anchor')::uuid;
+  t2 uuid:=current_setting('gamification_test.sense')::uuid;
+  lone uuid:=gen_random_uuid();
+begin
+  begin
+    update gamification.targets set task_kind='toeic' where id=t1;
+    set constraints all immediate;
+    raise exception 'root task kind changed out from under its dependents';
+  exception when check_violation then null; end;
+  -- Dropping the root's self-anchor while a dependent still points at it.
+  begin
+    update gamification.targets set reward_target_id=t2 where id=t1;
+    set constraints all immediate;
+    raise exception 'root repointed while still anchoring a dependent';
+  exception when check_violation then null; end;
+  -- A root with no dependents may still change freely.
+  insert into gamification.targets(id,user_id,identity_key,task_kind,reward_target_id)
+    values (lone,a,sha256('a-lone'),'vocabulary',lone);
+  set constraints all immediate;
+  update gamification.targets set task_kind='toeic' where id=lone;
+  set constraints all immediate;
+  assert (select task_kind='toeic' from gamification.targets where id=lone);
+  -- The dependent chain is intact and unchanged.
+  assert (select task_kind='vocabulary' and reward_target_id=t1 from gamification.targets where id=t2);
+  assert (select task_kind='vocabulary' and reward_target_id=t1 from gamification.targets where id=t1);
 end $$;
 
 -- A config that already priced a turn can no longer be repriced.
@@ -415,9 +549,61 @@ begin
   set constraints all immediate;
 end $$;
 
+-- A deferred validator must judge the row's final state. A reconcile
+-- transaction writes the total and the breakdown in separate statements, so
+-- validating the firing event's own NEW image fails on a transaction whose
+-- committed result is perfectly valid.
+-- Note: earlier blocks ran `set constraints all immediate`, which stays in
+-- effect for the rest of the transaction. Each phase below re-defers first, so
+-- it exercises the real production path where the constraint trigger fires at
+-- COMMIT, after every write the transaction made.
+do $$ declare a uuid:='c1000000-0000-4000-8000-000000000001';
+begin
+  -- Total first, breakdown second: the first statement's row image is invalid.
+  set constraints all deferred;
+  update gamification.learning_days set active_ms=600000
+    where user_id=a and local_day=date '2026-12-10';
+  update gamification.learning_days
+    set feature_ms='{"flashcard":600000}', focus_ms='{"vocabulary":600000}'
+    where user_id=a and local_day=date '2026-12-10';
+  set constraints all immediate;
+  assert (select active_ms=600000 from gamification.learning_days
+            where user_id=a and local_day=date '2026-12-10');
+
+  -- Breakdown first, total second: the other order must behave the same.
+  set constraints all deferred;
+  update gamification.learning_days
+    set feature_ms='{"flashcard":900000,"game":60000}', focus_ms='{"vocabulary":960000}'
+    where user_id=a and local_day=date '2026-12-10';
+  update gamification.learning_days set active_ms=960000
+    where user_id=a and local_day=date '2026-12-10';
+  set constraints all immediate;
+  assert (select active_ms=960000 from gamification.learning_days
+            where user_id=a and local_day=date '2026-12-10');
+
+  -- An invalid final state is still rejected, whatever the intermediate steps.
+  begin
+    set constraints all deferred;
+    update gamification.learning_days set active_ms=1000
+      where user_id=a and local_day=date '2026-12-10';
+    update gamification.learning_days set active_ms=2000
+      where user_id=a and local_day=date '2026-12-10';
+    set constraints all immediate;
+    raise exception 'invalid final axis total accepted';
+  exception when check_violation then null; end;
+
+  -- A row written and then removed in the same transaction validates nothing.
+  set constraints all deferred;
+  insert into gamification.learning_days(user_id,local_day,active_ms,feature_ms,focus_ms)
+    values (a,date '2026-12-20',5000,'{"flashcard":1}','{"vocabulary":1}');
+  delete from gamification.learning_days where user_id=a and local_day=date '2026-12-20';
+  set constraints all immediate;
+end $$;
+
 -- Achievements: milestones are validated per group, and decorations must be
 -- unlocked by this account's own confirmed badges.
 do $$ declare a uuid:='c1000000-0000-4000-8000-000000000001'; cfg uuid; badge uuid:=gen_random_uuid();
+  bulky jsonb;
 begin
   select id into strict cfg from gamification.configs where is_active;
   assert cardinality(gamification.badge_group_codes())=11;
@@ -463,6 +649,45 @@ begin
       where user_id='c1000000-0000-4000-8000-000000000002';
     set constraints all immediate;
     raise exception 'badge borrowed across accounts';
+  exception when check_violation then null; end;
+
+  -- The decoration guard is deferred too, so it must also judge final state: a
+  -- transaction that passes through a locked frame and lands on an unlocked one
+  -- commits.
+  set constraints all deferred;
+  update gamification.account_state set avatar_frame=20 where user_id=a;
+  update gamification.account_state set avatar_frame=5 where user_id=a;
+  set constraints all immediate;
+  assert (select avatar_frame=5 from gamification.account_state where user_id=a);
+
+  -- Achievement evidence must be IDs, counters, flags or ranges — not an
+  -- arbitrary nested document.
+  assert gamification.is_evidence_ref('{"level":5}');
+  assert gamification.is_evidence_ref('{"target_id":"b1000000-0000-4000-8000-000000000001"}');
+  assert gamification.is_evidence_ref('{"range":[1,30]}');
+  assert gamification.is_evidence_ref('{"range":{"from":1,"to":30}}');
+  assert gamification.is_evidence_ref('{}');
+  assert gamification.is_evidence_ref(null) is false;
+  assert gamification.is_evidence_ref('[]') is false;
+  assert gamification.is_evidence_ref('{"nested":{"rule":{"if":"xp>5"}}}') is false;
+  assert gamification.is_evidence_ref('{"range":{"from":1,"to":2,"step":1}}') is false;
+  assert gamification.is_evidence_ref('{"range":[1,2,3]}') is false;
+  assert gamification.is_evidence_ref('{"counter":1.5}') is false;
+  assert gamification.is_evidence_ref(jsonb_build_object('label', repeat('x',257))) is false;
+  begin
+    insert into gamification.achievements(user_id,kind,group_code,milestone,achieved_at,config_id,evidence_ref)
+      values (a,'badge','recall',10,clock_timestamp(),cfg,'{"proof":{"expression":"total>10"}}');
+    raise exception 'structural achievement evidence accepted';
+  exception when check_violation then null; end;
+  -- 12 keys of 83 three-byte characters are 3,000+ bytes but under 2,048
+  -- characters, so a character-counting limit would have accepted this.
+  select jsonb_object_agg('k'||n, repeat('中',83)) into bulky from generate_series(1,12) n;
+  assert octet_length(bulky::text) > 2048 and length(bulky::text) < 2048;
+  assert gamification.is_evidence_ref(bulky) is false;
+  begin
+    insert into gamification.achievements(user_id,kind,group_code,milestone,achieved_at,config_id,evidence_ref)
+      values (a,'badge','recall',10,clock_timestamp(),cfg,bulky);
+    raise exception 'oversized multibyte achievement evidence accepted';
   exception when check_violation then null; end;
 end $$;
 
@@ -521,6 +746,106 @@ begin
     set constraints all immediate;
     raise exception 'cross-account adjustment reference accepted';
   exception when foreign_key_violation then null; end;
+end $$;
+
+-- The ledger is append-only against DELETE as well as UPDATE: reconciliation
+-- history cannot be destroyed while the account and its sources survive.
+do $$ declare a uuid:='c1000000-0000-4000-8000-000000000001'; before bigint;
+begin
+  select count(*) into strict before from gamification.xp_ledger where user_id=a;
+  assert before > 0;
+  begin
+    delete from gamification.xp_ledger where user_id=a;
+    raise exception 'ledger rows deleted directly';
+  exception when check_violation then null; end;
+  begin
+    delete from gamification.xp_ledger;
+    raise exception 'ledger truncated by delete';
+  exception when check_violation then null; end;
+  assert (select count(*)=before from gamification.xp_ledger where user_id=a);
+end $$;
+
+-- The SECURITY DEFINER helper runs as a dedicated NOLOGIN execution owner with
+-- narrow grants and explicit internal policies, not as a role that bypasses RLS.
+do $$ declare probe uuid:='c1000000-0000-4000-8000-000000000003'; t text;
+begin
+  assert (select not rolcanlogin and not rolbypassrls and not rolsuper and not rolcreaterole
+            and not rolcreatedb and not rolreplication
+            from pg_roles where rolname='gamification_writer'),
+    'execution owner carries role attributes it should not have';
+  assert (select pg_get_userbyid(proowner)='gamification_writer' from pg_proc p
+            join pg_namespace n on n.oid=p.pronamespace
+            where n.nspname='gamification' and p.proname='initialize_account'),
+    'initialize_account is not owned by the execution owner';
+  assert (select prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+            where n.nspname='gamification' and p.proname='initialize_account');
+
+  -- It can read the config and open an account and a consent row. Nothing else.
+  assert has_table_privilege('gamification_writer','gamification.configs','select');
+  assert has_table_privilege('gamification_writer','gamification.account_state','select');
+  assert has_table_privilege('gamification_writer','gamification.account_state','insert');
+  assert has_table_privilege('gamification_writer','gamification.privacy_history','insert');
+  assert not has_table_privilege('gamification_writer','gamification.configs','insert');
+  assert not has_table_privilege('gamification_writer','gamification.configs','update');
+  assert not has_table_privilege('gamification_writer','gamification.account_state','update');
+  assert not has_table_privilege('gamification_writer','gamification.account_state','delete');
+  assert not has_table_privilege('gamification_writer','gamification.privacy_history','update');
+  assert not has_table_privilege('gamification_writer','gamification.privacy_history','delete');
+  foreach t in array array['adjustments','targets','target_aliases','activity_receipts',
+    'xp_entitlements','xp_ledger','learning_days','achievements'] loop
+    assert not has_table_privilege('gamification_writer','gamification.'||t,'select'),
+      format('execution owner can read %s',t);
+    assert not has_table_privilege('gamification_writer','gamification.'||t,'insert'),
+      format('execution owner can write %s',t);
+  end loop;
+
+  -- End to end under the new ownership, still idempotent, and the RLS policies
+  -- are what carries it: current_user inside the helper is the execution owner,
+  -- which has no BYPASSRLS.
+  insert into auth.users(id) values (probe);
+  assert (gamification.initialize_account(probe)).total_xp=0;
+  perform gamification.initialize_account(probe);
+  perform gamification.initialize_account(probe);
+  assert (select count(*)=1 from gamification.account_state where user_id=probe);
+  assert (select count(*)=1 and bool_and(not leaderboard and not hall and not activity and not profile)
+            from gamification.privacy_history where user_id=probe);
+  -- Leave the earlier fixtures' counts untouched.
+  delete from auth.users where id=probe;
+  assert (select count(*)=0 from gamification.account_state where user_id=probe);
+end $$;
+
+-- Acting as the execution owner directly reaches nothing beyond its grants.
+set local role gamification_writer;
+do $$ begin
+  begin perform 1 from gamification.xp_ledger; raise exception 'execution owner read xp_ledger';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from gamification.activity_receipts; raise exception 'execution owner read receipts';
+  exception when insufficient_privilege then null; end;
+  begin update gamification.account_state set total_xp=999; raise exception 'execution owner wrote totals';
+  exception when insufficient_privilege then null; end;
+  begin delete from gamification.privacy_history; raise exception 'execution owner deleted consent';
+  exception when insufficient_privilege then null; end;
+  -- Reads it is granted still go through RLS rather than around it.
+  assert (select count(*)>0 from gamification.configs where is_active);
+end $$;
+reset role;
+
+-- The writer gate the source RPCs must take before reading config pricing is
+-- internal and reachable by no client role.
+do $$ declare r text; held bigint;
+begin
+  select count(*) into strict held from pg_locks
+    where locktype='advisory' and pid=pg_backend_pid() and mode='ShareLock';
+  perform gamification.writer_gate((select id from gamification.configs where is_active));
+  assert (select count(*)>=held from pg_locks
+            where locktype='advisory' and pid=pg_backend_pid() and mode='ShareLock')
+     and held > 0, 'the writer gate is not a shared advisory lock';
+  begin perform gamification.writer_gate(null); raise exception 'gate taken without a config';
+  exception when null_value_not_allowed then null; end;
+  foreach r in array array['anon','authenticated','service_role'] loop
+    assert not has_function_privilege(r,'gamification.writer_gate(uuid)','execute'),
+      format('%s can take the writer gate',r);
+  end loop;
 end $$;
 
 -- Deleting the account removes every private row it owns.
