@@ -166,3 +166,12 @@ export type ProfileAppearanceData = {
   selectedBadges: string[]; avatarFrame: number | null; titleLevel: number | null;
   availableFrames: number[]; celebrationEnabled: boolean;
 };
+export type BadgeCollectionData = { asOf: string; groups: BadgeGroupView[]; appearance: ProfileAppearanceData };
+export type LearningPreferencesPatch = Partial<{
+  selectedBadges: string[]; avatarFrame: number | null; titleLevel: number | null; celebrationEnabled: boolean;
+  reminderEnabled: boolean; reminderDays: number[]; reminderTime: string | null; reminderPaused: boolean;
+}>;
+export type LearningFeedback = {
+  levels: number[]; badges: { group: BadgeGroupCode; milestone: number }[];
+  goals: LearningGoal[]; reminder: boolean; statusChanged: boolean;
+};

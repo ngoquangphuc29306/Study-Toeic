@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
-import type { GoalChange, LearningGoal, PersonalProgressData, ProgressPeriod, SessionResult } from '../types';
+import type { BadgeCollectionData, GoalChange, LearningFeedback, LearningGoal, LearningPreferencesPatch, PersonalProgressData, ProgressPeriod, SessionResult } from '../types';
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
@@ -55,6 +55,52 @@ export async function setStudyPause(paused: boolean, expectedVersion: number): P
   const { error } = await createClient().rpc('set_study_pause', { p_paused: paused, p_expected_control_version: expectedVersion });
   if (error) throw new Error(error.message?.includes('VERSION_CONFLICT') || error.code === '40001'
     ? 'Trạng thái ghi thời gian đã thay đổi. Hãy tải lại trước khi thử lại.' : 'Chưa thể thay đổi ghi nhận thời gian.');
+}
+
+const badgeCodes = new Set(['level_journey', 'streak_rhythm', 'active_time', 'recall', 'repair',
+  'words', 'synonyms', 'games', 'toeic', 'weekly_goals', 'founder']);
+const frames = new Set([5, 20, 50, 100]);
+
+function badgeResponse(value: unknown): BadgeCollectionData {
+  const data = value as BadgeCollectionData | null;
+  if (!data || !Number.isFinite(Date.parse(data.asOf)) || !Array.isArray(data.groups)
+    || data.groups.length !== badgeCodes.size || new Set(data.groups.map(group => group.code)).size !== badgeCodes.size
+    || data.groups.some(group => !badgeCodes.has(group.code) || typeof group.supported !== 'boolean'
+      || typeof group.pending !== 'boolean' || (group.progress !== null && !isCount(group.progress))
+      || !Array.isArray(group.milestones) || group.milestones.some(mark => !isCount(mark.value) || mark.value < 1
+        || (mark.achievementId !== null && typeof mark.achievementId !== 'string')
+        || (mark.achievedAt !== null && !Number.isFinite(Date.parse(mark.achievedAt)))))
+    || !data.appearance || !Array.isArray(data.appearance.selectedBadges)
+    || data.appearance.selectedBadges.length > 3 || data.appearance.selectedBadges.some(id => typeof id !== 'string')
+    || !Array.isArray(data.appearance.availableFrames) || data.appearance.availableFrames.some(frame => !frames.has(frame))
+    || (data.appearance.avatarFrame !== null && !frames.has(data.appearance.avatarFrame))
+    || (data.appearance.titleLevel !== null && !frames.has(data.appearance.titleLevel))
+    || typeof data.appearance.celebrationEnabled !== 'boolean') throw new Error('Phản hồi huy hiệu không hợp lệ.');
+  return data;
+}
+
+export async function loadBadges(): Promise<BadgeCollectionData> {
+  const { data, error } = await createClient().rpc('get_learning_progress', { p_view: 'badges', p_reference: null, p_period: 'week' });
+  if (error) throw new Error('Chưa thể tải bộ sưu tập huy hiệu.');
+  return badgeResponse(data);
+}
+
+export async function setLearningPreferences(patch: LearningPreferencesPatch): Promise<BadgeCollectionData> {
+  const { data, error } = await createClient().rpc('set_learning_preferences', { p_patch: patch });
+  if (error) throw new Error('Chưa thể lưu cài đặt. Lựa chọn của bạn vẫn được giữ.');
+  return badgeResponse(data);
+}
+
+export async function claimLearningFeedback(context: 'overview' | 'results', reference: string | null = null): Promise<LearningFeedback> {
+  const { data, error } = await createClient().rpc('claim_learning_feedback', { p_context: context, p_reference: reference });
+  if (error || !data || typeof data !== 'object') throw new Error('Chưa thể xác nhận thông báo học tập.');
+  const feedback = data as LearningFeedback;
+  if (!Array.isArray(feedback.levels) || feedback.levels.some(level => !isCount(level) || level < 2)
+    || !Array.isArray(feedback.badges) || feedback.badges.some(badge => !badgeCodes.has(badge.group) || !isCount(badge.milestone))
+    || !Array.isArray(feedback.goals) || feedback.goals.some(goal => !validGoal(goal))
+    || typeof feedback.reminder !== 'boolean' || typeof feedback.statusChanged !== 'boolean')
+    throw new Error('Phản hồi thông báo không hợp lệ.');
+  return feedback;
 }
 
 export async function loadActivityResult(reference: string): Promise<SessionResult> {

@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { loadActivityResult, setLearningGoal, loadPersonalProgress } from './gamificationService';
+import { loadActivityResult, setLearningGoal, loadPersonalProgress, loadBadges, setLearningPreferences, claimLearningFeedback } from './gamificationService';
+import { badgeGroupFixtures, profileAppearanceFixture } from '../__fixtures__/personalProgress.fixtures';
 import { pendingSessionResult } from '../__fixtures__/sessionResult.fixtures';
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ rpc }) }));
@@ -31,4 +32,20 @@ it('does not accept invented personal-progress totals', async () => {
   rpc.mockReset();
   rpc.mockResolvedValueOnce({ data: { xp: 10, period: 'week' }, error: null });
   await expect(loadPersonalProgress('week')).rejects.toThrow();
+});
+it('saves appearance without changing publication settings', async () => {
+  rpc.mockReset();
+  const data = { asOf: '2026-12-09T03:00:00Z', groups: badgeGroupFixtures, appearance: profileAppearanceFixture };
+  rpc.mockResolvedValueOnce({ data, error: null });
+  expect(await setLearningPreferences({ selectedBadges: profileAppearanceFixture.selectedBadges })).toEqual(data);
+  expect(rpc.mock.calls[0]).toEqual(['set_learning_preferences', { p_patch: { selectedBadges: profileAppearanceFixture.selectedBadges } }]);
+  rpc.mockResolvedValueOnce({ data: { ...data, groups: [] }, error: null });
+  await expect(loadBadges()).rejects.toThrow();
+});
+it('requires an authoritative feedback claim instead of making up rewards', async () => {
+  rpc.mockReset();
+  const feedback = { levels: [], badges: [], goals: [], reminder: false, statusChanged: false };
+  rpc.mockResolvedValueOnce({ data: feedback, error: null });
+  expect(await claimLearningFeedback('overview')).toEqual(feedback);
+  expect(rpc.mock.calls[0]).toEqual(['claim_learning_feedback', { p_context: 'overview', p_reference: null }]);
 });
