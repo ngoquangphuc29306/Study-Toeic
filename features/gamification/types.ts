@@ -127,6 +127,8 @@ export type SessionResultError = {
  * This is the contract the session-summary UI renders.
  */
 export type SessionResult = SessionResultConfirmed | SessionResultPending | SessionResultError;
+export type LearningSessionKind = 'game' | 'toeic' | 'synonym';
+export type LearningSessionResult = SessionResult & { feedbackReference: string | null };
 
 export type ProgressPeriod = 'day' | 'week' | 'month' | 'all';
 export type GoalMetric = 'active_minutes' | 'new_words' | 'learning_days';

@@ -54,6 +54,8 @@ if(process.argv.includes('--full-schema')) {
  }
  await db.exec(readFileSync(root+'/supabase/tests/gamification_game_rollout_verification.sql','utf8'));
  console.log('FULL SCHEMA GAME CAPTURE, RETRY, POLL, EXPIRY AND LEAVE PASS');
+ await db.exec(readFileSync(root+'/supabase/tests/gamification_session_results_verification.sql','utf8'));
+ console.log('WHOLE SESSION MATCHING / PRACTICE / EXAM / SYNONYM AND OWNER ISOLATION PASS');
  // Keep a real legacy submission open while the operator attempts account cutover.
  const fixture=readFileSync(root+'/supabase/tests/gamification_game_rollout_verification.sql','utf8');
  await db.exec(fixture.split("set local request.jwt.claim.sub=")[0]+'commit;');

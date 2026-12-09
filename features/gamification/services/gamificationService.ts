@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
-import type { BadgeCollectionData, GoalChange, LearningFeedback, LearningGoal, LearningPreferencesPatch, PersonalProgressData, ProgressPeriod, SessionResult } from '../types';
+import type { BadgeCollectionData, GoalChange, LearningFeedback, LearningGoal, LearningPreferencesPatch, LearningSessionKind, LearningSessionResult, PersonalProgressData, ProgressPeriod, SessionResult } from '../types';
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
@@ -125,6 +125,16 @@ export async function loadActivityResult(reference: string): Promise<SessionResu
     throw new Error('Chưa thể tải thành tích đã lưu.');
   }
   return sessionResultResponse(data, reference);
+}
+
+export async function loadLearningSessionResult(kind: LearningSessionKind, reference: string, receipts: readonly string[] | null = null): Promise<LearningSessionResult> {
+  const { data, error } = await createClient().rpc('get_learning_session_result', {
+    p_kind: kind, p_reference: reference, p_receipts: receipts,
+  });
+  if (error || !data || (data.feedbackReference !== null
+    && (typeof data.feedbackReference !== 'string' || !/^[0-9a-f-]{36}$/i.test(data.feedbackReference))))
+    throw new Error('Chưa thể xác nhận tổng kết thành tích đã lưu.');
+  return { ...sessionResultResponse(data, reference), feedbackReference: data.feedbackReference };
 }
 
 export function sessionResultResponse(data: unknown, reference: string): SessionResult {

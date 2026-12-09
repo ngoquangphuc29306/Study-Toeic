@@ -1,8 +1,17 @@
-import { expect, it, vi } from 'vitest';
-import { loadActivityResult, setLearningGoal, loadPersonalProgress, loadBadges, setLearningPreferences, claimLearningFeedback } from './gamificationService';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { loadActivityResult, loadLearningSessionResult, setLearningGoal, loadPersonalProgress, loadBadges, setLearningPreferences, claimLearningFeedback } from './gamificationService';
 import { badgeGroupFixtures, profileAppearanceFixture } from '../__fixtures__/personalProgress.fixtures';
 import { pendingSessionResult } from '../__fixtures__/sessionResult.fixtures';
 const rpc = vi.hoisted(() => vi.fn());
+beforeEach(() => rpc.mockReset());
+it('loads a source-bound session summary without re-submitting its learning result', async () => {
+  rpc.mockReset();
+  rpc.mockResolvedValue({ data: { ...pendingSessionResult, feedbackReference: null }, error: null });
+  expect((await loadLearningSessionResult('game', pendingSessionResult.reference)).status).toBe('pending');
+  expect(rpc).toHaveBeenCalledExactlyOnceWith('get_learning_session_result', {
+    p_kind: 'game', p_reference: pendingSessionResult.reference, p_receipts: null,
+  });
+});
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ rpc }) }));
 
 it('processes a saved activity then reads its authoritative projection', async () => {

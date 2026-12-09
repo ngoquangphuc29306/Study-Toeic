@@ -57,6 +57,8 @@ export interface SynonymSessionAnswer {
 }
 
 export interface SynonymPracticeResult {
+  activityOwnerId?: string;
+  activityKeys?: string[];
   mode: SynonymPracticeMode;
   totalQuestions: number;
   correctAnswers: number;

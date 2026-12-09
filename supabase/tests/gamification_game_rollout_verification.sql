@@ -39,6 +39,10 @@ select game_content.expire_sessions(100);
 set local role authenticated;
 select public.get_game_state(current_setting('game_test.rollout_session')::uuid);
 select public.leave_game_session(current_setting('game_test.rollout_session')::uuid);
+do $$ declare summary jsonb; begin
+ summary:=public.get_learning_session_result('game',current_setting('game_test.rollout_session')::uuid);
+ assert summary->>'status'='confirmed' and (summary#>>'{xp,xpDelta}')::integer=1,'game summary not durable across refresh';
+end $$;
 reset role;
 -- A non-migrated player keeps the exact source-only response and receives no new capture.
 set local request.jwt.claim.sub='b1000000-0000-4000-8000-000000000002';

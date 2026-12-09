@@ -840,3 +840,8 @@ T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-orig
 - Admission mới không tự đoán baseline của người dùng trước ngày config hoặc có lịch sử cũ. Hai đường operator/automatic đều drain writer cũ bằng gate trước khi chuyển ranh giới tài khoản. Ghi XP game chỉ chuẩn bị cho tài khoản đã chuyển đổi, chưa bật toàn cục từ migration.
 - Các kiểm tra managed dùng tài khoản/tệp tạm của phép thử, đã rollback hoặc hard-delete và đối chiếu sạch. Không cấp admin thật, không đổi consent hoặc xóa dữ liệu của người dùng hiện hữu. Bucket avatar public có sẵn được giữ nguyên; quyền thu hồi Gamification không đồng nghĩa thu hồi URL public từ các chức năng cũ.
 - Xem bằng chứng và phần T21–T23 còn thiếu trong Implementation Plan; B và các ngưỡng vẫn TRIAL.
+
+## Hoàn thiện T13 và bàn giao UI
+
+- Người dùng yêu cầu Codex làm phần UI thay Antigravity. Tái sử dụng `SessionResult`; không mở rộng chức năng hoặc Design System.
+- Tổng kết Game/TOEIC lấy từ nguồn bền vững đã đóng, tổng hợp toàn bộ Receipt thuộc owner. Đồng nghĩa đợi ACK nguồn của cả phiên, không lấy điểm câu cuối thay điểm phiên. Refresh chỉ đọc/xử lý thành tích, không nộp lại nguồn. Đây là hoàn thiện FR-01/FR-02 và AC-E2E-02; không đổi bảng B hoặc các ngưỡng TRIAL.

@@ -9,6 +9,18 @@ interface PendingUnit {
 }
 const memory = new Map<string, PendingUnit[]>();
 const flushing = new Set<string>();
+type ReceiptState = { status: 'pending' | 'unavailable' } | { status: 'confirmed'; reference: string };
+const outcomes = new Map<string, ReceiptState>();
+export const SYNONYM_RECEIPTS_CHANGED = 'easytoeic:synonym-receipts-changed';
+function report(owner: string, key: string, state: ReceiptState) {
+  outcomes.set(`${owner}:${key}`, state);
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SYNONYM_RECEIPTS_CHANGED, { detail: { ownerId: owner } }));
+}
+export function getSynonymReceiptProgress(owner: string, keys: readonly string[]) {
+  const states = keys.map(key => outcomes.get(`${owner}:${key}`));
+  return { receipts: [...new Set(states.flatMap(state => state?.status === 'confirmed' ? [state.reference] : []))],
+    pending: states.some(state => !state || state.status === 'pending'), unavailable: states.some(state => state?.status === 'unavailable') };
+}
 const storageKey = (owner: string) => `easytoeic.synonym.pending.v1:${owner}`;
 
 function read(owner: string): PendingUnit[] {
@@ -52,6 +64,7 @@ export async function flushSynonymReceipts(expectedOwner: string): Promise<void>
       if (opened.error) {
         if (opened.error.code === '42501' || opened.error.code === '22023') {
           persist(owner, read(owner).filter(item => item.key !== unit.key));
+          report(owner, unit.key, { status: 'unavailable' });
         }
         continue;
       }
@@ -63,10 +76,13 @@ export async function flushSynonymReceipts(expectedOwner: string): Promise<void>
       if (saved.error) {
         if (saved.error.code === '42501' || saved.error.code === '22023') {
           persist(owner, read(owner).filter(item => item.key !== unit.key));
+          report(owner, unit.key, { status: 'unavailable' });
         }
         continue;
       }
+      if (typeof saved.data?.reference !== 'string' || !/^[0-9a-f-]{36}$/i.test(saved.data.reference)) continue;
       persist(owner, read(owner).filter(item => item.key !== unit.key));
+      report(owner, unit.key, { status: 'confirmed', reference: saved.data.reference });
       await client.rpc('process_learning_activity', { p_reference: saved.data.reference });
     }
   } finally { flushing.delete(owner); }
@@ -76,7 +92,10 @@ export async function saveSynonymReceipt(expectedOwner: string, mode: SynonymPra
   const client = createClient();
   const { data } = await client.auth.getSession();
   const owner = data.session?.user.id;
-  if (!owner || owner !== expectedOwner || !answer.userAnswers.length) return;
+  if (!owner || owner !== expectedOwner) return;
+  if (!answer.userAnswers.length) { report(owner, key, { status: 'unavailable' }); return; }
+  if (outcomes.get(`${owner}:${key}`)?.status === 'confirmed') return;
+  report(owner, key, { status: 'pending' });
   const pending = read(owner);
   if (!pending.some(item => item.key === key)) {
     persist(owner, [...pending, { key, vocabularyId: answer.vocabularyId, mode, answers: answer.userAnswers }]);

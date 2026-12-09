@@ -6,6 +6,7 @@ import { ArrowLeft, BarChart3, CheckCircle2, ClipboardList, Eye, RefreshCcw, Rot
 import type { ToeicAttemptResultSummary } from '../submissionContracts';
 import { getToeicAttemptResult } from '../services/toeicSubmissionService';
 import { ToeicWrongQuestionRetryButton } from './ToeicWrongQuestionRetryButton';
+import { LearningSessionOutcome } from '@/features/gamification/components/LearningSessionOutcome';
 import { toeicPrototype as ui } from '../styles/toeicPrototypeTokens';
 
 function formatDate(value: string) {
@@ -66,6 +67,7 @@ export function ToeicAttemptResultPage({ attemptId }: { attemptId: string }) {
             <div className="mt-6 flex flex-wrap gap-3"><Link href={`/app/tests/attempts/${attemptId}/review`} className={ui.primaryButton}><Eye className="h-4 w-4" aria-hidden="true" />Xem lại đáp án</Link>{result.incorrectQuestions > 0 && <ToeicWrongQuestionRetryButton sourceAttemptId={attemptId} />}<Link href={`/app/tests/${result.testId}`} className={ui.secondaryButton}>Làm lại đề</Link><Link href="/app/tests" className={ui.secondaryButton}><RotateCcw className="h-4 w-4" aria-hidden="true" />Làm đề khác</Link></div>
           </div>
         </section>
+        <LearningSessionOutcome kind="toeic" reference={attemptId} />
       </div>
     </main>
   );

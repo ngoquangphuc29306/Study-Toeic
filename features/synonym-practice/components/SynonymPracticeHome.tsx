@@ -2,6 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStudyTime } from '@/features/gamification/hooks/useStudyTime';
+import { useLearningRollout } from '@/features/gamification/components/LearningRollout';
+import { LearningSessionOutcome } from '@/features/gamification/components/LearningSessionOutcome';
+import { useSynonymReceiptProgress } from '../hooks/useSynonymReceiptProgress';
 import gsap from 'gsap';
 import { Brain, CheckCircle2, Filter, GitCompareArrows, Keyboard, Layers, ListChecks, Play, Sparkles } from 'lucide-react';
 import type { Collection, Topic, Vocabulary } from '../../../lib/types';
@@ -68,6 +71,9 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   const [filters, setFilters] = useState<SynonymPracticeFilters>({ collectionId: 'all', topicId: initialTopicId });
   const [questionCount, setQuestionCount] = useState(10);
   const [result, setResult] = useState<SynonymPracticeResult | null>(null);
+  const rollout = useLearningRollout();
+  const ownedResult = view === 'results' && rollout.enabled && result?.activityOwnerId === rollout.ownerId;
+  const receiptProgress = useSynonymReceiptProgress(rollout.ownerId, ownedResult ? result?.activityKeys ?? [] : [], ownedResult);
   const [sessionKey, setSessionKey] = useState(0);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   useStudyTime('synonym', view === 'session' ? sessionData?.items[0]?.vocabularyId ?? null : null, 'vocabulary');
@@ -185,7 +191,9 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   // Sessions/results use their captured data even if the source pool vanishes.
   if (items.length === 0 && topics.length === 0 && view === 'home') return <div ref={rootRef} className="synonym-entrance"><SynonymEmptyState onOpenVocabularyManager={onOpenVocabularyManager} /></div>;
   if (view === 'setup') return <div ref={rootRef} className="synonym-entrance"><SynonymPracticeSetup items={items} eligibleItems={eligibleItems} topics={topics} collections={collections} mode={mode} filters={filters} questionCount={questionCount} onFiltersChange={setFilters} onQuestionCountChange={setQuestionCount} onStart={() => startSession()} onBack={() => setView('home')} /></div>;
-  if (view === 'results' && result) return <div ref={rootRef} className="synonym-entrance"><SynonymPracticeResults result={result} hasIncorrect={result.answers.some((answer) => !answer.isCorrect)} retryAvailable={Boolean(retry.data)} retryUnavailableReason={retry.reason} onRetryIncorrect={retryIncorrect} onNewSession={startNewSession} onHome={() => setView('home')} /></div>;
+  if (view === 'results' && result) return <div ref={rootRef} className="synonym-entrance"><SynonymPracticeResults result={result} hasIncorrect={result.answers.some((answer) => !answer.isCorrect)} retryAvailable={Boolean(retry.data)} retryUnavailableReason={retry.reason} onRetryIncorrect={retryIncorrect} onNewSession={startNewSession} onHome={() => setView('home')} />
+    <LearningSessionOutcome kind="synonym" reference={receiptProgress.receipts[0] ?? null} receipts={receiptProgress.receipts}
+      sourcePending={receiptProgress.pending} sourceUnavailable={receiptProgress.unavailable} /></div>;
   if (view === 'session' && sessionData) {
     const onComplete = (nextResult: SynonymPracticeResult) => {
       const completed = sessionData.coverage;

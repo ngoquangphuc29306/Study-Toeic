@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStudyTime } from '@/features/gamification/hooks/useStudyTime';
+import { LearningSessionOutcome } from '@/features/gamification/components/LearningSessionOutcome';
 import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 import { useRouter } from 'next/navigation';
 import {
@@ -1063,6 +1064,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 </Link>
               </div>
             </div>
+
+            <LearningSessionOutcome kind="game" reference={sessionId} />
 
             {/* Zero-point inline wrong-round drill (does not create a scored session) */}
             {drillOpen && (() => {

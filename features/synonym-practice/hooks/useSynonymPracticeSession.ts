@@ -64,8 +64,9 @@ export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ow
       elapsedSeconds,
       bestStreak: bestStreakRef.current,
       answers: answersRef.current,
+      ...(enableGamification && ownerId ? { activityOwnerId: ownerId, activityKeys: [...opportunities.current.values()] } : {}),
     });
-  }, [mode, onComplete, questionIndex, startedAt, totalQuestions]);
+  }, [mode, onComplete, questionIndex, startedAt, totalQuestions, enableGamification, ownerId]);
 
   const finish = useCallback(() => {
     const elapsedSeconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
@@ -77,8 +78,9 @@ export function useSynonymPracticeSession({ mode, totalQuestions, onComplete, ow
       elapsedSeconds,
       bestStreak: bestStreakRef.current,
       answers: answersRef.current,
+      ...(enableGamification && ownerId ? { activityOwnerId: ownerId, activityKeys: [...opportunities.current.values()] } : {}),
     });
-  }, [mode, onComplete, startedAt, totalQuestions]);
+  }, [mode, onComplete, startedAt, totalQuestions, enableGamification, ownerId]);
 
   return {
     questionIndex,
