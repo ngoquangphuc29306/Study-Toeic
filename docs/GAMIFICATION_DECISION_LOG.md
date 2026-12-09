@@ -845,3 +845,9 @@ T13 triển khai riêng `/app/progress`, `/app/progress/learn` và API same-orig
 
 - Người dùng yêu cầu Codex làm phần UI thay Antigravity. Tái sử dụng `SessionResult`; không mở rộng chức năng hoặc Design System.
 - Tổng kết Game/TOEIC lấy từ nguồn bền vững đã đóng, tổng hợp toàn bộ Receipt thuộc owner. Đồng nghĩa đợi ACK nguồn của cả phiên, không lấy điểm câu cuối thay điểm phiên. Refresh chỉ đọc/xử lý thành tích, không nộp lại nguồn. Đây là hoàn thiện FR-01/FR-02 và AC-E2E-02; không đổi bảng B hoặc các ngưỡng TRIAL.
+
+## GO phát hành thử rộng · 09/12/2026
+
+Chủ website xác nhận “phát hành luôn đi không cần thử nữa” sau câu hỏi nêu rõ Gate6 chưa diễn tập restore Supabase managed. Chấp nhận giới hạn này để phát hành; không đổi kết quả kiểm chứng thành pass và không restore/reset production. Tất cả thông số TRIAL giữ nhãn; không áp trần tổng XP/thời gian.
+
+Cutover8tài khoản được thực hiện từng giao dịch ngắn, baseline tính sau gate/khóa thực tế; giữ nguồn học/SRS, các trường Freeze legacy và XP. Mặc định mọi quyền công khai vẫn tắt. Production được bật server gate; UI rollback không tự phục hồi writer legacy. Không mở rộng MVP.

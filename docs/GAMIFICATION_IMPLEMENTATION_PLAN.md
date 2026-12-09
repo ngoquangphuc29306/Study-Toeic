@@ -224,3 +224,11 @@ Preview dd687ed build READY. Trình duyệt xác nhận nguồn game đã lưu�
 Review độc lập không thấy blocker code mới. Khi operator cutover tài khoản còn lại, phải tính baseline **trong cùng giao dịch sau khi lấy exclusive cutover gate và khóa account→Freeze row thực tế**, không dùng giá trị đọc trước làm đầu vào cố định. Ngày Freeze chỉ nối khoảng trống, không tăng số ngày học; historical longest thiếu căn cứ giữNULL. Đối chiếu Freeze/source/SRS và consent, từng giao dịch ngắn. Chưa thực hiện cutover rộng.
 
 T22/T23 chưa hoàn thành kiểm chứng khôi phục managed; native recovery không thay thế bằng chứng đó. Đã yêu cầu chủ website chọn giữ pilot hoặc chấp nhận giới hạn này cho phát hành thử rộng. Không tự coi yêu cầu triển khai trước đây là waiver của Gate6. Trong khi chờ, production giữ server gatefalse và allowlist đã duyệt; không tăng quyền công khai. Các ngưỡng B/level/thời gian vẫn TRIAL, audio thiết bị và hiệu quả học thật chưa được chứng nhận bằng unit test.
+
+### Quyết định phát hành production · 09/12/2026
+
+Sau khi được giải thích phần diễn tập restore managed chưa hoàn tất, chủ website trả lời: “phát hành luôn đi không cần thử nữa”. Cho phép phát hành rộng với giới hạn vận hành đã nêu; không đánh dấu phần chưa chạy là pass. Không chạy thêm vòng thử nghiệm; chỉ theo dõi deploy và kiểm tra tình trạng phát hành.
+
+Đã chuyển đổi7tài khoản còn lại bằng từng giao dịch ngắn, lock_timeout1giây/statement_timeout3giây. Baseline được tính sau exclusive gate và account→Freeze lock, ngay trong giao dịch; bảo toàn freeze_count/frozen_dates/last_milestone_awarded và XP bằng assertion. Kiểm không có ghi nguồn học/SRS/game trong từng giao dịch. Longest thiếu căn cứ giữNULL. Tổng8/8tài khoản đã có baseline, pending0, quyền công khai0, tài khoản thử giữ1XP. Không reset/restore hoặc quy đổi lịch sử thành XP.
+
+Đã bật GAMIFICATION_ENABLED=true chỉ cho môi trường Production ở Vercel. Bảng B,168giờ,5phút và đường cong level vẫn TRIAL; không giới hạn tổng XP hoặc thời gian học. Phần khôi phục managed và calibration thiết bị/người học tiếp tục được ghi nhận là chưa kiểm chứng. Không tự bật consent; người học chủ động chọn tham gia cộng đồng.
