@@ -17,7 +17,6 @@ export function clearNavigationSnapshot(ownerId?: string) {
   if (!ownerId || saved?.ownerId === ownerId) saved = null;
 }
 export async function runNavigationMutation<T>(ownerId: string, action: () => Promise<T>, notify = () => true): Promise<T> {
-  if (process.env.NODE_ENV === 'production') return action();
   clearNavigationSnapshot(ownerId); writes.set(ownerId, (writes.get(ownerId) ?? 0) + 1);
   try { return await action(); }
   finally {

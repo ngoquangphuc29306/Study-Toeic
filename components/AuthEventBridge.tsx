@@ -33,8 +33,8 @@ export function AuthEventBridge() {
     const supabase = createClient();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
-      if (process.env.NODE_ENV === 'development' && (event === 'SIGNED_OUT'
-        || (session?.user.id && !readNavigationSnapshot(session.user.id)))) clearNavigationSnapshot();
+      if (event === 'SIGNED_OUT'
+        || (session?.user.id && !readNavigationSnapshot(session.user.id))) clearNavigationSnapshot();
       if (event === 'PASSWORD_RECOVERY') {
         // User clicked password recovery link from email
         // Set marker with timestamp for /reset-password page

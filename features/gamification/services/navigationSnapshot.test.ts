@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { clearNavigationSnapshot, readNavigationSnapshot, runNavigationMutation, saveNavigationSnapshot } from './navigationSnapshot';
 import type { AppCoreData } from '@/services/appDataService';
 const core: AppCoreData = { collections: [], topics: [], vocabularies: [], stats: { totalWords: 0, masteredCount: 0, newCount: 0,
   learningCount: 0, dailyStreak: 0, todayStudiedCount: 0 } };
-afterEach(() => clearNavigationSnapshot());
+afterEach(() => { clearNavigationSnapshot(); vi.unstubAllEnvs(); });
+it('invalidates and blocks snapshots throughout a production mutation', async () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  let finish!: () => void;
+  const pending = new Promise<void>(yes => { finish = yes; });
+  saveNavigationSnapshot('a', core, Date.now());
+  const write = runNavigationMutation('a', () => pending);
+  expect(readNavigationSnapshot('a')).toBeNull();
+  saveNavigationSnapshot('a', core, Date.now());
+  expect(readNavigationSnapshot('a')).toBeNull();
+  finish(); await write;
+  expect(readNavigationSnapshot('a')).toBeNull();
+});
 it('reuses only the same owner snapshot inside its five-minute freshness window', () => {
   saveNavigationSnapshot('a', core, 1000);
   expect(readNavigationSnapshot('a', 1100)?.core).toBe(core);

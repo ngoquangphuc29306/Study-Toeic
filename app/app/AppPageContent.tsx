@@ -148,7 +148,7 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
   // Auth state
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   const [authUserId, setAuthUserId] = useState<string | null>(null);
-  const rollout = useLearningRollout(authUserId);
+  const rollout = useLearningRollout();
   const localProgressUserId = previewOwner ?? (rollout.enabled ? rollout.ownerId ?? undefined : undefined);
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'flashcard' | 'synonyms' | 'vocab-manager' | 'toeic-tests' | 'games'>('dashboard');

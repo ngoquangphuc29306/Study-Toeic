@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   props: undefined as undefined | ComponentProps<typeof Dashboard>,
 }));
-vi.mock('@/features/gamification/components/LearningRollout', () => ({ useLearningRollout: () => ({
-  enabled: mocks.rolloutOwner !== null, ownerId: mocks.rolloutOwner, ready: true,
+vi.mock('@/features/gamification/components/LearningRollout', () => ({ useLearningRollout: (owner?: string | null) => ({
+  enabled: mocks.rolloutOwner !== null && (owner === undefined || owner === mocks.rolloutOwner), ownerId: mocks.rolloutOwner, ready: true,
 }) }));
 vi.mock('next/navigation', () => { const router = { replace: mocks.replace }; return { useRouter: () => router }; });
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {
