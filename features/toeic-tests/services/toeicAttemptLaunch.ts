@@ -2,6 +2,7 @@ import type { ToeicAttemptSession } from '../attemptContracts';
 import type { ToeicTestPartPayload } from '../readContracts';
 import type { ToeicTestPart } from '../types';
 import { createBrowserToeicMediaClient } from './toeicMediaClient';
+import { preconnectToeicMedia } from './toeicMediaPreconnect';
 import { ToeicPartContentCache } from './toeicPartContentCache';
 import { getPublishedToeicTestPart } from './toeicTestReadService';
 
@@ -20,14 +21,36 @@ async function readPartCounts(testId: string, parts: ToeicPartContentCache) {
   return data as Record<ToeicTestPart, number>;
 }
 
+export interface UpcomingMedia { audio?: string | null; image?: string | null }
+
 export function createAttemptResources() {
+  preconnectToeicMedia();
   const parts = new ToeicPartContentCache(getPublishedToeicTestPart);
   const media = createBrowserToeicMediaClient();
   let buffered: HTMLAudioElement | undefined;
   const counts = new Map<string, Promise<Record<ToeicTestPart, number>>>();
+  const preloadedImages = new Set<string>();
   return {
     parts,
     media,
+    /**
+     * Sign the media of the next few questions in one batched request and fetch their images,
+     * so moving on finds them in cache. Failures are ignored: the question signs again when shown.
+     */
+    warmAhead(testId: string, upcoming: ReadonlyArray<UpcomingMedia>) {
+      for (const { audio, image } of upcoming) {
+        if (audio) void media.get(testId, audio).catch(() => undefined);
+        if (image) {
+          void media.get(testId, image).then(({ signedUrl }) => {
+            if (typeof Image === 'undefined' || preloadedImages.has(signedUrl)) return;
+            preloadedImages.add(signedUrl);
+            const preload = new Image();
+            preload.decoding = 'async';
+            preload.src = signedUrl;
+          }).catch(() => undefined);
+        }
+      }
+    },
     getCounts(testId: string) {
       const existing = counts.get(testId);
       if (existing) return existing;

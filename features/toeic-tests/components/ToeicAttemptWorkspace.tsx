@@ -33,7 +33,7 @@ import {
 } from "../services/toeicAttemptService";
 import { submitToeicAttempt } from "../services/toeicSubmissionService";
 import { ToeicPartContentCache } from "../services/toeicPartContentCache";
-import { createAttemptResources, takeAttemptLaunch } from "../services/toeicAttemptLaunch";
+import { createAttemptResources, takeAttemptLaunch, type UpcomingMedia } from "../services/toeicAttemptLaunch";
 import { getToeicMediaGroupKey, getAdjacentToeicGroupIndex } from "../services/toeicMediaGroup";
 import {
   decideToeicNavigation,
@@ -94,6 +94,7 @@ import {
 const OPTION_KEYS: ReadonlyArray<ToeicOptionKey> = ["A", "B", "C", "D"];
 const PARTS: ReadonlyArray<ToeicTestPart> = [1, 2, 3, 4, 5, 6, 7];
 const GROUPED_PASSAGE_PARTS = new Set<ToeicTestPart>([3, 4, 6, 7]);
+const MEDIA_LOOKAHEAD_QUESTIONS = 6;
 
 type LocalAnswer = Pick<
   ToeicAttemptAnswerState,
@@ -1008,6 +1009,25 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     }).catch(() => undefined);
     return () => { active = false; };
   }, [session, currentIndex, currentPart, currentModel, currentMediaGroupKey, mediaController.hasStarted, partCache, resources]);
+
+  // Sign (one batched request) and pre-fetch the media of the next few questions, including
+  // reading parts, so the next screen finds its URLs and images ready.
+  useEffect(() => {
+    if (!session) return;
+    const upcoming: UpcomingMedia[] = [];
+    for (const ref of session.questions.slice(currentIndex + 1, currentIndex + 1 + MEDIA_LOOKAHEAD_QUESTIONS)) {
+      const payload = partCache.getCached(session.testId, ref.part);
+      const question = payload?.questions.find(item => item.id === ref.questionId);
+      if (!payload || !question) continue;
+      const passage = payload.passages.find(item => item.id === question.passageId);
+      upcoming.push({
+        audio: passage?.audioPath ?? question.audioPath,
+        image: passage?.imagePath ?? question.imagePath,
+      });
+    }
+    if (upcoming.length > 0) resources.warmAhead(session.testId, upcoming);
+    // loadedParts: re-run once the current Part's content arrives, which is after the session.
+  }, [session, currentIndex, partCache, resources, loadedParts]);
 
   const getMediaGroupKeyAtIndex = useCallback(
     (index: number) => {

@@ -20,6 +20,18 @@ describe('TOEIC media client', () => {
     const result = await Promise.allSettled(['image', 'audio'].map(path => client.get('test', path)));
     expect(result.map(item => item.status)).toEqual(['rejected', 'fulfilled']);
   });
+  it('splits more than 20 paths into separate requests instead of failing the batch', async () => {
+    const fetcher = vi.fn(async (_test: string, paths: readonly string[]) => paths.map(path => ({
+      path, signedUrl: path + '?signed', expiresAt: '2099-01-01T00:00:00Z',
+    })));
+    const client = createToeicMediaClient(fetcher);
+    const paths = Array.from({ length: 45 }, (_, index) => `audio/${index}.mp3`);
+    const results = await Promise.all(paths.map(path => client.get('test', path)));
+    expect(fetcher.mock.calls.map(call => call[1].length)).toEqual([20, 20, 5]);
+    expect(results.map(item => item.path)).toEqual(paths);
+    await client.get('test', 'audio/44.mp3');
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
   it('caches signed URLs and refreshes near expiry', async () => {
     let now = Date.parse('2026-08-05T00:00:00.000Z');
     const fetcher = vi.fn().mockResolvedValue([{ path: 'audio/a.mp3', signedUrl: 'url', expiresAt: '2026-08-05T00:02:00.000Z' }]);

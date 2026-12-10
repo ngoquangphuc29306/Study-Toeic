@@ -39,6 +39,12 @@ export function GameSetupModal({
   const requestKeysRef = useRef<Map<string, string>>(new Map());
 
   useEffect(() => {
+    // Warm the play screen's code while the player picks a length, so the route is ready
+    // as soon as the session has been created.
+    void import('./GameShell').catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && startingLength === null) {
         onClose();
