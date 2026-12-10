@@ -37,6 +37,7 @@ import type {
   LearningShareSourcesData,
   RankingCriterion,
 } from '../communityTypes';
+import { CommunityHighlights } from './CommunityHighlights';
 import { LearningHall } from './LearningHall';
 import { LearningLeaderboard } from './LearningLeaderboard';
 import { LearningPublicProfile } from './LearningPublicProfile';
@@ -413,7 +414,7 @@ export function CommunityWorkspace({
       ref={containerRef}
       data-workspace-state="active"
       data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-      className="mx-auto max-w-5xl space-y-5 text-left"
+      className="mx-auto max-w-6xl space-y-6 text-left"
     >
       {/* Workspace Header: Back to Personal Progress, Voluntary Framing, asOf Semantics, Tabs */}
       <header className="space-y-4">
@@ -456,17 +457,18 @@ export function CommunityWorkspace({
           </div>
         </div>
 
-        <div className="space-y-1">
+        <div className="relative overflow-hidden rounded-2xl border border-pink-100 bg-pink-50/70 px-6 py-7 sm:px-8 sm:py-8 sm:pr-32">
+          <Trophy aria-hidden="true" className="absolute right-8 top-1/2 hidden h-16 w-16 -translate-y-1/2 rounded-2xl bg-pink-600 p-4 text-white shadow-lg shadow-pink-200 sm:block" />
+          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-white/80 px-3 py-1 text-xs font-semibold text-pink-700"><Sparkles aria-hidden="true" className="h-3 w-3" />Cùng nhau tiến bộ</span>
           <h1
             id={workspaceHeadingId}
             className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-gray-900"
           >
-            Cộng đồng học tập
+            {section === 'leaderboard' ? 'Bảng xếp hạng' : 'Cộng đồng học tập'}
           </h1>
           <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">
-            Tham gia hoàn toàn tự nguyện và không ảnh hưởng tiến bộ cá nhân. Dữ liệu bảng xếp hạng,
-            Đại sảnh và hoạt động được cập nhật định kỳ theo từng mốc thời gian; cấp độ chỉ phản ánh
-            nhịp tự học, không đại diện cho trình độ hay điểm TOEIC.
+            Ghi nhận nỗ lực, duy trì nhịp học và cùng tiến gần hơn đến mục tiêu TOEIC.
+            Cấp độ phản ánh hành trình tích lũy, không đại diện cho trình độ tiếng Anh.
           </p>
         </div>
 
@@ -526,6 +528,7 @@ export function CommunityWorkspace({
           id={getPanelId('leaderboard')}
           aria-labelledby={getTabId('leaderboard')}
           data-community-panel="leaderboard"
+          className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"
         >
           <LearningLeaderboard
             data={loading ? null : leaderboard}
@@ -539,6 +542,7 @@ export function CommunityWorkspace({
             onPrivacy={onPrivacy}
             accessExpired={false}
           />
+          <CommunityHighlights hall={hall} activity={activity} errors={errors} onOpen={onSectionChange} />
         </div>
       )}
 

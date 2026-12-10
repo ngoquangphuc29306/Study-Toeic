@@ -89,6 +89,18 @@ afterEach(async () => {
 });
 
 describe('LearningLeaderboard (U05)', () => {
+  it.each([
+    ['time', leaderboardTimeFixture, '1 giờ 31 phút 5 giây'],
+    ['regularity', leaderboardRegularityDayFixture, 'ngày chuỗi'],
+  ] as const)('uses the same podium and personal layout for %s', async (_criterion, data, label) => {
+    dom = await mount(<LearningLeaderboard {...makeProps({ data, criterion: data.criterion, period: data.period })} />);
+    expect(dom.container.textContent).toContain(label);
+    expect(dom.container.querySelector('[data-section="leaderboard-rankings"]')).not.toBeNull();
+    expect(dom.container.querySelector('[data-section="personal-standing"]')).not.toBeNull();
+    // Ties share a rank group, rather than inventing separate medal positions.
+    expect(dom.container.querySelector('[data-layout="podium"], [data-layout="tie-groups"]')).not.toBeNull();
+    expect(dom.container.querySelectorAll('.sr-only button')).toHaveLength(0);
+  });
   it('defaults to XP and Week filters without emitting onFilter on mount, and emits on user click', async () => {
     const onFilter = vi.fn();
     dom = await mount(<LearningLeaderboard {...makeProps({ onFilter })} />);
@@ -111,7 +123,7 @@ describe('LearningLeaderboard (U05)', () => {
     expect(onFilter).toHaveBeenCalledWith('xp', 'month');
   });
 
-  it('renders personal standing + nearby peers BEFORE Top 3 podium when personal rank is outside Top', async () => {
+  it('renders personal standing + nearby peers AFTER Top 3 podium when personal rank is outside Top', async () => {
     dom = await mount(<LearningLeaderboard {...makeProps()} />);
 
     const personalSection = dom.container.querySelector('[data-section="personal-standing"]');
@@ -119,9 +131,9 @@ describe('LearningLeaderboard (U05)', () => {
     expect(personalSection).not.toBeNull();
     expect(rankingsSection).not.toBeNull();
 
-    // DOM order: personal section precedes rankings section
+    // The reference layout keeps the personal standing below the ranking.
     const positionMask = personalSection!.compareDocumentPosition(rankingsSection!);
-    expect(positionMask & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(positionMask & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 
     expect(personalSection!.textContent).toContain('#12');
     expect(personalSection!.textContent).toContain('Lan Phương');

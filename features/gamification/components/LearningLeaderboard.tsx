@@ -142,7 +142,7 @@ function PersonAvatar({
   const [imgError, setImgError] = useState(false);
   const sizeClass =
     size === 'lg'
-      ? 'h-12 w-12 text-sm'
+      ? 'h-20 w-20 text-2xl sm:h-24 sm:w-24'
       : size === 'sm'
         ? 'h-9 w-9 text-xs'
         : 'h-10 w-10 text-xs';
@@ -155,7 +155,7 @@ function PersonAvatar({
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className={`${sizeClass} shrink-0 rounded-full border border-[#F3C6DB] object-cover`}
+        data-avatar="true" className={`${sizeClass} shrink-0 rounded-full border border-[#F3C6DB] object-cover`}
       />
     );
   }
@@ -163,6 +163,7 @@ function PersonAvatar({
   return (
     <span
       aria-hidden="true"
+      data-avatar="true"
       className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] font-semibold text-[#9D174D]`}
     >
       {getInitials(person.displayName)}
@@ -303,11 +304,7 @@ export function LearningLeaderboard({
       rankCounts.set(entry.rank, bucket);
     }
 
-    const distinct123 =
-      mergedTop.length === 3 &&
-      rankCounts.get(1)?.length === 1 &&
-      rankCounts.get(2)?.length === 1 &&
-      rankCounts.get(3)?.length === 1;
+    const distinct123 = mergedTop.length > 0 && [...rankCounts.values()].every(entries => entries.length === 1);
 
     const sortedGroups = [...rankCounts.entries()]
       .sort(([a], [b]) => a - b)
@@ -329,46 +326,16 @@ export function LearningLeaderboard({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
+      className="min-w-0 space-y-5 text-[#4A4A4A]"
     >
       {/* Header & Filter Bar */}
       <div data-motion-reveal className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h2 id={headingId} className="text-xl sm:text-2xl font-bold text-[#1F2937]">
-              Bảng xếp hạng học tập
-            </h2>
-            {regularityContextLabel && (
-              <p className="text-sm text-[#4B5563]">
-                Tiêu chí đang xem:{' '}
-                <span className="font-semibold text-[#9D174D]">{regularityContextLabel}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {formattedAsOf && (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums"
-                aria-live="polite"
-              >
-                <Clock className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
-                Cập nhật lúc {formattedAsOf}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={onPrivacy}
-              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-4 py-2 text-sm font-medium text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
-            >
-              <Shield className="h-4 w-4" aria-hidden={true} />
-              Quyền riêng tư
-            </button>
-          </div>
-        </div>
+        <h2 id={headingId} className="sr-only">Bảng xếp hạng học tập</h2>
+        {regularityContextLabel && <p className="text-sm text-gray-600">Tiêu chí đang xem: <span className="font-semibold text-pink-700">{regularityContextLabel}</span></p>}
+        {formattedAsOf && <p className="sr-only">Cập nhật lúc {formattedAsOf}</p>}
 
         {/* Criterion & Period Filters */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div
             ref={criterionRef}
             role="group"
@@ -431,7 +398,7 @@ export function LearningLeaderboard({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onFilter(activeCriterion, opt.value)}
-                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
+                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
                     isSelected ? 'text-[#9D174D]' : 'text-[#4B5563] hover:text-[#9D174D]'
                   }`}
                 >
@@ -543,6 +510,203 @@ export function LearningLeaderboard({
         </div>
       ) : data ? (
         <div className="space-y-6">
+          {/* Leading ranks use the same podium for every metric; tied learners share a group. */}
+          {topEntries.length === 0 && remainingEntries.length === 0 ? (
+            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 text-center space-y-2">
+              <p className="text-base font-semibold text-[#1F2937]">
+                Chưa có người học nào trong bảng kỳ này
+              </p>
+              <p className="text-sm text-[#4B5563]">
+                Khi có người học bật công khai và hoàn thành lượt học hợp lệ, bảng sẽ hiển thị tại
+                đây.
+              </p>
+            </div>
+          ) : (
+            <div data-section="leaderboard-rankings" className="space-y-5">
+              {topEntries.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="sr-only text-base font-bold text-[#1F2937] flex items-center gap-2">
+                    <Crown className="h-4 w-4 text-amber-600" aria-hidden={true} />
+                    Nhóm dẫn đầu (Hạng 1–3)
+                  </h3>
+
+                  {isDistinctPodium ? (
+                    <ol
+                      data-layout="podium"
+                      aria-label="Bục vinh danh hạng 1 đến 3"
+                      className="grid grid-cols-3 items-end gap-2 rounded-2xl border border-pink-100 bg-white px-2 pb-6 pt-8 sm:gap-4 sm:px-6"
+                    >
+                      {topEntries
+                        .slice()
+                        .sort((a, b) => a.rank - b.rank)
+                        .map((entry) => {
+                          const orderClass =
+                            entry.rank === 1
+                              ? 'col-start-2 row-start-1 pb-5 [&_[data-avatar]]:ring-amber-400 [&_[data-avatar]]:h-24 [&_[data-avatar]]:w-24 sm:[&_[data-avatar]]:h-28 sm:[&_[data-avatar]]:w-28'
+                              : entry.rank === 2
+                                ? 'col-start-1 row-start-1 pt-8 [&_[data-avatar]]:ring-slate-300'
+                                : 'col-start-3 row-start-1 pt-8 [&_[data-avatar]]:ring-orange-400';
+                          return (
+                            <li
+                              key={entry.entryId}
+                              style={{ '--i': entry.rank } as React.CSSProperties}
+                              className={`gm-rise min-w-0 text-center space-y-3 ${orderClass}`}
+                            >
+                              <div className="inline-flex items-center gap-1 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
+                                <Medal className="h-3.5 w-3.5" aria-hidden={true} />
+                                Hạng {entry.rank}
+                              </div>
+                              <div className="flex justify-center [&>span]:ring-4 [&>img]:ring-4 [&>span]:ring-offset-4 [&>img]:ring-offset-4">
+                                <PersonAvatar person={entry} size="lg" />
+                              </div>
+                              <div>
+                                <p className="truncate text-sm font-bold text-[#1F2937]">
+                                  {entry.displayName}
+                                </p>
+                                <p className="text-xs text-[#6B7280] tabular-nums">
+                                  Lv.{entry.level}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                                <span className="min-w-0 text-sm sm:text-base font-bold text-[#BE185D] tabular-nums">
+                                  {formatRankingValue(entry.value, activeCriterion, activePeriod)}
+                                </span>
+                                <RankDeltaBadge delta={entry.delta} />
+                              </div>
+                            </li>
+                          );
+                        })}
+                    </ol>
+                  ) : (
+                    <div
+                      data-layout="tie-groups"
+                      aria-label="Nhóm thẻ đồng hạng dẫn đầu"
+                      className="space-y-3"
+                    >
+                      {topRankGroups.map((group) => {
+                        const isTie = group.entries.length > 1;
+                        return (
+                          <div
+                            key={group.rank}
+                            style={{ '--i': group.rank } as React.CSSProperties}
+                            className="gm-rise rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-4 space-y-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
+                                <Medal className="h-3.5 w-3.5" aria-hidden={true} />
+                                {isTie
+                                  ? `Đồng hạng ${group.rank} · ${group.entries.length} người`
+                                  : `Hạng ${group.rank}`}
+                              </span>
+                              <span className="text-xs font-semibold text-[#BE185D] tabular-nums">
+                                {formatRankingValue(
+                                  group.entries[0].value,
+                                  activeCriterion,
+                                  activePeriod,
+                                )}
+                              </span>
+                            </div>
+                            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              {group.entries.map((entry) => (
+                                <li
+                                  key={entry.entryId}
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-3"
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <PersonAvatar person={entry} />
+                                    <div className="min-w-0">
+                                      <p className="truncate text-sm font-bold text-[#1F2937]">
+                                        {entry.displayName}
+                                      </p>
+                                      <p className="text-xs text-[#6B7280] tabular-nums">
+                                        Lv.{entry.level}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
+                                    <RankDeltaBadge delta={entry.delta} />
+                                    <span className="text-sm font-semibold text-[#9D174D] tabular-nums">
+                                      {formatRankingValue(
+                                        entry.value,
+                                        activeCriterion,
+                                        activePeriod,
+                                      )}
+                                    </span>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. REMAINING ENTRIES LIST */}
+              {remainingEntries.length > 0 && (
+                <div className="space-y-0">
+                  <h3 className="sr-only text-sm font-bold uppercase tracking-wide text-[#4B5563]">
+                    Danh sách tiếp theo
+                  </h3>
+                  <div aria-hidden="true" className="grid grid-cols-[3rem_1fr_auto] gap-3 rounded-t-2xl border border-pink-100 bg-pink-50/40 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500"><span>Hạng</span><span>Học viên / Cấp độ</span><span>{activeCriterion === 'xp' ? 'XP' : activeCriterion === 'time' ? 'Thời gian' : 'Đều đặn'}</span></div>
+                  <ol className="overflow-hidden rounded-b-2xl border border-t-0 border-pink-100 divide-y divide-pink-100" aria-label="Danh sách xếp hạng tiếp theo">
+                    {remainingEntries.map((entry, entryIndex) => {
+                      const isMe = data.me?.entryId === entry.entryId;
+                      return (
+                        <li
+                          key={entry.entryId}
+                          style={{ '--i': entryIndex } as React.CSSProperties}
+                          className={`gm-rise flex items-center justify-between gap-3 px-4 py-3 ${
+                            isMe
+                              ? 'border-[#F472B6] bg-[#FFF1F2]'
+                              : 'border-[#F3C6DB] bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-10 text-sm font-bold text-[#6B7280] tabular-nums">
+                              #{entry.rank}
+                            </span>
+                            <PersonAvatar person={entry} size="sm" />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#1F2937]">
+                                {entry.displayName}
+                                {isMe ? ' (Bạn)' : ''}
+                              </p>
+                              <p className="text-xs text-[#6B7280] tabular-nums">
+                                Lv.{entry.level}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
+                            <RankDeltaBadge delta={entry.delta} />
+                            <span className="text-sm font-bold text-[#1F2937] tabular-nums">
+                              {formatRankingValue(entry.value, activeCriterion, activePeriod)}
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              )}
+
+              {/* Explicit Pagination */}
+              {data.nextCursor !== null && (
+                <div className="pt-1 flex justify-center">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={onMore}
+                    className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                  >
+                    {loading ? 'Đang tải thêm...' : 'Xem thêm'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {/* 1. PERSONAL + NEARBY SECTION (ALWAYS BEFORE TOP) */}
           <div
             data-motion-reveal
@@ -638,7 +802,7 @@ export function LearningLeaderboard({
                                 </span>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
                               <RankDeltaBadge delta={peer.delta} />
                               <span className="font-semibold text-[#1F2937] tabular-nums">
                                 {formatRankingValue(peer.value, activeCriterion, activePeriod)}
@@ -659,202 +823,7 @@ export function LearningLeaderboard({
             )}
           </div>
 
-          {/* 2. TOP 3 (PODIUM ONLY WHEN DISTINCT 1/2/3; GROUPED CARDS ON TIES) */}
-          {topEntries.length === 0 && remainingEntries.length === 0 ? (
-            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 text-center space-y-2">
-              <p className="text-base font-semibold text-[#1F2937]">
-                Chưa có người học nào trong bảng kỳ này
-              </p>
-              <p className="text-sm text-[#4B5563]">
-                Khi có người học bật công khai và hoàn thành lượt học hợp lệ, bảng sẽ hiển thị tại
-                đây.
-              </p>
-            </div>
-          ) : (
-            <div data-section="leaderboard-rankings" className="space-y-5">
-              {topEntries.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-base font-bold text-[#1F2937] flex items-center gap-2">
-                    <Crown className="h-4 w-4 text-amber-600" aria-hidden={true} />
-                    Nhóm dẫn đầu (Hạng 1–3)
-                  </h3>
 
-                  {isDistinctPodium ? (
-                    <ol
-                      data-layout="podium"
-                      aria-label="Bục vinh danh hạng 1 đến 3"
-                      className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end"
-                    >
-                      {topEntries
-                        .slice()
-                        .sort((a, b) => a.rank - b.rank)
-                        .map((entry) => {
-                          const orderClass =
-                            entry.rank === 1
-                              ? 'md:order-2 border-[#F472B6] bg-[#FFF1F2] md:pb-6'
-                              : entry.rank === 2
-                                ? 'md:order-1 border-[#F3C6DB] bg-white'
-                                : 'md:order-3 border-[#F3C6DB] bg-white';
-                          return (
-                            <li
-                              key={entry.entryId}
-                              style={{ '--i': entry.rank } as React.CSSProperties}
-                              className={`gm-rise rounded-2xl border-2 p-4 text-center space-y-2.5 shadow-sm ${orderClass}`}
-                            >
-                              <div className="inline-flex items-center gap-1 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
-                                <Medal className="h-3.5 w-3.5" aria-hidden={true} />
-                                Hạng {entry.rank}
-                              </div>
-                              <div className="flex justify-center">
-                                <PersonAvatar person={entry} size="lg" />
-                              </div>
-                              <div>
-                                <p className="font-bold text-[#1F2937] truncate">
-                                  {entry.displayName}
-                                </p>
-                                <p className="text-xs text-[#6B7280] tabular-nums">
-                                  Lv.{entry.level}
-                                </p>
-                              </div>
-                              <div className="flex items-center justify-center gap-2">
-                                <span className="text-base font-bold text-[#BE185D] tabular-nums">
-                                  {formatRankingValue(entry.value, activeCriterion, activePeriod)}
-                                </span>
-                                <RankDeltaBadge delta={entry.delta} />
-                              </div>
-                            </li>
-                          );
-                        })}
-                    </ol>
-                  ) : (
-                    <div
-                      data-layout="tie-groups"
-                      aria-label="Nhóm thẻ đồng hạng dẫn đầu"
-                      className="space-y-3"
-                    >
-                      {topRankGroups.map((group) => {
-                        const isTie = group.entries.length > 1;
-                        return (
-                          <div
-                            key={group.rank}
-                            style={{ '--i': group.rank } as React.CSSProperties}
-                            className="gm-rise rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-4 space-y-3"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
-                                <Medal className="h-3.5 w-3.5" aria-hidden={true} />
-                                {isTie
-                                  ? `Đồng hạng ${group.rank} · ${group.entries.length} người`
-                                  : `Hạng ${group.rank}`}
-                              </span>
-                              <span className="text-xs font-semibold text-[#BE185D] tabular-nums">
-                                {formatRankingValue(
-                                  group.entries[0].value,
-                                  activeCriterion,
-                                  activePeriod,
-                                )}
-                              </span>
-                            </div>
-                            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                              {group.entries.map((entry) => (
-                                <li
-                                  key={entry.entryId}
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-3"
-                                >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <PersonAvatar person={entry} />
-                                    <div className="min-w-0">
-                                      <p className="truncate text-sm font-bold text-[#1F2937]">
-                                        {entry.displayName}
-                                      </p>
-                                      <p className="text-xs text-[#6B7280] tabular-nums">
-                                        Lv.{entry.level}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    <RankDeltaBadge delta={entry.delta} />
-                                    <span className="text-sm font-semibold text-[#9D174D] tabular-nums">
-                                      {formatRankingValue(
-                                        entry.value,
-                                        activeCriterion,
-                                        activePeriod,
-                                      )}
-                                    </span>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* 3. REMAINING ENTRIES LIST */}
-              {remainingEntries.length > 0 && (
-                <div className="space-y-2.5">
-                  <h3 className="text-sm font-bold uppercase tracking-wide text-[#4B5563]">
-                    Danh sách tiếp theo
-                  </h3>
-                  <ol className="space-y-2" aria-label="Danh sách xếp hạng tiếp theo">
-                    {remainingEntries.map((entry, entryIndex) => {
-                      const isMe = data.me?.entryId === entry.entryId;
-                      return (
-                        <li
-                          key={entry.entryId}
-                          style={{ '--i': entryIndex } as React.CSSProperties}
-                          className={`gm-rise flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
-                            isMe
-                              ? 'border-[#F472B6] bg-[#FFF1F2]'
-                              : 'border-[#F3C6DB] bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-10 text-sm font-bold text-[#6B7280] tabular-nums">
-                              #{entry.rank}
-                            </span>
-                            <PersonAvatar person={entry} size="sm" />
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[#1F2937]">
-                                {entry.displayName}
-                                {isMe ? ' (Bạn)' : ''}
-                              </p>
-                              <p className="text-xs text-[#6B7280] tabular-nums">
-                                Lv.{entry.level}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            <RankDeltaBadge delta={entry.delta} />
-                            <span className="text-sm font-bold text-[#1F2937] tabular-nums">
-                              {formatRankingValue(entry.value, activeCriterion, activePeriod)}
-                            </span>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </div>
-              )}
-
-              {/* Explicit Pagination */}
-              {data.nextCursor !== null && (
-                <div className="pt-1 flex justify-center">
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={onMore}
-                    className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
-                  >
-                    {loading ? 'Đang tải thêm...' : 'Xem thêm'}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       ) : null}
     </section>

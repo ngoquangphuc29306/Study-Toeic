@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { CommunityMenu } from './CommunityMenu';
 import { useRouter } from 'next/navigation';
 import {
   Sparkles,
@@ -18,7 +19,6 @@ import {
   Loader2,
   CircleHelp,
   FileSpreadsheet,
-  ChartNoAxesCombined,
 } from 'lucide-react';
 import { StudyStats } from '../lib/types';
 import { getCurrentProfile } from '@/services/profileService';
@@ -206,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 border-b border-[#FCE7F3] shadow-2xs">
-      <div className="w-full px-3 sm:px-5 lg:px-7 h-12 flex items-center justify-between gap-2 lg:h-14 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="w-full px-3 sm:px-5 lg:px-7 h-12 flex items-center justify-between gap-2 xl:h-14 xl:grid xl:grid-cols-[1fr_auto_1fr]">
         {/* Brand Logo */}
         <div
           onClick={() => setActiveTab('dashboard')}
@@ -222,11 +222,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Về trang tổng quan"
         >
           <Image src="/logo.svg" alt="" width={30} height={30} />
-          <span className="text-lg font-extrabold text-pink-600">EasyTOEIC</span>
+          <span className="text-base sm:text-lg font-extrabold text-pink-600">EasyTOEIC</span>
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap">
+        <nav className="hidden xl:flex items-center gap-1 whitespace-nowrap">
           <button
             data-onboarding-target="nav-dashboard"
             onClick={() => setActiveTab('dashboard')}
@@ -314,20 +314,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 justify-self-end">
           {((rollout.enabled && profile?.id === rollout.ownerId)
             || (process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId)) && (
-            <Link
-              href="/app/progress"
-              prefetch={false}
-              aria-label="Tiến độ học tập"
-              aria-current={activeTab === 'progress' ? 'page' : undefined}
-              title="Tiến độ học tập"
-              onClick={(event) => {
-                if (onNavigate) { event.preventDefault(); onNavigate('/app/progress'); }
-              }}
-              className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg bg-pink-50 px-2.5 py-2 text-sm font-semibold text-pink-700 transition-colors hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500"
-            >
-              <ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" />
-              <span className="hidden sm:inline">Tiến độ học tập</span>
-            </Link>
+            <CommunityMenu active={activeTab === 'progress'} onNavigate={onNavigate} />
           )}
           {/* Quick Guide Trigger */}
           {onOpenGuide && (
@@ -551,7 +538,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Navigation Row - Single instance */}
       <nav
-        className="flex lg:hidden items-center justify-around border-t border-[#FCE7F3] py-1 bg-white px-1 text-xs"
+        className="flex xl:hidden items-center justify-around border-t border-[#FCE7F3] py-1 bg-white px-1 text-xs"
         aria-label="Mobile navigation"
       >
         <button

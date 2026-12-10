@@ -55,7 +55,7 @@ function CommunityController({ userId, shareReference }: { userId: string; share
     const request = ++sequence.current;
     readAbort.current?.abort(); const abort = new AbortController(); readAbort.current = abort;
     setLoading(true); setErrors(e => ({ ...e, [field]: null }));
-    if (!more) setData(emptyData);
+    if (!more) setData(previous => field === 'leaderboard' ? { ...previous, leaderboard: null } : emptyData);
     try {
       let patch: Partial<Data>;
       if (field === 'leaderboard') {
@@ -93,9 +93,27 @@ function CommunityController({ userId, shareReference }: { userId: string; share
     previewSequence.current++;
     // A changed remote resource must hide the previous owner's/filter's preview before fetching.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSharePreview(null); setErrors(emptyErrors); void load();
+    setSharePreview(null); setErrors(previous => section === 'leaderboard' ? { ...emptyErrors, hall: previous.hall, activity: previous.activity } : emptyErrors); void load();
     return () => { sequence.current++; readAbort.current?.abort(); };
   }, [criterion, period, hallGroup, section, surface, load]);
+  useEffect(() => {
+    if (section !== 'leaderboard') return;
+    const token = epoch.current, abort = new AbortController();
+    let cancelled = false;
+    // Returning from another section must revalidate public cards before showing them.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setData(previous => ({ ...previous, hall: null, activity: null }));
+    setErrors(previous => ({ ...previous, hall: null, activity: null }));
+    // Sidebar reads are bounded, independent of the ranking request and its filters.
+    void Promise.allSettled((['hall', 'activity'] as const).map(async field => {
+      try {
+        const page = field === 'hall' ? await api.hall('week', 'all', '0', abort.signal)
+          : await api.activity('0', abort.signal);
+        if (!cancelled && owned(token)) setData(previous => ({ ...previous, [field]: page }));
+      } catch (error) { if (!cancelled) report(error, field, token); }
+    }));
+    return () => { cancelled = true; abort.abort(); };
+  }, [api, owned, report, section]);
   async function preview(source: { sourceKind: LearningSharePreviewData['sourceKind']; sourceRef: string }) {
     const token = epoch.current, request = ++previewSequence.current;
     if (!owned(token)) return;

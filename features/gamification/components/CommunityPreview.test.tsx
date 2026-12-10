@@ -59,3 +59,26 @@ it('private profile is a resource error and does not expire viewer access', asyn
   await act(async () => props().onSectionChange('profile'));
   expect(props().accessExpired).toBe(false); expect(props().errors.profile).toContain('riêng tư');
 });
+it('does not wait for sidebar data or reload it when ranking filters change', async () => {
+  const held = pending<{ asOf: string; leaders: []; journeys: []; records: []; nextCursor: null }>();
+  service.hall.mockReturnValue(held.promise);
+  service.activity.mockRejectedValue(new Error('Sidebar unavailable'));
+  dom = await mount(<CommunityPreview userId="owner" />);
+  expect(props().loading).toBe(false);
+  expect(props().leaderboard).toEqual(board);
+  expect(props().hall).toBeNull();
+  await act(async () => props().onFilter('time', 'month'));
+  expect(service.hall).toHaveBeenCalledTimes(1);
+  expect(service.activity).toHaveBeenCalledTimes(1);
+  expect(props().errors.activity).toBe('Sidebar unavailable');
+  await act(async () => held.resolve({ asOf: '2026-12-10', leaders: [], journeys: [], records: [], nextCursor: null }));
+  expect(props().hall?.leaders).toEqual([]);
+});
+it('discards sidebar responses after account changes', async () => {
+  const held = pending<{ asOf: string; items: []; nextCursor: null }>();
+  service.activity.mockReturnValue(held.promise);
+  dom = await mount(<CommunityPreview userId="owner" />);
+  await act(async () => { mock.auth?.('SIGNED_OUT', null); held.resolve({ asOf: '2026-12-10', items: [], nextCursor: null }); });
+  expect(props().accessExpired).toBe(true);
+  expect(props().activity).toBeNull();
+});
