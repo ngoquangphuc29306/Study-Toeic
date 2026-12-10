@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   Sparkles,
   CheckCircle2,
@@ -42,6 +43,11 @@ import {
   type WeekActivityPoint
 } from '../services/dashboardService';
 import { getLocalDateKey } from '../lib/date/localDate';
+// Loaded only for Gamification rollout accounts so GSAP ScrollTrigger/DrawSVG stay out of the base bundle.
+const DashboardProgressPanel = dynamic(
+  () => import('../features/gamification/components/DashboardProgressPanel').then(module => module.DashboardProgressPanel),
+  { ssr: false },
+);
 
 interface DashboardProps {
   userId: string | null;
@@ -57,6 +63,8 @@ interface DashboardProps {
   onOpenToeicTests?: () => void;
   onOpenCollectionModal: () => void;
   onboardingSlot?: React.ReactNode;
+  /** Set only for accounts in the Gamification rollout; renders the personal progress overview. */
+  progressUserId?: string;
   onUpdateProgress?: (
     vocabId: string,
     status: 'learning' | 'mastered',
@@ -77,6 +85,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenToeicTests,
   onOpenCollectionModal,
   onboardingSlot,
+  progressUserId,
   onUpdateProgress,
 }) => {
   // Parent owns dashboard metrics and refreshes them with vocabulary changes.
@@ -622,6 +631,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {progressUserId && <DashboardProgressPanel userId={progressUserId} />}
 
       {/* Daily Goal Strip */}
       <div>
