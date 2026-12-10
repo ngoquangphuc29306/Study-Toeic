@@ -191,6 +191,22 @@ async function rate(label = 'Tốt') {
   await click(button(dom.container, 'Đã thuộc'));
   await click(button(dom.container, new RegExp(`^${label}`)));
 }
+it.each(['confirmed', 'pending', 'error'])('keeps %s progress feedback in a reserved line while learning', async status => {
+  await dom.unmount(); sessionStorage.clear();
+  dom = await mount(contextView(vocabs.slice(0, 2), 'new', 't', undefined, true));
+  expect(dom.container.querySelector('[data-flashcard-progress-status]')?.className).toContain('min-h-5');
+  const reference = levelUpSessionResult.reference;
+  requests.rpc.mockImplementation(async (name: string) => {
+    if (name === 'submit_vocabulary_rating') return { data: { ...savedRating, activity: { status: 'pending', reference } }, error: null };
+    if (name === 'process_learning_activity') return { data: null, error: null };
+    return status === 'error' ? { data: null, error: { message: 'offline' } }
+      : { data: status === 'confirmed' ? levelUpSessionResult : { status: 'pending', reference, lessonSaved: true, asOf: new Date().toISOString(), xp: null }, error: null };
+  });
+  await rate();
+  expect(dom.container.textContent).toContain('word1');
+  expect(dom.container.querySelector('[data-session-result-status]')).toBeNull();
+  expect(dom.container.querySelector('[data-flashcard-progress-status]')?.textContent).toContain(status === 'confirmed' ? 'Tiến độ đã cập nhật' : 'Đã lưu lượt học');
+});
 it('shows authoritative XP after the last card completes the session', async () => {
   await dom.unmount();
   sessionStorage.clear();

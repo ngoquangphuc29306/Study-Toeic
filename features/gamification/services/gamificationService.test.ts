@@ -24,6 +24,13 @@ it('keeps a saved lesson pending when allocation is temporarily unavailable', as
   rpc.mockResolvedValueOnce({ error: { message: 'busy' } }).mockResolvedValueOnce({ data: pendingSessionResult, error: null });
   expect((await loadActivityResult(pendingSessionResult.reference)).lessonSaved).toBe(true);
 });
+it('accepts the Supabase RPC thenable without requiring a Promise.catch method', async () => {
+  const processing = Promise.resolve({ data: null, error: null });
+  rpc.mockReturnValueOnce({ then: processing.then.bind(processing) })
+    .mockResolvedValueOnce({ data: pendingSessionResult, error: null });
+  expect(await loadActivityResult(pendingSessionResult.reference)).toEqual(pendingSessionResult);
+  expect(rpc).toHaveBeenCalledTimes(2);
+});
 it('rejects an unexpected projection instead of manufacturing XP', async () => {
   rpc.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ data: { status: 'confirmed', xp: 100000 }, error: null });
   await expect(loadActivityResult('ref')).rejects.toThrow();

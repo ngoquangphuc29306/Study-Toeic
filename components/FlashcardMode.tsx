@@ -1222,7 +1222,6 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5 pb-8 sm:pb-12 px-4 sm:px-0">
-      {activityResult && <SessionResult result={activityResult} scope="activity" />}
       {/* Top Header Navigation + Session Progress */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
@@ -1267,6 +1266,17 @@ const FlashcardSession: React.FC<FlashcardModeProps> = ({
             }}
           />
         </div>
+        {enableGamification && (
+          <div data-flashcard-progress-status className="min-h-5 text-[11px] leading-5 text-gray-500">
+            <p className="truncate" role={activityResult?.status === 'error' ? 'status' : undefined}
+              title={activityResult?.status === 'error' ? 'Lượt học đã lưu. Tiến độ tạm chưa tải được và sẽ tự thử lại; bạn có thể tiếp tục học.' : undefined}>
+              {!activityResult ? 'Tiến độ học được lưu tự động'
+                : activityResult.status === 'confirmed' ? 'Tiến độ đã cập nhật'
+                : activityResult.status === 'pending' ? 'Đã lưu lượt học · Đang cập nhật tiến độ'
+                : 'Đã lưu lượt học · Tiến độ sẽ tự thử tải lại'}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Mode Step Progress Bar (Non-clickable text boxes, passed sections highlighted in color) */}

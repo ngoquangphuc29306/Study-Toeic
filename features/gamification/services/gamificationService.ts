@@ -117,7 +117,7 @@ export async function loadActivityResult(reference: string): Promise<SessionResu
   const client = createClient();
   // The lesson already committed. A failed allocation is retried by the job;
   // the read still tells the learner whether a confirmed result is available.
-  await client.rpc('process_learning_activity', { p_reference: reference }).catch(() => undefined);
+  await Promise.resolve(client.rpc('process_learning_activity', { p_reference: reference })).catch(() => undefined);
   const { data, error } = await client.rpc('get_learning_progress', {
     p_view: 'session', p_reference: reference,
   });
