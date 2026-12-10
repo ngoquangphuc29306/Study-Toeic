@@ -1565,6 +1565,7 @@ export default function AppPage({ localProgressUserId }: { localProgressUserId?:
           <fieldset disabled={isInitialDataPending} aria-busy={isInitialDataPending} className="min-w-0">
             <Dashboard
               userId={authUserId}
+              progressUserId={localProgressUserId === authUserId ? localProgressUserId : undefined}
               topics={topics}
               vocabularies={vocabularies}
               stats={stats}
