@@ -10,6 +10,7 @@ export interface ToeicMediaClient {
 }
 
 const REFRESH_BUFFER_MS = 45_000;
+const MAX_BATCH_PATHS = 20;
 
 function isSignedMediaResult(value: unknown): value is ToeicSignedMediaResult {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -29,15 +30,21 @@ export function createToeicMediaClient(
 
   function enqueue(testId: string, path: string) {
     let batch = batches.get(testId);
+    // The media route accepts at most MAX_BATCH_PATHS per request; overflow starts a new batch.
+    if (batch && batch.paths.length >= MAX_BATCH_PATHS) {
+      batches.delete(testId);
+      batch = undefined;
+    }
     if (!batch) {
       const paths: string[] = [];
+      let created: Batch | undefined;
       const results = Promise.resolve().then(async () => {
-        batches.delete(testId);
+        if (batches.get(testId) === created) batches.delete(testId);
         const items = await fetcher(testId, paths);
         if (items.length !== paths.length) throw new ToeicReadError('MEDIA_NOT_FOUND', 'Incomplete TOEIC media response');
         return items;
       });
-      batch = { paths, results };
+      batch = created = { paths, results };
       batches.set(testId, batch);
     }
     const index = batch.paths.push(path) - 1;

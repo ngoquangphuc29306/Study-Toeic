@@ -1,7 +1,14 @@
 import type {NextConfig} from 'next';
 
+// The R2 host is already visible in every signed media URL; exposing it lets the browser open
+// the connection (DNS + TLS) while the first signing request is still in flight.
+const r2Account = process.env.TOEIC_R2_ACCOUNT_ID;
+const toeicMediaOrigin = process.env.TOEIC_MEDIA_STORAGE === 'r2' && r2Account && /^[a-f0-9]{32}$/.test(r2Account)
+  ? `https://${r2Account}.r2.cloudflarestorage.com` : '';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_TOEIC_MEDIA_ORIGIN: toeicMediaOrigin },
   async redirects() {
     return [{
       source: '/app',
