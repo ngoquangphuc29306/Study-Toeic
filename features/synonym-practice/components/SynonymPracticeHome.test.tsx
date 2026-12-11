@@ -58,6 +58,18 @@ beforeEach(() => {
 });
 afterEach(async () => { if (dom) await dom.unmount(); vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+it('starts All with the current filtered pool after selecting it on exactly ten words', async () => {
+  await renderHome([...vocabulary(10), ...vocabulary(12, 'b', 't2')]);
+  await setup('Gõ đáp án');
+  await press(/^Topic A/);
+  await press('Tất cả');
+  expect(button(dom.container, 'Tất cả').getAttribute('aria-pressed')).toBe('true');
+  await press(/^Topic B/);
+  expect(button(dom.container, 'Tất cả').getAttribute('aria-pressed')).toBe('true');
+  await start();
+  expect(await finish()).toHaveLength(12);
+});
+
 it('reuses real eligibility across setup, answers and views, refreshing for source and filter changes', async () => {
   const eligibility = vi.spyOn(service, 'getEligibleSynonymItems');
   const badgeCounts = vi.spyOn(service, 'getEligibleCountByMode');

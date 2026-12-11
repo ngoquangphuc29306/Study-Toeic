@@ -16,7 +16,7 @@ import { Pip } from '@/components/mascot/Pip';
 import type { Collection, Topic, Vocabulary } from '../../../lib/types';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
 import { motionTokens } from '../../../lib/animation/motionTokens';
-import type { MatchingQuestion, MultipleChoiceQuestion, SelectAllQuestion, SynonymPracticeFilters, SynonymPracticeItem, SynonymPracticeMode, SynonymPracticeResult } from '../types';
+import type { MatchingQuestion, MultipleChoiceQuestion, SelectAllQuestion, SynonymPracticeFilters, SynonymPracticeItem, SynonymPracticeMode, SynonymPracticeResult, SynonymQuestionCount } from '../types';
 import { buildMatchingQuestion, buildMultipleChoiceQuestions, buildSelectAllQuestions, getEligibleCountByMode, getEligibleSynonymItems, getFilteredSynonymItems, mapVocabularyToSynonymItems } from '../services/synonymPracticeService';
 import { planSessionTargets, recordCompletedTargets, scopeKey, type SessionCoverage } from '../services/sessionProgression';
 import { useToast } from '../../../contexts/ToastContext';
@@ -75,7 +75,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
   const [view, setView] = useState<View>('home');
   const [mode, setMode] = useState<SynonymPracticeMode>('multiple-choice');
   const [filters, setFilters] = useState<SynonymPracticeFilters>({ collectionId: 'all', topicId: initialTopicId });
-  const [questionCount, setQuestionCount] = useState(10);
+  const [questionCount, setQuestionCount] = useState<SynonymQuestionCount>(10);
   const [result, setResult] = useState<SynonymPracticeResult | null>(null);
   const rollout = useLearningRollout();
   const ownedResult = view === 'results' && rollout.enabled && result?.activityOwnerId === rollout.ownerId;
@@ -144,7 +144,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
     const activeEligible = overrideMode ? getEligibleSynonymItems(activeMode, filteredItems) : eligibleItems;
     const scope = { mode: activeMode, ...filters };
     const key = scopeKey(scope);
-    const plan = planSessionTargets(activeEligible, activeMode === 'matching' ? activeEligible.length : questionCount, coverageByScope[key] ?? emptyCoverage, scope);
+    const plan = planSessionTargets(activeEligible, activeMode === 'matching' || questionCount === 'all' ? activeEligible.length : questionCount, coverageByScope[key] ?? emptyCoverage, scope);
     if (!plan.targets.length) { showToast('Chưa có vocabulary đủ điều kiện cho mode này.', 'error'); return; }
     const matching = activeMode === 'matching' ? buildMatchingQuestion(filteredItems, 8, { targets: plan.targets }) : undefined;
     if (activeMode === 'matching' && !matching) { showToast('Cần ít nhất 2 vocabulary có synonym để tạo round nối cặp.', 'error'); return; }
@@ -530,7 +530,7 @@ export function SynonymPractice({ vocabularies, topics, collections, selectedTop
                   <div className="mt-3 flex items-center gap-2 text-xs font-bold text-ink-3 tabular-nums">
                     <span>{eligibleCounts[id]} từ theo bộ lọc</span>
                     <span aria-hidden="true">•</span>
-                    <span>{id === 'matching' ? '4–8 cặp/vòng' : `${Math.min(questionCount, eligibleCounts[id])} câu mặc định`}</span>
+                    <span>{id === 'matching' ? '4–8 cặp/vòng' : `${questionCount === 'all' ? eligibleCounts[id] : Math.min(questionCount, eligibleCounts[id])} câu mặc định`}</span>
                   </div>
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-line pt-4">

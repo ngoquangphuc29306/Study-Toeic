@@ -2,6 +2,8 @@ import type { Vocabulary, Topic, Collection } from '../../lib/types';
 
 export type SynonymPracticeMode = 'multiple-choice' | 'matching' | 'select-all' | 'typing';
 
+export type SynonymQuestionCount = number | 'all';
+
 export interface SynonymPracticeItem {
   vocabularyId: string;
   word: string;

@@ -6,7 +6,7 @@ import './lucian-synonym.css';
 import { useMemo } from 'react';
 import { ArrowLeft, Check, Play, SlidersHorizontal } from 'lucide-react';
 import type { Collection, Topic } from '../../../lib/types';
-import type { SynonymPracticeFilters, SynonymPracticeItem, SynonymPracticeMode } from '../types';
+import type { SynonymPracticeFilters, SynonymPracticeItem, SynonymPracticeMode, SynonymQuestionCount } from '../types';
 import { getEligibleSynonymItems, getFilteredSynonymItems } from '../services/synonymPracticeService';
 
 interface SynonymPracticeSetupProps {
@@ -16,9 +16,9 @@ interface SynonymPracticeSetupProps {
   collections: Collection[];
   mode: SynonymPracticeMode;
   filters: SynonymPracticeFilters;
-  questionCount: number;
+  questionCount: SynonymQuestionCount;
   onFiltersChange: (filters: SynonymPracticeFilters) => void;
-  onQuestionCountChange: (count: number) => void;
+  onQuestionCountChange: (count: SynonymQuestionCount) => void;
   onStart: () => void;
   onBack: () => void;
 }
@@ -34,7 +34,7 @@ export function SynonymPracticeSetup({ items, eligibleItems, topics, collections
   const collectionItems = items.filter((item) => filters.collectionId === 'all' || item.collectionId === filters.collectionId);
   const filteredItems = useMemo(() => getFilteredSynonymItems(items, filters.collectionId, filters.topicId), [items, filters.collectionId, filters.topicId]);
   const eligibleCount = useMemo(() => (eligibleItems ?? getEligibleSynonymItems(mode, filteredItems)).length, [eligibleItems, mode, filteredItems]);
-  const selectedCount = mode === 'matching' ? (eligibleCount >= 2 ? 1 : 0) : Math.min(questionCount, eligibleCount);
+  const selectedCount = mode === 'matching' ? (eligibleCount >= 2 ? 1 : 0) : questionCount === 'all' ? eligibleCount : Math.min(questionCount, eligibleCount);
   const matchingTopics = topics.filter((topic) => filters.collectionId === 'all' || topic.collection_id === filters.collectionId);
   const selectedMode = modeLabels[mode];
   const toneClasses = {
@@ -42,7 +42,16 @@ export function SynonymPracticeSetup({ items, eligibleItems, topics, collections
     indigo: 'border-sky-fg/30 bg-sky-bg text-sky-fg',
     amber: 'border-no-text/30 bg-no-bg text-no-text',
   } as const;
-  const countOptions = [10, 20, eligibleCount].filter((value, index, values) => value > 0 && values.indexOf(value) === index);
+  const countOptions: Array<{ key: string; label: string; value: SynonymQuestionCount; disabled: boolean }> = [
+    { key: '10', label: '10', value: 10, disabled: false },
+    { key: '20', label: '20', value: 20, disabled: false },
+    {
+      key: 'all',
+      label: 'Tất cả',
+      value: 'all',
+      disabled: eligibleCount === 0,
+    },
+  ];
 
   return (
     <section className="ux-synonym mx-auto max-w-3xl space-y-6">
@@ -147,25 +156,26 @@ export function SynonymPracticeSetup({ items, eligibleItems, topics, collections
           </p>
         )}
 
-        {mode !== 'matching' && countOptions.length > 0 && (
+        {mode !== 'matching' && (
           <div className="mt-6 space-y-2.5 border-t border-line pt-5">
             <span className="block text-xs font-extrabold text-ink">Số câu</span>
             <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-tint/65 p-1">
-              {countOptions.map((value) => {
-                const active = questionCount === value;
+              {countOptions.map((opt) => {
+                const active = questionCount === opt.value;
                 return (
                   <button
                     type="button"
-                    key={value}
+                    key={opt.key}
+                    disabled={opt.disabled}
                     aria-pressed={active}
-                    onClick={() => onQuestionCountChange(value)}
-                    className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    onClick={() => onQuestionCountChange(opt.value)}
+                    className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                       active
                         ? 'bg-surface text-accent-text shadow-sm ring-1 ring-line/60'
                         : 'text-ink-2 hover:text-ink'
                     }`}
                   >
-                    {value === eligibleCount && value !== 10 && value !== 20 ? 'Tất cả' : value}
+                    {opt.label}
                   </button>
                 );
               })}

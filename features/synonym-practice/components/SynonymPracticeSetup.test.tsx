@@ -11,6 +11,29 @@ let dom: Awaited<ReturnType<typeof mount>>;
 beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); });
 afterEach(async () => { if (dom) await dom.unmount(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+it.each([10, 20])('keeps All selected with %i eligible words and follows filter changes', async (count) => {
+  const items = mapVocabularyToSynonymItems(Array.from({ length: count }, (_, i) => ({
+    id: `${i}`, word: `word${i}`, synonyms: `syn${i}`, meaning: '', topic_id: 't',
+  })), [], []);
+  function Fixture({ available }: { available: typeof items }) {
+    const [questionCount, setQuestionCount] = useState<number | 'all'>(10);
+    return <SynonymPracticeSetup items={available} eligibleItems={available} topics={[]} collections={[]}
+      mode="typing" filters={{ collectionId: 'all', topicId: 'all' }} questionCount={questionCount}
+      onQuestionCountChange={setQuestionCount} onFiltersChange={() => {}} onStart={() => {}} onBack={() => {}} />;
+  }
+  dom = await mount(<Fixture available={items} />);
+  await click(button(dom.container, 'Tất cả'));
+  expect(button(dom.container, 'Tất cả').getAttribute('aria-pressed')).toBe('true');
+  expect(button(dom.container, `${count}`).getAttribute('aria-pressed')).toBe('false');
+  await dom.render(<Fixture available={items.slice(0, 3)} />);
+  expect(button(dom.container, 'Tất cả').getAttribute('aria-pressed')).toBe('true');
+  expect(dom.container.textContent).toContain('3 câu');
+  await click(button(dom.container, '20'));
+  expect(button(dom.container, '20').getAttribute('aria-pressed')).toBe('true');
+  expect(button(dom.container, 'Tất cả').getAttribute('aria-pressed')).toBe('false');
+  expect(dom.container.textContent).toContain('3 câu');
+});
+
 it('memoizes real eligibility until mode, filters or source items change', async () => {
   const eligibility = vi.spyOn(service, 'getEligibleSynonymItems');
   const items = mapVocabularyToSynonymItems(Array.from({ length: 6 }, (_, i) => ({
