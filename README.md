@@ -11,9 +11,7 @@ Turn the words you miss in TOEIC practice into a personal vocabulary deck with s
 
 [Overview](#overview) · [Architecture](#architecture) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Usage](#usage) · [Project structure](#project-structure) · [Testing](#testing) · [Contributing](#contributing) · [License](#license)
 
-[TODO: Add the live demo URL.]
-
-[TODO: Add a screenshot of the practice → vocabulary → review workflow.]
+URL: https://easy-toeic.vercel.app/
 
 ## Overview
 
@@ -282,5 +280,3 @@ The [SQL verification scripts](supabase/tests) run outside Vitest. Run them agai
 [SRS_TARGET_SPEC.md](docs/SRS_TARGET_SPEC.md) and [TOEIC_TEST_ARCHITECTURE.md](docs/TOEIC_TEST_ARCHITECTURE.md) describe the two main study flows.
 
 ## License
-
-[TODO: Choose a license and add a LICENSE file.]
