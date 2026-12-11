@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
@@ -10,6 +10,8 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['**/*.test.{ts,tsx}'],
+    // Agent worktrees under .claude/ hold stale copies of the source tree.
+    exclude: [...configDefaults.exclude, '.claude/**'],
   },
   resolve: {
     alias: {

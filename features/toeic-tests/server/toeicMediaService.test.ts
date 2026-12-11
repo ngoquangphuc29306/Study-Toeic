@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createToeicMediaSigningService, signToeicMediaUrls, type ToeicMediaSigningDependencies } from './toeicMediaService';
 
 // The production module is intentionally protected by `server-only`; this
@@ -17,6 +17,11 @@ function createDependencies(overrides: Partial<ToeicMediaSigningDependencies> = 
 }
 
 describe('TOEIC server-only media signing service', () => {
+  // Default to Supabase-backed signing so a developer's .env.local (for example
+  // TOEIC_MEDIA_STORAGE=r2) cannot reroute the injected dependencies.
+  beforeEach(() => { vi.stubEnv('TOEIC_MEDIA_STORAGE', ''); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
   it('signs only published, referenced paths and deduplicates requests', async () => {
     const result = await createToeicMediaSigningService(createDependencies()).sign({
       userId: 'user-1',

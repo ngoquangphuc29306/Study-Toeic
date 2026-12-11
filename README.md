@@ -252,22 +252,20 @@ middleware.ts          Session refresh and route protection
 
 ## Testing
 
-```sh
-npm test
-```
-
-| Command | Checks |
-| --- | --- |
-| `npm test` | Vitest: service tests and jsdom component tests |
-| `npm run test:watch` | Vitest in watch mode |
-| `npx tsc --noEmit` | Types. `tsconfig.json` excludes test files. |
-| `npm run lint` | ESLint |
-
-Some suites import the Supabase client, which throws without `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. To load them from `.env.local`:
+Five component suites import the Supabase client, which throws without `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Run the suite with `.env.local` loaded:
 
 ```sh
 node --env-file=.env.local node_modules/vitest/vitest.mjs run
 ```
+
+Tests that depend on server settings such as `TOEIC_MEDIA_STORAGE` stub them, so an `.env.local` configured for R2 does not change the results. Vitest skips `.claude/`, where agent worktrees keep stale copies of the source.
+
+| Command | Checks |
+| --- | --- |
+| `npm test` | Vitest: service tests and jsdom component tests. Export the two public Supabase variables first. |
+| `npm run test:watch` | Vitest in watch mode |
+| `npx tsc --noEmit` | Types. `tsconfig.json` excludes test files. |
+| `npm run lint` | ESLint |
 
 The [SQL verification scripts](supabase/tests) run outside Vitest. Run them against a disposable database that has the migrations applied. [`scripts/test-gamification-postgres.mjs`](scripts/test-gamification-postgres.mjs) starts its own temporary PostgreSQL. It needs `embedded-postgres` installed outside this repo, with `GAMIFICATION_TEST_MODULES` set to that installation's `package.json`.
 
