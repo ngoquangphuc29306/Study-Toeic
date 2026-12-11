@@ -66,7 +66,9 @@ export function GameSetupModal({
           .then(({ listPublishedToeicTests }) => listPublishedToeicTests({ limit: 50, offset: 0 }))
           .then((list) => {
             if (!active) return;
-            const mapped = list.map((t) => ({ id: t.id, label: `${t.year} · ${t.name}` }));
+            const mapped = [...list]
+              .sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }))
+              .map((t) => ({ id: t.id, label: `${t.year} · ${t.name}` }));
             setTests(mapped);
             if (mapped[0]) setSelectedTestId(mapped[0].id);
           })
