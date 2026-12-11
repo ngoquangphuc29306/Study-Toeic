@@ -38,6 +38,7 @@ import { BadgeCollection } from './BadgeCollection';
 import { GoalSettings } from './GoalSettings';
 import { PersonalProgress } from './PersonalProgress';
 import { ProfileAppearance } from './ProfileAppearance';
+import { Pip } from '@/components/mascot/Pip';
 import { SessionResult } from './SessionResult';
 
 export interface PersonalWorkspaceProps {
@@ -702,46 +703,64 @@ export function PersonalWorkspace({
     >
       {/* Workspace Header & Single-Row Accessible Navigation */}
       <header className="space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0 space-y-1">
-            <h1
-              id={workspaceHeadingId}
-              className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-ink"
-            >
-              Không gian học tập cá nhân
-            </h1>
-            <p className="max-w-prose text-sm text-ink-2 leading-relaxed">
-              Theo dõi tiến bộ, mục tiêu tự nguyện, bộ sưu tập huy hiệu và lịch sử thành tích riêng tư của bạn.
-            </p>
-          </div>
+        <div className="relative overflow-hidden rounded-[2rem] border border-line bg-gradient-to-br from-[#FFF4F8] via-[#FCE7F3]/75 to-[#FFF9FB] p-6 shadow-[0_14px_36px_rgba(236,72,153,0.10)] dark:from-[#241623] dark:via-[#2E1A2D] dark:to-[#1C121D] sm:p-7">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 800 220"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-55 dark:opacity-25"
+          >
+            <path
+              d="M0,175 C210,120 420,210 620,138 C710,108 765,122 800,142 L800,220 L0,220 Z"
+              fill="var(--tint)"
+            />
+            <circle cx="670" cy="48" r="56" fill="var(--accent)" fillOpacity="0.08" />
+          </svg>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-tint/70 px-3 py-1.5 text-xs font-semibold text-accent-text">
-              <Lock aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>Chỉ mình bạn thấy</span>
-            </span>
-
-            {onCommunity && (
-              <button
-                type="button"
-                onClick={onCommunity}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-semibold text-accent-text hover:bg-tint motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
+          <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0 space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-surface/90 px-3 py-1 text-xs font-extrabold text-accent-text shadow-2xs">
+                <Lock aria-hidden="true" className="w-3.5 h-3.5" />
+                <span>Chỉ mình bạn thấy</span>
+              </span>
+              <h1
+                id={workspaceHeadingId}
+                className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-ink"
               >
-                <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
-                <span>Cộng đồng học tập</span>
-              </button>
-            )}
+                Không gian học tập cá nhân
+              </h1>
+              <p className="max-w-prose text-sm font-medium text-ink-2 leading-relaxed">
+                Theo dõi tiến bộ, mục tiêu tự nguyện, bộ sưu tập huy hiệu và lịch sử thành tích riêng tư của bạn.
+              </p>
 
-            {onPrivacy && (
-              <button
-                type="button"
-                onClick={onPrivacy}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-semibold text-accent-text hover:bg-tint motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
-              >
-                <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0" />
-                <span>Quyền riêng tư và hỗ trợ</span>
-              </button>
-            )}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {onCommunity && (
+                  <button
+                    type="button"
+                    onClick={onCommunity}
+                    className="toeic-pressable min-h-[42px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface/95 px-4 py-2 text-xs sm:text-sm font-bold text-accent-text hover:bg-tint hover:border-accent/50 active:scale-[0.97] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
+                  >
+                    <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
+                    <span>Cộng đồng học tập</span>
+                  </button>
+                )}
+
+                {onPrivacy && (
+                  <button
+                    type="button"
+                    onClick={onPrivacy}
+                    className="toeic-pressable min-h-[42px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface/95 px-4 py-2 text-xs sm:text-sm font-bold text-ink hover:bg-tint hover:text-accent-text hover:border-accent/50 active:scale-[0.97] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
+                  >
+                    <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0 text-accent-text" />
+                    <span>Quyền riêng tư và hỗ trợ</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="hidden shrink-0 md:block">
+              <Pip mood="happy" className="h-36 w-28" />
+            </div>
           </div>
         </div>
 

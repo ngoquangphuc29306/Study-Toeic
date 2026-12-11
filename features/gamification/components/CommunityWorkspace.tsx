@@ -43,6 +43,7 @@ import { LearningLeaderboard } from './LearningLeaderboard';
 import { LearningPublicProfile } from './LearningPublicProfile';
 import { RecentLearningActivity } from './RecentLearningActivity';
 import { SharePreview } from './SharePreview';
+import { Pip } from '@/components/mascot/Pip';
 
 export interface CommunityWorkspaceProps {
   section: CommunitySection;
@@ -457,19 +458,41 @@ export function CommunityWorkspace({
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-tint/70 px-6 py-7 sm:px-8 sm:py-8 sm:pr-32">
-          <Trophy aria-hidden="true" className="absolute right-8 top-1/2 hidden h-16 w-16 -translate-y-1/2 rounded-2xl bg-accent p-4 text-on-accent shadow-lg shadow-card sm:block" />
-          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-semibold text-accent-text"><Sparkles aria-hidden="true" className="h-3 w-3" />Cùng nhau tiến bộ</span>
-          <h1
-            id={workspaceHeadingId}
-            className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-ink"
+        <div className="relative overflow-hidden rounded-[2rem] border border-line bg-gradient-to-br from-[#FFF4F8] via-[#FCE7F3]/75 to-[#FFF9FB] px-6 py-6 shadow-[0_14px_36px_rgba(236,72,153,0.10)] dark:from-[#241623] dark:via-[#2E1A2D] dark:to-[#1C121D] sm:px-8 sm:py-7">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 800 220"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-55 dark:opacity-25"
           >
-            {section === 'leaderboard' ? 'Bảng xếp hạng' : 'Cộng đồng học tập'}
-          </h1>
-          <p className="text-sm text-ink-2 leading-relaxed max-w-3xl">
-            Ghi nhận nỗ lực, duy trì nhịp học và cùng tiến gần hơn đến mục tiêu TOEIC.
-            Cấp độ phản ánh hành trình tích lũy, không đại diện cho trình độ tiếng Anh.
-          </p>
+            <path
+              d="M0,175 C210,120 420,210 620,138 C710,108 765,122 800,142 L800,220 L0,220 Z"
+              fill="var(--tint)"
+            />
+            <circle cx="670" cy="48" r="56" fill="var(--accent)" fillOpacity="0.08" />
+          </svg>
+
+          <div className="relative z-10 flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+            <div className="max-w-2xl space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-surface/90 px-3 py-1 text-xs font-extrabold text-accent-text shadow-2xs backdrop-blur-xs">
+                <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                Cùng nhau tiến bộ
+              </span>
+              <h1
+                id={workspaceHeadingId}
+                className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-ink"
+              >
+                {section === 'leaderboard' ? 'Bảng xếp hạng' : 'Cộng đồng học tập'}
+              </h1>
+              <p className="text-sm font-medium text-ink-2 leading-relaxed">
+                Ghi nhận nỗ lực, duy trì nhịp học và cùng tiến gần hơn đến mục tiêu TOEIC.
+                Cấp độ phản ánh hành trình tích lũy, không đại diện cho trình độ tiếng Anh.
+              </p>
+            </div>
+            <div className="hidden shrink-0 md:block">
+              <Pip mood="cheer" className="h-40 w-32" />
+            </div>
+          </div>
         </div>
 
         {/* Single-row Accessible Keyboard & Responsive Tablist */}

@@ -101,16 +101,20 @@ const HEATMAP_STATE_META: Record<
   },
   unknown: {
     label: 'Chưa rõ dữ liệu',
-    mark: <HelpCircle className="w-3.5 h-3.5" />,
-    cellClass: 'bg-tint border-line border-dotted text-ink-2',
-    legendClass: 'bg-tint border-line border-dotted text-ink-2',
+    mark: <HelpCircle className="w-3 h-3 opacity-60" />,
+    cellClass: 'bg-canvas-2/60 border-line/60 border-dotted text-ink-3/70',
+    legendClass: 'bg-canvas-2/60 border-line/60 border-dotted text-ink-3',
   },
 };
 
 const FEATURE_LABELS: Record<string, string> = {
-  flashcards: 'Flashcard & Từ vựng',
+  flashcard: 'Flashcards & Từ vựng',
+  flashcards: 'Flashcards & Từ vựng',
+  synonym: 'Luyện từ đồng nghĩa',
   synonyms: 'Luyện từ đồng nghĩa',
-  games: 'Trò chơi luyện tập',
+  game: 'Game từ vựng',
+  games: 'Game từ vựng',
+  toeic: 'Luyện đề TOEIC',
   toeic_practice: 'Luyện đề TOEIC',
   toeic_exam: 'Thi thử TOEIC',
   unknown: 'Chưa phân loại',

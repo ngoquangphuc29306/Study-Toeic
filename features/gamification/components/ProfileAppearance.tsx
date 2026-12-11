@@ -429,23 +429,33 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
             </p>
           </div>
 
-          <label className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 cursor-pointer">
-            <span className="text-xs font-bold text-ink">
+          <label className="inline-flex items-center gap-3 min-h-[44px] shrink-0 cursor-pointer">
+            <span className={`text-xs font-bold ${celebrationEnabled ? 'text-accent-text' : 'text-ink-2'}`}>
               {celebrationEnabled ? 'Đang bật' : 'Đang tắt'}
             </span>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label="Hiệu ứng chúc mừng sau phiên học"
-              aria-describedby={celebrationHelpId}
-              checked={celebrationEnabled}
-              onChange={(e) => {
-                setCelebrationEnabled(e.target.checked);
-                setSaveError(null);
-                setSavedNotice(null);
-              }}
-              className="h-5 w-5 accent-[#DB2777] cursor-pointer"
-            />
+            <span className="relative inline-flex shrink-0 items-center">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Hiệu ứng chúc mừng sau phiên học"
+                aria-describedby={celebrationHelpId}
+                checked={celebrationEnabled}
+                onChange={(e) => {
+                  setCelebrationEnabled(e.target.checked);
+                  setSaveError(null);
+                  setSavedNotice(null);
+                }}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="h-6 w-11 rounded-full border border-line bg-tint transition-colors duration-200 peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-xs transition-transform duration-200 peer-checked:translate-x-5"
+              />
+            </span>
           </label>
         </div>
 

@@ -636,21 +636,31 @@ export function GoalSettings({
             </div>
           )}
 
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-2 px-3.5 py-2.5 min-h-[44px] cursor-pointer">
-            <span className="text-xs sm:text-sm font-semibold text-ink">
+          <label className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-canvas-2 px-4 py-3 min-h-[48px] transition hover:border-accent/40 cursor-pointer">
+            <span className="text-xs sm:text-sm font-bold text-ink">
               Bật kế hoạch mục tiêu tuần (gợi ý 3 ngày)
             </span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={weekEnabled}
-              onChange={(e) => {
-                setWeekEnabled(e.target.checked);
-                setWeekError(null);
-                setWeekSavedNotice(null);
-              }}
-              className="h-5 w-5 accent-[#DB2777] cursor-pointer"
-            />
+            <span className="relative inline-flex shrink-0 items-center">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={weekEnabled}
+                onChange={(e) => {
+                  setWeekEnabled(e.target.checked);
+                  setWeekError(null);
+                  setWeekSavedNotice(null);
+                }}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="h-6 w-11 rounded-full border border-line bg-tint transition-colors duration-200 peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-xs transition-transform duration-200 peer-checked:translate-x-5"
+              />
+            </span>
           </label>
 
           {weekEnabled && (
@@ -803,22 +813,32 @@ export function GoalSettings({
             </p>
           </div>
 
-          <label className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 cursor-pointer">
-            <span className="text-xs sm:text-sm font-bold text-ink">
+          <label className="inline-flex items-center gap-3 min-h-[44px] shrink-0 cursor-pointer">
+            <span className={`text-xs sm:text-sm font-bold ${reminderEnabled ? 'text-accent-text' : 'text-ink-2'}`}>
               {reminderEnabled ? 'Đang bật' : 'Đang tắt'}
             </span>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-describedby={reminderHelpId}
-              checked={reminderEnabled}
-              onChange={(e) => {
-                setReminderEnabled(e.target.checked);
-                setReminderError(null);
-                setReminderSavedNotice(null);
-              }}
-              className="h-5 w-5 accent-[#DB2777] cursor-pointer"
-            />
+            <span className="relative inline-flex shrink-0 items-center">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-describedby={reminderHelpId}
+                checked={reminderEnabled}
+                onChange={(e) => {
+                  setReminderEnabled(e.target.checked);
+                  setReminderError(null);
+                  setReminderSavedNotice(null);
+                }}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="h-6 w-11 rounded-full border border-line bg-tint transition-colors duration-200 peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-xs transition-transform duration-200 peer-checked:translate-x-5"
+              />
+            </span>
           </label>
         </div>
 

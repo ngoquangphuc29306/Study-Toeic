@@ -1,5 +1,10 @@
 'use client';
 
+/*
+ * Journey filter chips ported from Lucian UX/UI Prompt (#019 Interest chips).
+ * Copyright (c) Lucian Labs — MIT License (https://lucianlabs.dev/uxui-prompt)
+ */
+import '../../synonym-practice/components/lucian-synonym.css';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
@@ -242,7 +247,7 @@ export function LearningHall({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-6 text-ink"
+      className="ux-synonym rounded-3xl border border-line bg-surface p-5 sm:p-6 space-y-6 text-ink shadow-[0_8px_24px_rgba(236,72,153,0.05)]"
     >
       {/* Header */}
       <div data-motion-reveal className="space-y-2">
@@ -451,12 +456,15 @@ export function LearningHall({
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleFilterClick(opt.value)}
-                      className={`toeic-pressable inline-flex min-h-[44px] items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                      className={`u019-chip min-h-[38px] border ${
                         active
-                          ? 'bg-accent text-on-accent'
-                          : 'border border-line bg-surface text-ink-2 hover:border-accent hover:bg-tint'
+                          ? 'border-accent bg-accent text-on-accent'
+                          : 'border-line bg-surface text-ink-2 hover:border-accent/50 hover:text-ink'
                       }`}
                     >
+                      <i aria-hidden="true">
+                        <svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4" /></svg>
+                      </i>
                       {opt.label}
                     </button>
                   );
@@ -530,26 +538,28 @@ export function LearningHall({
           <div
             data-motion-reveal
             data-hall-section="records"
-            className="rounded-2xl border-2 border-sky-fg/30 bg-sky-bg/80 p-5 space-y-4"
+            className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/10 via-tint/40 to-surface p-5 space-y-4 dark:from-amber-500/12 dark:via-[#2B1A2A] dark:to-surface"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-sky-fg flex items-center gap-2">
-                  <Award className="h-5 w-5 text-sky-fg" aria-hidden={true} />
+                <h3 className="text-base font-black text-ink flex items-center gap-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                    <Award className="h-4 w-4" aria-hidden={true} />
+                  </span>
                   Kỷ lục có căn cứ (Toàn thời gian)
                 </h3>
-                <p className="text-xs text-sky-fg">
+                <p className="text-xs text-ink-2">
                   Các mốc kỷ lục đã được đối soát sau 24 giờ cho tổng XP, thời gian học xác thực và
                   chuỗi dài nhất.
                 </p>
               </div>
-              <span className="rounded-full border border-sky-fg/30 bg-surface px-3 py-1 text-xs font-semibold text-sky-fg">
+              <span className="rounded-full border border-amber-400/40 bg-surface px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
                 Mục kỷ lục riêng biệt
               </span>
             </div>
 
             {data.records.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-sky-fg/30 bg-surface p-5 text-center text-sm text-ink-2">
+              <div className="rounded-xl border border-dashed border-line bg-surface/90 p-5 text-center text-sm text-ink-2">
                 Chưa có kỷ lục nào đủ điều kiện xác nhận để công bố.
               </div>
             ) : (

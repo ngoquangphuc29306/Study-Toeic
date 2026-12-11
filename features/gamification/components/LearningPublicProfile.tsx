@@ -239,48 +239,50 @@ export function LearningPublicProfile({
         </div>
       ) : data ? (
         <div data-motion-reveal className="space-y-5">
-          {/* Identity + Selected Frame + Selected Title */}
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-tint/70 p-4">
-            <ProfileAvatar person={data.person} frameLevel={data.avatarFrame} />
+          {/* Identity + Selected Frame + Selected Title — Showcase Banner */}
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#FFF4F8] via-[#FCE7F3]/70 to-surface p-5 shadow-xs dark:from-[#241623] dark:via-[#2E1A2D] dark:to-surface sm:p-6">
+            <div className="relative z-10 flex flex-wrap items-center gap-4">
+              <ProfileAvatar person={data.person} frameLevel={data.avatarFrame} />
 
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-lg font-bold text-ink">
-                  {data.person.displayName}
-                </p>
-                <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-bold text-accent-text tabular-nums">
-                  Lv.{data.person.level}
-                </span>
-              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate text-xl font-black tracking-tight text-ink">
+                    {data.person.displayName}
+                  </p>
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-extrabold text-on-accent tabular-nums shadow-2xs">
+                    Lv.{data.person.level}
+                  </span>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                {titleMeta && (
-                  <span
-                    data-profile-title
-                    className="inline-flex items-center gap-1 rounded-full border border-accent bg-tint px-2.5 py-1 font-semibold text-accent-text"
-                  >
-                    <Award className="h-3.5 w-3.5 text-accent-text" aria-hidden={true} />
-                    Danh hiệu: {titleMeta.label}
-                  </span>
-                )}
-                {frameMeta && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-2">
-                    Khung: {frameMeta.label}
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {titleMeta && (
+                    <span
+                      data-profile-title
+                      className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-surface/90 px-3 py-1 font-bold text-accent-text"
+                    >
+                      <Award className="h-3.5 w-3.5 text-accent-text" aria-hidden={true} />
+                      Danh hiệu: {titleMeta.label}
+                    </span>
+                  )}
+                  {frameMeta && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/90 px-3 py-1 font-semibold text-ink-2">
+                      Khung: {frameMeta.label}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
           {/* At most 3 featured badges */}
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
+          <div className="space-y-3">
+            <h3 className="text-sm font-black text-ink flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-accent-text" aria-hidden={true} />
               Huy hiệu nổi bật ({featuredBadges.length}/{MAX_FEATURED_BADGES})
             </h3>
 
             {featuredBadges.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-line bg-canvas p-4 text-center text-sm text-ink-2">
+              <div className="rounded-2xl border border-dashed border-line bg-canvas-2/60 p-5 text-center text-sm text-ink-2">
                 Người học chưa trưng bày huy hiệu nổi bật.
               </div>
             ) : (
@@ -297,14 +299,14 @@ export function LearningPublicProfile({
                     <li
                       key={`${badge.group}-${badge.milestone}-${index}`}
                       data-featured-badge
-                      className="rounded-xl border border-line bg-surface p-3.5 flex items-center gap-3 shadow-xs"
+                      className="rounded-2xl border border-accent/25 bg-gradient-to-br from-surface to-tint/40 p-4 flex items-center gap-3 shadow-xs transition hover:-translate-y-0.5 hover:border-accent/50"
                     >
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-tint text-accent-text">
+                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-tint text-accent-text">
                         <Icon className="h-5 w-5" aria-hidden={true} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-ink">{label}</p>
-                        <p className="text-xs font-medium text-accent-text tabular-nums">
+                        <p className="truncate text-sm font-extrabold text-ink">{label}</p>
+                        <p className="text-xs font-semibold text-accent-text tabular-nums">
                           {badge.group === 'founder'
                             ? 'Biểu trưng tri ân'
                             : `Mốc ${badge.milestone.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`}

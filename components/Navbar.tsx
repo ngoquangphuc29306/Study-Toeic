@@ -96,6 +96,16 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 const BOTTOM_TABS: readonly NavbarTab[] = ['dashboard', 'flashcard', 'toeic-tests', 'games'];
 const STUDY_TICK_SECONDS = 15;
+const COMMUNITY_NAV_CACHE_KEY = 'easytoeic:community-nav-enabled';
+
+function readCachedCommunityEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(COMMUNITY_NAV_CACHE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export const Navbar: React.FC<NavbarProps> = (props) => (
   <SidebarProvider className="bg-canvas text-ink">
@@ -122,6 +132,7 @@ function AppChrome({
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [todayMinutes, setTodayMinutes] = useState<number>(() => getTodayStudyMinutes());
   const [freezeCount, setFreezeCount] = useState<number>(() => getStreakFreezeCount());
+  const [cachedCommunity, setCachedCommunity] = useState<boolean>(() => readCachedCommunityEnabled());
 
   // Shared layouts keep this chrome mounted between game routes.
   useEffect(() => {
@@ -217,6 +228,26 @@ function AppChrome({
   const showCommunity = (rollout.enabled && profile?.id === rollout.ownerId)
     || (process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId);
 
+  useEffect(() => {
+    try {
+      if (showCommunity) {
+        window.sessionStorage.setItem(COMMUNITY_NAV_CACHE_KEY, '1');
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setCachedCommunity(true);
+      } else if (!isLoadingProfile && rollout.ready) {
+        window.sessionStorage.removeItem(COMMUNITY_NAV_CACHE_KEY);
+        setCachedCommunity(false);
+      }
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+  }, [isLoadingProfile, rollout.ready, showCommunity]);
+
+  const showSidebarLeaderboard =
+    showCommunity ||
+    activeTab === 'progress' ||
+    ((isLoadingProfile || !rollout.ready) && cachedCommunity);
+
   return (
     <>
       <Sidebar className="border-line">
@@ -254,12 +285,12 @@ function AppChrome({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
-                {showCommunity && <SidebarMenuItem>
+                {showSidebarLeaderboard && <SidebarMenuItem>
                   <SidebarMenuButton
                     size="lg"
                     isActive={activeTab === 'progress'}
                     onClick={() => goPath('/app/progress/community')}
-                    className="rounded-2xl px-3.5 text-[15px] font-semibold text-ink-2 hover:bg-tint hover:text-accent-text"
+                    className="rounded-2xl px-3.5 text-[15px] font-semibold text-ink-2 hover:bg-tint hover:text-accent-text data-[active=true]:bg-tint data-[active=true]:text-accent-text"
                   >
                     <Trophy className="!size-5" />
                     <span>Bảng xếp hạng</span>

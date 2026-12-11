@@ -534,44 +534,68 @@ export function LearningLeaderboard({
                     <ol
                       data-layout="podium"
                       aria-label="Bục vinh danh hạng 1 đến 3"
-                      className="grid grid-cols-3 items-end gap-2 rounded-2xl border border-line bg-surface px-2 pb-6 pt-8 sm:gap-4 sm:px-6"
+                      className="grid grid-cols-3 items-end gap-2 rounded-[1.75rem] border border-line bg-gradient-to-b from-surface via-surface to-tint/40 px-3 pb-0 pt-7 shadow-[0_10px_28px_rgba(236,72,153,0.06)] sm:gap-5 sm:px-8"
                     >
                       {topEntries
                         .slice()
                         .sort((a, b) => a.rank - b.rank)
                         .map((entry) => {
-                          const orderClass =
-                            entry.rank === 1
-                              ? 'col-start-2 row-start-1 pb-5 [&_[data-avatar]]:ring-no-text [&_[data-avatar]]:h-24 [&_[data-avatar]]:w-24 sm:[&_[data-avatar]]:h-28 sm:[&_[data-avatar]]:w-28'
-                              : entry.rank === 2
-                                ? 'col-start-1 row-start-1 pt-8 [&_[data-avatar]]:ring-line'
-                                : 'col-start-3 row-start-1 pt-8 [&_[data-avatar]]:ring-no-text';
+                          const isFirst = entry.rank === 1;
+                          const isSecond = entry.rank === 2;
+                          const orderClass = isFirst
+                            ? 'col-start-2 row-start-1 [&_[data-avatar]]:ring-amber-400 [&_[data-avatar]]:h-24 [&_[data-avatar]]:w-24 sm:[&_[data-avatar]]:h-28 sm:[&_[data-avatar]]:w-28'
+                            : isSecond
+                              ? 'col-start-1 row-start-1 [&_[data-avatar]]:ring-slate-400/80 dark:[&_[data-avatar]]:ring-slate-300/60'
+                              : 'col-start-3 row-start-1 [&_[data-avatar]]:ring-orange-400/80';
+                          const badgeTone = isFirst
+                            ? 'border-amber-400/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : isSecond
+                              ? 'border-slate-400/35 bg-slate-500/12 text-slate-700 dark:text-slate-200'
+                              : 'border-orange-400/35 bg-orange-500/12 text-orange-700 dark:text-orange-300';
+                          const pedestalTone = isFirst
+                            ? 'h-20 sm:h-24 border-amber-400/35 bg-gradient-to-b from-amber-400/20 via-amber-400/10 to-transparent text-amber-600/35 dark:text-amber-300/30'
+                            : isSecond
+                              ? 'h-14 sm:h-16 border-slate-400/30 bg-gradient-to-b from-slate-400/15 via-slate-400/5 to-transparent text-slate-500/30 dark:text-slate-300/25'
+                              : 'h-10 sm:h-12 border-orange-400/30 bg-gradient-to-b from-orange-400/15 via-orange-400/5 to-transparent text-orange-600/30 dark:text-orange-300/25';
+
                           return (
                             <li
                               key={entry.entryId}
                               style={{ '--i': entry.rank } as React.CSSProperties}
-                              className={`gm-rise min-w-0 text-center space-y-3 ${orderClass}`}
+                              className={`gm-rise flex min-w-0 flex-col items-center text-center ${orderClass}`}
                             >
-                              <div className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-xs font-bold text-accent-text tabular-nums">
-                                <Medal className="h-3.5 w-3.5" aria-hidden={true} />
-                                Hạng {entry.rank}
+                              <div className="space-y-2.5 pb-3">
+                                <div className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-extrabold tabular-nums ${badgeTone}`}>
+                                  {isFirst ? (
+                                    <Crown className="h-3.5 w-3.5" aria-hidden={true} />
+                                  ) : (
+                                    <Medal className="h-3.5 w-3.5" aria-hidden={true} />
+                                  )}
+                                  Hạng {entry.rank}
+                                </div>
+                                <div className="flex justify-center [&>span]:ring-4 [&>img]:ring-4 [&>span]:ring-offset-4 [&>img]:ring-offset-4 [&>span]:ring-offset-surface [&>img]:ring-offset-surface">
+                                  <PersonAvatar person={entry} size="lg" />
+                                </div>
+                                <div className="min-w-0 px-1">
+                                  <p className="truncate text-sm font-black text-ink">
+                                    {entry.displayName}
+                                  </p>
+                                  <p className="text-xs font-semibold text-ink-2 tabular-nums">
+                                    Lv.{entry.level}
+                                  </p>
+                                </div>
+                                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                                  <span className="min-w-0 text-sm sm:text-base font-black text-accent-text tabular-nums">
+                                    {formatRankingValue(entry.value, activeCriterion, activePeriod)}
+                                  </span>
+                                  <RankDeltaBadge delta={entry.delta} />
+                                </div>
                               </div>
-                              <div className="flex justify-center [&>span]:ring-4 [&>img]:ring-4 [&>span]:ring-offset-4 [&>img]:ring-offset-4">
-                                <PersonAvatar person={entry} size="lg" />
-                              </div>
-                              <div>
-                                <p className="truncate text-sm font-bold text-ink">
-                                  {entry.displayName}
-                                </p>
-                                <p className="text-xs text-ink-2 tabular-nums">
-                                  Lv.{entry.level}
-                                </p>
-                              </div>
-                              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                                <span className="min-w-0 text-sm sm:text-base font-bold text-accent-text tabular-nums">
-                                  {formatRankingValue(entry.value, activeCriterion, activePeriod)}
-                                </span>
-                                <RankDeltaBadge delta={entry.delta} />
+                              <div
+                                aria-hidden="true"
+                                className={`flex w-full items-center justify-center rounded-t-2xl border border-b-0 font-black text-2xl sm:text-3xl select-none ${pedestalTone}`}
+                              >
+                                {entry.rank}
                               </div>
                             </li>
                           );
@@ -746,28 +770,55 @@ export function LearningLeaderboard({
               </div>
             ) : data.me ? (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface p-3.5 shadow-sm">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="inline-flex min-w-[3rem] items-center justify-center rounded-xl bg-tint px-2.5 py-1.5 text-sm font-bold text-accent-text tabular-nums">
-                      #{data.me.rank}
-                    </span>
-                    <PersonAvatar person={data.me} />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-ink">
-                        {data.me.displayName}{' '}
-                        <span className="ml-1 rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent-text">
-                          Bạn
-                        </span>
-                      </p>
-                      <p className="text-xs text-ink-2 tabular-nums">Lv.{data.me.level}</p>
+                <div className="rounded-2xl border-2 border-accent bg-surface p-4 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="inline-flex min-w-[3rem] items-center justify-center rounded-xl bg-tint px-2.5 py-1.5 text-sm font-black text-accent-text tabular-nums">
+                        #{data.me.rank}
+                      </span>
+                      <PersonAvatar person={data.me} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-ink">
+                          {data.me.displayName}{' '}
+                          <span className="ml-1 rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent-text">
+                            Bạn
+                          </span>
+                        </p>
+                        <p className="text-xs text-ink-2 tabular-nums">Lv.{data.me.level}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <RankDeltaBadge delta={data.me.delta} />
+                      <span className="text-sm font-black text-accent-text tabular-nums">
+                        {formatRankingValue(data.me.value, activeCriterion, activePeriod)}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <RankDeltaBadge delta={data.me.delta} />
-                    <span className="text-sm font-bold text-accent-text tabular-nums">
-                      {formatRankingValue(data.me.value, activeCriterion, activePeriod)}
-                    </span>
-                  </div>
+                  {(() => {
+                    const pool = [...data.nearby, ...data.entries, ...data.top];
+                    const above = pool.find(
+                      (peer) => peer.rank === data.me!.rank - 1 && peer.value > data.me!.value,
+                    );
+                    if (!above) return null;
+                    const gap = above.value - data.me!.value;
+                    const progressPct = Math.min(96, Math.max(8, Math.round((data.me!.value / above.value) * 100)));
+                    return (
+                      <div className="rounded-xl border border-line bg-canvas-2/70 px-3.5 py-2.5 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-ink-2">
+                            Còn thiếu <strong className="font-extrabold text-accent-text tabular-nums">{formatRankingValue(gap, activeCriterion, activePeriod)}</strong> để vượt <strong className="text-ink">{above.displayName}</strong> lên Hạng #{above.rank}
+                          </span>
+                          <span className="font-bold text-accent-text tabular-nums">{progressPct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-tint">
+                          <div
+                            className="h-full rounded-full bg-accent transition-[width] duration-500"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {data.nearby.length > 0 && (

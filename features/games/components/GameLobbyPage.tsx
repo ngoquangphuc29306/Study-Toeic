@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Bell,
   BellOff,
+  BellRing,
   BookA,
+  Check,
+  ChevronDown,
   CloudRain,
   Crosshair,
   Headphones,
@@ -37,6 +40,32 @@ const INVITE_PREF_LABELS: Record<InvitePref, string> = {
   always: 'Nhận mọi lúc',
   off: 'Tắt lời mời',
 };
+
+const INVITE_PREF_OPTIONS: readonly {
+  value: InvitePref;
+  label: string;
+  description: string;
+  Icon: typeof Bell;
+}[] = [
+  {
+    value: 'quiet',
+    label: 'Không làm phiền khi luyện',
+    description: 'Chỉ nhận lời mời khi bạn không làm bài tập hay thi thử.',
+    Icon: Bell,
+  },
+  {
+    value: 'always',
+    label: 'Nhận mọi lúc',
+    description: 'Luôn hiển thị lời mời chơi Game từ bạn bè.',
+    Icon: BellRing,
+  },
+  {
+    value: 'off',
+    label: 'Tắt lời mời',
+    description: 'Tạm ẩn mọi thông báo lời mời chơi Game.',
+    Icon: BellOff,
+  },
+];
 
 const SOUND_KEY = 'easytoeic.game.sfx';
 const INVITE_KEY = 'easytoeic.game.invitePref';
@@ -213,8 +242,28 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readStoredBool(SOUND_KEY, true));
   const [invitePref, setInvitePref] = useState<InvitePref>(() => readStoredInvitePref());
+  const [inviteMenuOpen, setInviteMenuOpen] = useState(false);
+  const inviteMenuRef = useRef<HTMLDivElement>(null);
   const [roomCode, setRoomCode] = useState('');
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!inviteMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (inviteMenuRef.current && !inviteMenuRef.current.contains(event.target as Node)) {
+        setInviteMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setInviteMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [inviteMenuOpen]);
 
   const toggleSound = () => {
     setSoundEnabled((prev) => {
@@ -228,18 +277,15 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
     });
   };
 
-  const cycleInvitePref = () => {
-    const order: InvitePref[] = ['quiet', 'always', 'off'];
-    setInvitePref((prev) => {
-      const next = order[(order.indexOf(prev) + 1) % order.length] ?? 'quiet';
-      try {
-        window.localStorage.setItem(INVITE_KEY, next);
-      } catch {
-        // Ignore private browsing storage errors
-      }
-      void setGameInvitePref(next).catch(() => undefined);
-      return next;
-    });
+  const selectInvitePref = (next: InvitePref) => {
+    setInvitePref(next);
+    setInviteMenuOpen(false);
+    try {
+      window.localStorage.setItem(INVITE_KEY, next);
+    } catch {
+      // Ignore private browsing storage errors
+    }
+    void setGameInvitePref(next).catch(() => undefined);
   };
 
   return (
@@ -280,19 +326,91 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={cycleInvitePref}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink shadow-2xs transition hover:bg-tint"
-              title="Đổi chế độ nhận lời mời chơi Game"
+            <div
+              ref={inviteMenuRef}
+              onMouseEnter={() => setInviteMenuOpen(true)}
+              onMouseLeave={() => setInviteMenuOpen(false)}
+              className="relative"
             >
-              {invitePref === 'off' ? (
-                <BellOff className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
-              ) : (
-                <Bell className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
-              )}
-              <span>{INVITE_PREF_LABELS[invitePref]}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setInviteMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={inviteMenuOpen}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-tint/70 px-3.5 text-xs font-bold text-ink shadow-2xs transition hover:border-accent/50 hover:bg-tint active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                title="Đổi chế độ nhận lời mời chơi Game"
+              >
+                {invitePref === 'off' ? (
+                  <BellOff className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
+                ) : invitePref === 'always' ? (
+                  <BellRing className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
+                ) : (
+                  <Bell className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
+                )}
+                <span>{INVITE_PREF_LABELS[invitePref]}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-ink-2 transition-transform duration-200 ${
+                    inviteMenuOpen ? 'rotate-180 text-accent-text' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {/* Hover + Click Dropdown Menu (pt-2 hover bridge prevents flicker) */}
+              <div
+                role="menu"
+                aria-label="Chế độ nhận lời mời chơi Game"
+                className={`absolute left-0 sm:left-auto sm:right-0 top-full z-50 w-72 max-w-[calc(100vw-2rem)] pt-2 transition-all duration-150 origin-top sm:origin-top-right ${
+                  inviteMenuOpen
+                    ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+                    : 'pointer-events-none -translate-y-1 scale-[0.97] opacity-0'
+                }`}
+              >
+                <div className="rounded-2xl border border-line bg-surface p-1.5 shadow-[0_14px_34px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)]">
+                  <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-ink-3">
+                    Thông báo lời mời Game
+                  </p>
+                  <div className="space-y-0.5">
+                    {INVITE_PREF_OPTIONS.map(({ value, label, description, Icon }) => {
+                      const active = invitePref === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => selectInvitePref(value)}
+                          className={`flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition cursor-pointer ${
+                            active
+                              ? 'bg-tint text-ink'
+                              : 'text-ink-2 hover:bg-canvas-2 hover:text-ink'
+                          }`}
+                        >
+                          <span
+                            className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                              active
+                                ? 'bg-accent text-on-accent'
+                                : 'bg-canvas-2 text-ink-2'
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-extrabold text-ink">{label}</span>
+                            <span className="mt-0.5 block text-[11px] font-medium leading-snug text-ink-2">
+                              {description}
+                            </span>
+                          </span>
+                          {active && (
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <Link
               href="/app/games/history"
