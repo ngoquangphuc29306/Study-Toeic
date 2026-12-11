@@ -326,20 +326,20 @@ export function CommunityWorkspace({
       <section
         aria-labelledby={expiredHeadingId}
         data-workspace-state="access-expired"
-        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
+        className="mx-auto max-w-2xl rounded-2xl border border-line bg-canvas-2 p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint border border-line text-accent-text">
             <Lock aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1.5">
             <h1
               id={expiredHeadingId}
-              className="text-lg sm:text-xl font-black tracking-tight text-gray-900"
+              className="text-lg sm:text-xl font-black tracking-tight text-ink"
             >
               Phiên truy cập cộng đồng học tập đã hết hạn
             </h1>
-            <p className="text-sm text-gray-700 leading-relaxed">
+            <p className="text-sm text-ink-2 leading-relaxed">
               Toàn bộ danh sách, chỉ số cộng đồng, hồ sơ và nguồn chia sẻ trước đó đã được ẩn để bảo
               vệ quyền riêng tư. Bạn có thể quay lại tiến độ cá nhân hoặc tải lại phiên mới.
             </p>
@@ -350,7 +350,7 @@ export function CommunityWorkspace({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             <span>Quay lại tiến độ cá nhân</span>
@@ -359,7 +359,7 @@ export function CommunityWorkspace({
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <RefreshCw aria-hidden="true" className="h-4 w-4" />
             <span>Thử tải lại</span>
@@ -414,7 +414,7 @@ export function CommunityWorkspace({
       ref={containerRef}
       data-workspace-state="active"
       data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-      className="mx-auto max-w-6xl space-y-6 text-left"
+      className="mx-auto max-w-[1760px] space-y-6 text-left"
     >
       {/* Workspace Header: Back to Personal Progress, Voluntary Framing, asOf Semantics, Tabs */}
       <header className="space-y-4">
@@ -424,14 +424,14 @@ export function CommunityWorkspace({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#F472B6] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-bold text-accent-text hover:bg-tint hover:border-accent motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span>Quay lại tiến độ cá nhân</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3 py-1.5 text-xs font-semibold text-[#9D174D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-accent-text">
               <Users aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span>Cộng đồng tự nguyện</span>
             </span>
@@ -439,9 +439,9 @@ export function CommunityWorkspace({
             {activeAsOf && (
               <span
                 data-community-as-of={activeAsOf}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-gray-700 tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 tabular-nums"
               >
-                <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#BE185D]" />
+                <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-text" />
                 <span>Cập nhật định kỳ tại {formatDateTime(activeAsOf)}</span>
               </span>
             )}
@@ -449,7 +449,7 @@ export function CommunityWorkspace({
             <button
               type="button"
               onClick={onPrivacy}
-              className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#F472B6] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-xs sm:text-sm font-semibold text-accent-text hover:bg-tint hover:border-accent motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <Shield aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span>Quyền riêng tư</span>
@@ -457,16 +457,16 @@ export function CommunityWorkspace({
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-pink-100 bg-pink-50/70 px-6 py-7 sm:px-8 sm:py-8 sm:pr-32">
-          <Trophy aria-hidden="true" className="absolute right-8 top-1/2 hidden h-16 w-16 -translate-y-1/2 rounded-2xl bg-pink-600 p-4 text-white shadow-lg shadow-pink-200 sm:block" />
-          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-white/80 px-3 py-1 text-xs font-semibold text-pink-700"><Sparkles aria-hidden="true" className="h-3 w-3" />Cùng nhau tiến bộ</span>
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-tint/70 px-6 py-7 sm:px-8 sm:py-8 sm:pr-32">
+          <Trophy aria-hidden="true" className="absolute right-8 top-1/2 hidden h-16 w-16 -translate-y-1/2 rounded-2xl bg-accent p-4 text-on-accent shadow-lg shadow-card sm:block" />
+          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-semibold text-accent-text"><Sparkles aria-hidden="true" className="h-3 w-3" />Cùng nhau tiến bộ</span>
           <h1
             id={workspaceHeadingId}
-            className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-gray-900"
+            className="text-2xl sm:text-3xl font-black tracking-tight text-balance text-ink"
           >
             {section === 'leaderboard' ? 'Bảng xếp hạng' : 'Cộng đồng học tập'}
           </h1>
-          <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">
+          <p className="text-sm text-ink-2 leading-relaxed max-w-3xl">
             Ghi nhận nỗ lực, duy trì nhịp học và cùng tiến gần hơn đến mục tiêu TOEIC.
             Cấp độ phản ánh hành trình tích lũy, không đại diện cho trình độ tiếng Anh.
           </p>
@@ -478,13 +478,13 @@ export function CommunityWorkspace({
             ref={tabListRef}
             role="tablist"
             aria-label="Các mục cộng đồng học tập"
-            className="relative flex flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl bg-[#FCE7F3]/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative flex flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl bg-tint/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {indicatorStyle && (
               <span
                 aria-hidden="true"
                 style={indicatorStyle}
-                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-white shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-surface shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
                   indicatorAnimated
                     ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
                     : ''
@@ -508,8 +508,8 @@ export function CommunityWorkspace({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => onSectionChange(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`relative z-10 shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
-                    isSelected ? 'text-[#9D174D]' : 'text-gray-700 hover:text-[#9D174D]'
+                  className={`relative z-10 shrink-0 whitespace-nowrap min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-accent-text' : 'text-ink-2 hover:text-accent-text'
                   }`}
                 >
                   <Icon aria-hidden={true} className="h-4 w-4 shrink-0" />
@@ -597,19 +597,19 @@ export function CommunityWorkspace({
           {/* Private Share Source Picker + Surface Choice + Explicit Preview */}
           <section
             aria-labelledby={shareHeadingId}
-            className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+            className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-5 text-ink"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
-                <h2 id={shareHeadingId} className="text-xl font-bold text-[#1F2937]">
+                <h2 id={shareHeadingId} className="text-xl font-bold text-ink">
                   Chọn thành tích để xem trước và chia sẻ
                 </h2>
-                <p className="text-sm text-[#4B5563] leading-relaxed max-w-2xl">
+                <p className="text-sm text-ink-2 leading-relaxed max-w-2xl">
                   Danh sách dưới đây chỉ hiển thị riêng cho bạn. Hệ thống không tự động đăng — bạn
                   luôn chọn nguồn, chọn nơi hiển thị và xem trước thẻ trước khi xác nhận chia sẻ.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 text-xs font-semibold text-[#9D174D]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-semibold text-accent-text">
                 <Lock aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Danh sách nguồn riêng tư</span>
               </span>
@@ -619,7 +619,7 @@ export function CommunityWorkspace({
             <div className="space-y-2">
               <p
                 id={surfaceGroupLabelId}
-                className="text-xs font-bold uppercase tracking-wide text-[#4B5563]"
+                className="text-xs font-bold uppercase tracking-wide text-ink-2"
               >
                 Chọn nơi hiển thị thẻ
               </p>
@@ -637,17 +637,17 @@ export function CommunityWorkspace({
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => onSurfaceChange(choice.value)}
-                      className={`toeic-pressable min-h-[44px] scroll-my-4 flex items-start gap-3 rounded-2xl border p-3.5 text-left motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer ${
+                      className={`toeic-pressable min-h-[44px] scroll-my-4 flex items-start gap-3 rounded-2xl border p-3.5 text-left motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer ${
                         isActive
-                          ? 'border-[#DB2777] bg-[#FFF1F2] text-[#831843] shadow-xs'
-                          : 'border-[#F3C6DB] bg-white text-[#374151] hover:border-[#F472B6] hover:bg-[#FFF9FA]'
+                          ? 'border-accent bg-tint text-accent-text shadow-xs'
+                          : 'border-line bg-surface text-ink hover:border-accent hover:bg-canvas'
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                           isActive
-                            ? 'border-[#F472B6] bg-white text-[#BE185D]'
-                            : 'border-[#F3C6DB] bg-[#FFF9FA] text-[#9D174D]'
+                            ? 'border-accent bg-surface text-accent-text'
+                            : 'border-line bg-canvas text-accent-text'
                         }`}
                       >
                         <Icon aria-hidden={true} className="h-4 w-4" />
@@ -658,11 +658,11 @@ export function CommunityWorkspace({
                           {isActive && (
                             <Check
                               aria-hidden="true"
-                              className="h-4 w-4 shrink-0 text-[#BE185D]"
+                              className="h-4 w-4 shrink-0 text-accent-text"
                             />
                           )}
                         </span>
-                        <span className="block text-xs text-[#4B5563] leading-relaxed">
+                        <span className="block text-xs text-ink-2 leading-relaxed">
                           {choice.description}
                         </span>
                       </span>
@@ -676,24 +676,24 @@ export function CommunityWorkspace({
             {errors.sources && (
               <div
                 role="alert"
-                className="rounded-2xl border border-rose-200 bg-rose-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="rounded-2xl border border-rose-fg/30 bg-rose-bg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               >
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle
                     aria-hidden="true"
-                    className="h-5 w-5 shrink-0 text-rose-700 mt-0.5"
+                    className="h-5 w-5 shrink-0 text-rose-fg mt-0.5"
                   />
                   <div className="space-y-0.5">
-                    <p className="text-sm font-semibold text-rose-900">
+                    <p className="text-sm font-semibold text-rose-fg">
                       Chưa thể tải danh sách nguồn chia sẻ
                     </p>
-                    <p className="text-sm text-rose-800">{errors.sources}</p>
+                    <p className="text-sm text-rose-fg">{errors.sources}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                  className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-sm font-semibold text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                 >
                   <RefreshCw aria-hidden="true" className="h-4 w-4" />
                   <span>Thử lại</span>
@@ -707,25 +707,25 @@ export function CommunityWorkspace({
                 role="status"
                 aria-live="polite"
                 aria-busy="true"
-                className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-5 space-y-3"
+                className="rounded-2xl border border-line bg-canvas p-5 space-y-3"
               >
-                <p className="text-sm font-medium text-[#4B5563]">
+                <p className="text-sm font-medium text-ink-2">
                   Đang tải danh sách thành tích có thể chia sẻ...
                 </p>
                 <div className="space-y-2.5" aria-hidden="true">
-                  <div className="h-16 rounded-xl bg-[#FCE7F3]/60" />
-                  <div className="h-16 rounded-xl bg-[#FCE7F3]/40" />
+                  <div className="h-16 rounded-xl bg-tint/60" />
+                  <div className="h-16 rounded-xl bg-tint/40" />
                 </div>
               </div>
             ) : sources && sources.items.length === 0 ? (
               <div
                 data-share-sources-empty=""
-                className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-6 text-center space-y-3"
+                className="rounded-2xl border border-dashed border-line bg-canvas p-6 text-center space-y-3"
               >
-                <p className="text-base font-bold text-[#1F2937]">
+                <p className="text-base font-bold text-ink">
                   Chưa có thành tích nào đủ điều kiện để chia sẻ
                 </p>
-                <p className="mx-auto max-w-md text-sm text-[#4B5563] leading-relaxed">
+                <p className="mx-auto max-w-md text-sm text-ink-2 leading-relaxed">
                   Khi bạn hoàn thành cột mốc, mục tiêu tuần hoặc phiên học hợp lệ theo cài đặt quyền
                   riêng tư, danh sách sẽ xuất hiện tại đây để bạn chủ động xem trước.
                 </p>
@@ -733,7 +733,7 @@ export function CommunityWorkspace({
                   <button
                     type="button"
                     onClick={onPrivacy}
-                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-4 py-2 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                   >
                     <Shield aria-hidden="true" className="h-4 w-4" />
                     <span>Kiểm tra quyền riêng tư</span>
@@ -741,7 +741,7 @@ export function CommunityWorkspace({
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#F3C6DB] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                    className="toeic-pressable min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                   >
                     <RefreshCw aria-hidden="true" className="h-4 w-4" />
                     <span>Tải lại</span>
@@ -753,7 +753,7 @@ export function CommunityWorkspace({
                 <div className="space-y-2">
                   <p
                     id={sourceListLabelId}
-                    className="text-xs font-bold uppercase tracking-wide text-[#4B5563]"
+                    className="text-xs font-bold uppercase tracking-wide text-ink-2"
                   >
                     Thành tích của bạn ({sources.items.length})
                   </p>
@@ -776,48 +776,48 @@ export function CommunityWorkspace({
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => setSelectedSourceKey(key)}
-                            className={`toeic-pressable w-full min-h-[44px] scroll-my-4 rounded-2xl border p-4 text-left motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer ${
+                            className={`toeic-pressable w-full min-h-[44px] scroll-my-4 rounded-2xl border p-4 text-left motion-safe:transition-[background-color,border-color] motion-safe:duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer ${
                               isSelected
                                 ? isBlocked
-                                  ? 'border-amber-400 bg-amber-50/70'
-                                  : 'border-[#DB2777] bg-[#FFF1F2]/80 shadow-xs'
+                                  ? 'border-no-text bg-no-bg/70'
+                                  : 'border-accent bg-tint/80 shadow-xs'
                                 : isBlocked
-                                  ? 'border-amber-200 bg-amber-50/30 hover:border-amber-300'
-                                  : 'border-[#F3C6DB] bg-white hover:border-[#F472B6] hover:bg-[#FFF9FA]'
+                                  ? 'border-no-text/30 bg-no-bg/30 hover:border-no-text/30'
+                                  : 'border-line bg-surface hover:border-accent hover:bg-canvas'
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2.5">
                               <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="inline-flex items-center rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D174D]">
+                                  <span className="inline-flex items-center rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
                                     {kindLabel}
                                   </span>
 
                                   {source.published && (
-                                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-ok-text/30 bg-ok-bg px-2.5 py-0.5 text-[11px] font-semibold text-ok-text">
                                       <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
                                       <span>Đã chia sẻ</span>
                                     </span>
                                   )}
 
                                   {source.revoked && !source.published && (
-                                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                                    <span className="inline-flex items-center rounded-full border border-line bg-canvas-2 px-2.5 py-0.5 text-[11px] font-semibold text-ink-2">
                                       Đã từng gỡ
                                     </span>
                                   )}
 
                                   {isBlocked && (
-                                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950">
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-no-text/30 bg-no-bg px-2.5 py-0.5 text-[11px] font-semibold text-no-text">
                                       <ShieldAlert aria-hidden="true" className="h-3 w-3" />
                                       <span>Chưa thể chia sẻ</span>
                                     </span>
                                   )}
                                 </div>
 
-                                <p className="text-sm sm:text-base font-bold text-[#1F2937]">
+                                <p className="text-sm sm:text-base font-bold text-ink">
                                   {groupLabel}
                                 </p>
-                                <p className="text-xs sm:text-sm font-medium text-[#4B5563] tabular-nums">
+                                <p className="text-xs sm:text-sm font-medium text-ink-2 tabular-nums">
                                   {milestoneSummary}
                                 </p>
                               </div>
@@ -825,14 +825,14 @@ export function CommunityWorkspace({
                               <div className="flex flex-col items-end gap-1.5 shrink-0">
                                 <time
                                   dateTime={source.achievedAt}
-                                  className="inline-flex items-center gap-1 rounded-xl border border-[#F3C6DB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] tabular-nums"
+                                  className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-2 tabular-nums"
                                 >
-                                  <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />
+                                  <Clock aria-hidden="true" className="h-3.5 w-3.5 text-accent-text" />
                                   <span>{formattedTime}</span>
                                 </time>
 
                                 {isSelected && (
-                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#9D174D]">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-accent-text">
                                     <Check aria-hidden="true" className="h-3.5 w-3.5" />
                                     <span>Đang chọn</span>
                                   </span>
@@ -841,7 +841,7 @@ export function CommunityWorkspace({
                             </div>
 
                             {source.blocked && (
-                              <p className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 leading-relaxed">
+                              <p className="mt-2.5 rounded-xl border border-no-text/30 bg-no-bg px-3 py-2 text-xs text-no-text leading-relaxed">
                                 {source.blocked}
                               </p>
                             )}
@@ -858,7 +858,7 @@ export function CommunityWorkspace({
                     <button
                       type="button"
                       onClick={onMore}
-                      className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                      className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                     >
                       <span>Xem thêm nguồn chia sẻ</span>
                     </button>
@@ -866,22 +866,22 @@ export function CommunityWorkspace({
                 )}
 
                 {/* Explicit Preview Action Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#F3C6DB] pt-4">
-                  <div className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-line pt-4">
+                  <div className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                     {!selectedSource ? (
                       <span>Chọn một thành tích ở trên, sau đó bấm Xem trước thẻ chia sẻ.</span>
                     ) : selectedSource.blocked ? (
                       <span
                         role="status"
                         aria-live="polite"
-                        className="font-medium text-amber-900"
+                        className="font-medium text-no-text"
                       >
                         Không thể xem trước mục này: {selectedSource.blocked}
                       </span>
                     ) : (
                       <span>
                         Đã chọn{' '}
-                        <strong className="font-semibold text-[#1F2937]">
+                        <strong className="font-semibold text-ink">
                           {getHumanGroupLabel(selectedSource.group)}
                         </strong>{' '}
                         ({formatSourceMilestoneSummary(selectedSource)}).
@@ -896,7 +896,7 @@ export function CommunityWorkspace({
                     type="button"
                     disabled={!canRequestPreview}
                     onClick={handlePreviewClick}
-                    className="toeic-pressable min-h-[44px] shrink-0 scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                    className="toeic-pressable min-h-[44px] shrink-0 scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                   >
                     <Eye aria-hidden="true" className="h-4 w-4" />
                     <span>Xem trước thẻ chia sẻ</span>
@@ -904,15 +904,15 @@ export function CommunityWorkspace({
                 </div>
               </div>
             ) : !errors.sources ? (
-              <div className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="text-sm text-[#4B5563]">
+              <div className="rounded-2xl border border-dashed border-line bg-canvas p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p className="text-sm text-ink-2">
                   Chưa tải được danh sách nguồn chia sẻ. Bạn có thể tải lại để kiểm tra các thành
                   tích đủ điều kiện.
                 </p>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-4 py-2 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                  className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                 >
                   <RefreshCw aria-hidden="true" className="h-4 w-4" />
                   <span>Tải lại</span>
@@ -948,17 +948,17 @@ export function CommunityWorkspace({
             <section
               aria-labelledby={privateProfileHeadingId}
               data-profile-state="private"
-              className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4 text-[#4A4A4A]"
+              className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4 text-ink"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] text-[#BE185D]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-tint text-accent-text">
                   <Lock aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <div className="space-y-1">
-                  <h2 id={privateProfileHeadingId} className="text-lg font-bold text-[#1F2937]">
+                  <h2 id={privateProfileHeadingId} className="text-lg font-bold text-ink">
                     Hồ sơ công khai của bạn đang ở chế độ riêng tư
                   </h2>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">
+                  <p className="text-sm text-ink-2 leading-relaxed">
                     Hiện chưa có thông tin công khai nào được hiển thị với cộng đồng. Toàn bộ tiến
                     bộ và huy hiệu cá nhân của bạn vẫn được lưu giữ riêng tư; bạn có thể bật hồ sơ
                     công khai trong cài đặt quyền riêng tư bất cứ lúc nào.
@@ -970,7 +970,7 @@ export function CommunityWorkspace({
                 <button
                   type="button"
                   onClick={onPrivacy}
-                  className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                  className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                 >
                   <Shield aria-hidden="true" className="h-4 w-4" />
                   <span>Mở cài đặt quyền riêng tư</span>
@@ -978,7 +978,7 @@ export function CommunityWorkspace({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                  className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                 >
                   <RefreshCw aria-hidden="true" className="h-4 w-4" />
                   <span>Tải lại</span>
@@ -996,9 +996,9 @@ export function CommunityWorkspace({
               />
 
               {!loading && !errors.profile && profile !== null && (
-                <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#4B5563]">
+                <div className="rounded-2xl border border-line bg-canvas px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs text-ink-2">
                   <span className="flex items-start gap-2">
-                    <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-[#BE185D] mt-0.5" />
+                    <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text mt-0.5" />
                     <span>
                       Đây là góc nhìn công khai của hồ sơ bạn. Cấp độ chỉ phản ánh quá trình tự học
                       đều đặn, không đại diện cho trình độ hay điểm TOEIC.
@@ -1007,7 +1007,7 @@ export function CommunityWorkspace({
                   <button
                     type="button"
                     onClick={onPrivacy}
-                    className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs font-semibold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                    className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
                   >
                     <Shield aria-hidden="true" className="h-3.5 w-3.5" />
                     <span>Quản lý quyền riêng tư</span>

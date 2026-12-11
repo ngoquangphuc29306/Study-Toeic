@@ -41,7 +41,7 @@ describe('GameSetupModal', () => {
         dom.container.querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="Chọn độ dài ván"] button'),
       );
       expect(lengthButtons).toHaveLength(4);
-      expect(lengthButtons[0]!.className).toContain('#EC4899');
+      expect(lengthButtons[0]!.className).toContain('bg-accent');
 
       await click(lengthButtons[0]!);
       await act(async () => {

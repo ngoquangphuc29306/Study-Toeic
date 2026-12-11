@@ -1,4 +1,6 @@
 @import "tailwindcss" source(none);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* Scan runtime code only; docs, skills and browser artifacts are not app UI. */
 @source "./";
 @source "../components";
@@ -44,11 +46,166 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--tint);
+  --sidebar-accent-foreground: var(--accent-text);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--accent);
+}
+
+/*
+ * Semantic color tokens. Each value is a light/dark pair resolved by `color-scheme`, which follows
+ * the system unless <html data-theme> pins a scheme. Screens should read these instead of raw hex.
+ * Contrast (WCAG): ink on canvas/surface/tint >= 10:1; ink-2 and accent-text >= 4.5:1 on canvas
+ * and tint; ink-3 is for canvas only (below 4.5:1 on tint); on-accent on accent >= 4.6:1.
+ * The *-dot colors are decorative; icons, borders and text for status use the *-text colors.
+ */
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(#FFFDFC, #0E1118);
+  --canvas-2: light-dark(#FDF8FA, #121722);
+  --surface: light-dark(#FFFFFF, #161B26);
+  --tint: light-dark(#F7E8EF, #2A1A24);
+  --tint-2: light-dark(#F5D0E0, #4A2438);
+  --ink: light-dark(#1E293B, #F1F5F9);
+  --ink-2: light-dark(#475569, #B4BFCE);
+  --ink-3: light-dark(#64748B, #94A3B8);
+  --line: light-dark(rgb(30 41 59 / 0.12), rgb(255 255 255 / 0.12));
+  --accent: light-dark(#DB2777, #F472B6);
+  --accent-hover: light-dark(#BE185D, #F9A8D4);
+  --accent-text: light-dark(#BE185D, #F9A8D4);
+  --on-accent: light-dark(#FFFFFF, #1E0A14);
+  --ok-bg: light-dark(#ECFDF5, #0F2A22);
+  --ok-text: light-dark(#047857, #6EE7B7);
+  --ok-dot: light-dark(#10B981, #34D399);
+  --no-bg: light-dark(#FFF7ED, #2B1B0F);
+  --no-text: light-dark(#C2410C, #FDBA74);
+  --no-dot: light-dark(#F97316, #FB923C);
+
+  /* Pastel tiles for skill cards: -bg is the tile, -fg is its icon and label (>= 4.5:1 on -bg). */
+  --violet-bg: light-dark(#F1EAFE, #241C3A);
+  --violet-fg: light-dark(#6D28D9, #C4B5FD);
+  --rose-bg: light-dark(#FFE4EC, #331A25);
+  --rose-fg: light-dark(#BE123C, #FDA4AF);
+  --mint-bg: light-dark(#E3F8EE, #0F2A22);
+  --mint-fg: light-dark(#047857, #6EE7B7);
+  --peach-bg: light-dark(#FFEBDD, #2B1B0F);
+  --peach-fg: light-dark(#B93A08, #FDBA74);
+  --sky-bg: light-dark(#E0F2FE, #0F2433);
+  --sky-fg: light-dark(#0369A1, #7DD3FC);
+
+  --elev-card: light-dark(0 1px 2px rgb(30 41 59 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3));
+  --elev-lift: light-dark(0 12px 28px -12px rgb(219 39 119 / 0.28), 0 12px 28px -12px rgb(0 0 0 / 0.6));
+
+  accent-color: var(--accent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-tint-2: var(--tint-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  /* shadcn/ui aliases so components/ui/* resolve to the EasyTOEIC tokens */
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--tint);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--tint);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent-foreground: var(--accent-text);
+  --color-destructive: var(--no-dot);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-text: var(--ok-text);
+  --color-ok-dot: var(--ok-dot);
+  --color-no-bg: var(--no-bg);
+  --color-no-text: var(--no-text);
+  --color-no-dot: var(--no-dot);
+  --color-violet-bg: var(--violet-bg);
+  --color-violet-fg: var(--violet-fg);
+  --color-rose-bg: var(--rose-bg);
+  --color-rose-fg: var(--rose-fg);
+  --color-mint-bg: var(--mint-bg);
+  --color-mint-fg: var(--mint-fg);
+  --color-peach-bg: var(--peach-bg);
+  --color-peach-fg: var(--peach-fg);
+  --color-sky-bg: var(--sky-bg);
+  --color-sky-fg: var(--sky-fg);
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+}
+
+@keyframes pip-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Keep native <dialog> backdrop transparent for spotlight tours that draw their own cutout shadow */
+dialog.onboarding-tour-dialog::backdrop {
+  background: transparent;
+}
+
+/* Theme switch: the new scheme is revealed as a growing circle (clip-path set by ThemeToggle). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 body {
-  background-color: #FFF9FA;
-  color: #4A4A4A;
+  background-color: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   min-height: 100vh;
 }
@@ -244,3 +401,4 @@ body {
   .gm-cell { animation: gm-cell 320ms var(--ease-out) calc(min(var(--i, 0), 60) * 9ms) both; }
   .gm-flame { animation: gm-flame 700ms var(--ease-out) 250ms both; transform-origin: 50% 80%; }
 }
+

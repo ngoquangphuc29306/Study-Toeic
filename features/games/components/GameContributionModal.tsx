@@ -132,22 +132,22 @@ export function GameContributionModal({
         aria-modal="true"
         aria-labelledby="game-contribution-title"
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#FBCFE8] bg-white shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl"
       >
         {/* Header */}
-        <header className="flex items-start justify-between gap-3 border-b border-[#FCE7F3] bg-[#FFF9FB] px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-line bg-canvas-2 px-5 py-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EC4899] to-[#F472B6] text-white shadow-xs">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-xs">
               <Gamepad2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
                 id="game-contribution-title"
-                className="truncate text-base font-extrabold text-[#493B42]"
+                className="truncate text-base font-extrabold text-ink"
               >
                 Đóng góp từ vào kho Game
               </h2>
-              <p className="truncate text-xs font-semibold text-[#9D174D]/80">
+              <p className="truncate text-xs font-semibold text-accent-text/80">
                 Bộ từ vựng: {collectionTitle}
               </p>
             </div>
@@ -157,7 +157,7 @@ export function GameContributionModal({
             disabled={saving}
             onClick={onClose}
             aria-label="Đóng hộp thoại đóng góp"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#7A5969] transition hover:bg-[#FFF1F2] hover:text-[#9D174D] disabled:opacity-40"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-2 transition hover:bg-tint hover:text-accent-text disabled:opacity-40"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -166,8 +166,8 @@ export function GameContributionModal({
         {/* Scrollable Content */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {/* Privacy Notice */}
-          <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/55 p-3.5 text-xs leading-5 text-emerald-900">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-2xl border border-ok-text/80 bg-ok-bg/55 p-3.5 text-xs leading-5 text-ok-text">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ok-text" aria-hidden="true" />
             <p>
               <strong>Bảo vệ quyền riêng tư:</strong> Chỉ xuất{' '}
               <strong>từ tiếng Anh, loại từ và nghĩa tiếng Việt</strong> sau khi được duyệt.{' '}
@@ -179,13 +179,13 @@ export function GameContributionModal({
           {error && (
             <div
               role="alert"
-              className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-xs font-semibold text-rose-fg"
             >
               <span>{error}</span>
               <button
                 type="button"
                 onClick={() => void loadData(page)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-bold text-rose-700 hover:bg-rose-100"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-surface px-2.5 py-1 font-bold text-rose-fg hover:bg-rose-bg"
               >
                 <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Thử lại
@@ -196,28 +196,28 @@ export function GameContributionModal({
           {notice && (
             <div
               role="status"
-              className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800"
+              className="flex items-center gap-2 rounded-2xl border border-ok-text/30 bg-ok-bg px-4 py-2.5 text-xs font-bold text-ok-text"
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-ok-text" aria-hidden="true" />
               <span>{notice}</span>
             </div>
           )}
 
           {loading ? (
-            <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[#7A5969]" role="status">
-              <LoaderCircle className="h-5 w-5 animate-spin text-[#EC4899]" aria-hidden="true" />
+            <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-ink-2" role="status">
+              <LoaderCircle className="h-5 w-5 animate-spin text-accent-text" aria-hidden="true" />
               Đang tải thông tin đóng góp…
             </div>
           ) : (
             <>
               {/* Consent Toggles */}
-              <div className="space-y-2.5 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-4">
+              <div className="space-y-2.5 rounded-2xl border border-line bg-canvas-2 p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-extrabold text-[#493B42]">
+                    <p className="text-sm font-extrabold text-ink">
                       Chia sẻ các từ hiện có trong bộ này
                     </p>
-                    <p className="text-xs text-[#7A5969]">
+                    <p className="text-xs text-ink-2">
                       Gửi các từ hiện tại vào hàng chờ duyệt để dùng chung cho các trò chơi từ vựng.
                     </p>
                   </div>
@@ -230,24 +230,24 @@ export function GameContributionModal({
                     onClick={() =>
                       setConsent((prev) => ({ ...prev, existing: !prev.existing }))
                     }
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-50 ${
-                      consent.existing ? 'bg-[#EC4899]' : 'bg-slate-300'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 ${
+                      consent.existing ? 'bg-accent' : 'bg-tint-2'
                     }`}
                   >
                     <span
-                      className={`size-5 rounded-full bg-white shadow-xs transition-transform ${
+                      className={`size-5 rounded-full bg-surface shadow-xs transition-transform ${
                         consent.existing ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
                   </button>
                 </div>
 
-                <div className="border-t border-[#FCE7F3] pt-2.5 flex items-center justify-between gap-4">
+                <div className="border-t border-line pt-2.5 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-extrabold text-[#493B42]">
+                    <p className="text-sm font-extrabold text-ink">
                       Tự động chia sẻ từ sẽ thêm sau này
                     </p>
-                    <p className="text-xs text-[#7A5969]">
+                    <p className="text-xs text-ink-2">
                       Từ mới thêm vào bộ này sẽ tự động gửi duyệt mà không cần bật lại từng từ.
                     </p>
                   </div>
@@ -260,12 +260,12 @@ export function GameContributionModal({
                     onClick={() =>
                       setConsent((prev) => ({ ...prev, future: !prev.future }))
                     }
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-50 ${
-                      consent.future ? 'bg-[#EC4899]' : 'bg-slate-300'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 ${
+                      consent.future ? 'bg-accent' : 'bg-tint-2'
                     }`}
                   >
                     <span
-                      className={`size-5 rounded-full bg-white shadow-xs transition-transform ${
+                      className={`size-5 rounded-full bg-surface shadow-xs transition-transform ${
                         consent.future ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
@@ -276,7 +276,7 @@ export function GameContributionModal({
               {/* Public Field Preview */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#9D174D]">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-accent-text">
                     Xem trước dữ liệu sẽ dùng cho Game ({previewRows.length} mục trên trang này)
                   </h3>
                   <div className="flex items-center gap-1.5 text-xs">
@@ -284,7 +284,7 @@ export function GameContributionModal({
                       <button
                         type="button"
                         onClick={() => setPage((p) => Math.max(0, p - 1))}
-                        className="rounded-lg border border-[#FBCFE8] bg-white px-2 py-1 font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                        className="rounded-lg border border-line bg-surface px-2 py-1 font-bold text-accent-text hover:bg-tint"
                       >
                         Trang trước
                       </button>
@@ -293,7 +293,7 @@ export function GameContributionModal({
                       <button
                         type="button"
                         onClick={() => setPage((p) => p + 1)}
-                        className="rounded-lg border border-[#FBCFE8] bg-white px-2 py-1 font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                        className="rounded-lg border border-line bg-surface px-2 py-1 font-bold text-accent-text hover:bg-tint"
                       >
                         Trang sau
                       </button>
@@ -302,13 +302,13 @@ export function GameContributionModal({
                 </div>
 
                 {previewRows.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-6 text-center text-xs text-[#7A5969]">
+                  <div className="rounded-2xl border border-dashed border-line bg-canvas-2 p-6 text-center text-xs text-ink-2">
                     Bộ từ vựng này chưa có thẻ nào để xem trước.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-2xl border border-[#FCE7F3]">
+                  <div className="overflow-x-auto rounded-2xl border border-line">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#FFF9FB] text-[11px] font-extrabold text-[#9D174D]">
+                      <thead className="bg-canvas-2 text-[11px] font-extrabold text-accent-text">
                         <tr>
                           <th className="px-3 py-2.5">Từ tiếng Anh</th>
                           <th className="px-3 py-2.5">Loại từ</th>
@@ -316,22 +316,22 @@ export function GameContributionModal({
                           <th className="px-3 py-2.5 text-right">Trạng thái</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#FCE7F3] bg-white">
+                      <tbody className="divide-y divide-line bg-surface">
                         {previewRows.map((row) => (
                           <tr key={row.cardId}>
-                            <td className="px-3 py-2 font-extrabold text-[#493B42]">
+                            <td className="px-3 py-2 font-extrabold text-ink">
                               {row.word}
                             </td>
-                            <td className="px-3 py-2 italic text-[#7A5969]">
+                            <td className="px-3 py-2 italic text-ink-2">
                               {row.partOfSpeech || '—'}
                             </td>
-                            <td className="px-3 py-2 text-[#493B42]">{row.meaning}</td>
+                            <td className="px-3 py-2 text-ink">{row.meaning}</td>
                             <td className="px-3 py-2 text-right">
                               <span
                                 className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                                   row.shared
-                                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                                    : 'bg-slate-100 text-slate-500'
+                                    ? 'bg-ok-bg text-ok-text ring-1 ring-ok-text/30'
+                                    : 'bg-tint text-ink-2'
                                 }`}
                               >
                                 {row.shared ? 'Đang chia sẻ' : 'Chưa chia sẻ'}
@@ -349,7 +349,7 @@ export function GameContributionModal({
         </div>
 
         {/* Footer Actions */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#FCE7F3] bg-[#FFF9FB] px-5 py-3.5">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-canvas-2 px-5 py-3.5">
           <div>
             {isCurrentlySharing && (
               <button
@@ -361,7 +361,7 @@ export function GameContributionModal({
                     'Đã thu hồi quyền đóng góp của bộ từ vựng này.',
                   )
                 }
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-3 text-xs font-bold text-rose-fg transition hover:bg-rose-bg disabled:opacity-50"
               >
                 <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Thu hồi đóng góp
@@ -373,7 +373,7 @@ export function GameContributionModal({
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="min-h-9 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#7A5969] hover:bg-[#FFF1F2] disabled:opacity-50"
+              className="min-h-9 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-ink-2 hover:bg-tint disabled:opacity-50"
             >
               Đóng
             </button>
@@ -388,7 +388,7 @@ export function GameContributionModal({
                     : 'Đã tắt chia sẻ cho bộ từ vựng này.',
                 )
               }
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-xs font-extrabold text-white shadow-xs transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent shadow-xs transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
               Lưu cài đặt

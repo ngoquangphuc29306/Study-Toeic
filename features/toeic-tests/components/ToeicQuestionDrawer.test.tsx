@@ -66,7 +66,7 @@ it('applies initialFilter and highlights active filter pill', async () => {
       dom.container.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"]'),
     ).find((b) => b.textContent?.includes('Chưa làm'));
     expect(unansweredPill).toBeTruthy();
-    expect(unansweredPill!.className).toContain('bg-pink-600');
+    expect(unansweredPill!.className).toContain('bg-accent');
   } finally {
     await dom.unmount();
     vi.unstubAllGlobals();

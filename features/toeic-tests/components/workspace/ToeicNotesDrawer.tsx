@@ -85,29 +85,29 @@ export function ToeicNotesDrawer({
         role="dialog"
         aria-modal="true"
         data-toeic-notes-drawer="true"
-        className="toeic-drawer-right fixed inset-y-0 right-0 z-50 flex w-[min(390px,100vw)] flex-col overflow-hidden border-l border-[#FBCFE8] bg-white shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
+        className="toeic-drawer-right fixed inset-y-0 right-0 z-50 flex w-[min(390px,100vw)] flex-col overflow-hidden border-l border-line bg-surface shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
         aria-label="Sổ tay bài thi"
       >
-        <header className="flex items-center justify-between gap-2 border-b border-[#FCE7F3] px-4 py-3">
+        <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tint text-accent-text">
               <NotebookPen className="h-4 w-4" aria-hidden="true" />
             </span>
-            <h2 className="truncate text-sm font-extrabold text-[#493B42]">
+            <h2 className="truncate text-sm font-extrabold text-ink">
               Ghi chú
             </h2>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="inline-flex rounded-lg border border-pink-100 bg-[#FFF8FA] p-0.5">
+            <div className="inline-flex rounded-lg border border-line bg-canvas-2 p-0.5">
               {(["question", "test"] as const).map((scope) => (
                 <button
                   key={scope}
                   type="button"
                   aria-pressed={noteScope === scope}
-                  className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                  className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     noteScope === scope
                       ? "bg-amber-700 text-white"
-                      : "text-amber-950/80 hover:bg-amber-50"
+                      : "text-no-text/80 hover:bg-no-bg"
                   }`}
                   onClick={() => onNoteScopeChange(scope)}
                 >
@@ -119,14 +119,14 @@ export function ToeicNotesDrawer({
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg text-pink-900/75 hover:bg-pink-50 hover:text-pink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg text-ink/75 hover:bg-tint hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               aria-label="Đóng sổ tay"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>
-        <div className="border-b border-[#FCE7F3] bg-[#FFFCFD] px-4 py-2 text-xs font-semibold text-pink-900/75">
+        <div className="border-b border-line bg-canvas-2 px-4 py-2 text-xs font-semibold text-ink/75">
           {contextLabel}
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">

@@ -117,7 +117,7 @@ export function QuizRound({
     <div className="mt-6 space-y-6">
       <div className="text-center">
         <div className="inline-flex items-center justify-center gap-2.5">
-          <h2 className="text-2xl font-black tracking-tight text-[#493B42] sm:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
             {prompt.word}
           </h2>
           <button
@@ -125,13 +125,13 @@ export function QuizRound({
             onClick={() => speakEnglishWord(prompt.word)}
             aria-label={`Nghe phát âm ${prompt.word}`}
             title="Nghe phát âm (phím A)"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] bg-[#FFF9FB] text-[#EC4899] transition hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-canvas-2 text-accent-text transition hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         {metaText && (
-          <p className="mt-1.5 text-xs font-semibold text-[#7A5969] sm:text-sm">
+          <p className="mt-1.5 text-xs font-semibold text-ink-2 sm:text-sm">
             {metaText}
           </p>
         )}
@@ -163,45 +163,45 @@ export function QuizRound({
                       ? 'selected'
                       : 'idle'
               }
-              className={`flex min-h-[54px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
+              className={`flex min-h-[54px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed ${
                 isCorrectChoice
-                  ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                  ? 'border-ok-text bg-ok-bg text-ok-text'
                   : isWrongChoice
-                    ? 'border-rose-300 bg-rose-50 text-rose-600'
+                    ? 'border-rose-fg/30 bg-rose-bg text-rose-fg'
                     : isDimmed
-                      ? 'border-slate-200/80 bg-white text-slate-400 opacity-60'
+                      ? 'border-line/80 bg-surface text-ink-3 opacity-60'
                       : isSelected
-                        ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
-                        : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                        ? 'border-accent bg-tint text-accent-text shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
+                        : 'border-line bg-canvas text-ink hover:border-accent/50 hover:bg-canvas-2'
               }`}
             >
               <span
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs font-extrabold ${
                   isCorrectChoice
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    ? 'border-ok-text bg-ok-dot text-on-accent'
                     : isWrongChoice
-                      ? 'border-rose-200 bg-white text-rose-500'
+                      ? 'border-rose-fg/30 bg-surface text-rose-fg'
                       : isDimmed
-                        ? 'border-slate-200 bg-slate-50 text-slate-400'
+                        ? 'border-line bg-canvas-2 text-ink-3'
                         : isSelected
-                          ? 'border-[#EC4899] bg-[#EC4899] text-white'
-                          : 'border-[#FBCFE8] bg-white text-[#9D174D]'
+                          ? 'border-accent bg-accent text-on-accent'
+                          : 'border-line bg-surface text-accent-text'
                 }`}
               >
                 {idx + 1}
               </span>
               <span className="min-w-0 flex-1 break-words leading-5">{meaning}</span>
               {isCorrectChoice && (
-                <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="h-4 w-4 shrink-0 text-ok-text" aria-hidden="true" />
               )}
             </button>
           );
         })}
       </div>
 
-      <p className="hidden text-center text-[11px] font-medium text-[#9B8591] sm:block">
-        Nhấn <kbd className="rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">1–4</kbd> chọn nhanh ·{' '}
-        <kbd className="rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">A</kbd> nghe phát âm
+      <p className="hidden text-center text-[11px] font-medium text-ink-3 sm:block">
+        Nhấn <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">1–4</kbd> chọn nhanh ·{' '}
+        <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">A</kbd> nghe phát âm
       </p>
     </div>
   );

@@ -175,17 +175,17 @@ export function ToeicTestToolsDialog({
           role="dialog"
           aria-modal="true"
           aria-label="Xóa lịch sử luyện tập"
-          className="w-full max-w-md rounded-2xl border border-pink-200 bg-white p-6 shadow-2xl"
+          className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl"
           onMouseDown={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-bg text-rose-fg">
                 <Trash2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">Xóa lịch sử luyện tập</h2>
-                <p className="text-xs font-medium text-slate-500">{name}</p>
+                <h2 className="text-base font-extrabold text-ink">Xóa lịch sử luyện tập</h2>
+                <p className="text-xs font-medium text-ink-2">{name}</p>
               </div>
             </div>
             <button
@@ -193,16 +193,16 @@ export function ToeicTestToolsDialog({
               onClick={onClose}
               disabled={busy}
               aria-label="Đóng"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-pink-50 hover:text-pink-600"
+              className="rounded-lg p-1.5 text-ink-3 hover:bg-tint hover:text-accent-text"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
+          <p className="mt-4 text-sm leading-6 text-ink-2">
             Xóa vĩnh viễn lịch sử luyện tập đã kết thúc của bạn trong đề này? Lịch sử thi thử, phiên đang làm, ghi chú và từ vựng vẫn được giữ nguyên.
           </p>
           {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            <p role="alert" className="mt-3 rounded-xl bg-rose-bg px-3 py-2 text-xs font-semibold text-rose-fg">
               {error}
             </p>
           )}
@@ -211,7 +211,7 @@ export function ToeicTestToolsDialog({
               type="button"
               disabled={busy}
               onClick={onClose}
-              className="min-h-10 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50"
+              className="min-h-10 rounded-xl border border-line px-4 text-sm font-bold text-ink-2 hover:bg-canvas-2"
             >
               Hủy
             </button>
@@ -219,7 +219,7 @@ export function ToeicTestToolsDialog({
               type="button"
               disabled={busy}
               onClick={() => void removeHistory()}
-              className="min-h-10 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className="min-h-10 rounded-xl bg-rose-fg px-4 text-sm font-bold text-on-accent shadow-sm hover:bg-rose-fg/90 disabled:opacity-60"
             >
               {busy ? 'Đang xóa…' : 'Xóa lịch sử luyện tập'}
             </button>
@@ -249,39 +249,39 @@ export function ToeicTestToolsDialog({
                 : 'Lịch sử làm đề'
         }
         onMouseDown={(event) => event.stopPropagation()}
-        className={`fixed inset-y-0 z-50 flex flex-col bg-white shadow-2xl ${
+        className={`fixed inset-y-0 z-50 flex flex-col bg-surface shadow-2xl ${
           isRightDrawer
-            ? 'right-0 w-[min(420px,100vw)] border-l border-slate-200'
-            : 'left-0 w-[min(390px,100vw)] border-r border-slate-200'
+            ? 'right-0 w-[min(420px,100vw)] border-l border-line'
+            : 'left-0 w-[min(390px,100vw)] border-r border-line'
         }`}
       >
         {/* Header tailored to each drawer type */}
         {action === 'notes' ? (
-          <header className="flex items-center justify-between border-b border-amber-100 bg-[#FFFBEB] px-5 py-4">
+          <header className="flex items-center justify-between border-b border-no-text/30 bg-no-bg px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <FileText className="h-5 w-5 text-amber-600" aria-hidden="true" />
+              <FileText className="h-5 w-5 text-no-text" aria-hidden="true" />
               <div>
-                <h2 className="text-base font-extrabold text-amber-900">Ghi chú</h2>
-                <p className="text-[11px] font-medium text-amber-700/80">{name}</p>
+                <h2 className="text-base font-extrabold text-no-text">Ghi chú</h2>
+                <p className="text-[11px] font-medium text-no-text/80">{name}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink-2 hover:bg-canvas-2"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
         ) : action === 'vocabulary' ? (
-          <header className="flex items-start justify-between border-b border-slate-100 bg-white px-5 py-4">
+          <header className="flex items-start justify-between border-b border-line bg-surface px-5 py-4">
             <div>
               <div className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-blue-600" aria-hidden="true" />
-                <h2 className="text-base font-extrabold text-blue-700">Từ vựng của đề</h2>
+                <BookOpen className="h-5 w-5 text-sky-fg" aria-hidden="true" />
+                <h2 className="text-base font-extrabold text-sky-fg">Từ vựng của đề</h2>
               </div>
-              <p className="mt-1 text-xs font-medium text-slate-500">
+              <p className="mt-1 text-xs font-medium text-ink-2">
                 {busy ? 'Đang tải…' : `${words.length} từ trong đề · ${name}`}
               </p>
             </div>
@@ -289,31 +289,31 @@ export function ToeicTestToolsDialog({
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 hover:bg-blue-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sky-fg/30 bg-surface text-sky-fg hover:bg-sky-bg"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
         ) : (
-          <header className="flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
+          <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-4">
             <div className="flex items-center gap-2.5">
               {action === 'wrong' ? (
-                <RotateCcw className="h-5 w-5 text-rose-600" aria-hidden="true" />
+                <RotateCcw className="h-5 w-5 text-rose-fg" aria-hidden="true" />
               ) : (
-                <History className="h-5 w-5 text-blue-600" aria-hidden="true" />
+                <History className="h-5 w-5 text-sky-fg" aria-hidden="true" />
               )}
               <div>
-                <h2 className="text-base font-extrabold text-blue-700">
+                <h2 className="text-base font-extrabold text-sky-fg">
                   {action === 'wrong' ? 'Làm lại câu sai' : 'Lịch sử làm đề'}
                 </h2>
-                <p className="text-[11px] font-medium text-slate-500">{name}</p>
+                <p className="text-[11px] font-medium text-ink-2">{name}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-tint hover:text-ink-2"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -321,16 +321,16 @@ export function ToeicTestToolsDialog({
         )}
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto bg-[#FAFBFC] p-4">
+        <div className="flex-1 overflow-y-auto bg-canvas-2 p-4">
           {busy && (
             <div className="space-y-3" role="status">
-              <div className="h-24 animate-pulse rounded-2xl bg-slate-200/70" />
-              <div className="h-24 animate-pulse rounded-2xl bg-slate-200/70" />
+              <div className="h-24 animate-pulse rounded-2xl bg-tint-2/70" />
+              <div className="h-24 animate-pulse rounded-2xl bg-tint-2/70" />
             </div>
           )}
 
           {error && (
-            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+            <p role="alert" className="rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs font-semibold text-rose-fg">
               {error}
             </p>
           )}
@@ -346,45 +346,45 @@ export function ToeicTestToolsDialog({
                   return (
                     <article
                       key={item.attemptId}
-                      className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
+                      className="rounded-2xl border border-line/90 bg-surface p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
                             className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${
                               item.mode === 'exam'
-                                ? 'bg-sky-50 text-sky-700'
-                                : 'bg-emerald-50 text-emerald-700'
+                                ? 'bg-sky-bg text-sky-fg'
+                                : 'bg-ok-bg text-ok-text'
                             }`}
                           >
                             {item.mode === 'exam' ? 'Thi thử' : 'Luyện tập'}
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold text-ink-2">
                             {partsLabel}
                           </span>
                         </div>
                         <div className="shrink-0 text-right">
                           {item.status === 'submitted' ? (
                             <>
-                              <p className="text-xs font-extrabold text-emerald-600 tabular-nums">
+                              <p className="text-xs font-extrabold text-ok-text tabular-nums">
                                 {correct} câu đúng
                               </p>
                               {wrong > 0 && (
-                                <p className="text-[11px] font-bold text-rose-500 tabular-nums">
+                                <p className="text-[11px] font-bold text-rose-fg tabular-nums">
                                   {wrong} câu sai
                                 </p>
                               )}
                             </>
                           ) : (
-                            <span className="text-[11px] font-bold text-amber-600">
+                            <span className="text-[11px] font-bold text-no-text">
                               {item.status === 'abandoned' ? 'Đã bỏ bài' : 'Hết giờ'}
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-ink-2">
+                        <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
                         <span>{formatShortDate(item.startedAt)}</span>
                         <span>•</span>
                         <span>{formatDurationMinutes(item.startedAt, item.submittedAt)}</span>
@@ -394,7 +394,7 @@ export function ToeicTestToolsDialog({
                         <div className="mt-3 grid grid-cols-2 gap-2">
                           <Link
                             href={`/app/tests/attempts/${item.attemptId}/review`}
-                            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-bold text-ink-2 transition hover:bg-canvas-2"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             Xem lại
@@ -404,10 +404,10 @@ export function ToeicTestToolsDialog({
                               sourceAttemptId={item.attemptId}
                               testId={testId}
                               label={`Làm lại sai (${wrong})`}
-                              className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/40 px-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                              className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-rose-bg/40 px-2.5 text-xs font-bold text-rose-fg transition hover:bg-rose-bg"
                             />
                           ) : (
-                            <span className="inline-flex min-h-9 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50/50 text-xs font-bold text-emerald-700">
+                            <span className="inline-flex min-h-9 items-center justify-center rounded-xl border border-ok-text/30 bg-ok-bg/50 text-xs font-bold text-ok-text">
                               Không có câu sai
                             </span>
                           )}
@@ -418,8 +418,8 @@ export function ToeicTestToolsDialog({
                 })
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <History className="h-10 w-10 text-slate-300" aria-hidden="true" />
-                  <p className="mt-3 max-w-[260px] text-sm leading-6 text-slate-500">
+                  <History className="h-10 w-10 text-ink-3" aria-hidden="true" />
+                  <p className="mt-3 max-w-[260px] text-sm leading-6 text-ink-2">
                     {action === 'wrong'
                       ? 'Bạn chưa có câu sai nào cần làm lại trong đề này.'
                       : 'Bạn chưa có lịch sử làm bài cho đề này.'}
@@ -433,18 +433,18 @@ export function ToeicTestToolsDialog({
                     type="button"
                     disabled={busy || offset === 0}
                     onClick={() => setOffset((value) => Math.max(0, value - 20))}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink-2 disabled:opacity-40"
                   >
                     Trang trước
                   </button>
-                  <span className="text-xs font-bold text-slate-500">
+                  <span className="text-xs font-bold text-ink-2">
                     {Math.floor(offset / 20) + 1}/{Math.ceil(total / 20)}
                   </span>
                   <button
                     type="button"
                     disabled={busy || offset + 20 >= total}
                     onClick={() => setOffset((value) => value + 20)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink-2 disabled:opacity-40"
                   >
                     Trang sau
                   </button>
@@ -460,17 +460,17 @@ export function ToeicTestToolsDialog({
                 {notes.map((note) => (
                   <article
                     key={note.id}
-                    className="rounded-2xl border border-amber-200/70 bg-white p-3.5 shadow-xs"
+                    className="rounded-2xl border border-no-text/70 bg-surface p-3.5 shadow-xs"
                   >
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800">
+                      <span className="rounded-md bg-no-bg px-2 py-0.5 text-[11px] font-extrabold text-no-text">
                         {note.questionId ? 'Ghi chú câu hỏi' : 'Ghi chú cả đề'}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-ink-3">
                         {formatShortDate(note.updatedAt)}
                       </span>
                     </div>
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-ink-2">
                       {getToeicRichNotePlainText(parseStoredToeicNoteContent(note.content))}
                     </p>
                   </article>
@@ -478,8 +478,8 @@ export function ToeicTestToolsDialog({
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <FileText className="h-10 w-10 text-slate-300" aria-hidden="true" />
-                <p className="mt-3 max-w-[270px] text-sm leading-6 text-slate-500">
+                <FileText className="h-10 w-10 text-ink-3" aria-hidden="true" />
+                <p className="mt-3 max-w-[270px] text-sm leading-6 text-ink-2">
                   Bạn chưa có ghi chú nào cho đề này. Ghi chú sẽ xuất hiện khi bạn thêm trong quá trình luyện tập.
                 </p>
               </div>
@@ -490,33 +490,33 @@ export function ToeicTestToolsDialog({
           {!busy && !error && action === 'vocabulary' && (
             words.length > 0 ? (
               <div className="space-y-3">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-sky-fg">
                   {name} · {words.length} từ
                 </p>
                 {words.map((word) => (
                   <article
                     key={word.word}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs"
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-line/80 bg-surface p-3.5 shadow-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <strong className="text-sm font-extrabold text-slate-900">
+                        <strong className="text-sm font-extrabold text-ink">
                           {word.word}
                         </strong>
                         {word.partOfSpeech && (
-                          <span className="text-xs font-medium text-slate-400">
+                          <span className="text-xs font-medium text-ink-3">
                             ({word.partOfSpeech})
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs leading-5 text-slate-600">{word.meaningVi}</p>
+                      <p className="mt-1 text-xs leading-5 text-ink-2">{word.meaningVi}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setWordToSave(word)}
                         aria-label={`Chỉnh sửa hoặc lưu từ ${word.word}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-sky-bg hover:text-sky-fg"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -524,7 +524,7 @@ export function ToeicTestToolsDialog({
                         type="button"
                         onClick={() => void removeSavedWord(word.word)}
                         aria-label={`Xóa từ ${word.word}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-rose-bg hover:text-rose-fg"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -534,8 +534,8 @@ export function ToeicTestToolsDialog({
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <BookOpen className="h-10 w-10 text-slate-300" aria-hidden="true" />
-                <p className="mt-3 max-w-[270px] text-sm leading-6 text-slate-500">
+                <BookOpen className="h-10 w-10 text-ink-3" aria-hidden="true" />
+                <p className="mt-3 max-w-[270px] text-sm leading-6 text-ink-2">
                   Chưa lưu từ vựng nào từ đề này. Dùng tính năng Tra từ hoặc Lưu từ khi làm bài để thêm vào đây.
                 </p>
               </div>
@@ -545,11 +545,11 @@ export function ToeicTestToolsDialog({
 
         {/* Sticky Footer CTA for Vocabulary Drawer (Ảnh 6) */}
         {action === 'vocabulary' && (
-          <footer className="border-t border-slate-100 bg-white p-4">
+          <footer className="border-t border-line bg-surface p-4">
             <button
               type="button"
               onClick={handleStudyNow}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-fg"
             >
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Học ngay

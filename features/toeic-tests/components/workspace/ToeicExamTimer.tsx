@@ -90,10 +90,10 @@ export function ToeicExamTimer({
     <div
       className={`rounded-xl px-3 py-2 text-sm font-black tabular-nums ${
         displayedRemaining !== null && displayedRemaining < 300
-          ? "bg-[#FFF1F2] text-[#E11D48]"
+          ? "bg-no-bg text-no-text"
           : mode === "exam"
-            ? "bg-white text-[#1E3A5F]"
-            : "bg-[#FFF8FA] text-[#9D174D]"
+            ? "bg-surface text-ink"
+            : "bg-canvas-2 text-accent-text"
       }`}
       aria-label={
         displayedRemaining === null

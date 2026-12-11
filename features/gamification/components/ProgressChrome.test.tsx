@@ -3,7 +3,7 @@ import { act } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { mount } from '@/features/synonym-practice/components/test-utils/dom';
 const mock = vi.hoisted(() => ({ push: vi.fn(), navbar: null as unknown, callback: null as null | ((event: string, session: unknown) => void) }));
-vi.mock('@/components/Navbar', () => ({ Navbar: (props: unknown) => { mock.navbar = props; return <nav>Shared Navbar</nav>; } }));
+vi.mock('@/components/Navbar', () => ({ Navbar: (props: unknown) => { mock.navbar = props; return <><nav>Shared Navbar</nav>{(props as { children?: React.ReactNode }).children}</>; } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mock.push }) }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {
   getSession: async () => ({ data: { session: { user: { id: 'owner' } } } }),

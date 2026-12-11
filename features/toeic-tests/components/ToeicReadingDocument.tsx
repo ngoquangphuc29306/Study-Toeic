@@ -58,14 +58,14 @@ export function ToeicReadingDocument({ body, annotations }: { body: string; anno
     const startsDocument = line.divider || (index > 0 && field && !previousField);
     const isSpeaker = speaker.test(line.text);
     const newline = index > 0 ? renderSlice("\n") : null;
-    return <div key={index} className={startsDocument ? "mt-5 border-t border-pink-200 pt-5" :
+    return <div key={index} className={startsDocument ? "mt-5 border-t border-line pt-5" :
       index > 0 && (isSpeaker || (!field && line.paragraph && !hasColumns)) ? "mt-3" : ""}>
       {newline}
-      {hasColumns ? <div className="grid border border-pink-100" style={{ gridTemplateColumns: field ? "5rem minmax(0,1fr)" : `repeat(${cells.length},minmax(0,1fr))` }}>
-        {cells.map((cell, i) => <span key={i} className={`min-w-0 px-3 py-1.5 [overflow-wrap:anywhere] ${field && !i ? "bg-pink-50 font-semibold" : ""}`}>
+      {hasColumns ? <div className="grid border border-line" style={{ gridTemplateColumns: field ? "5rem minmax(0,1fr)" : `repeat(${cells.length},minmax(0,1fr))` }}>
+        {cells.map((cell, i) => <span key={i} className={`min-w-0 px-3 py-1.5 [overflow-wrap:anywhere] ${field && !i ? "bg-tint font-semibold" : ""}`}>
           {!field && i > 0 && renderSlice("\t")}{renderSlice(cell)}
         </span>)}
-      </div> : <p className={line.heading || isSpeaker ? "font-bold text-[#493B42]" : undefined}>{renderSlice(line.text)}</p>}
+      </div> : <p className={line.heading || isSpeaker ? "font-bold text-ink" : undefined}>{renderSlice(line.text)}</p>}
     </div>;
   });
 }

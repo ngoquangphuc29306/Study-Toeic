@@ -255,12 +255,12 @@ export function FriendRoomPage({ code }: { code: string }) {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] p-6">
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-canvas-2 via-canvas to-tint p-6">
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-[#FBCFE8] bg-white px-5 py-4 text-sm font-bold text-[#7A5969] shadow-xs"
+          className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-5 py-4 text-sm font-bold text-ink-2 shadow-xs"
         >
-          <LoaderCircle className="h-5 w-5 animate-spin text-[#EC4899]" aria-hidden="true" />
+          <LoaderCircle className="h-5 w-5 animate-spin text-accent-text" aria-hidden="true" />
           Đang vào phòng {cleanCode}…
         </div>
       </main>
@@ -270,16 +270,16 @@ export function FriendRoomPage({ code }: { code: string }) {
   if (error && !lobby) {
     const isAuthError = /privilege|auth|đăng nhập|jwt/i.test(error);
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] p-6">
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-canvas-2 via-canvas to-tint p-6">
         <section
           role="alert"
-          className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-xs"
+          className="w-full max-w-md rounded-3xl border border-rose-fg/30 bg-surface p-6 text-center shadow-xs"
         >
-          <AlertTriangle className="mx-auto h-9 w-9 text-rose-500" aria-hidden="true" />
-          <h1 className="mt-3 text-lg font-black text-[#493B42]">
+          <AlertTriangle className="mx-auto h-9 w-9 text-rose-fg" aria-hidden="true" />
+          <h1 className="mt-3 text-lg font-black text-ink">
             {isAuthError ? 'Cần đăng nhập để vào phòng' : 'Không thể tham gia phòng'}
           </h1>
-          <p className="mt-1.5 text-sm text-[#7A5969]">
+          <p className="mt-1.5 text-sm text-ink-2">
             {isAuthError
               ? 'Đăng nhập xong bạn sẽ được đưa thẳng về phòng chơi này.'
               : error}
@@ -288,14 +288,14 @@ export function FriendRoomPage({ code }: { code: string }) {
             {isAuthError && (
               <Link
                 href={`/login?next=${encodeURIComponent(`/app/games/room/${cleanCode}`)}`}
-                className="inline-flex min-h-10 items-center rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-xs font-extrabold text-white"
+                className="inline-flex min-h-10 items-center rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent"
               >
                 Đăng nhập
               </Link>
             )}
             <Link
               href="/app/games"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#9D174D]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-accent-text"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Về sảnh Game
@@ -311,20 +311,20 @@ export function FriendRoomPage({ code }: { code: string }) {
   return (
     <main
       id="main-content"
-      className="min-h-screen bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] px-4 py-6 sm:px-6"
+      className="min-h-screen bg-gradient-to-b from-canvas-2 via-canvas to-tint px-4 py-6 sm:px-6"
     >
       <div className="mx-auto max-w-4xl space-y-4">
         <header className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => void handleLeave()}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-accent-text shadow-2xs hover:bg-tint"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Game
           </button>
-          <span className="text-xs font-extrabold text-[#7A5969]">
-            Phòng bạn bè · <span className="text-[#EC4899]">{game.title}</span> ({lobby.length}{' '}
+          <span className="text-xs font-extrabold text-ink-2">
+            Phòng bạn bè · <span className="text-accent-text">{game.title}</span> ({lobby.length}{' '}
             {game.unitLabel})
           </span>
         </header>
@@ -333,14 +333,14 @@ export function FriendRoomPage({ code }: { code: string }) {
           {/* Left Room Card (Ảnh 5) */}
           <section
             aria-label="Sảnh phòng bạn bè"
-            className="space-y-4 rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-[0_10px_28px_rgba(236,72,153,0.08)] sm:p-6"
+            className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-[0_10px_28px_rgba(236,72,153,0.08)] sm:p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h1 className="flex items-center gap-2 text-base font-black text-[#493B42]">
-                <Users className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
+              <h1 className="flex items-center gap-2 text-base font-black text-ink">
+                <Users className="h-4 w-4 text-accent-text" aria-hidden="true" />
                 Chờ bạn vào
               </h1>
-              <span className="text-xs font-extrabold tabular-nums text-[#7A5969]">
+              <span className="text-xs font-extrabold tabular-nums text-ink-2">
                 {memberCount}/8 người
               </span>
             </div>
@@ -350,7 +350,7 @@ export function FriendRoomPage({ code }: { code: string }) {
               {lobby.members.map((member) => (
                 <li
                   key={member.userId}
-                  className="flex items-center justify-between gap-2 rounded-2xl border border-[#FCE7F3] bg-[#FFFBFD] px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-canvas px-3.5 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PlayerAvatarCircle
@@ -359,28 +359,28 @@ export function FriendRoomPage({ code }: { code: string }) {
                       sizeClassName="h-8 w-8 text-xs"
                       fallbackClassName={
                         member.isMe
-                          ? 'bg-gradient-to-br from-[#EC4899] to-[#F472B6]'
-                          : 'bg-gradient-to-br from-sky-500 to-indigo-500'
+                          ? 'bg-accent'
+                          : 'bg-sky-fg'
                       }
                       onImgError={() => markAvatarFailed(member.avatarPath)}
                     />
-                    <span className="truncate text-xs font-extrabold text-[#493B42]">
+                    <span className="truncate text-xs font-extrabold text-ink">
                       {member.isMe ? `Bạn (${member.displayName})` : member.displayName}
                     </span>
                   </div>
 
                   {member.isHost ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-no-bg px-2.5 py-0.5 text-[11px] font-extrabold text-no-text">
                       <Crown className="h-3 w-3" aria-hidden="true" />
                       chủ phòng
                     </span>
                   ) : member.ready ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[11px] font-extrabold text-ok-text">
                       <Check className="h-3 w-3" aria-hidden="true" />
                       Sẵn sàng
                     </span>
                   ) : (
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
+                    <span className="rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-bold text-ink-2">
                       Đang chờ
                     </span>
                   )}
@@ -389,9 +389,9 @@ export function FriendRoomPage({ code }: { code: string }) {
             </ul>
 
             {/* Game & Length Controls (Interactive for Host, Read-only for Guests) */}
-            <div className="space-y-3 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-4">
+            <div className="space-y-3 rounded-2xl border border-line bg-canvas-2 p-4">
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#9D174D]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-accent-text">
                   TRÒ CHƠI {!isHost && '(chủ phòng chọn)'}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -405,8 +405,8 @@ export function FriendRoomPage({ code }: { code: string }) {
                         onClick={() => void handleChangeGame(entry.kind)}
                         className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                           active
-                            ? 'border-[#EC4899] bg-[#EC4899] text-white shadow-2xs'
-                            : 'border-[#FBCFE8] bg-white text-[#493B42] hover:bg-[#FFF1F2] disabled:opacity-70'
+                            ? 'border-accent bg-accent text-on-accent shadow-2xs'
+                            : 'border-line bg-surface text-ink hover:bg-tint disabled:opacity-70'
                         }`}
                       >
                         {entry.title}
@@ -417,7 +417,7 @@ export function FriendRoomPage({ code }: { code: string }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#9D174D]">
+                <span className="text-[11px] font-extrabold uppercase tracking-wide text-accent-text">
                   SỐ {game.unitLabel.toUpperCase()}
                 </span>
                 {game.lengths.map((opt) => {
@@ -430,8 +430,8 @@ export function FriendRoomPage({ code }: { code: string }) {
                       onClick={() => void handleChangeLength(opt.length)}
                       className={`min-w-[40px] rounded-xl border px-2.5 py-1 text-xs font-extrabold tabular-nums transition ${
                         active
-                          ? 'border-[#EC4899] bg-[#EC4899] text-white shadow-2xs'
-                          : 'border-[#FBCFE8] bg-white text-[#493B42] hover:bg-[#FFF1F2] disabled:opacity-70'
+                          ? 'border-accent bg-accent text-on-accent shadow-2xs'
+                          : 'border-line bg-surface text-ink hover:bg-tint disabled:opacity-70'
                       }`}
                     >
                       {opt.length}
@@ -441,12 +441,12 @@ export function FriendRoomPage({ code }: { code: string }) {
               </div>
             </div>
 
-            <p className="text-xs font-medium text-[#7A5969]">
+            <p className="text-xs font-medium text-ink-2">
               {lobby.length} {game.unitLabel} {game.title}. Ai chọn đúng và nhanh hơn thì thắng. Cả phòng làm cùng bộ câu.
             </p>
 
             {error && (
-              <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+              <p role="alert" className="rounded-xl bg-rose-bg px-3 py-2 text-xs font-bold text-rose-fg">
                 {error}
               </p>
             )}
@@ -458,7 +458,7 @@ export function FriendRoomPage({ code }: { code: string }) {
                   type="button"
                   disabled={!canStart || busyAction}
                   onClick={() => void handleStart()}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-extrabold text-white shadow-sm transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-extrabold text-on-accent shadow-sm transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busyAction ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -478,8 +478,8 @@ export function FriendRoomPage({ code }: { code: string }) {
                   onClick={() => void handleToggleReady()}
                   className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-extrabold transition ${
                     me?.ready
-                      ? 'border border-emerald-400 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      : 'bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white shadow-sm hover:from-[#DB2777] hover:to-[#EC4899]'
+                      ? 'border border-ok-text bg-ok-bg text-ok-text'
+                      : 'bg-accent text-on-accent shadow-sm hover:bg-accent'
                   }`}
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
@@ -488,7 +488,7 @@ export function FriendRoomPage({ code }: { code: string }) {
               )}
 
               {inviteNotice && (
-                <p role="status" className="rounded-xl bg-[#FFF9FB] px-3 py-2 text-center text-xs font-bold text-[#9D174D]">
+                <p role="status" className="rounded-xl bg-canvas-2 px-3 py-2 text-center text-xs font-bold text-accent-text">
                   {inviteNotice}
                 </p>
               )}
@@ -498,7 +498,7 @@ export function FriendRoomPage({ code }: { code: string }) {
                   type="button"
                   disabled={invitingIdle || memberCount >= 8}
                   onClick={() => void handleInviteIdle()}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3 text-xs font-extrabold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-extrabold text-accent-text hover:bg-tint disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   Mời bạn đang rảnh
@@ -507,7 +507,7 @@ export function FriendRoomPage({ code }: { code: string }) {
                   type="button"
                   disabled={busyAction}
                   onClick={() => void handleLeave()}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-white px-3 text-xs font-bold text-[#7A5969] hover:bg-[#FFF1F2] hover:text-[#9D174D]"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink-2 hover:bg-tint hover:text-accent-text"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   Rời phòng
@@ -522,21 +522,21 @@ export function FriendRoomPage({ code }: { code: string }) {
 
             <section
               aria-label="Chat phòng chơi"
-              className="flex flex-col rounded-3xl border border-[#FBCFE8] bg-white p-4 shadow-[0_8px_24px_rgba(236,72,153,0.06)]"
+              className="flex flex-col rounded-3xl border border-line bg-surface p-4 shadow-[0_8px_24px_rgba(236,72,153,0.06)]"
             >
-              <div className="flex items-center gap-1.5 border-b border-[#FCE7F3] pb-2 text-xs font-extrabold text-[#493B42]">
-                <MessageCircle className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 border-b border-line pb-2 text-xs font-extrabold text-ink">
+                <MessageCircle className="h-4 w-4 text-accent-text" aria-hidden="true" />
                 Chat phòng
               </div>
 
               <div className="my-2.5 max-h-36 space-y-1.5 overflow-y-auto text-xs">
                 {lobby.messages.length === 0 ? (
-                  <p className="text-[#9B8591]">Nhắn nhanh trước khi vào ván…</p>
+                  <p className="text-ink-3">Nhắn nhanh trước khi vào ván…</p>
                 ) : (
                   lobby.messages.map((msg) => (
-                    <div key={msg.id} className="rounded-xl bg-[#FFF9FB] px-2.5 py-1.5">
-                      <span className="font-extrabold text-[#9D174D]">{msg.displayName}: </span>
-                      <span className="text-[#493B42]">{msg.body}</span>
+                    <div key={msg.id} className="rounded-xl bg-canvas-2 px-2.5 py-1.5">
+                      <span className="font-extrabold text-accent-text">{msg.displayName}: </span>
+                      <span className="text-ink">{msg.body}</span>
                     </div>
                   ))
                 )}
@@ -549,7 +549,7 @@ export function FriendRoomPage({ code }: { code: string }) {
                     type="button"
                     disabled={sendingChat}
                     onClick={() => void handleSendChat(preset)}
-                    className="rounded-full border border-[#FCE7F3] bg-[#FFF9FB] px-2 py-0.5 text-[10px] font-bold text-[#7A5969] hover:border-[#F9A8D4] hover:text-[#9D174D]"
+                    className="rounded-full border border-line bg-canvas-2 px-2 py-0.5 text-[10px] font-bold text-ink-2 hover:border-accent/50 hover:text-accent-text"
                   >
                     {preset}
                   </button>
@@ -570,13 +570,13 @@ export function FriendRoomPage({ code }: { code: string }) {
                   onChange={(e) => setChatDraft(e.target.value)}
                   placeholder="Nhắn cả phòng..."
                   aria-label="Nhắn tin vào phòng bạn bè"
-                  className="min-h-8 flex-1 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-2.5 text-xs font-semibold text-[#493B42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="min-h-8 flex-1 rounded-xl border border-line bg-canvas px-2.5 text-xs font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 <button
                   type="submit"
                   disabled={sendingChat || !chatDraft.trim()}
                   aria-label="Gửi tin nhắn phòng"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white disabled:opacity-45"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-on-accent disabled:opacity-45"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

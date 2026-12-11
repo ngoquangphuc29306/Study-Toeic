@@ -83,7 +83,7 @@ export function ToeicShortcutsPopover({
         aria-haspopup="dialog"
         aria-label="Phím tắt"
         title="Xem bảng phím tắt"
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-pink-200 bg-white px-2.5 text-xs font-bold text-pink-900 hover:bg-pink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-bold text-ink hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Keyboard className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline">Phím tắt</span>
@@ -92,7 +92,7 @@ export function ToeicShortcutsPopover({
         <div
           role="dialog"
           aria-label="Danh sách phím tắt"
-          className={`toeic-popover fixed inset-x-4 z-50 mx-auto w-auto max-w-xs rounded-2xl border border-pink-200 bg-white p-4 text-left shadow-xl sm:absolute sm:inset-x-auto sm:mx-0 sm:w-72 ${
+          className={`toeic-popover fixed inset-x-4 z-50 mx-auto w-auto max-w-xs rounded-2xl border border-line bg-surface p-4 text-left shadow-xl sm:absolute sm:inset-x-auto sm:mx-0 sm:w-72 ${
             placement === "top"
               ? "bottom-20 sm:bottom-12"
               : "top-20 sm:top-12"
@@ -106,15 +106,15 @@ export function ToeicShortcutsPopover({
                 : "sm:right-0 sm:origin-top-right"
           }`}
         >
-          <div className="mb-3 flex items-center justify-between gap-2 border-b border-pink-100 pb-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-pink-800">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink">
               Phím tắt nhanh
             </h2>
             <button
               type="button"
               onClick={closeAndFocusTrigger}
               aria-label="Đóng bảng phím tắt"
-              className="grid size-7 place-items-center rounded-lg text-pink-900/75 hover:bg-pink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="grid size-7 place-items-center rounded-lg text-ink/75 hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -122,9 +122,9 @@ export function ToeicShortcutsPopover({
           <dl className="space-y-2 text-xs">
             {rows.map((row) => (
               <div key={row.keys} className="flex items-center justify-between gap-3">
-                <dt className="text-[#493B42]">{row.label}</dt>
+                <dt className="text-ink">{row.label}</dt>
                 <dd>
-                  <kbd className="rounded-md border border-pink-200 bg-pink-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-pink-900">
+                  <kbd className="rounded-md border border-line bg-tint px-1.5 py-0.5 font-mono text-[11px] font-bold text-ink">
                     {row.keys}
                   </kbd>
                 </dd>

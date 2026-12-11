@@ -229,12 +229,12 @@ export function QuickMatchPage({
 
   if (joining) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] p-6">
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-canvas-2 via-canvas to-tint p-6">
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-[#FBCFE8] bg-white px-5 py-4 text-sm font-bold text-[#7A5969] shadow-xs"
+          className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-5 py-4 text-sm font-bold text-ink-2 shadow-xs"
         >
-          <LoaderCircle className="h-5 w-5 animate-spin text-[#EC4899]" aria-hidden="true" />
+          <LoaderCircle className="h-5 w-5 animate-spin text-accent-text" aria-hidden="true" />
           Đang vào hàng chờ ghép đối thủ…
         </div>
       </main>
@@ -243,26 +243,26 @@ export function QuickMatchPage({
 
   if (error && !lobby) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] p-6">
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-canvas-2 via-canvas to-tint p-6">
         <section
           role="alert"
-          className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-xs"
+          className="w-full max-w-md rounded-3xl border border-rose-fg/30 bg-surface p-6 text-center shadow-xs"
         >
-          <AlertTriangle className="mx-auto h-9 w-9 text-rose-500" aria-hidden="true" />
-          <h1 className="mt-3 text-lg font-black text-[#493B42]">Không thể ghép đối thủ</h1>
-          <p className="mt-1.5 text-sm text-[#7A5969]">{error}</p>
+          <AlertTriangle className="mx-auto h-9 w-9 text-rose-fg" aria-hidden="true" />
+          <h1 className="mt-3 text-lg font-black text-ink">Không thể ghép đối thủ</h1>
+          <p className="mt-1.5 text-sm text-ink-2">{error}</p>
           <div className="mt-5 flex justify-center gap-2">
             <button
               type="button"
               onClick={() => void handleSwitchToSolo()}
-              className="min-h-10 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-xs font-extrabold text-white"
+              className="min-h-10 rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent"
             >
               Chơi tự luyện
             </button>
             <button
               type="button"
               onClick={() => router.push('/app/games')}
-              className="min-h-10 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#9D174D]"
+              className="min-h-10 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-accent-text"
             >
               Về sảnh Game
             </button>
@@ -280,14 +280,14 @@ export function QuickMatchPage({
   return (
     <main
       id="main-content"
-      className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] px-4 py-8"
+      className="flex min-h-screen items-center justify-center bg-gradient-to-b from-canvas-2 via-canvas to-tint px-4 py-8"
     >
       <div className="w-full max-w-4xl">
         {!hasMatch ? (
           /* Searching View — 1 player (Ảnh 2) */
           <section
             aria-label="Đang tìm đối thủ"
-            className="mx-auto max-w-md rounded-3xl border border-[#FBCFE8] bg-white p-8 text-center shadow-[0_14px_36px_rgba(236,72,153,0.1)]"
+            className="mx-auto max-w-md rounded-3xl border border-line bg-surface p-8 text-center shadow-[0_14px_36px_rgba(236,72,153,0.1)]"
           >
             <div className="flex items-center justify-center gap-5">
               <div className="flex flex-col items-center">
@@ -295,39 +295,39 @@ export function QuickMatchPage({
                   avatarUrl={resolveAvatarUrl(me?.avatarPath)}
                   displayName={me?.displayName ?? 'Bạn'}
                   sizeClassName="h-16 w-16 text-lg shadow-[0_8px_20px_rgba(236,72,153,0.35)]"
-                  fallbackClassName="bg-gradient-to-br from-[#EC4899] to-[#F472B6]"
+                  fallbackClassName="bg-accent"
                   onImgError={() => markAvatarFailed(me?.avatarPath)}
                 />
-                <span className="mt-2 text-xs font-bold text-[#493B42]">Bạn</span>
+                <span className="mt-2 text-xs font-bold text-ink">Bạn</span>
               </div>
 
-              <span className="text-lg font-black italic text-[#EC4899]">VS</span>
+              <span className="text-lg font-black italic text-accent-text">VS</span>
 
               <div className="flex flex-col items-center">
-                <div className="grid h-16 w-16 animate-pulse place-items-center rounded-full border-2 border-[#FBCFE8] bg-[#FFF9FB] text-xl font-black text-[#EC4899]">
+                <div className="grid h-16 w-16 animate-pulse place-items-center rounded-full border-2 border-line bg-canvas-2 text-xl font-black text-accent-text">
                   ?
                 </div>
-                <span className="mt-2 text-xs font-bold text-[#7A5969]">Bạn chơi</span>
+                <span className="mt-2 text-xs font-bold text-ink-2">Bạn chơi</span>
               </div>
             </div>
 
-            <h1 className="mt-6 text-xl font-black text-[#493B42]">Đang tìm bạn chơi...</h1>
-            <p className="mt-1 text-xs font-semibold text-[#7A5969] tabular-nums">
+            <h1 className="mt-6 text-xl font-black text-ink">Đang tìm bạn chơi...</h1>
+            <p className="mt-1 text-xs font-semibold text-ink-2 tabular-nums">
               So tài {game.title} ({validLength} {game.unitLabel}) · đã chờ {elapsedSec}s
             </p>
 
-            <div className="mx-auto mt-4 h-1.5 w-48 overflow-hidden rounded-full bg-[#FCE7F3]">
-              <div className="h-full w-1/3 animate-pulse rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6]" />
+            <div className="mx-auto mt-4 h-1.5 w-48 overflow-hidden rounded-full bg-tint">
+              <div className="h-full w-1/3 animate-pulse rounded-full bg-accent" />
             </div>
 
             {show60sPrompt && (
-              <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              <div className="mt-5 rounded-2xl border border-no-text/30 bg-no-bg p-3.5 text-xs text-no-text">
                 <p className="font-bold">Chưa có bạn cùng mức {validLength} {game.unitLabel} lúc này.</p>
                 <div className="mt-2.5 flex justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => setWaitExtended(true)}
-                    className="rounded-xl border border-amber-300 bg-white px-3 py-1.5 font-extrabold text-amber-900 hover:bg-amber-100"
+                    className="rounded-xl border border-no-text/30 bg-surface px-3 py-1.5 font-extrabold text-no-text hover:bg-no-bg"
                   >
                     Tiếp tục chờ
                   </button>
@@ -335,7 +335,7 @@ export function QuickMatchPage({
                     type="button"
                     disabled={switchingSolo}
                     onClick={() => void handleSwitchToSolo()}
-                    className="rounded-xl bg-[#EC4899] px-3 py-1.5 font-extrabold text-white hover:bg-[#DB2777]"
+                    className="rounded-xl bg-accent px-3 py-1.5 font-extrabold text-on-accent hover:bg-accent-hover"
                   >
                     Chơi tự luyện ngay
                   </button>
@@ -344,7 +344,7 @@ export function QuickMatchPage({
             )}
 
             {error && (
-              <p role="alert" className="mt-4 text-xs font-bold text-rose-600">
+              <p role="alert" className="mt-4 text-xs font-bold text-rose-fg">
                 {error}
               </p>
             )}
@@ -354,7 +354,7 @@ export function QuickMatchPage({
                 type="button"
                 disabled={canceling}
                 onClick={() => void handleCancel()}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-extrabold text-[#493B42] shadow-2xs hover:bg-[#FFF1F2]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-xs font-extrabold text-ink shadow-2xs hover:bg-tint"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Huỷ
@@ -363,7 +363,7 @@ export function QuickMatchPage({
                 type="button"
                 disabled={switchingSolo}
                 onClick={() => void handleSwitchToSolo()}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-4 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-4 text-xs font-bold text-accent-text hover:bg-tint"
               >
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
                 Tự luyện
@@ -375,7 +375,7 @@ export function QuickMatchPage({
           <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
             <section
               aria-label="Phòng ghép đối thủ"
-              className="rounded-3xl border border-[#FBCFE8] bg-white p-6 text-center shadow-[0_12px_32px_rgba(236,72,153,0.1)]"
+              className="rounded-3xl border border-line bg-surface p-6 text-center shadow-[0_12px_32px_rgba(236,72,153,0.1)]"
             >
               <div className="mx-auto grid max-w-sm grid-cols-3 gap-y-5">
                 {Array.from({ length: 8 }).map((_, idx) => {
@@ -389,12 +389,12 @@ export function QuickMatchPage({
                           sizeClassName="h-14 w-14 text-sm"
                           fallbackClassName={
                             member.isMe
-                              ? 'bg-gradient-to-br from-[#EC4899] to-[#F472B6]'
-                              : 'bg-gradient-to-br from-sky-500 to-indigo-500'
+                              ? 'bg-accent'
+                              : 'bg-sky-fg'
                           }
                           onImgError={() => markAvatarFailed(member.avatarPath)}
                         />
-                        <span className="mt-1.5 max-w-[96px] truncate text-xs font-bold text-[#493B42]">
+                        <span className="mt-1.5 max-w-[96px] truncate text-xs font-bold text-ink">
                           {member.isMe ? 'Bạn' : member.displayName}
                         </span>
                       </div>
@@ -402,28 +402,28 @@ export function QuickMatchPage({
                   }
                   return (
                     <div key={`slot-${idx}`} className="flex flex-col items-center opacity-55">
-                      <div className="grid h-14 w-14 place-items-center rounded-full border border-dashed border-slate-300 bg-slate-50 text-sm font-bold text-slate-400">
+                      <div className="grid h-14 w-14 place-items-center rounded-full border border-dashed border-line bg-canvas-2 text-sm font-bold text-ink-3">
                         ?
                       </div>
-                      <span className="mt-1.5 text-[11px] font-semibold text-slate-400">Chờ…</span>
+                      <span className="mt-1.5 text-[11px] font-semibold text-ink-3">Chờ…</span>
                     </div>
                   );
                 })}
               </div>
 
-              <h1 className="mt-6 text-xl font-black text-[#493B42] tabular-nums">
+              <h1 className="mt-6 text-xl font-black text-ink tabular-nums">
                 Đã có {members.length} người
                 {countdownSec !== null ? ` · vào ván sau ${countdownSec}s` : ''}
               </h1>
-              <p className="mt-1 text-xs font-semibold text-[#7A5969]">
+              <p className="mt-1 text-xs font-semibold text-ink-2">
                 So tài {game.title} ({validLength} {game.unitLabel}) · tối đa 8 người
               </p>
-              <p className="mt-2 text-[11px] font-medium text-[#9B8591]">
+              <p className="mt-2 text-[11px] font-medium text-ink-3">
                 Đang gom thêm người cùng chơi — đủ 8 người hoặc hết đếm ngược sẽ vào ván ngay.
               </p>
 
               {error && (
-                <p role="alert" className="mt-3 text-xs font-bold text-rose-600">
+                <p role="alert" className="mt-3 text-xs font-bold text-rose-fg">
                   {error}
                 </p>
               )}
@@ -433,7 +433,7 @@ export function QuickMatchPage({
                   type="button"
                   disabled={startingNow}
                   onClick={() => void handleStartNow()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[#1E293B] px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-ink px-5 text-xs font-extrabold text-canvas shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
                 >
                   {startingNow ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -446,7 +446,7 @@ export function QuickMatchPage({
                   type="button"
                   disabled={canceling}
                   onClick={() => void handleCancel()}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#493B42] hover:bg-[#FFF1F2]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-4 text-xs font-bold text-ink hover:bg-tint"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Huỷ
@@ -457,21 +457,21 @@ export function QuickMatchPage({
             {/* Lobby Chat Panel (Ảnh 3) */}
             <aside
               aria-label="Chat sảnh chờ"
-              className="flex h-[380px] flex-col justify-between rounded-3xl border border-[#FBCFE8] bg-white p-4 shadow-[0_12px_32px_rgba(236,72,153,0.08)]"
+              className="flex h-[380px] flex-col justify-between rounded-3xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(236,72,153,0.08)]"
             >
-              <div className="flex items-center gap-1.5 border-b border-[#FCE7F3] pb-2.5 text-xs font-extrabold text-[#493B42]">
-                <MessageCircle className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 border-b border-line pb-2.5 text-xs font-extrabold text-ink">
+                <MessageCircle className="h-4 w-4 text-accent-text" aria-hidden="true" />
                 Chat sảnh chờ
               </div>
 
               <div className="my-3 flex-1 space-y-2 overflow-y-auto pr-1 text-xs">
                 {(lobby?.messages ?? []).length === 0 ? (
-                  <p className="text-[#9B8591]">Chào nhau một câu cho vui nào!</p>
+                  <p className="text-ink-3">Chào nhau một câu cho vui nào!</p>
                 ) : (
                   (lobby?.messages ?? []).map((msg) => (
-                    <div key={msg.id} className="rounded-xl bg-[#FFF9FB] px-3 py-1.5">
-                      <span className="font-extrabold text-[#9D174D]">{msg.displayName}: </span>
-                      <span className="font-medium text-[#493B42]">{msg.body}</span>
+                    <div key={msg.id} className="rounded-xl bg-canvas-2 px-3 py-1.5">
+                      <span className="font-extrabold text-accent-text">{msg.displayName}: </span>
+                      <span className="font-medium text-ink">{msg.body}</span>
                     </div>
                   ))
                 )}
@@ -485,7 +485,7 @@ export function QuickMatchPage({
                       type="button"
                       disabled={sendingChat}
                       onClick={() => void handleSendChat(preset)}
-                      className="rounded-full border border-[#FCE7F3] bg-[#FFF9FB] px-2.5 py-1 text-[11px] font-bold text-[#7A5969] hover:border-[#F9A8D4] hover:text-[#9D174D]"
+                      className="rounded-full border border-line bg-canvas-2 px-2.5 py-1 text-[11px] font-bold text-ink-2 hover:border-accent/50 hover:text-accent-text"
                     >
                       {preset}
                     </button>
@@ -505,13 +505,13 @@ export function QuickMatchPage({
                     onChange={(e) => setChatDraft(e.target.value)}
                     placeholder="Nhắn cả sảnh..."
                     aria-label="Nhắn tin vào sảnh chờ"
-                    className="min-h-9 flex-1 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-3 text-xs font-semibold text-[#493B42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                    className="min-h-9 flex-1 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                   <button
                     type="submit"
                     disabled={sendingChat || !chatDraft.trim()}
                     aria-label="Gửi tin nhắn"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white disabled:opacity-45"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-on-accent disabled:opacity-45"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

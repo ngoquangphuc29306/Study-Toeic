@@ -205,12 +205,12 @@ export function RainRound({
         data-fall-progress={fallProgress.toFixed(2)}
         className={`relative h-[220px] overflow-hidden rounded-2xl border transition-colors sm:h-[232px] ${
           isRevealCorrect
-            ? 'border-emerald-400 bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
+            ? 'border-ok-text bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
             : isRevealWrong || (hasLanded && !submitted)
-              ? 'border-rose-400 bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
+              ? 'border-rose-fg bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
               : isUrgent
-                ? 'border-amber-300 bg-gradient-to-b from-[#F0F9FF] via-[#E0F2FE] to-[#FDE68A]/70'
-                : 'border-sky-200/90 bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
+                ? 'border-no-text/30 bg-gradient-to-b from-[#F0F9FF] via-sky-bg to-[#FDE68A]/70'
+                : 'border-sky-fg/90 bg-gradient-to-b from-[#F4FAFF] via-[#DFF2FE] to-[#93C5FD]/80'
         }`}
       >
         {/* Subtle raindrop atmosphere lines */}
@@ -237,40 +237,40 @@ export function RainRound({
           {isRevealing && revealedWord ? (
             <div
               data-rain-reveal={isRevealCorrect ? 'correct' : 'wrong'}
-              className={`inline-flex max-w-full flex-col items-center rounded-2xl px-6 py-3 text-center text-white shadow-lg ${
+              className={`inline-flex max-w-full flex-col items-center rounded-2xl px-6 py-3 text-center text-on-accent shadow-lg ${
                 isRevealCorrect
-                  ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 shadow-emerald-500/30'
-                  : 'bg-gradient-to-b from-rose-500 to-red-600 shadow-rose-500/30'
+                  ? 'bg-ok-dot shadow-card/30'
+                  : 'bg-rose-fg shadow-card/30'
               }`}
             >
               <span className="break-words text-lg font-black tracking-tight sm:text-xl">
                 {revealedWord}
               </span>
-              <span className="mt-0.5 text-xs font-semibold text-white/90">
+              <span className="mt-0.5 text-xs font-semibold text-on-accent/90">
                 {prompt.meaning}
               </span>
             </div>
           ) : (
             <div
-              className={`inline-flex max-w-full flex-col items-center rounded-2xl border bg-white px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(14,165,233,0.18)] ${
+              className={`inline-flex max-w-full flex-col items-center rounded-2xl border bg-surface px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(14,165,233,0.18)] ${
                 hasLanded && !submitted
-                  ? 'border-rose-300 ring-2 ring-rose-200'
+                  ? 'border-rose-fg/30 ring-2 ring-rose-fg/30'
                   : isUrgent
-                    ? 'border-amber-300'
+                    ? 'border-no-text/30'
                     : 'border-white/90'
               }`}
             >
-              <div className="flex items-center gap-1.5 text-base font-black tracking-tight text-[#1E293B] sm:text-lg">
+              <div className="flex items-center gap-1.5 text-base font-black tracking-tight text-ink sm:text-lg">
                 <CloudRain
                   className={`h-4 w-4 shrink-0 ${
-                    hasLanded && !submitted ? 'text-rose-500' : 'text-sky-500'
+                    hasLanded && !submitted ? 'text-rose-fg' : 'text-sky-fg'
                   }`}
                   aria-hidden="true"
                 />
                 <span className="break-words">{prompt.meaning}</span>
               </div>
               {prompt.partOfSpeech && (
-                <span className="mt-0.5 text-xs font-semibold text-slate-500">
+                <span className="mt-0.5 text-xs font-semibold text-ink-2">
                   ({prompt.partOfSpeech})
                 </span>
               )}
@@ -281,7 +281,7 @@ export function RainRound({
         {/* Ground warning strip before server reveal arrives */}
         {hasLanded && !submitted && !isRevealing && (
           <div className="absolute inset-x-0 bottom-2 flex justify-center">
-            <span className="rounded-full bg-rose-600 px-3 py-0.5 text-[11px] font-extrabold text-white shadow-xs">
+            <span className="rounded-full bg-rose-fg px-3 py-0.5 text-[11px] font-extrabold text-on-accent shadow-xs">
               Đã chạm đất · Đang chấm…
             </span>
           </div>
@@ -307,10 +307,10 @@ export function RainRound({
                       data-rain-slot="true"
                       className={`inline-flex h-6 min-w-[20px] items-end justify-center border-b-2 pb-0.5 font-mono text-sm font-black uppercase transition-colors ${
                         isRevealCorrect
-                          ? 'border-emerald-500 text-emerald-600'
+                          ? 'border-ok-text text-ok-text'
                           : ch
-                            ? 'border-sky-500 text-[#1E293B]'
-                            : 'border-slate-300/90 text-transparent'
+                            ? 'border-sky-fg text-ink'
+                            : 'border-line/90 text-transparent'
                       }`}
                     >
                       {ch ?? '_'}
@@ -351,13 +351,13 @@ export function RainRound({
             onChange={(e) => setValue(e.target.value)}
             placeholder="Gõ từ tiếng Anh..."
             aria-label="Gõ từ tiếng Anh tương ứng với nghĩa đang rơi"
-            className="min-h-12 w-full rounded-2xl border-2 border-sky-400 bg-white px-4 pr-12 text-sm font-bold text-[#1E293B] shadow-2xs transition placeholder:font-semibold placeholder:text-slate-400 focus-visible:border-[#EC4899] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]/40 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50"
+            className="min-h-12 w-full rounded-2xl border-2 border-sky-fg bg-surface px-4 pr-12 text-sm font-bold text-ink shadow-2xs transition placeholder:font-semibold placeholder:text-ink-3 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas-2"
           />
           <button
             type="submit"
             disabled={isLocked || !value.trim()}
             aria-label="Gửi đáp án"
-            className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-xs transition hover:from-sky-600 hover:to-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+            className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl bg-sky-fg text-on-accent shadow-xs transition hover:bg-sky-fg disabled:cursor-not-allowed disabled:opacity-40"
           >
             <CornerDownLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -365,14 +365,14 @@ export function RainRound({
       </form>
 
       {/* Hint + Reduced Motion Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#9B8591]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-ink-3">
         <span>
           {hintWordLengths.length > 0 ? (
             <>Gõ đủ số ô gợi ý sẽ tự nộp, hoặc nhấn Enter trước khi chạm đất</>
           ) : (
             <>
               Gõ từ tiếng Anh rồi nhấn{' '}
-              <kbd className="rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">
+              <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">
                 Enter
               </kbd>{' '}
               trước khi chạm đất
@@ -383,7 +383,7 @@ export function RainRound({
           type="button"
           aria-pressed={reducedMotion}
           onClick={toggleReducedMotion}
-          className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-[#FBCFE8] bg-white px-2.5 text-[11px] font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+          className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 text-[11px] font-bold text-accent-text hover:bg-tint"
         >
           {reducedMotion ? (
             <>

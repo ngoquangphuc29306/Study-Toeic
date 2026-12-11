@@ -178,7 +178,7 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-white rounded-[20px] sm:rounded-3xl border border-pink-100 shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90dvh] flex flex-col overflow-y-auto"
+        className="relative w-full max-w-lg bg-surface rounded-[20px] sm:rounded-3xl border border-line shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90dvh] flex flex-col overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -188,14 +188,14 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
         <button
           onClick={onClose}
           aria-label="Đóng"
-          className="absolute top-4 sm:top-5 right-4 sm:right-5 p-2 sm:p-2.5 rounded-full bg-gray-100 hover:bg-pink-100 text-gray-500 hover:text-pink-600 transition-colors cursor-pointer"
+          className="absolute top-4 sm:top-5 right-4 sm:right-5 p-2 sm:p-2.5 rounded-full bg-tint hover:bg-tint-2 text-ink-2 hover:text-accent-text transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div>
-          <h3 id="add-vocab-modal-title" className="text-lg sm:text-xl font-extrabold text-gray-800">
+          <h3 id="add-vocab-modal-title" className="text-lg sm:text-xl font-extrabold text-ink">
             {mode === 'edit' ? 'Chỉnh Sửa Từ Vựng' : 'Thêm Mới Từ Vựng'}
           </h3>
         </div>
@@ -203,8 +203,8 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
         {/* WORD FORM */}
         <form onSubmit={handleWordSubmit} className="space-y-3 text-xs">
             <div>
-              <label htmlFor="vocab-topic-select" className="block font-bold text-gray-700 mb-1">
-                Thuộc Section Bài Học <span className="text-pink-500">*</span>
+              <label htmlFor="vocab-topic-select" className="block font-bold text-ink-2 mb-1">
+                Thuộc Section Bài Học <span className="text-accent-text">*</span>
               </label>
               <select
                 id="vocab-topic-select"
@@ -212,7 +212,7 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
                 onChange={(e) => setTopicId(e.target.value)}
                 required
                 disabled={mode === 'edit'}
-                className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-300 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {topics.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -224,8 +224,8 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="vocab-word-input" className="block font-bold text-gray-700 mb-1">
-                  Từ Vựng (English) <span className="text-pink-500">*</span>
+                <label htmlFor="vocab-word-input" className="block font-bold text-ink-2 mb-1">
+                  Từ Vựng (English) <span className="text-accent-text">*</span>
                 </label>
                 <input
                   id="vocab-word-input"
@@ -234,19 +234,19 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
                   value={word}
                   onChange={(e) => setWord(e.target.value)}
                   required
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-bold text-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-bold text-accent-text focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="vocab-pos-select" className="block font-bold text-gray-700 mb-1">
+                <label htmlFor="vocab-pos-select" className="block font-bold text-ink-2 mb-1">
                   Loại Từ (Part of Speech)
                 </label>
                 <select
                   id="vocab-pos-select"
                   value={partOfSpeech}
                   onChange={(e) => setPartOfSpeech(e.target.value)}
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="noun">Danh từ (Noun)</option>
                   <option value="verb">Động từ (Verb)</option>
@@ -261,33 +261,33 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="vocab-ipa-uk" className="block font-bold text-gray-700 mb-1">IPA-UK</label>
+                <label htmlFor="vocab-ipa-uk" className="block font-bold text-ink-2 mb-1">IPA-UK</label>
                 <input
                   id="vocab-ipa-uk"
                   type="text"
                   placeholder="/ˌɒb.lɪˈɡeɪ.ʃən/"
                   value={phoneticUk}
                   onChange={(e) => setPhoneticUk(e.target.value)}
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="vocab-ipa-us" className="block font-bold text-gray-700 mb-1">IPK-US</label>
+                <label htmlFor="vocab-ipa-us" className="block font-bold text-ink-2 mb-1">IPK-US</label>
                 <input
                   id="vocab-ipa-us"
                   type="text"
                   placeholder="/ˌɑː.bləˈɡeɪ.ʃən/"
                   value={phoneticUs}
                   onChange={(e) => setPhoneticUs(e.target.value)}
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="vocab-meaning" className="block font-bold text-gray-700 mb-1">
-                Meaning (Nghĩa) <span className="text-pink-500">*</span>
+              <label htmlFor="vocab-meaning" className="block font-bold text-ink-2 mb-1">
+                Meaning (Nghĩa) <span className="text-accent-text">*</span>
               </label>
               <input
                 id="vocab-meaning"
@@ -296,56 +296,56 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
                 value={meaning}
                 onChange={(e) => setMeaning(e.target.value)}
                 required
-                className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pink-300"
+                className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
 
             <div>
-              <label htmlFor="vocab-example" className="block font-bold text-gray-700 mb-1">Example (Ví Dụ)</label>
+              <label htmlFor="vocab-example" className="block font-bold text-ink-2 mb-1">Example (Ví Dụ)</label>
               <input
                 id="vocab-example"
                 type="text"
                 placeholder="The vendor has a legal obligation..."
                 value={example}
                 onChange={(e) => setExample(e.target.value)}
-                className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
 
             <div>
-              <label htmlFor="vocab-example-vi" className="block font-bold text-gray-700 mb-1">Example_vi (Dịch Ví Dụ)</label>
+              <label htmlFor="vocab-example-vi" className="block font-bold text-ink-2 mb-1">Example_vi (Dịch Ví Dụ)</label>
               <input
                 id="vocab-example-vi"
                 type="text"
                 placeholder="Bên bán có nghĩa vụ pháp lý..."
                 value={exampleTranslation}
                 onChange={(e) => setExampleTranslation(e.target.value)}
-                className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="vocab-synonyms" className="block font-bold text-gray-700 mb-1">Từ Đồng Nghĩa (Synonyms)</label>
+                <label htmlFor="vocab-synonyms" className="block font-bold text-ink-2 mb-1">Từ Đồng Nghĩa (Synonyms)</label>
                 <input
                   id="vocab-synonyms"
                   type="text"
                   placeholder="duty, responsibility, commitment"
                   value={synonyms}
                   onChange={(e) => setSynonyms(e.target.value)}
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="vocab-collocations" className="block font-bold text-gray-700 mb-1">Cụm Từ (Collocations)</label>
+                <label htmlFor="vocab-collocations" className="block font-bold text-ink-2 mb-1">Cụm Từ (Collocations)</label>
                 <input
                   id="vocab-collocations"
                   type="text"
                   placeholder="fulfill an obligation, meet obligations"
                   value={collocations}
                   onChange={(e) => setCollocations(e.target.value)}
-                  className="w-full p-2.5 sm:p-3 bg-gray-50 border border-pink-100 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
@@ -353,7 +353,7 @@ export const AddVocabModal: React.FC<AddVocabModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 sm:py-3.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-2xl text-xs sm:text-sm transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+              className="w-full py-3 sm:py-3.5 bg-accent hover:bg-accent-hover text-on-accent font-bold rounded-2xl text-xs sm:text-sm transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
             >
               {isSubmitting ? 'Đang Lưu...' : (mode === 'edit' ? 'Lưu Thay Đổi' : 'Lưu Từ Vựng Vào Bài Học')}
             </button>

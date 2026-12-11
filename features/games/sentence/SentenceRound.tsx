@@ -168,7 +168,7 @@ export function SentenceRound({
     <div className="mt-5 space-y-4">
       {/* Optional Vietnamese Translation Hint */}
       {prompt.meaning && (
-        <p className="text-center text-sm font-medium italic text-[#64748B]">
+        <p className="text-center text-sm font-medium italic text-ink-2">
           “{prompt.meaning}”
         </p>
       )}
@@ -181,13 +181,13 @@ export function SentenceRound({
         className={`flex min-h-[76px] flex-wrap items-center gap-2 rounded-2xl border-[1.5px] border-dashed p-3.5 transition-colors ${
           isRevealing
             ? isRevealPerfect
-              ? 'border-emerald-300 bg-emerald-50/40'
-              : 'border-rose-300 bg-rose-50/40'
-            : 'border-sky-300/90 bg-[#F8FBFF]'
+              ? 'border-ok-text/30 bg-ok-bg/40'
+              : 'border-rose-fg/30 bg-rose-bg/40'
+            : 'border-sky-fg/90 bg-canvas-2'
         }`}
       >
         {visiblePlaced.length === 0 ? (
-          <span className="text-sm font-medium text-slate-400">
+          <span className="text-sm font-medium text-ink-3">
             Chạm các mảnh bên dưới theo đúng thứ tự...
           </span>
         ) : (
@@ -209,12 +209,12 @@ export function SentenceRound({
                 data-tile-state={
                   tileMatches === true ? 'correct' : tileMatches === false ? 'wrong' : 'placed'
                 }
-                className={`inline-flex min-h-[38px] items-center rounded-xl border px-3.5 py-1.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-default ${
+                className={`inline-flex min-h-[38px] items-center rounded-xl border px-3.5 py-1.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
                   tileMatches === true
-                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                    ? 'border-ok-text bg-ok-bg text-ok-text'
                     : tileMatches === false
-                      ? 'border-rose-400 bg-rose-50 text-rose-600'
-                      : 'border-blue-400 bg-blue-50/90 text-[#1E293B] hover:border-rose-300 hover:bg-rose-50/70'
+                      ? 'border-rose-fg bg-rose-bg text-rose-fg'
+                      : 'border-sky-fg bg-sky-bg/90 text-ink hover:border-rose-fg/30 hover:bg-rose-bg/70'
                 }`}
               >
                 {text}
@@ -229,7 +229,7 @@ export function SentenceRound({
         correctSentence && !isRevealPerfect ? (
           <div
             data-sentence-correction="true"
-            className="rounded-2xl bg-emerald-50 px-4 py-3 text-center text-sm font-extrabold text-emerald-700"
+            className="rounded-2xl bg-ok-bg px-4 py-3 text-center text-sm font-extrabold text-ok-text"
           >
             {correctSentence}
           </div>
@@ -253,10 +253,10 @@ export function SentenceRound({
                   data-bank-tile={tile.id}
                   aria-hidden={isUsed ? 'true' : undefined}
                   tabIndex={isUsed ? -1 : 0}
-                  className={`inline-flex min-h-[40px] items-center rounded-xl border px-3.5 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                  className={`inline-flex min-h-[40px] items-center rounded-xl border px-3.5 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     isUsed
-                      ? 'pointer-events-none border-dashed border-slate-200 bg-transparent text-transparent select-none'
-                      : 'border-slate-200/90 bg-white text-[#1E293B] shadow-2xs hover:border-blue-300 hover:bg-blue-50/40 active:scale-95'
+                      ? 'pointer-events-none border-dashed border-line bg-transparent text-transparent select-none'
+                      : 'border-line/90 bg-surface text-ink shadow-2xs hover:border-sky-fg/30 hover:bg-sky-bg/40 active:scale-95'
                   }`}
                 >
                   {tile.text}
@@ -271,7 +271,7 @@ export function SentenceRound({
               type="button"
               disabled={isLocked || placedIds.length === 0}
               onClick={handleReset}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-ink-2 transition hover:bg-tint hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Xếp lại
@@ -281,10 +281,10 @@ export function SentenceRound({
               type="button"
               disabled={isLocked || !isComplete}
               onClick={handleSubmit}
-              className={`inline-flex min-h-11 items-center justify-center rounded-2xl px-6 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-2xl px-6 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isComplete && !isLocked
-                  ? 'bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white shadow-sm hover:from-[#DB2777] hover:to-[#EC4899]'
-                  : 'cursor-not-allowed bg-slate-100 text-slate-400'
+                  ? 'bg-accent text-on-accent shadow-sm hover:bg-accent'
+                  : 'cursor-not-allowed bg-tint text-ink-3'
               }`}
             >
               Nộp

@@ -54,7 +54,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
 
       {/* Toast Container */}
-      <div className="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none">
+      <div className="fixed bottom-24 right-4 z-50 md:bottom-6 md:right-6 space-y-2 pointer-events-none">
         {toasts.map((toast) => {
           const isSuccess = toast.type === 'success';
           const isError = toast.type === 'error';
@@ -67,9 +67,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               aria-live={isError ? 'assertive' : 'polite'}
               className={`flex items-center gap-2.5 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-bold text-white transition-all animate-in slide-in-from-bottom-5 duration-200 pointer-events-auto ${
                 isSuccess
-                  ? 'bg-emerald-600 shadow-emerald-200'
+                  ? 'bg-ok-text shadow-card'
                   : isError
-                  ? 'bg-rose-600 shadow-rose-200'
+                  ? 'bg-rose-fg shadow-card'
                   : 'bg-blue-600 shadow-blue-200'
               }`}
             >

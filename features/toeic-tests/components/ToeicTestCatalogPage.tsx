@@ -1,5 +1,10 @@
 'use client';
 
+/*
+ * Part-selection animated check circles ported from Lucian UX/UI Prompt (#014 To-do checklist).
+ * Copyright (c) Lucian Labs — MIT License (https://lucianlabs.dev/uxui-prompt)
+ */
+import '../../gamification/components/lucian-progress.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -38,7 +43,7 @@ type CatalogTab = 'study' | 'progress';
 
 const ToeicTestToolsDialog = dynamic(() => import('./ToeicTestToolsDialog').then(mod => mod.ToeicTestToolsDialog));
 const ToeicProgressDashboard = dynamic(() => import('./progress/ToeicProgressDashboard').then(mod => mod.ToeicProgressDashboard), {
-  loading: () => <p role="status" className="py-6 text-sm text-slate-600">Đang tải tiến độ…</p>,
+  loading: () => <p role="status" className="py-6 text-sm text-ink-2">Đang tải tiến độ…</p>,
 });
 
 const ALL_PARTS: ReadonlyArray<ToeicTestPart> = [1, 2, 3, 4, 5, 6, 7];
@@ -76,10 +81,10 @@ function CardToolActions({
         onClick={() => onAction('delete')}
         aria-label="Xóa lịch sử luyện tập"
         title="Xóa lịch sử luyện tập"
-        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           hasHistory
-            ? 'text-rose-500 hover:bg-rose-50 hover:text-rose-600'
-            : 'text-slate-300 hover:bg-slate-50 hover:text-slate-500'
+            ? 'text-rose-fg hover:bg-rose-bg hover:text-rose-fg'
+            : 'text-ink-3 hover:bg-canvas-2 hover:text-ink-2'
         }`}
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -89,10 +94,10 @@ function CardToolActions({
         onClick={() => onAction('history')}
         aria-label="Xem lịch sử"
         title="Xem lịch sử"
-        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           hasHistory
-            ? 'text-slate-600 hover:bg-pink-50 hover:text-pink-700'
-            : 'text-slate-300 hover:bg-slate-50 hover:text-slate-500'
+            ? 'text-ink-2 hover:bg-tint hover:text-accent-text'
+            : 'text-ink-3 hover:bg-canvas-2 hover:text-ink-2'
         }`}
       >
         <History className="h-4 w-4" aria-hidden="true" />
@@ -102,15 +107,15 @@ function CardToolActions({
         onClick={() => onAction('wrong')}
         aria-label={wrongCount > 0 ? `Làm lại ${wrongCount} câu sai` : 'Làm lại câu sai'}
         title={wrongCount > 0 ? `Làm lại ${wrongCount} câu sai` : 'Làm lại câu sai'}
-        className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+        className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           wrongCount > 0
-            ? 'text-rose-500 hover:bg-rose-50 hover:text-rose-600'
-            : 'text-slate-300 hover:bg-slate-50 hover:text-slate-500'
+            ? 'text-rose-fg hover:bg-rose-bg hover:text-rose-fg'
+            : 'text-ink-3 hover:bg-canvas-2 hover:text-ink-2'
         }`}
       >
         <RotateCcw className="h-4 w-4" aria-hidden="true" />
         {wrongCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black leading-none text-white shadow-xs tabular-nums">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-fg px-1 text-[10px] font-black leading-none text-on-accent shadow-xs tabular-nums">
             {wrongCount > 99 ? '99+' : wrongCount}
           </span>
         )}
@@ -120,10 +125,10 @@ function CardToolActions({
         onClick={() => onAction('notes')}
         aria-label={noteCount > 0 ? `Xem ${noteCount} ghi chú` : 'Xem ghi chú'}
         title={noteCount > 0 ? `Xem ${noteCount} ghi chú` : 'Xem ghi chú'}
-        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+        className={`flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           noteCount > 0
-            ? 'text-amber-600 hover:bg-amber-50 hover:text-amber-700'
-            : 'text-slate-300 hover:bg-slate-50 hover:text-slate-500'
+            ? 'text-no-text hover:bg-no-bg hover:text-ink'
+            : 'text-ink-3 hover:bg-canvas-2 hover:text-ink-2'
         }`}
       >
         <StickyNote className="h-4 w-4" aria-hidden="true" />
@@ -133,10 +138,10 @@ function CardToolActions({
         onClick={() => onAction('vocabulary')}
         aria-label={vocabCount > 0 ? `Xem ${vocabCount} từ vựng` : 'Xem từ vựng'}
         title={vocabCount > 0 ? `Xem ${vocabCount} từ vựng` : 'Xem từ vựng'}
-        className={`inline-flex h-8 items-center justify-center gap-0.5 rounded-lg px-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+        className={`inline-flex h-8 items-center justify-center gap-0.5 rounded-lg px-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           vocabCount > 0
-            ? 'text-blue-600 hover:bg-blue-50 hover:text-blue-700'
-            : 'text-slate-300 hover:bg-slate-50 hover:text-slate-500'
+            ? 'text-sky-fg hover:bg-sky-bg hover:text-sky-fg'
+            : 'text-ink-3 hover:bg-canvas-2 hover:text-ink-2'
         }`}
       >
         <BookMarked className="h-4 w-4" aria-hidden="true" />
@@ -245,33 +250,151 @@ function StartModeDialog({
   const close = () => { if (!busyRef.current) onClose(); };
 
   return <dialog ref={dialogRef} aria-labelledby="toeic-start-mode-title" onCancel={event => { event.preventDefault(); close(); }} className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-slate-900/45 p-4 backdrop-blur-sm" onMouseDown={close}>
-    <section className="w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-[1.75rem] border border-pink-100 bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
-      <header className="flex items-start justify-between border-b border-pink-100 px-6 py-5"><div><h2 id="toeic-start-mode-title" className="text-lg font-extrabold text-slate-900">Chọn chế độ</h2><p className="mt-0.5 text-xs font-medium text-slate-500">{test.name}</p></div><button type="button" onClick={close} disabled={starting} aria-label="Đóng" className={`${ui.iconButton} min-h-9 min-w-9`}><X className="h-4 w-4" aria-hidden="true" /></button></header>
+    <section className="w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-[1.75rem] border border-line bg-surface shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
+      <header className="flex items-start justify-between border-b border-line px-6 py-5"><div><h2 id="toeic-start-mode-title" className="text-lg font-extrabold text-ink">Chọn chế độ</h2><p className="mt-0.5 text-xs font-medium text-ink-2">{test.name}</p></div><button type="button" onClick={close} disabled={starting} aria-label="Đóng" className={`${ui.iconButton} min-h-9 min-w-9`}><X className="h-4 w-4" aria-hidden="true" /></button></header>
       <fieldset disabled={starting} className="min-w-0 space-y-5 border-0 p-6">
-        <div className="grid grid-cols-2 rounded-2xl bg-pink-50 p-1" role="tablist" aria-label="Chế độ làm đề">
-          {(['exam', 'practice'] as const).map((candidate) => <button key={candidate} type="button" role="tab" aria-selected={mode === candidate} onClick={() => { setMode(candidate); if (candidate === 'exam') setSelectedParts([...ALL_PARTS]); }} className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition ${mode === candidate ? 'bg-white text-slate-900 shadow-sm' : 'text-pink-600'}`}>{candidate === 'exam' ? 'Luyện thi' : 'Luyện tập'}</button>)}
+        <div className="grid grid-cols-2 rounded-2xl border border-line bg-tint/70 p-1" role="tablist" aria-label="Chế độ làm đề">
+          {(['exam', 'practice'] as const).map((candidate) => (
+            <button
+              key={candidate}
+              type="button"
+              role="tab"
+              aria-selected={mode === candidate}
+              onClick={() => { setMode(candidate); if (candidate === 'exam') setSelectedParts([...ALL_PARTS]); }}
+              className={`min-h-10 rounded-xl px-3 text-xs font-extrabold transition-all active:scale-[0.98] ${
+                mode === candidate
+                  ? 'bg-surface text-ink shadow-sm ring-1 ring-line/60'
+                  : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              {candidate === 'exam' ? 'Luyện thi' : 'Luyện tập'}
+            </button>
+          ))}
         </div>
-        {mode === 'exam' && <div className="grid gap-3 sm:grid-cols-3">
-          {([{ label: 'Full Test', parts: [...ALL_PARTS], minutes: test.durationSeconds / 60, Icon: FileText }, { label: 'Thi Listening', parts: [1,2,3,4] as ToeicTestPart[], minutes: 45, Icon: Headphones }, { label: 'Thi Reading', parts: [5,6,7] as ToeicTestPart[], minutes: 75, Icon: BookOpen }]).map(scope => {
-            const activeScope = selectedParts.join(',') === scope.parts.join(',');
-            return (
-              <button key={scope.label} type="button" aria-pressed={activeScope} onClick={() => setSelectedParts(scope.parts)} className={`rounded-2xl border p-5 text-left ${activeScope ? 'border-pink-400 bg-pink-50' : 'border-pink-100 bg-white'}`}>
-                <scope.Icon className="mb-3 h-6 w-6 text-pink-500" />
-                <strong>{scope.label}</strong>
-                <p className={`mt-3 text-xs ${activeScope ? 'text-pink-900/80' : 'text-slate-600'}`}>{scope.minutes} phút · {scope.parts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0) || '…'} câu</p>
-              </button>
-            );
-          })}
-        </div>}
-        {mode === 'practice' && <p className="rounded-xl border border-pink-200 bg-pink-50 p-4 text-sm text-pink-800">Chọn đáp án rồi kiểm tra từng câu hoặc nhóm câu để xem giải thích.</p>}
-        <div className="rounded-2xl border border-pink-100 bg-[#FFFCFD] p-5">
-          <div className="mb-4 flex items-center justify-between"><h3 className="font-bold">{mode === 'exam' ? 'Thi theo Part' : 'Chọn Part để luyện tập'}</h3><span className="text-sm text-pink-700">{Object.keys(partCounts).length ? selectedCount + ' câu' : 'Đang tải số câu…'}</span></div>
-          <button type="button" aria-pressed={selectedParts.length === ALL_PARTS.length} onClick={() => setSelectedParts(selectedParts.length === ALL_PARTS.length ? [] : [...ALL_PARTS])} className="mb-4 flex min-h-10 w-full items-center gap-3 rounded-xl border border-pink-200 px-3 text-left text-sm font-semibold"><span className={`h-4 w-4 rounded-full border ${selectedParts.length === ALL_PARTS.length ? 'border-pink-500 bg-pink-500' : 'border-slate-300'}`} />Chọn tất cả 7 Part</button>
-          {([{ label: 'LISTENING', parts: ALL_PARTS.slice(0,4) }, { label: 'READING', parts: ALL_PARTS.slice(4) }]).map(section => (
+        {mode === 'exam' && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([
+              {
+                label: 'Full Test',
+                parts: [...ALL_PARTS],
+                minutes: test.durationSeconds / 60,
+                Icon: FileText,
+                iconBg: 'bg-tint text-accent-text',
+              },
+              {
+                label: 'Thi Listening',
+                parts: [1, 2, 3, 4] as ToeicTestPart[],
+                minutes: 45,
+                Icon: Headphones,
+                iconBg: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+              },
+              {
+                label: 'Thi Reading',
+                parts: [5, 6, 7] as ToeicTestPart[],
+                minutes: 75,
+                Icon: BookOpen,
+                iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
+              },
+            ]).map((scope) => {
+              const activeScope = selectedParts.join(',') === scope.parts.join(',');
+              return (
+                <button
+                  key={scope.label}
+                  type="button"
+                  aria-pressed={activeScope}
+                  onClick={() => setSelectedParts(scope.parts)}
+                  className={`group rounded-2xl border p-4 text-left transition-all active:scale-[0.98] ${
+                    activeScope
+                      ? 'border-accent bg-tint/75 shadow-[0_6px_18px_rgba(236,72,153,0.12)] ring-1 ring-accent/25'
+                      : 'border-line bg-surface hover:border-accent/50 hover:bg-canvas-2'
+                  }`}
+                >
+                  <span
+                    className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${scope.iconBg}`}
+                    aria-hidden="true"
+                  >
+                    <scope.Icon className="h-5 w-5" />
+                  </span>
+                  <strong className="block text-sm font-extrabold text-ink">{scope.label}</strong>
+                  <p className={`mt-1.5 text-xs font-medium tabular-nums ${activeScope ? 'text-ink/80' : 'text-ink-2'}`}>
+                    {scope.minutes} phút · {scope.parts.reduce((sum, part) => sum + (partCounts[part] ?? 0), 0) || '…'} câu
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {mode === 'practice' && (
+          <p className="rounded-xl border border-line bg-tint/70 p-4 text-sm font-medium text-ink">
+            Chọn đáp án rồi kiểm tra từng câu hoặc nhóm câu để xem giải thích chi tiết.
+          </p>
+        )}
+        <div className="ux-progress rounded-2xl border border-line bg-canvas-2 p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-ink">{mode === 'exam' ? 'Thi theo Part' : 'Chọn Part để luyện tập'}</h3>
+              <p className="mt-0.5 text-xs font-medium text-ink-2 tabular-nums">
+                {Object.keys(partCounts).length ? `${selectedCount} câu đã chọn` : 'Đang tải số câu…'}
+              </p>
+            </div>
+            {(() => {
+              const radius = 16;
+              const circumference = 2 * Math.PI * radius;
+              const ratio = selectedParts.length / ALL_PARTS.length;
+              const isAll = selectedParts.length === ALL_PARTS.length;
+              return (
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-extrabold text-accent-text tabular-nums">
+                    {Object.keys(partCounts).length ? `${selectedCount} câu` : '…'}
+                  </span>
+                  <div
+                    className={`u014-ring ${isAll ? 'is-complete' : ''}`}
+                    aria-label={`Đã chọn ${selectedParts.length} trên ${ALL_PARTS.length} Part`}
+                  >
+                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                      <circle className="u014-ring-track" cx="20" cy="20" r={radius} />
+                      <circle
+                        className="u014-ring-fill"
+                        cx="20"
+                        cy="20"
+                        r={radius}
+                        strokeDasharray={circumference}
+                        strokeDashoffset={circumference * (1 - ratio)}
+                      />
+                    </svg>
+                    <span className="u014-ring-label">
+                      {selectedParts.length}/{ALL_PARTS.length}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+          <button
+            type="button"
+            aria-pressed={selectedParts.length === ALL_PARTS.length}
+            onClick={() => setSelectedParts(selectedParts.length === ALL_PARTS.length ? [] : [...ALL_PARTS])}
+            className={`mb-4 flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 text-left text-sm font-bold transition-all active:scale-[0.99] ${
+              selectedParts.length === ALL_PARTS.length
+                ? 'border-accent/60 bg-tint/70 text-ink'
+                : 'border-line bg-surface text-ink hover:border-accent/40'
+            }`}
+          >
+            <span
+              className={`u014-check ${selectedParts.length === ALL_PARTS.length ? 'is-accent' : ''}`}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 14 14">
+                <path d="M3 7.3L5.8 10.1L11 4.2" />
+              </svg>
+            </span>
+            <span>Chọn tất cả 7 Part</span>
+          </button>
+          {([{ label: 'LISTENING', parts: ALL_PARTS.slice(0, 4) }, { label: 'READING', parts: ALL_PARTS.slice(4) }]).map((section) => (
             <div key={section.label} className="mt-4">
-              <p className="mb-2 text-xs font-bold text-slate-600">{section.label}</p>
+              <p className="mb-2 text-[11px] font-extrabold tracking-wider text-ink-2">{section.label}</p>
               <div className="grid gap-2 sm:grid-cols-2">
-                {section.parts.map(part => {
+                {section.parts.map((part) => {
                   const selected = selectedParts.includes(part);
                   return (
                     <button
@@ -279,14 +402,26 @@ function StartModeDialog({
                       key={part}
                       aria-pressed={selected}
                       onClick={() => togglePart(part)}
-                      className={`flex min-h-10 items-center justify-between rounded-xl border px-3 text-sm ${
+                      className={`flex min-h-11 items-center justify-between rounded-xl border px-3.5 text-sm font-semibold transition-all active:scale-[0.98] ${
                         selected
-                          ? 'border-pink-400 bg-pink-50 text-pink-800'
-                          : 'border-pink-100 bg-white text-[#493B42]'
+                          ? 'border-accent/70 bg-tint/70 text-ink shadow-[0_2px_8px_rgba(236,72,153,0.08)]'
+                          : 'border-line bg-surface text-ink hover:border-accent/40'
                       }`}
                     >
-                      <span>{selected ? '●' : '○'} Part {part}</span>
-                      <span className={`text-xs ${selected ? 'text-pink-900/80' : 'text-slate-600'}`}>{partCounts[part] ?? '…'} câu</span>
+                      <span className="inline-flex items-center gap-2.5">
+                        <span
+                          className={`u014-check ${selected ? 'is-accent' : ''}`}
+                          aria-hidden="true"
+                        >
+                          <svg viewBox="0 0 14 14">
+                            <path d="M3 7.3L5.8 10.1L11 4.2" />
+                          </svg>
+                        </span>
+                        <span>Part {part}</span>
+                      </span>
+                      <span className={`text-xs font-medium tabular-nums ${selected ? 'text-ink/80' : 'text-ink-2'}`}>
+                        {partCounts[part] ?? '…'} câu
+                      </span>
                     </button>
                   );
                 })}
@@ -294,9 +429,9 @@ function StartModeDialog({
             </div>
           ))}
         </div>
-        {countError && <p role="alert" className="text-sm text-rose-700">Không thể tải số câu. Hãy đóng và mở lại hộp chọn chế độ.</p>}
+        {countError && <p role="alert" className="text-sm text-rose-fg">Không thể tải số câu. Hãy đóng và mở lại hộp chọn chế độ.</p>}
         <div className="flex justify-end"><button type="button" onClick={() => void start()} disabled={starting || selectedParts.length === 0} className={`${ui.primaryButton} min-h-11 px-7 disabled:opacity-50`}>{starting ? 'Đang mở bài…' : 'Bắt đầu'}</button></div>
-        {startError && <p role="alert" className="text-sm text-rose-700">{startError}</p>}
+        {startError && <p role="alert" className="text-sm text-rose-fg">{startError}</p>}
       </fieldset>
     </section>
   </dialog>;
@@ -459,29 +594,82 @@ export function ToeicTestCatalogPage({
   };
 
   const years = useMemo(() => [...new Set(tests.map((test) => test.year))].sort((a, b) => b - a), [tests]);
-  const filteredTests = useMemo(() => selectedYear === 'all' ? tests : tests.filter((test) => test.year === selectedYear), [selectedYear, tests]);
+  const filteredTests = useMemo(() => {
+    const list = selectedYear === 'all' ? [...tests] : tests.filter((test) => test.year === selectedYear);
+    return list.sort((a, b) => {
+      if (b.year !== a.year) return b.year - a.year;
+      return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
+    });
+  }, [selectedYear, tests]);
   const progressByTest = useMemo(() => new Map(progress.map((item) => [item.testId, item])), [progress]);
 
   return (
     <Container className={embedded ? "" : `${ui.page} px-4 py-6 sm:px-6 lg:px-8`} id={embedded ? undefined : "main-content"}>
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className="mx-auto max-w-[1760px] space-y-5">
         {!hideIntro && <ToeicCatalogIntro />}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2" role="tablist" aria-label="Nội dung đề TOEIC">
-            <button type="button" role="tab" aria-selected={activeTab === 'study'} onClick={() => setActiveTab('study')} className={`inline-flex min-h-10 items-center gap-2 rounded-2xl px-4 text-xs font-bold transition-colors ${activeTab === 'study' ? ui.activeTab : ui.inactiveTab} ${ui.focusRing}`}><BookOpen className="h-3.5 w-3.5" aria-hidden="true" />Học</button>
-            <button type="button" role="tab" aria-selected={activeTab === 'progress'} onClick={() => setActiveTab('progress')} className={`inline-flex min-h-10 items-center gap-2 rounded-2xl px-4 text-xs font-bold transition-colors ${activeTab === 'progress' ? ui.activeTab : ui.inactiveTab} ${ui.focusRing}`}><Layers className="h-3.5 w-3.5" aria-hidden="true" />Tiến độ</button>
+          <div className="inline-flex items-center gap-1 rounded-2xl border border-line bg-tint/65 p-1" role="tablist" aria-label="Nội dung đề TOEIC">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'study'}
+              onClick={() => setActiveTab('study')}
+              className={`inline-flex min-h-9 items-center gap-2 rounded-xl px-4 text-xs font-extrabold transition-all active:scale-[0.97] ${
+                activeTab === 'study'
+                  ? 'bg-accent text-on-accent shadow-sm'
+                  : 'text-ink-2 hover:text-ink'
+              } ${ui.focusRing}`}
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />Học
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'progress'}
+              onClick={() => setActiveTab('progress')}
+              className={`inline-flex min-h-9 items-center gap-2 rounded-xl px-4 text-xs font-extrabold transition-all active:scale-[0.97] ${
+                activeTab === 'progress'
+                  ? 'bg-accent text-on-accent shadow-sm'
+                  : 'text-ink-2 hover:text-ink'
+              } ${ui.focusRing}`}
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />Tiến độ
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Lọc theo năm">
+            <button
+              type="button"
+              onClick={() => setSelectedYear('all')}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.97] ${
+                selectedYear === 'all'
+                  ? 'border-accent bg-accent text-on-accent shadow-sm'
+                  : 'border-line bg-surface text-ink-2 hover:border-accent/50 hover:text-ink'
+              } ${ui.focusRing}`}
+            >
+              Tất cả ({tests.length})
+            </button>
+            {years.map((year) => (
+              <button
+                key={year}
+                type="button"
+                onClick={() => setSelectedYear(year)}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.97] ${
+                  selectedYear === year
+                    ? 'border-accent bg-accent text-on-accent shadow-sm'
+                    : 'border-line bg-surface text-ink-2 hover:border-accent/50 hover:text-ink'
+                } ${ui.focusRing}`}
+              >
+                {year} ({tests.filter((test) => test.year === year).length})
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Lọc theo năm">
-          <button type="button" onClick={() => setSelectedYear('all')} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${selectedYear === 'all' ? ui.activeTab : ui.inactiveTab} ${ui.focusRing}`}>Tất cả ({tests.length})</button>
-          {years.map((year) => <button key={year} type="button" onClick={() => setSelectedYear(year)} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${selectedYear === year ? ui.activeTab : ui.inactiveTab} ${ui.focusRing}`}>{year} ({tests.filter((test) => test.year === year).length})</button>)}
-        </div>
-
-        {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-live="polite">{[1, 2, 3, 4].map((item) => <div key={item} className="h-60 animate-pulse rounded-2xl border border-pink-100 bg-white" />)}</div>}
-        {!loading && error && <section className="rounded-3xl border border-pink-200 bg-white p-6 text-pink-800" role="alert"><p className="font-bold">{error instanceof ToeicReadError && error.code === 'UNAUTHENTICATED' ? 'Phiên đăng nhập đã hết.' : 'Không thể tải danh sách đề lúc này.'}</p><p className="mt-1 text-sm">Hãy thử lại sau giây lát.</p><button type="button" onClick={() => void load()} className={`mt-4 ${ui.secondaryButton}`}><RefreshCcw className="h-4 w-4" aria-hidden="true" />Thử lại</button></section>}
-        {!loading && !error && filteredTests.length === 0 && <section className="rounded-3xl border border-dashed border-pink-300 bg-white p-10 text-center"><ClipboardCheck className="mx-auto h-10 w-10 text-pink-500" aria-hidden="true" /><h2 className="mt-3 text-xl font-extrabold text-slate-900">Chưa có đề phù hợp</h2><p className="mt-2 text-sm text-slate-600">Thử chọn năm khác hoặc quay lại khi đề được phát hành.</p></section>}
+        {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-live="polite">{[1, 2, 3, 4].map((item) => <div key={item} className="h-60 animate-pulse rounded-2xl border border-line bg-surface" />)}</div>}
+        {!loading && error && <section className="rounded-3xl border border-line bg-surface p-6 text-ink" role="alert"><p className="font-bold">{error instanceof ToeicReadError && error.code === 'UNAUTHENTICATED' ? 'Phiên đăng nhập đã hết.' : 'Không thể tải danh sách đề lúc này.'}</p><p className="mt-1 text-sm">Hãy thử lại sau giây lát.</p><button type="button" onClick={() => void load()} className={`mt-4 ${ui.secondaryButton}`}><RefreshCcw className="h-4 w-4" aria-hidden="true" />Thử lại</button></section>}
+        {!loading && !error && filteredTests.length === 0 && <section className="rounded-3xl border border-dashed border-accent bg-surface p-10 text-center"><ClipboardCheck className="mx-auto h-10 w-10 text-accent-text" aria-hidden="true" /><h2 className="mt-3 text-xl font-extrabold text-ink">Chưa có đề phù hợp</h2><p className="mt-2 text-sm text-ink-2">Thử chọn năm khác hoặc quay lại khi đề được phát hành.</p></section>}
 
         {!loading && !error && activeTab === 'study' && <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Danh sách đề TOEIC">{filteredTests.map((test) => {
           const summary = progressByTest.get(test.id);
@@ -505,31 +693,31 @@ export function ToeicTestCatalogPage({
               : activeSession?.mode === 'practice'
                 ? 'Luyện tập'
                 : 'Đang làm';
-          return <article key={test.id} className="group flex min-h-48 flex-col justify-between space-y-4 rounded-2xl border border-pink-200 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-[0_10px_24px_rgba(236,72,153,0.14)] motion-reduce:transform-none">
-            <div className="space-y-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-bold text-pink-600">{test.year}</p><h2 className="mt-1 text-base font-extrabold text-slate-900 group-hover:text-pink-600">{test.name}</h2></div><CardToolActions hasHistory={hasHistory} wrongCount={wrong} noteCount={noteCount} vocabCount={vocabCount} onAction={action => setToolDialog({ test, action })} /></div>
-              <div className="flex items-center gap-3 text-xs font-medium text-slate-500"><span className="inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{test.totalQuestions} câu</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{formatDuration(test.durationSeconds)}</span></div>
+          return <article key={test.id} className="group flex min-h-48 flex-col justify-between space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_rgba(236,72,153,0.14)] motion-reduce:transform-none">
+            <div className="space-y-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[11px] font-bold text-accent-text">{test.year}</p><h2 className="mt-1 text-base font-extrabold text-ink group-hover:text-accent-text">{test.name}</h2></div><CardToolActions hasHistory={hasHistory} wrongCount={wrong} noteCount={noteCount} vocabCount={vocabCount} onAction={action => setToolDialog({ test, action })} /></div>
+              <div className="flex items-center gap-3 text-xs font-medium text-ink-2"><span className="inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{test.totalQuestions} câu</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{formatDuration(test.durationSeconds)}</span></div>
 
               {hasActive && attemptIdToResume && (
-                <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/75 p-2.5">
+                <div className="space-y-2 rounded-xl border border-no-text/30 bg-no-bg/75 p-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-extrabold text-amber-900 tabular-nums">
+                    <span className="font-extrabold text-no-text tabular-nums">
                       Đang làm ({activeModeText}) · {activeAnswered}/{activeTotal} câu đã trả lời
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-no-bg">
                     <div
-                      className="h-full rounded-full bg-amber-500 transition-all"
+                      className="h-full rounded-full bg-no-dot transition-all"
                       style={{
                         width: `${activeTotal > 0 ? Math.min(100, Math.round((activeAnswered / activeTotal) * 100)) : 0}%`,
                       }}
                     />
                   </div>
-                  <div className="flex items-stretch overflow-hidden rounded-lg border border-amber-300 bg-white">
+                  <div className="flex items-stretch overflow-hidden rounded-lg border border-no-text/30 bg-surface">
                     <Link
                       href={`/app/tests/attempts/${attemptIdToResume}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100/70"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-extrabold text-no-text transition hover:bg-no-bg/70"
                     >
-                      <RotateCcw className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0 text-no-text" aria-hidden="true" />
                       <span>Tiếp tục làm bài</span>
                     </Link>
                     <button
@@ -543,7 +731,7 @@ export function ToeicTestCatalogPage({
                       }
                       aria-label={`Hủy phiên đang làm của ${test.name}`}
                       title="Hủy phiên đang làm"
-                      className="inline-flex w-8 shrink-0 items-center justify-center border-l border-amber-200 text-amber-700/80 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="inline-flex w-8 shrink-0 items-center justify-center border-l border-no-text/30 text-no-text/80 transition hover:bg-rose-bg hover:text-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no-text"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -552,19 +740,34 @@ export function ToeicTestCatalogPage({
               )}
 
               {submittedAttempts > 0 ? (
-                <div className="rounded-xl border border-pink-100 bg-[#FFF9FB] px-2.5 py-2 text-[11px] leading-5 text-slate-600 tabular-nums">
-                  <p className="font-bold text-slate-700">
-                    Đã nộp <span className="text-pink-700">{submittedAttempts} lần</span>
+                <div className="rounded-xl border border-line bg-canvas-2 px-2.5 py-2 text-[11px] leading-5 text-ink-2 tabular-nums">
+                  <p className="font-bold text-ink-2">
+                    Đã nộp <span className="text-accent-text">{submittedAttempts} lần</span>
                     {summary?.latestCorrectQuestions !== null && summary?.latestTotalQuestions !== null && (
-                      <> · Lần gần nhất đúng <span className="text-emerald-700">{latestCorrect}/{latestTotal} câu</span></>
+                      <> · Lần gần nhất đúng <span className="text-ok-text">{latestCorrect}/{latestTotal} câu</span></>
                     )}
                   </p>
                 </div>
               ) : !hasActive ? (
-                <p className="text-xs font-medium text-slate-400">Chưa luyện tập</p>
+                <p className="text-xs font-medium text-ink-3">Chưa luyện tập</p>
               ) : null}
             </div>
-            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3"><button type="button" onClick={() => setStartDialog({ test, mode: 'exam' })} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl bg-slate-900 px-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"><Play className="h-3 w-3 fill-pink-400 text-pink-400" aria-hidden="true" />Thi thử</button><button type="button" onClick={() => setStartDialog({ test, mode: 'practice' })} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-pink-200 bg-pink-50 px-2 text-xs font-bold text-pink-700 transition-colors hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" />Luyện tập</button></div>
+            <div className="grid grid-cols-2 gap-2 border-t border-line pt-3">
+              <button
+                type="button"
+                onClick={() => setStartDialog({ test, mode: 'exam' })}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-ink px-2 text-xs font-bold text-canvas transition-all hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Play className="h-3 w-3 fill-accent text-accent" aria-hidden="true" />Thi thử
+              </button>
+              <button
+                type="button"
+                onClick={() => setStartDialog({ test, mode: 'practice' })}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-tint px-2 text-xs font-bold text-accent-text transition-all hover:border-accent/40 hover:bg-tint-2 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />Luyện tập
+              </button>
+            </div>
           </article>;
         })}</section>}
 
@@ -620,13 +823,13 @@ export function ToeicTestCatalogPage({
             role="dialog"
             aria-modal="true"
             aria-label="Hủy phiên đang làm"
-            className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-no-text/30 bg-surface p-6 shadow-2xl"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">Hủy phiên đang làm?</h2>
-                <p className="mt-0.5 text-xs font-medium text-slate-500">
+                <h2 className="text-base font-extrabold text-ink">Hủy phiên đang làm?</h2>
+                <p className="mt-0.5 text-xs font-medium text-ink-2">
                   {abandonTarget.testName} · {abandonTarget.label}
                 </p>
               </div>
@@ -635,12 +838,12 @@ export function ToeicTestCatalogPage({
                 disabled={abandonBusy}
                 onClick={() => setAbandonTarget(null)}
                 aria-label="Đóng"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-ink-3 hover:bg-tint hover:text-ink-2"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-ink-2">
               Phiên đang làm dở này sẽ được đánh dấu là đã hủy. Các ghi chú, highlight và lịch sử đã nộp trước đó vẫn được giữ nguyên.
             </p>
             <div className="mt-5 flex justify-end gap-2">
@@ -648,7 +851,7 @@ export function ToeicTestCatalogPage({
                 type="button"
                 disabled={abandonBusy}
                 onClick={() => setAbandonTarget(null)}
-                className="min-h-10 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                className="min-h-10 rounded-xl border border-line px-4 text-sm font-bold text-ink-2 hover:bg-canvas-2"
               >
                 Giữ lại
               </button>
@@ -667,7 +870,7 @@ export function ToeicTestCatalogPage({
                     })
                     .finally(() => setAbandonBusy(false));
                 }}
-                className="min-h-10 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+                className="min-h-10 rounded-xl bg-rose-fg px-4 text-sm font-bold text-on-accent shadow-sm hover:bg-rose-fg/90 disabled:opacity-60"
               >
                 {abandonBusy ? 'Đang hủy…' : 'Hủy phiên này'}
               </button>

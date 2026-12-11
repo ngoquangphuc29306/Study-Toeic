@@ -1,3 +1,3 @@
 export default function ToeicTestsLoading() {
-  return <main className="min-h-screen bg-[#FFF9FA] p-6"><div className="mx-auto max-w-7xl animate-pulse space-y-4"><div className="h-8 w-52 rounded bg-[#FCE7F3]" /><div className="h-52 rounded-3xl bg-white" /></div></main>;
+  return <main className="min-h-screen bg-canvas p-6"><div className="mx-auto max-w-[1760px] animate-pulse space-y-4"><div className="h-8 w-52 rounded bg-tint" /><div className="h-52 rounded-3xl bg-surface" /></div></main>;
 }

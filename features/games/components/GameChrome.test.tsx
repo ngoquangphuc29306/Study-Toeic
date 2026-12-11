@@ -7,8 +7,8 @@ import { useGameNavigationGuard } from '../hooks/useGameNavigationGuard';
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/services/dashboardService', () => ({ getDashboardMetrics: vi.fn().mockResolvedValue({ studyStreak: 0, streakFreezeCount: 0 }) }));
-vi.mock('@/components/Navbar', () => ({ Navbar: ({ setActiveTab }: { setActiveTab: (s: string) => void }) =>
-  <button onClick={() => setActiveTab('dashboard')}>Trang chủ</button> }));
+vi.mock('@/components/Navbar', () => ({ Navbar: ({ setActiveTab, children }: { setActiveTab: (s: string) => void; children?: React.ReactNode }) =>
+  <><button onClick={() => setActiveTab('dashboard')}>Trang chủ</button>{children}</> }));
 afterEach(() => vi.clearAllMocks());
 it('confirms and releases a live room before navbar navigation', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);

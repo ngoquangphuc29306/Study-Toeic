@@ -580,9 +580,9 @@ export function GameShell({ sessionId }: { sessionId: string }) {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFF9FA] p-6">
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[#FCE7F3] bg-white px-5 py-4 text-sm font-bold text-[#7A5969] shadow-xs" role="status">
-          <LoaderCircle className="h-5 w-5 animate-spin text-[#EC4899]" aria-hidden="true" />
+      <main className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-5 py-4 text-sm font-bold text-ink-2 shadow-xs" role="status">
+          <LoaderCircle className="h-5 w-5 animate-spin text-accent-text" aria-hidden="true" />
           Đang vào ván chơi…
         </div>
       </main>
@@ -591,11 +591,11 @@ export function GameShell({ sessionId }: { sessionId: string }) {
 
   if (error && !state) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFF9FA] p-6">
-        <section role="alert" className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-xs">
-          <AlertTriangle className="mx-auto h-9 w-9 text-rose-500" aria-hidden="true" />
-          <h1 className="mt-3 text-lg font-extrabold text-[#493B42]">Không thể mở ván chơi</h1>
-          <p className="mt-1.5 text-sm text-[#7A5969]">{error}</p>
+      <main className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <section role="alert" className="w-full max-w-md rounded-3xl border border-rose-fg/30 bg-surface p-6 text-center shadow-xs">
+          <AlertTriangle className="mx-auto h-9 w-9 text-rose-fg" aria-hidden="true" />
+          <h1 className="mt-3 text-lg font-extrabold text-ink">Không thể mở ván chơi</h1>
+          <p className="mt-1.5 text-sm text-ink-2">{error}</p>
           <div className="mt-5 flex justify-center gap-2">
             <button
               type="button"
@@ -603,14 +603,14 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 setLoading(true);
                 void syncState();
               }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-4 text-xs font-extrabold text-[#9D174D]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-4 text-xs font-extrabold text-accent-text"
             >
               <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Thử lại
             </button>
             <Link
               href="/app/games"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#EC4899] px-4 text-xs font-extrabold text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Về sảnh Game
@@ -626,7 +626,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
   return (
     <main
       id="main-content"
-      className="min-h-screen overflow-x-hidden bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] px-4 py-6 sm:px-6"
+      className="min-h-screen overflow-x-hidden bg-gradient-to-b from-canvas-2 via-canvas to-tint px-4 py-6 sm:px-6"
     >
       <div className="mx-auto max-w-2xl space-y-4">
         {/* Top Bar */}
@@ -634,7 +634,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           {isFinished ? (
             <Link
               href="/app/games"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-accent-text shadow-2xs hover:bg-tint"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Game
@@ -643,7 +643,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             <button
               type="button"
               onClick={() => setExitOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-accent-text shadow-2xs hover:bg-tint"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Game
@@ -655,29 +655,29 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             onClick={toggleSound}
             aria-pressed={!soundEnabled}
             aria-label={soundEnabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#FBCFE8] bg-white text-[#9D174D] shadow-2xs hover:bg-[#FFF1F2]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-accent-text shadow-2xs hover:bg-tint"
           >
             {soundEnabled ? (
               <Volume2 className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <VolumeX className="h-4 w-4 text-ink-3" aria-hidden="true" />
             )}
           </button>
         </header>
 
         {/* Session Status Strip */}
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FCE7F3] bg-white px-4 py-2.5 shadow-2xs">
-          <span className="text-xs font-extrabold text-[#493B42]">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 shadow-2xs">
+          <span className="text-xs font-extrabold text-ink">
             {state.mode === 'solo' ? 'Tự luyện' : state.mode === 'quick' ? 'So tài' : 'Phòng bạn bè'} ·{' '}
-            <span className="text-[#EC4899]">{game.title}</span>
+            <span className="text-accent-text">{game.title}</span>
           </span>
-          <span className="text-xs font-black tabular-nums text-[#9D174D]">
+          <span className="text-xs font-black tabular-nums text-accent-text">
             {runningScore} điểm
           </span>
         </div>
 
         {error && (
-          <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700">
+          <div role="alert" className="rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-2.5 text-xs font-bold text-rose-fg">
             {error}
           </div>
         )}
@@ -687,9 +687,9 @@ export function GameShell({ sessionId }: { sessionId: string }) {
           <section
             aria-label="Đếm ngược chuẩn bị vào ván"
             data-pregame-countdown="true"
-            className="rounded-3xl border border-[#FBCFE8] bg-white px-6 py-10 text-center shadow-[0_10px_28px_rgba(236,72,153,0.09)]"
+            className="rounded-3xl border border-line bg-surface px-6 py-10 text-center shadow-[0_10px_28px_rgba(236,72,153,0.09)]"
           >
-            <p className="text-xs font-bold text-[#7A5969] sm:text-sm">
+            <p className="text-xs font-bold text-ink-2 sm:text-sm">
               {game.title} ·{' '}
               {activeState.mode === 'solo'
                 ? 'tự luyện'
@@ -697,11 +697,11 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             </p>
             <p
               aria-live="assertive"
-              className="mt-3 text-6xl font-black tabular-nums text-[#EC4899] sm:text-7xl"
+              className="mt-3 text-6xl font-black tabular-nums text-accent-text sm:text-7xl"
             >
               {preGameCountdownSec}
             </p>
-            <p className="mt-4 text-xs font-semibold text-[#7A5969] sm:text-sm">
+            <p className="mt-4 text-xs font-semibold text-ink-2 sm:text-sm">
               {activeState.kind === 'dictation'
                 ? `Ctrl nghe lại · Enter để nộp · ${game.secondsPerRound} giây mỗi câu · càng nhanh càng nhiều điểm`
                 : activeState.kind === 'rain'
@@ -719,36 +719,36 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             {activeState.players && activeState.players.length > 1 && (
               <div
                 aria-label="Bảng điểm trực tiếp"
-                className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#FCE7F3] bg-white/95 px-3.5 py-2 shadow-2xs"
+                className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/95 px-3.5 py-2 shadow-2xs"
               >
                 {activeState.players.map((p, idx) => (
                   <span
                     key={p.userId}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-bold ${
                       p.isMe
-                        ? 'border-[#F472B6] bg-[#FFF1F2] text-[#9D174D]'
-                        : 'border-slate-200 bg-slate-50 text-[#493B42]'
+                        ? 'border-accent bg-tint text-accent-text'
+                        : 'border-line bg-canvas-2 text-ink'
                     } ${p.left ? 'opacity-50 line-through' : ''}`}
                   >
-                    <span className="text-[10px] font-black text-slate-400">#{idx + 1}</span>
+                    <span className="text-[10px] font-black text-ink-3">#{idx + 1}</span>
                     <span className="max-w-[96px] truncate">{p.isMe ? 'Bạn' : p.displayName}</span>
-                    <span className="font-black tabular-nums text-[#EC4899]">{p.score}</span>
+                    <span className="font-black tabular-nums text-accent-text">{p.score}</span>
                   </span>
                 ))}
               </div>
             )}
             <section
             aria-label="Lượt chơi hiện tại"
-            className={`rounded-3xl border bg-white p-5 transition-colors duration-200 sm:p-6 ${
+            className={`rounded-3xl border bg-surface p-5 transition-colors duration-200 sm:p-6 ${
               pendingReveal
                 ? pendingReveal.outcome.accuracy >= 1 ||
                   (activeState.kind === 'dictation' && pendingReveal.outcome.accuracy >= 0.8)
-                  ? 'border-emerald-400 shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
-                  : 'border-rose-400 shadow-[0_10px_28px_rgba(244,63,94,0.12)]'
-                : 'border-[#FBCFE8] shadow-[0_10px_28px_rgba(236,72,153,0.09)]'
+                  ? 'border-ok-text shadow-[0_10px_28px_rgba(16,185,129,0.12)]'
+                  : 'border-rose-fg shadow-[0_10px_28px_rgba(244,63,94,0.12)]'
+                : 'border-line shadow-[0_10px_28px_rgba(236,72,153,0.09)]'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#7A5969]">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-ink-2">
               <span>
                 {activeState.kind === 'quiz' || activeState.kind === 'blast' || activeState.kind === 'rain'
                   ? 'Từ'
@@ -769,10 +769,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
                     pendingReveal.outcome.accuracy >= 1 ||
                     (activeState.kind === 'dictation' && pendingReveal.outcome.accuracy >= 0.8)
-                      ? 'bg-emerald-50 text-emerald-700'
+                      ? 'bg-ok-bg text-ok-text'
                       : pendingReveal.outcome.accuracy > 0
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'bg-rose-50 text-rose-600'
+                        ? 'bg-no-bg text-no-text'
+                        : 'bg-rose-bg text-rose-fg'
                   }`}
                 >
                   {activeState.kind === 'dictation' ? (
@@ -809,23 +809,23 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   )}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-[#9D174D]">
-                  <Clock3 className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 font-extrabold tabular-nums text-accent-text">
+                  <Clock3 className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
                   {remainingSec}s
                 </span>
               )}
             </div>
 
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#FCE7F3]">
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-tint">
               <div
                 ref={progressBarRef}
-                className="h-full origin-left rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6] will-change-transform"
+                className="h-full origin-left rounded-full bg-accent will-change-transform"
                 style={{ transform: 'scaleX(1)' }}
               />
             </div>
 
             {activeState.current?.hidden ? (
-              <div className="mt-6 rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-6 text-center text-sm text-[#7A5969]">
+              <div className="mt-6 rounded-2xl border border-dashed border-line bg-canvas-2 p-6 text-center text-sm text-ink-2">
                 Lượt này đã bị ẩn khỏi kho chung. Lượt sẽ tự qua khi hết {remainingSec}s, không ảnh hưởng điểm các lượt khác.
               </div>
             ) : activeState.kind === 'quiz' && quizPrompt ? (
@@ -925,11 +925,11 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             ) : (
               <div className="mt-6 space-y-5">
                 <div className="text-center">
-                  <p className="text-lg font-extrabold leading-8 text-[#493B42] sm:text-xl">
+                  <p className="text-lg font-extrabold leading-8 text-ink sm:text-xl">
                     {headline || 'Đang chuẩn bị câu hỏi…'}
                   </p>
                   {subMeaning && (
-                    <p className="mt-1 text-sm font-medium text-[#7A5969]">“{subMeaning}”</p>
+                    <p className="mt-1 text-sm font-medium text-ink-2">“{subMeaning}”</p>
                   )}
                 </div>
 
@@ -943,13 +943,13 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                           type="button"
                           disabled={submitting || Boolean(state.current?.submitted)}
                           onClick={() => void handleSubmitAnswer(idx)}
-                          className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-2.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
+                          className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-2.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed ${
                             isPicked
-                              ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D]'
-                              : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                              ? 'border-accent bg-tint text-accent-text'
+                              : 'border-line bg-canvas text-ink hover:border-accent/50 hover:bg-canvas-2'
                           }`}
                         >
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#FBCFE8] bg-white text-xs font-extrabold text-[#9D174D]">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-surface text-xs font-extrabold text-accent-text">
                             {idx + 1}
                           </span>
                           <span className="min-w-0 flex-1 break-words">{choice}</span>
@@ -979,12 +979,12 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                       onChange={(e) => setTextAnswer(e.target.value)}
                       placeholder="Nhập câu trả lời của bạn…"
                       aria-label="Nhập câu trả lời"
-                      className="min-h-11 flex-1 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-4 text-sm font-semibold text-[#493B42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                      className="min-h-11 flex-1 rounded-2xl border border-line bg-canvas-2 px-4 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     />
                     <button
                       type="submit"
                       disabled={submitting || !textAnswer.trim() || Boolean(state.current?.submitted)}
-                      className="min-h-11 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-extrabold text-white shadow-xs transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:opacity-50"
+                      className="min-h-11 rounded-2xl bg-accent px-5 text-sm font-extrabold text-on-accent shadow-xs transition hover:bg-accent disabled:opacity-50"
                     >
                       Nộp
                     </button>
@@ -997,33 +997,33 @@ export function GameShell({ sessionId }: { sessionId: string }) {
         ) : (
           /* Shared Results View */
           <section aria-label="Kết quả ván chơi" className="space-y-4">
-            <div className="rounded-3xl border border-[#FBCFE8] bg-white p-6 text-center shadow-[0_10px_28px_rgba(236,72,153,0.1)]">
-              <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EC4899] to-[#F472B6] text-white shadow-sm">
+            <div className="rounded-3xl border border-line bg-surface p-6 text-center shadow-[0_10px_28px_rgba(236,72,153,0.1)]">
+              <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-sm">
                 <Award className="h-7 w-7" aria-hidden="true" />
               </span>
-              <h1 className="mt-3 text-2xl font-black text-[#493B42]">
+              <h1 className="mt-3 text-2xl font-black text-ink">
                 {state.result?.status === 'abandoned' ? 'Bạn đã rời ván' : 'Hoàn thành ván chơi!'}
               </h1>
-              <p className="mt-1 text-xs font-semibold text-[#7A5969]">
+              <p className="mt-1 text-xs font-semibold text-ink-2">
                 {game.title} · {state.length} {game.unitLabel}
               </p>
 
               <div className="mt-5 grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-3">
-                  <p className="text-[11px] font-bold text-[#9D174D]/80">Tổng điểm</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-[#EC4899]">
+                <div className="rounded-2xl border border-line bg-canvas-2 p-3">
+                  <p className="text-[11px] font-bold text-accent-text/80">Tổng điểm</p>
+                  <p className="mt-1 text-2xl font-black tabular-nums text-accent-text">
                     {state.result?.score ?? runningScore}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
-                  <p className="text-[11px] font-bold text-emerald-800/80">Số câu đúng</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-emerald-700">
+                <div className="rounded-2xl border border-ok-text/30 bg-ok-bg/70 p-3">
+                  <p className="text-[11px] font-bold text-ok-text/80">Số câu đúng</p>
+                  <p className="mt-1 text-2xl font-black tabular-nums text-ok-text">
                     {state.result?.correct ?? 0}/{state.length}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-3">
-                  <p className="text-[11px] font-bold text-rose-800/80">Cần ôn lại</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-rose-600">
+                <div className="rounded-2xl border border-rose-fg/30 bg-rose-bg/70 p-3">
+                  <p className="text-[11px] font-bold text-rose-fg/80">Cần ôn lại</p>
+                  <p className="mt-1 text-2xl font-black tabular-nums text-rose-fg">
                     {wrongRounds.length}
                   </p>
                 </div>
@@ -1034,7 +1034,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   type="button"
                   disabled={replaying}
                   onClick={() => void handlePlayAgain()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-extrabold text-white shadow-sm transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-extrabold text-on-accent shadow-sm transition hover:bg-accent disabled:opacity-50"
                 >
                   {replaying ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1051,14 +1051,14 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                       setDrillIdx(0);
                       setDrillPicked(null);
                     }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-5 text-sm font-extrabold text-rose-700 hover:bg-rose-100"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-rose-fg/30 bg-rose-bg px-5 text-sm font-extrabold text-rose-fg"
                   >
                     {drillOpen ? 'Đóng ôn câu sai' : `Ôn lại ${wrongRounds.length} câu sai (0 điểm)`}
                   </button>
                 )}
                 <Link
                   href="/app/games"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-canvas-2 px-5 text-sm font-bold text-accent-text hover:bg-tint"
                 >
                   Về sảnh Game
                 </Link>
@@ -1077,21 +1077,21 @@ export function GameShell({ sessionId }: { sessionId: string }) {
               return (
                 <div
                   aria-label="Ôn lại câu sai không tính điểm"
-                  className="rounded-3xl border border-rose-200 bg-white p-5 shadow-xs space-y-4"
+                  className="rounded-3xl border border-rose-fg/30 bg-surface p-5 shadow-xs space-y-4"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-full bg-rose-50 px-3 py-1 font-extrabold text-rose-700">
+                    <span className="rounded-full bg-rose-bg px-3 py-1 font-extrabold text-rose-fg">
                       Ôn tập câu sai · {drillIdx + 1}/{drillable.length} (không cộng điểm)
                     </span>
                     <button
                       type="button"
                       onClick={() => setDrillOpen(false)}
-                      className="font-bold text-[#7A5969] hover:text-[#9D174D]"
+                      className="font-bold text-ink-2 hover:text-accent-text"
                     >
                       Đóng
                     </button>
                   </div>
-                  <p className="text-center text-lg font-black text-[#493B42]">
+                  <p className="text-center text-lg font-black text-ink">
                     {getPromptHeadline(currentDrill.prompt)}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -1107,10 +1107,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                           onClick={() => setDrillPicked(idx)}
                           className={`rounded-2xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
                             revealed && isCorrect
-                              ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                              ? 'border-ok-text bg-ok-bg text-ok-text'
                               : isWrongPick
-                                ? 'border-rose-400 bg-rose-50 text-rose-800'
-                                : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4]'
+                                ? 'border-rose-fg bg-rose-bg text-rose-fg'
+                                : 'border-line bg-canvas text-ink hover:border-accent/50'
                           }`}
                         >
                           {opt}
@@ -1120,7 +1120,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                   </div>
                   {drillPicked !== null && (
                     <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-                      <span className={drillPicked === correctIdx ? 'font-extrabold text-emerald-700' : 'font-extrabold text-rose-700'}>
+                      <span className={drillPicked === correctIdx ? 'font-extrabold text-ok-text' : 'font-extrabold text-rose-fg'}>
                         {drillPicked === correctIdx ? '✓ Chính xác!' : `✕ Đáp án đúng: ${drillChoices[correctIdx] ?? ''}`}
                       </span>
                       {drillIdx + 1 < drillable.length ? (
@@ -1130,7 +1130,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                             setDrillIdx((i) => i + 1);
                             setDrillPicked(null);
                           }}
-                          className="rounded-xl bg-[#EC4899] px-3.5 py-1.5 font-extrabold text-white hover:bg-[#DB2777]"
+                          className="rounded-xl bg-accent px-3.5 py-1.5 font-extrabold text-on-accent hover:bg-accent-hover"
                         >
                           Câu tiếp theo
                         </button>
@@ -1138,7 +1138,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                         <button
                           type="button"
                           onClick={() => setDrillOpen(false)}
-                          className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-extrabold text-white hover:bg-emerald-700"
+                          className="rounded-xl bg-ok-text px-3.5 py-1.5 font-extrabold text-on-accent hover:bg-ok-text/90"
                         >
                           Hoàn tất ôn tập
                         </button>
@@ -1150,9 +1150,9 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             })()}
 
             {/* Review Breakdown */}
-            <div className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FCE7F3] pb-3">
-                <h2 className="text-sm font-extrabold text-[#493B42]">
+            <div className="rounded-3xl border border-line bg-surface p-5 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                <h2 className="text-sm font-extrabold text-ink">
                   Xem lại chi tiết ({state.review.length} lượt)
                 </h2>
                 <div className="flex items-center gap-1.5 text-xs">
@@ -1162,8 +1162,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                     onClick={() => setReviewFilter('all')}
                     className={`rounded-xl px-3 py-1.5 font-bold ${
                       reviewFilter === 'all'
-                        ? 'bg-[#FCE7F3] text-[#9D174D]'
-                        : 'text-[#7A5969] hover:bg-[#FFF9FB]'
+                        ? 'bg-tint text-accent-text'
+                        : 'text-ink-2 hover:bg-canvas-2'
                     }`}
                   >
                     Tất cả ({state.review.length})
@@ -1174,8 +1174,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                     onClick={() => setReviewFilter('wrong')}
                     className={`rounded-xl px-3 py-1.5 font-bold ${
                       reviewFilter === 'wrong'
-                        ? 'bg-rose-100 text-rose-700'
-                        : 'text-[#7A5969] hover:bg-[#FFF9FB]'
+                        ? 'bg-rose-bg text-rose-fg'
+                        : 'text-ink-2 hover:bg-canvas-2'
                     }`}
                   >
                     Câu sai ({wrongRounds.length})
@@ -1184,7 +1184,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
               </div>
 
               {visibleReview.length === 0 ? (
-                <p className="py-6 text-center text-xs font-semibold text-emerald-700">
+                <p className="py-6 text-center text-xs font-semibold text-ok-text">
                   Tuyệt vời! Không có câu sai nào trong ván này.
                 </p>
               ) : (
@@ -1197,25 +1197,25 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                         key={item.round}
                         className={`rounded-2xl border p-3.5 text-xs ${
                           isPerfect
-                            ? 'border-emerald-200/80 bg-emerald-50/40'
-                            : 'border-rose-200/80 bg-rose-50/40'
+                            ? 'border-ok-text/80 bg-ok-bg/40'
+                            : 'border-rose-fg/80 bg-rose-bg/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#493B42]">
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-ink">
                             {isPerfect ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                              <CheckCircle2 className="h-4 w-4 text-ok-text" aria-hidden="true" />
                             ) : (
-                              <XCircle className="h-4 w-4 text-rose-500" aria-hidden="true" />
+                              <XCircle className="h-4 w-4 text-rose-fg" aria-hidden="true" />
                             )}
                             Câu {item.round}
                           </span>
-                          <span className="font-extrabold tabular-nums text-[#9D174D]">
+                          <span className="font-extrabold tabular-nums text-accent-text">
                             +{Math.round(item.points)} điểm
                           </span>
                         </div>
                         {item.hidden ? (
-                          <p className="mt-1.5 italic text-[#7A5969]">
+                          <p className="mt-1.5 italic text-ink-2">
                             Nội dung câu này đã được ẩn khỏi kho chung vì lý do riêng tư.
                           </p>
                         ) : state.kind === 'matching' && parseMatchingRoundPrompt(item.prompt) ? (
@@ -1234,8 +1234,8 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                       key={idx}
                                       className={`rounded-xl border px-2.5 py-1.5 ${
                                         ok
-                                          ? 'border-emerald-200 bg-white/80 text-emerald-800'
-                                          : 'border-rose-200 bg-white/80 text-rose-800'
+                                          ? 'border-ok-text/30 bg-surface/80 text-ok-text'
+                                          : 'border-rose-fg/30 bg-surface/80 text-rose-fg'
                                       }`}
                                     >
                                       <span className="font-extrabold">{word}</span>
@@ -1244,7 +1244,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                         {correctIdx !== null ? mp.right[correctIdx] : '—'}
                                       </span>
                                       {!ok && (
-                                        <span className="block text-[10px] text-rose-600">
+                                        <span className="block text-[10px] text-rose-fg">
                                           Bạn nối: {pickedIdx !== null ? mp.right[pickedIdx] : 'Chưa nối'}
                                         </span>
                                       )}
@@ -1262,18 +1262,18 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                             const completed = formatCompletedCollocation(cp.stem, correctWord);
                             return (
                               <>
-                                <p className="mt-1.5 font-extrabold text-[#1E293B]">{completed}</p>
-                                <p className="mt-0.5 text-[#7A5969]">“{cp.meaning}”</p>
-                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[#7A5969]">
+                                <p className="mt-1.5 font-extrabold text-ink">{completed}</p>
+                                <p className="mt-0.5 text-ink-2">“{cp.meaning}”</p>
+                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-ink-2">
                                   <span>
                                     Bạn chọn:{' '}
-                                    <strong className="text-[#493B42]">
+                                    <strong className="text-ink">
                                       {formatReviewAnswer(item.answer, [...cp.options])}
                                     </strong>
                                   </span>
                                   <span>
                                     Đáp án đúng:{' '}
-                                    <strong className="text-emerald-700">{correctWord}</strong>
+                                    <strong className="text-ok-text">{correctWord}</strong>
                                   </span>
                                 </div>
                               </>
@@ -1287,21 +1287,21 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                             const completed = formatCompletedGrammarSentence(gp.stem, correctWord);
                             return (
                               <>
-                                <p className="mt-1.5 font-bold text-[#1E293B]">{completed}</p>
-                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[#7A5969]">
+                                <p className="mt-1.5 font-bold text-ink">{completed}</p>
+                                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-ink-2">
                                   <span>
                                     Bạn chọn:{' '}
-                                    <strong className="text-[#493B42]">
+                                    <strong className="text-ink">
                                       {formatReviewAnswer(item.answer, [...gp.options])}
                                     </strong>
                                   </span>
                                   <span>
                                     Đáp án đúng:{' '}
-                                    <strong className="text-emerald-700">{correctWord}</strong>
+                                    <strong className="text-ok-text">{correctWord}</strong>
                                   </span>
                                 </div>
                                 {item.explanation && (
-                                  <p className="mt-1.5 rounded-xl bg-white/80 px-2.5 py-1.5 text-[11px] leading-5 text-[#493B42]">
+                                  <p className="mt-1.5 rounded-xl bg-surface/80 px-2.5 py-1.5 text-[11px] leading-5 text-ink">
                                     {item.explanation}
                                   </p>
                                 )}
@@ -1325,14 +1325,14 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                 : 'Chưa nộp';
                             return (
                               <>
-                                <p className="mt-1.5 font-extrabold text-emerald-700">{correctText}</p>
+                                <p className="mt-1.5 font-extrabold text-ok-text">{correctText}</p>
                                 {sp.meaning && (
-                                  <p className="mt-0.5 italic text-[#7A5969]">“{sp.meaning}”</p>
+                                  <p className="mt-0.5 italic text-ink-2">“{sp.meaning}”</p>
                                 )}
                                 {!isPerfect && (
-                                  <p className="mt-1 text-[#7A5969]">
+                                  <p className="mt-1 text-ink-2">
                                     Bạn xếp:{' '}
-                                    <strong className="text-rose-600">{userText}</strong>
+                                    <strong className="text-rose-fg">{userText}</strong>
                                   </p>
                                 )}
                               </>
@@ -1355,23 +1355,23 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                                       key={idx}
                                       className={
                                         tok.status === 'matched'
-                                          ? 'text-emerald-700'
-                                          : 'underline decoration-rose-400 text-rose-600'
+                                          ? 'text-ok-text'
+                                          : 'underline decoration-rose-fg text-rose-fg'
                                       }
                                     >
                                       {tok.word}
                                     </span>
                                   ))}
                                 </p>
-                                <p className="mt-1 text-[#7A5969]">
+                                <p className="mt-1 text-ink-2">
                                   Bạn gõ:{' '}
-                                  <strong className="text-[#493B42]">
+                                  <strong className="text-ink">
                                     {typed.trim() || 'Chưa trả lời'}
                                   </strong>{' '}
                                   ({Math.round(item.accuracy * 100)}%)
                                 </p>
                                 {diff.extraWords.length > 0 && (
-                                  <p className="mt-0.5 text-[11px] text-amber-700">
+                                  <p className="mt-0.5 text-[11px] text-no-text">
                                     Từ thừa/sai: {diff.extraWords.join(', ')}
                                   </p>
                                 )}
@@ -1380,25 +1380,25 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                           })()
                         ) : (
                           <div className="mt-2 space-y-1">
-                            <p className="font-bold text-[#493B42]">
+                            <p className="font-bold text-ink">
                               {getPromptHeadline(item.prompt)}
                             </p>
-                            <p className="text-[#5E5057]">
+                            <p className="text-ink-2">
                               Bạn chọn:{' '}
-                              <span className={isPerfect ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
+                              <span className={isPerfect ? 'font-bold text-ok-text' : 'font-bold text-rose-fg'}>
                                 {formatReviewAnswer(item.answer, itemChoices)}
                               </span>
                               {!isPerfect && (
                                 <>
                                   {' '}· Đáp án đúng:{' '}
-                                  <span className="font-bold text-emerald-700">
+                                  <span className="font-bold text-ok-text">
                                     {formatReviewAnswer(item.answerKey, itemChoices)}
                                   </span>
                                 </>
                               )}
                             </p>
                             {item.explanation && (
-                              <p className="mt-1 rounded-xl bg-white/80 p-2.5 text-[#5E5057] leading-5">
+                              <p className="mt-1 rounded-xl bg-surface/80 p-2.5 text-ink-2 leading-5">
                                 {item.explanation}
                               </p>
                             )}
@@ -1427,10 +1427,10 @@ export function GameShell({ sessionId }: { sessionId: string }) {
             aria-modal="true"
             aria-label="Xác nhận rời ván"
             onMouseDown={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-line bg-surface p-5 shadow-2xl"
           >
-            <h2 className="text-base font-extrabold text-[#493B42]">Rời ván chơi hiện tại?</h2>
-            <p className="mt-1.5 text-xs leading-5 text-[#7A5969]">
+            <h2 className="text-base font-extrabold text-ink">Rời ván chơi hiện tại?</h2>
+            <p className="mt-1.5 text-xs leading-5 text-ink-2">
               Nếu rời trước khi xong, ván này sẽ được ghi là bỏ dở và không cộng điểm vào bảng tuần.
             </p>
             <div className="mt-4 flex justify-end gap-2">
@@ -1438,7 +1438,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 type="button"
                 disabled={exiting}
                 onClick={() => setExitOpen(false)}
-                className="min-h-9 rounded-xl border border-[#FBCFE8] bg-white px-4 text-xs font-bold text-[#7A5969]"
+                className="min-h-9 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-ink-2"
               >
                 Chơi tiếp
               </button>
@@ -1446,7 +1446,7 @@ export function GameShell({ sessionId }: { sessionId: string }) {
                 type="button"
                 disabled={exiting}
                 onClick={() => void handleConfirmExit()}
-                className="min-h-9 rounded-xl bg-rose-600 px-4 text-xs font-extrabold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="min-h-9 rounded-xl bg-rose-fg px-4 text-xs font-extrabold text-on-accent hover:bg-rose-fg/90 disabled:opacity-50"
               >
                 {exiting ? 'Đang thoát…' : 'Rời ván'}
               </button>

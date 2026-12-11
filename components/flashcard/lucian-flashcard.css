@@ -1,0 +1,116 @@
+/* Lucian UX/UI Prompt #052 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#052 */
+/* Adapted for EasyTOEIC 3D Stacked Sakura Flashcard — 60fps GPU-composited transforms, light & dark themes. */
+
+.fc-stage {
+  --ry: 0deg;
+  --tilt: 0deg;
+  --sh: 50%;
+  --fc-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  position: relative;
+  perspective: 1200px;
+}
+
+/* Subtle stacked-deck cards peeking beneath the active card */
+.fc-deck-layer-1,
+.fc-deck-layer-2 {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: transform 0.45s var(--fc-spring), opacity 0.35s ease;
+}
+
+.fc-deck-layer-1 {
+  transform: translateY(10px) scale(0.968);
+  opacity: 0.72;
+  z-index: 0;
+}
+
+.fc-deck-layer-2 {
+  transform: translateY(19px) scale(0.935);
+  opacity: 0.42;
+  z-index: 0;
+}
+
+.fc-card-3d {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: 320px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt)) rotateY(var(--ry));
+  transition: transform 0.62s var(--fc-spring);
+  will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.fc-card-3d.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.fc-face {
+  grid-column: 1 / 2;
+  grid-row: 1 / 2;
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  border-radius: 28px;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 22px 44px -26px rgb(45 27 36 / 0.24), 0 0 0 1px var(--line);
+}
+
+:root[data-theme="dark"] .fc-face {
+  box-shadow: 0 24px 52px -24px rgb(0 0 0 / 0.65), 0 0 0 1px var(--line);
+}
+
+/* Subtle Sakura specular sheen gliding with tilt/drag (never obscures text) */
+.fc-face-front::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(244 114 182 / 0.14) 47%,
+    rgb(255 255 255 / 0.22) 52%,
+    rgb(244 114 182 / 0.10) 58%,
+    transparent 67%
+  );
+  transform: translateX(calc(var(--sh) - 50%));
+  transition: transform 0.62s var(--fc-spring);
+}
+
+:root[data-theme="dark"] .fc-face-front::before {
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(244 114 182 / 0.14) 48%,
+    rgb(249 168 212 / 0.10) 54%,
+    transparent 66%
+  );
+}
+
+.fc-card-3d.is-dragging .fc-face-front::before {
+  transition: none;
+}
+
+.fc-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-card-3d,
+  .fc-face-front::before,
+  .fc-deck-layer-1,
+  .fc-deck-layer-2 {
+    transition-duration: 0.001ms !important;
+  }
+}

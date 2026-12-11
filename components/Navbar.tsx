@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { CommunityMenu } from './CommunityMenu';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Sparkles,
@@ -12,14 +12,35 @@ import {
   GitCompareArrows,
   ClipboardCheck,
   Gamepad2,
+  Trophy,
   Clock,
   Snowflake,
-  User,
   LogOut,
   Loader2,
   CircleHelp,
   FileSpreadsheet,
+  Menu,
+  Settings,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+import { CommunityMenu } from './CommunityMenu';
+import { ThemeToggle } from './ThemeToggle';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from './ui/sidebar';
 import { StudyStats } from '../lib/types';
 import { getCurrentProfile } from '@/services/profileService';
 import type { UserProfile } from '@/services/profileService';
@@ -30,7 +51,6 @@ import {
   getStreakFreezeCount,
   getTodayStudyMinutes,
 } from '@/lib/studyTimeTracker';
-import Image from 'next/image';
 import { useLearningRollout } from '@/features/gamification/components/LearningRollout';
 
 export type NavbarTab =
@@ -53,12 +73,37 @@ interface NavbarProps {
   onOpenGuide?: (tab?: 'roadmap' | 'ai-excel') => void;
   localProgressUserId?: string;
   trackForegroundTime?: boolean;
+  /** Page content, rendered beside the sidebar under the top bar. */
+  children?: React.ReactNode;
 }
 
-const STUDY_TICK_SECONDS = 15;
-const DROPDOWN_CLOSE_DELAY_MS = 140;
+interface NavItem {
+  tab: NavbarTab;
+  label: string;
+  shortLabel: string;
+  icon: LucideIcon;
+  onboardingTarget?: string;
+}
 
-export const Navbar: React.FC<NavbarProps> = ({
+const NAV_ITEMS: readonly NavItem[] = [
+  { tab: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', icon: Home, onboardingTarget: 'nav-dashboard' },
+  { tab: 'flashcard', label: 'Luyện Flashcards', shortLabel: 'Flashcard', icon: Sparkles, onboardingTarget: 'nav-flashcard' },
+  { tab: 'toeic-tests', label: 'Luyện đề', shortLabel: 'Luyện đề', icon: ClipboardCheck },
+  { tab: 'synonyms', label: 'Từ đồng nghĩa', shortLabel: 'Đồng nghĩa', icon: GitCompareArrows },
+  { tab: 'vocab-manager', label: 'Quản lý từ vựng', shortLabel: 'Quản lý', icon: Layers, onboardingTarget: 'nav-vocab-manager' },
+  { tab: 'games', label: 'Game', shortLabel: 'Game', icon: Gamepad2, onboardingTarget: 'nav-games' },
+];
+
+const BOTTOM_TABS: readonly NavbarTab[] = ['dashboard', 'flashcard', 'toeic-tests', 'games'];
+const STUDY_TICK_SECONDS = 15;
+
+export const Navbar: React.FC<NavbarProps> = (props) => (
+  <SidebarProvider className="bg-canvas text-ink">
+    <AppChrome {...props} />
+  </SidebarProvider>
+);
+
+function AppChrome({
   activeTab,
   setActiveTab,
   currentStreak,
@@ -67,20 +112,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenGuide,
   localProgressUserId,
   trackForegroundTime = true,
-}) => {
+  children,
+}: NavbarProps) {
   const router = useRouter();
   const rollout = useLearningRollout();
+  const { setOpenMobile, isMobile } = useSidebar();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [todayMinutes, setTodayMinutes] = useState<number>(() => getTodayStudyMinutes());
   const [freezeCount, setFreezeCount] = useState<number>(() => getStreakFreezeCount());
 
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const menuContainerRef = useRef<HTMLDivElement>(null);
-
-  // Shared layouts keep this navbar mounted between game routes.
+  // Shared layouts keep this chrome mounted between game routes.
   useEffect(() => {
     let isActive = true;
 
@@ -115,12 +158,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (document.visibilityState === 'visible') {
         const totalSeconds = addTodayStudySeconds(STUDY_TICK_SECONDS);
         setTodayMinutes(Math.floor(totalSeconds / 60));
+        setFreezeCount(getStreakFreezeCount());
       }
     }, STUDY_TICK_SECONDS * 1000);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         setTodayMinutes(getTodayStudyMinutes());
+        setFreezeCount(getStreakFreezeCount());
       }
     };
 
@@ -130,56 +175,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [trackForegroundTime]);
-
-  // Cleanup close timer on unmount
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) {
-        clearTimeout(closeTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Close dropdown on Escape
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMenuOpen]);
-
-  const cancelCloseTimer = useCallback(() => {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  }, []);
-
-  const openMenu = useCallback(() => {
-    cancelCloseTimer();
-    setTodayMinutes(getTodayStudyMinutes());
-    setFreezeCount(getStreakFreezeCount());
-    setIsMenuOpen(true);
-  }, [cancelCloseTimer]);
-
-  const scheduleCloseMenu = useCallback(() => {
-    cancelCloseTimer();
-    closeTimerRef.current = setTimeout(() => {
-      setIsMenuOpen(false);
-    }, DROPDOWN_CLOSE_DELAY_MS);
-  }, [cancelCloseTimer]);
-
-  const handleMenuBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    const nextFocused = event.relatedTarget as Node | null;
-    if (nextFocused && menuContainerRef.current?.contains(nextFocused)) {
-      return;
-    }
-    setIsMenuOpen(false);
-  };
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -195,413 +190,241 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const goTab = useCallback((tab: NavbarTab) => {
+    setOpenMobile(false);
+    setActiveTab(tab);
+  }, [setActiveTab, setOpenMobile]);
+
+  const goPath = useCallback((href: string) => {
+    setOpenMobile(false);
+    if (onNavigate) onNavigate(href);
+    else router.push(href);
+  }, [onNavigate, router, setOpenMobile]);
+
+  const goAccount = useCallback(() => {
+    setOpenMobile(false);
+    if (onNavigate) onNavigate('/app/account');
+    else router.push('/app/account');
+  }, [onNavigate, router, setOpenMobile]);
+
   const displayName =
     profile?.displayName?.trim() ||
     profile?.email?.split('@')[0] ||
     'Học viên';
   const avatarInitial = displayName[0]?.toUpperCase() || 'U';
   const isAccountActive = activeTab === 'account';
-  const effectiveFreezeCount =
-    typeof streakFreezeCount === 'number' ? streakFreezeCount : freezeCount;
+  const effectiveFreezeCount = typeof streakFreezeCount === 'number' ? streakFreezeCount : freezeCount;
+  const showCommunity = (rollout.enabled && profile?.id === rollout.ownerId)
+    || (process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId);
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 border-b border-[#FCE7F3] shadow-2xs">
-      <div className="w-full px-3 sm:px-5 lg:px-7 h-12 flex items-center justify-between gap-2 xl:h-14 xl:grid xl:grid-cols-[1fr_auto_1fr]">
-        {/* Brand Logo */}
-        <div
-          onClick={() => setActiveTab('dashboard')}
-          className="flex items-center gap-2 cursor-pointer justify-self-start shrink-0"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setActiveTab('dashboard');
-            }
-          }}
-          aria-label="Về trang tổng quan"
-        >
-          <Image src="/logo.svg" alt="" width={30} height={30} />
-          <span className="text-base sm:text-lg font-extrabold text-pink-600">EasyTOEIC</span>
-        </div>
-
-        {/* Navigation Tabs */}
-        <nav className="hidden xl:flex items-center gap-1 whitespace-nowrap">
+    <>
+      <Sidebar className="border-line">
+        <SidebarHeader className="px-4 pt-5 pb-2">
           <button
-            data-onboarding-target="nav-dashboard"
-            onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'dashboard'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+            type="button"
+            onClick={() => goTab('dashboard')}
+            aria-label="Về trang tổng quan"
+            className="flex cursor-pointer items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <Home className="w-4 h-4" />
-            Tổng Quan
-          </button>
-
-          <button
-            data-onboarding-target="nav-flashcard"
-            onClick={() => setActiveTab('flashcard')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'flashcard'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'flashcard' ? 'page' : undefined}
-          >
-            <Sparkles className="w-4 h-4" />
-            Luyện Flashcards
-          </button>
-
-          <button
-            onClick={() => setActiveTab('toeic-tests')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'toeic-tests'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'toeic-tests' ? 'page' : undefined}
-          >
-            <ClipboardCheck className="w-4 h-4" />
-            Luyện đề
-          </button>
-
-          <button
-            onClick={() => setActiveTab('synonyms')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'synonyms'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'synonyms' ? 'page' : undefined}
-          >
-            <GitCompareArrows className="w-4 h-4" />
-            Từ đồng nghĩa
-          </button>
-
-          <button
-            data-onboarding-target="nav-vocab-manager"
-            onClick={() => setActiveTab('vocab-manager')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'vocab-manager'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'vocab-manager' ? 'page' : undefined}
-          >
-            <Layers className="w-4 h-4" />
-            Quản Lý Từ Vựng
-          </button>
-
-          <button
-            data-onboarding-target="nav-games"
-            onClick={() => setActiveTab('games')}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === 'games'
-                ? 'bg-pink-50 text-pink-700'
-                : 'text-gray-500 hover:text-[#F472B6] hover:bg-pink-50'
-            }`}
-            aria-current={activeTab === 'games' ? 'page' : undefined}
-          >
-            <Gamepad2 className="w-4 h-4" />
-            Game
-          </button>
-        </nav>
-
-        {/* Action Badges & User Profile Hover Dropdown */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 justify-self-end">
-          {((rollout.enabled && profile?.id === rollout.ownerId)
-            || (process.env.NODE_ENV === 'development' && localProgressUserId && profile?.id === localProgressUserId)) && (
-            <CommunityMenu active={activeTab === 'progress'} onNavigate={onNavigate} />
-          )}
-          {/* Quick Guide Trigger */}
-          {onOpenGuide && (
-            <button
-              type="button"
-              onClick={() => onOpenGuide('roadmap')}
-              title="Hướng dẫn sử dụng & Tạo Excel bằng AI"
-              aria-label="Hướng dẫn sử dụng"
-              className="flex items-center justify-center w-8 h-8 rounded-full border border-[#FCE7F3] bg-[#FFF7FA] text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#FBCFE8] transition-colors cursor-pointer"
-            >
-              <CircleHelp className="w-4 h-4" />
-            </button>
-          )}
-
-          {/* Daily Streak Badge */}
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[#FFF1F2] border border-[#FCE7F3] rounded-2xl text-[11px] sm:text-xs font-bold text-[#DB2777]">
-            <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F472B6] fill-[#F472B6] shrink-0" />
-            <span
-              className="whitespace-nowrap tabular-nums"
-              aria-label="Chuỗi ngày học tập"
-              aria-busy={currentStreak === null}
-            >
-              {currentStreak === null ? (
-                <span
-                  className="inline-block h-3 w-4 rounded bg-pink-200/70 motion-safe:animate-pulse"
-                  aria-hidden="true"
-                />
-              ) : (
-                currentStreak
-              )}
+            <Image src="/logo.svg" alt="" width={34} height={34} />
+            <span>
+              <span className="block text-lg font-extrabold leading-tight text-accent-text">EasyTOEIC</span>
+              <span className="block text-[11px] leading-tight text-ink-2">Học · Luyện · Tiến bộ</span>
             </span>
-          </div>
+          </button>
+        </SidebarHeader>
 
-          {/* User Avatar Trigger + Hover Dropdown Popover */}
-          <div
-            ref={menuContainerRef}
-            className="relative"
-            onMouseEnter={openMenu}
-            onMouseLeave={scheduleCloseMenu}
-            onFocus={openMenu}
-            onBlur={handleMenuBlur}
-          >
+        <SidebarContent className="px-2">
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-1">
+                {NAV_ITEMS.map(({ tab, label, icon: Icon, onboardingTarget }) => (
+                  <SidebarMenuItem key={tab}>
+                    <SidebarMenuButton
+                      size="lg"
+                      isActive={activeTab === tab}
+                      onClick={() => goTab(tab)}
+                      aria-current={activeTab === tab ? 'page' : undefined}
+                      data-onboarding-target={onboardingTarget}
+                      className="rounded-2xl px-3.5 text-[15px] font-semibold text-ink-2 hover:bg-tint hover:text-accent-text data-[active=true]:bg-tint data-[active=true]:text-accent-text"
+                    >
+                      <Icon className="!size-5" />
+                      <span>{label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+                {showCommunity && <SidebarMenuItem>
+                  <SidebarMenuButton
+                    size="lg"
+                    isActive={activeTab === 'progress'}
+                    onClick={() => goPath('/app/progress/community')}
+                    className="rounded-2xl px-3.5 text-[15px] font-semibold text-ink-2 hover:bg-tint hover:text-accent-text"
+                  >
+                    <Trophy className="!size-5" />
+                    <span>Bảng xếp hạng</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter className="gap-3 p-3">
+          {onOpenGuide && (
+            <div className="rounded-3xl border border-line bg-tint/70 p-4">
+              <div className="flex items-center gap-2">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-surface text-accent-text shadow-2xs">
+                  <CircleHelp aria-hidden="true" className="size-4" />
+                </span>
+                <p className="text-sm font-bold text-ink">Cần trợ giúp?</p>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
+                Xem hướng dẫn nhanh hoặc dùng AI tạo file Excel từ vựng.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => { setOpenMobile(false); onOpenGuide('roadmap'); }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                >
+                  <CircleHelp aria-hidden="true" className="size-3.5" /> Hướng dẫn
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setOpenMobile(false); onOpenGuide('ai-excel'); }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink transition-colors hover:bg-canvas-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <FileSpreadsheet aria-hidden="true" className="size-3.5 text-accent-text" /> Excel AI
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 rounded-2xl p-1">
             <button
               type="button"
-              onClick={() => {
-                setIsMenuOpen(false);
-                if (onNavigate) onNavigate('/app/account'); else router.push('/app/account');
-              }}
-              className={`relative flex items-center justify-center rounded-full p-0.5 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 ${
-                isAccountActive || isMenuOpen
-                  ? 'ring-2 ring-[#F472B6]/60 bg-[#FFF1F2]'
-                  : 'ring-1 ring-[#FBCFE8] hover:ring-2 hover:ring-[#F472B6]/60'
-              }`}
+              onClick={goAccount}
               aria-label="Tài khoản cá nhân"
-              aria-haspopup="menu"
-              aria-expanded={isMenuOpen}
+              aria-current={isAccountActive ? 'page' : undefined}
+              className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-2xl p-1.5 text-left transition-colors hover:bg-tint-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isAccountActive ? 'bg-tint' : ''}`}
             >
               {isLoadingProfile ? (
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-pink-100 animate-pulse" />
+                <span className="size-10 shrink-0 animate-pulse rounded-full bg-tint-2" />
               ) : profile?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatarUrl}
-                  alt={displayName}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover bg-white"
-                />
+                <img src={profile.avatarUrl} alt="" className="size-10 shrink-0 rounded-full bg-surface object-cover" />
               ) : (
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FFF1F2] text-[#DB2777] flex items-center justify-center text-sm font-extrabold">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint-2 text-sm font-extrabold text-accent-text">
                   {avatarInitial}
-                </div>
+                </span>
               )}
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-ink">{displayName}</span>
+                <span className="flex items-center gap-1 text-xs text-ink-2" title="Thời gian đã học trong ứng dụng hôm nay">
+                  <Clock aria-hidden="true" className="size-3 shrink-0" />
+                  <span className="tabular-nums">{todayMinutes} phút hôm nay</span>
+                </span>
+              </span>
+              <Settings aria-hidden="true" className="ml-auto size-4 shrink-0 text-ink-3" />
             </button>
-
-            {/* Hover Dropdown Panel with invisible top bridge so cursor never drops */}
-            {isMenuOpen && (
-              <div
-                className="absolute right-0 top-full pt-2.5 z-50 w-[284px]"
-                onMouseEnter={openMenu}
-                onMouseLeave={scheduleCloseMenu}
-              >
-                <div
-                  role="menu"
-                  aria-label="Menu tài khoản"
-                  className="rounded-2xl border border-[#FBCFE8]/90 bg-white shadow-[0_18px_48px_rgba(45,27,36,0.14)] overflow-hidden animate-in fade-in zoom-in-95 duration-150 origin-top-right"
-                >
-                  {/* Top Identity + Study Metrics Strip */}
-                  <div className="px-4 pt-4 pb-3.5 space-y-3">
-                    <div className="min-w-0">
-                      <p className="text-[15px] font-extrabold text-[#2D1B24] tracking-tight truncate">
-                        {displayName}
-                      </p>
-                      {profile?.email && (
-                        <p className="text-[11px] font-medium text-[#7D6671] truncate mt-0.5">
-                          {profile.email}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* 3-Metric Tinted Pill: Streak · Today Study Time · Freeze */}
-                    <div className="rounded-xl bg-[#FFF7FA] border border-[#FCE7F3] px-3 py-2.5 flex items-center justify-between gap-2">
-                      {/* Streak */}
-                      <div
-                        className="flex items-center gap-1 text-xs"
-                        title="Chuỗi ngày học liên tiếp"
-                      >
-                        <Flame className="w-4 h-4 text-amber-500 shrink-0" />
-                        <span className="font-extrabold text-amber-600 tabular-nums">
-                          {currentStreak === null ? '—' : currentStreak}
-                        </span>
-                        <span className="font-medium text-[#6B5560]">ngày</span>
-                      </div>
-
-                      {/* Today Study Time */}
-                      <div
-                        className="flex items-center gap-1 text-xs"
-                        title="Thời gian đã học trong ứng dụng hôm nay"
-                      >
-                        <Clock className="w-3.5 h-3.5 text-[#DB2777] shrink-0" />
-                        <span className="font-extrabold text-[#DB2777] tabular-nums">
-                          {todayMinutes}m
-                        </span>
-                        <span className="font-medium text-[#6B5560]">hôm nay</span>
-                      </div>
-
-                      {/* Streak Freeze */}
-                      <div
-                        className="flex items-center gap-1 text-xs"
-                        title="Freeze giữ chuỗi khi lỡ một ngày"
-                      >
-                        <Snowflake className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                        <span className="font-extrabold text-sky-600 tabular-nums">
-                          {effectiveFreezeCount}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Concise Freeze Helper */}
-                    <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#7D6671] px-0.5">
-                      <Snowflake className="w-3 h-3 text-sky-500 shrink-0" />
-                      <span>Freeze giữ chuỗi khi lỡ một ngày</span>
-                    </p>
-                  </div>
-
-                  {/* Account Navigation Items */}
-                  <div className="border-t border-[#FCE7F3] py-1.5 px-1.5 space-y-0.5">
-                    <Link
-                      href="/app/account"
-                      role="menuitem"
-                      onClick={(event) => {
-                        setIsMenuOpen(false);
-                        if (onNavigate) { event.preventDefault(); onNavigate('/app/account'); }
-                      }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors ${
-                        isAccountActive
-                          ? 'bg-[#FFF1F2] text-[#DB2777]'
-                          : 'text-[#2D1B24] hover:bg-[#FFF7FA]'
-                      }`}
-                    >
-                      <User className="w-4 h-4 text-[#7D6671] shrink-0" />
-                      <span>Thông tin cá nhân</span>
-                    </Link>
-
-                    {onOpenGuide && (
-                      <>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setIsMenuOpen(false);
-                            onOpenGuide('roadmap');
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#2D1B24] hover:bg-[#FFF7FA] transition-colors cursor-pointer text-left"
-                        >
-                          <CircleHelp className="w-4 h-4 text-[#7D6671] shrink-0" />
-                          <span>Hướng dẫn sử dụng</span>
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setIsMenuOpen(false);
-                            onOpenGuide('ai-excel');
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#2D1B24] hover:bg-[#FFF7FA] transition-colors cursor-pointer text-left"
-                        >
-                          <FileSpreadsheet className="w-4 h-4 text-[#EC4899] shrink-0" />
-                          <span>Tạo Excel bằng AI</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-
-                  {/* Sign Out Action */}
-                  <div className="border-t border-[#FCE7F3] py-1.5 px-1.5">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleSignOut}
-                      disabled={isSigningOut}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#E11D48] hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      {isSigningOut ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                          <span>Đang đăng xuất...</span>
-                        </>
-                      ) : (
-                        <>
-                          <LogOut className="w-4 h-4 shrink-0" />
-                          <span>Đăng xuất</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              aria-label={isSigningOut ? 'Đang đăng xuất' : 'Đăng xuất'}
+              title="Đăng xuất"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-no-text transition-colors hover:bg-no-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+            >
+              {isSigningOut ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <LogOut aria-hidden="true" className="size-4" />}
+            </button>
           </div>
-        </div>
-      </div>
+        </SidebarFooter>
+      </Sidebar>
 
-      {/* Mobile Navigation Row - Single instance */}
+      <SidebarInset className="min-w-0 bg-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2.5 border-b border-line bg-canvas/85 px-3.5 backdrop-blur-md sm:px-6">
+          <SidebarTrigger aria-label="Mở menu" className="-ml-1 size-10 rounded-full text-ink hover:bg-tint hover:text-accent-text md:hidden" />
+
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
+            {showCommunity && <CommunityMenu active={activeTab === 'progress'} onNavigate={onNavigate} />}
+            <div
+              className="flex items-center gap-1 rounded-full bg-tint px-2.5 py-1.5 text-xs font-bold text-accent-text sm:gap-1.5 sm:px-3 sm:text-sm"
+              title="Chuỗi ngày học liên tiếp"
+            >
+              <Flame aria-hidden="true" className="size-3.5 shrink-0 fill-current sm:size-4" />
+              <span className="tabular-nums" aria-label="Chuỗi ngày học tập" aria-busy={currentStreak === null}>
+                {currentStreak === null ? (
+                  <span className="inline-block h-3 w-4 rounded bg-tint-2 motion-safe:animate-pulse" aria-hidden="true" />
+                ) : (
+                  currentStreak
+                )}
+              </span>
+            </div>
+            <div
+              className="flex items-center gap-1 rounded-full bg-sky-bg px-2.5 py-1.5 text-xs font-bold text-sky-fg sm:gap-1.5 sm:px-3 sm:text-sm"
+              title="Freeze giữ chuỗi khi lỡ một ngày"
+            >
+              <Snowflake aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
+              <span className="tabular-nums" aria-label="Streak freeze">{effectiveFreezeCount}</span>
+            </div>
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={() => onOpenGuide('roadmap')}
+                title="Hướng dẫn sử dụng & Tạo Excel bằng AI"
+                aria-label="Hướng dẫn sử dụng"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-tint hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <CircleHelp aria-hidden="true" className="size-4" />
+              </button>
+            )}
+            <ThemeToggle className="size-9" />
+          </div>
+        </header>
+
+        {children}
+      </SidebarInset>
+
+      {/* Bottom tab bar on phones, as in the mobile reference */}
       <nav
-        className="flex xl:hidden items-center justify-around border-t border-[#FCE7F3] py-1 bg-white px-1 text-xs"
         aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface/95 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
       >
+        {NAV_ITEMS.filter((item) => BOTTOM_TABS.includes(item.tab)).map(({ tab, shortLabel, icon: Icon, onboardingTarget }) => {
+          const active = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => goTab(tab)}
+              aria-current={active ? 'page' : undefined}
+              data-onboarding-target={isMobile ? onboardingTarget : undefined}
+              className={`flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${active ? 'text-accent-text' : 'text-ink-2'}`}
+            >
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-tint' : ''}`}>
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              {shortLabel}
+            </button>
+          );
+        })}
         <button
-          onClick={() => setActiveTab('dashboard')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${
-            activeTab === 'dashboard' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+          type="button"
+          onClick={() => setOpenMobile(true)}
+          className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-ink-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Home className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Tổng quan</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('flashcard')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${
-            activeTab === 'flashcard' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'flashcard' ? 'page' : undefined}
-        >
-          <Sparkles className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Flashcard</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('toeic-tests')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${
-            activeTab === 'toeic-tests' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'toeic-tests' ? 'page' : undefined}
-        >
-          <ClipboardCheck className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Luyện đề</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('synonyms')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[60px] ${
-            activeTab === 'synonyms' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'synonyms' ? 'page' : undefined}
-        >
-          <GitCompareArrows className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Đồng nghĩa</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('vocab-manager')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[56px] ${
-            activeTab === 'vocab-manager' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'vocab-manager' ? 'page' : undefined}
-        >
-          <Layers className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Quản lý</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('games')}
-          className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[56px] ${
-            activeTab === 'games' ? 'text-[#F472B6] font-bold' : 'text-gray-500'
-          }`}
-          aria-current={activeTab === 'games' ? 'page' : undefined}
-        >
-          <Gamepad2 className="w-5 h-5 sm:w-4 sm:h-4" />
-          <span className="text-[10px] sm:text-xs">Game</span>
+          <span className="flex h-7 w-12 items-center justify-center rounded-full">
+            <Menu aria-hidden="true" className="size-5" />
+          </span>
+          Thêm
         </button>
       </nav>
-    </header>
+    </>
   );
-};
+}
+
+/** Used by shells that need a plain link to the account page without the full chrome. */
+export function AccountLink({ className = '', children }: { className?: string; children: React.ReactNode }) {
+  return <Link href="/app/account" className={className}>{children}</Link>;
+}

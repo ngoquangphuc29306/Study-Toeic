@@ -9,7 +9,7 @@ type Props = {
   rows: ReadonlyArray<{ label?: string; text: string }>;
 };
 
-const control = "rounded-lg border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-pink-800 hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-pink-600 disabled:opacity-50";
+const control = "rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink hover:bg-tint focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50";
 
 export function ToeicListeningExercise(props: Props) {
   return <Exercise key={JSON.stringify([props.mode, props.rows])} {...props} />;
@@ -129,7 +129,7 @@ function Exercise({ mode, rows }: Props) {
     answer(id, words[id].value.slice(0, prefix + 1));
   }
 
-  if (!words.length) return <p className="text-sm text-slate-500">Chưa có transcript để luyện nghe.</p>;
+  if (!words.length) return <p className="text-sm text-ink-2">Chưa có transcript để luyện nghe.</p>;
 
   return (
     <section aria-label={mode === "flip" ? "Lật từ" : "Điền ô trống"} className="space-y-3 text-sm"
@@ -145,11 +145,11 @@ function Exercise({ mode, rows }: Props) {
           play(event.key === "Shift");
         }
       }}>
-      <h3 className="font-extrabold text-pink-900">{mode === "flip" ? "Lật từ" : "Điền ô trống"}</h3>
+      <h3 className="font-extrabold text-ink">{mode === "flip" ? "Lật từ" : "Điền ô trống"}</h3>
       <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Tỷ lệ ẩn</span>
+          <span className="text-xs font-semibold text-ink-2">Tỷ lệ ẩn</span>
           {[30, 50, 100].map(value => <button key={value} type="button" aria-pressed={percent === value}
-            className={control + " aria-pressed:border-pink-600 aria-pressed:bg-pink-700 aria-pressed:text-white"}
+            className={control + " aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"}
             onClick={() => setPercent(value)}>{value}%</button>)}
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -163,20 +163,20 @@ function Exercise({ mode, rows }: Props) {
           <button type="button" className={control} disabled={!revealed.size} onClick={() => setRevealed(new Set())}>Ẩn lại</button>
         </>}
       </div>
-      <p className="text-xs leading-5 text-slate-600">Ctrl phát/tạm dừng giọng đọc · Shift nghe lại câu · {mode === "blanks" ? "Tab gợi ý một chữ cái" : "Tab lật từ tiếp theo"}</p>
-      <div className="space-y-2 rounded-xl border border-pink-100 bg-white p-3">
+      <p className="text-xs leading-5 text-ink-2">Ctrl phát/tạm dừng giọng đọc · Shift nghe lại câu · {mode === "blanks" ? "Tab gợi ý một chữ cái" : "Tab lật từ tiếp theo"}</p>
+      <div className="space-y-2 rounded-xl border border-line bg-surface p-3">
         {sentences.map((sentence, index) => <div key={index} lang="en" className="whitespace-pre-wrap break-words leading-9"
           onFocus={() => setActiveSentence(index)} onClick={() => setActiveSentence(index)}>
           <button type="button" lang="vi" aria-label={`Nghe lại câu ${index + 1}`} title={`Nghe lại câu ${index + 1}`}
-            className="mr-1 inline-flex size-8 items-center justify-center align-middle text-pink-700 hover:bg-pink-50 focus-visible:outline-pink-600"
+            className="mr-1 inline-flex size-8 items-center justify-center align-middle text-accent-text hover:bg-tint focus-visible:outline-accent"
             onClick={() => play(true, index)}><Play size={14} aria-hidden="true" /></button>
-          {sentence.label && <strong className="mr-2 text-pink-800">{sentence.label}</strong>}
+          {sentence.label && <strong className="mr-2 text-ink">{sentence.label}</strong>}
           {sentence.tokens.map(({ value, id }, i) => {
             if (!hiddenIds.has(id)) return value;
             const ref = (node: HTMLElement | null) => { if (node) fields.current.set(id, node); else fields.current.delete(id); };
             if (mode === "flip") return <button key={i} ref={ref} type="button" aria-pressed={revealed.has(id)}
               aria-label={revealed.has(id) ? value : `Lật từ ${id + 1}`}
-              className="inline-block rounded border border-pink-200 bg-pink-50 px-1.5 text-center leading-7 text-pink-800 focus-visible:outline-pink-600 aria-pressed:bg-white"
+              className="inline-block rounded border border-line bg-tint px-1.5 text-center leading-7 text-ink focus-visible:outline-accent aria-pressed:bg-surface"
               style={{ minWidth: `${Math.min(value.length + 1, 14)}ch` }}
               onClick={() => setRevealed(previous => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; })}
               onKeyDown={event => {
@@ -190,7 +190,7 @@ function Exercise({ mode, rows }: Props) {
               }}>{revealed.has(id) ? value : "•••"}</button>;
             return <input key={i} ref={ref} value={answers[id] ?? ""} autoComplete="off" spellCheck={false}
               aria-label={`Ô trống ${[...hiddenIds].indexOf(id) + 1}`}
-              className={`inline-block max-w-full rounded border-b-2 px-1 text-center leading-7 focus-visible:outline-pink-600 ${matches(id) ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-pink-400 bg-pink-50"}`}
+              className={`inline-block max-w-full rounded border-b-2 px-1 text-center leading-7 focus-visible:outline-accent ${matches(id) ? "border-ok-text bg-ok-bg text-ok-text" : "border-accent bg-tint"}`}
               style={{ width: `${Math.max(3, value.length + 1)}ch` }}
               onFocus={() => { focusedWord.current = id; }}
               onChange={event => answer(id, event.target.value)}
@@ -207,7 +207,7 @@ function Exercise({ mode, rows }: Props) {
           {playing ? <Pause size={14} /> : <Play size={14} />}{playing ? "Tạm dừng" : "Phát giọng đọc"}
         </button>
         <button type="button" className={control + " inline-flex items-center gap-1"} onClick={() => play(true)}><RotateCcw size={14} />Nghe lại câu</button>
-        <span role="status" className="ml-auto text-xs text-slate-600">{notice || `${hiddenIds.size - remaining.length}/${hiddenIds.size} từ ${mode === "flip" ? "đã lật" : "đúng"}`}</span>
+        <span role="status" className="ml-auto text-xs text-ink-2">{notice || `${hiddenIds.size - remaining.length}/${hiddenIds.size} từ ${mode === "flip" ? "đã lật" : "đúng"}`}</span>
       </div>
     </section>
   );

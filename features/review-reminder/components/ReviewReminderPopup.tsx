@@ -130,18 +130,18 @@ export const ReviewReminderPopup: React.FC<ReviewReminderPopupProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="w-full max-w-md rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xl shadow-slate-950/15 sm:p-6"
+        className="w-full max-w-md rounded-3xl border border-line bg-surface p-5 shadow-2xl shadow-slate-950/15 sm:p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#ED4F8E]">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
             <AlarmClock className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-black text-[#4A4544] sm:text-base">
+            <h2 id={titleId} className="text-sm font-black text-ink sm:text-base">
               Đã đến giờ ôn tập
             </h2>
-            <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-[#77716F] sm:text-sm">
-              Bạn có <span className="font-black text-[#ED4F8E]">{dueCount}</span> từ sẵn sàng để ôn. Một phiên ôn ngắn sẽ giúp bạn duy trì tiến độ.
+            <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-ink-3 sm:text-sm">
+              Bạn có <span className="font-black text-accent-text">{dueCount}</span> từ sẵn sàng để ôn. Một phiên ôn ngắn sẽ giúp bạn duy trì tiến độ.
             </p>
           </div>
         </div>
@@ -150,14 +150,14 @@ export const ReviewReminderPopup: React.FC<ReviewReminderPopupProps> = ({
           <button
             type="button"
             onClick={() => closeWith(onSnooze)}
-            className="rounded-xl px-3 py-2 text-xs font-bold text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2"
+            className="rounded-xl px-3 py-2 text-xs font-bold text-ink-2 transition-colors hover:bg-canvas-2 hover:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             Để sau
           </button>
           <button
             type="button"
             onClick={() => closeWith(onReviewNow)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ED4F8E] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-on-accent shadow-sm transition hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             Ôn ngay
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

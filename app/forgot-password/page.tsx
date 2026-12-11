@@ -48,30 +48,30 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 mb-4 shadow-lg shadow-pink-100">
-            <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-2xl">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent p-0.5 mb-4 shadow-lg shadow-card">
+            <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-2xl">
               🌸
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-[#4A4A4A] mb-1">Quên mật khẩu</h1>
-          <p className="text-sm text-[#9CA3AF]">Nhập email để đặt lại mật khẩu</p>
+          <h1 className="text-2xl font-bold text-ink mb-1">Quên mật khẩu</h1>
+          <p className="text-sm text-ink-3">Nhập email để đặt lại mật khẩu</p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white rounded-3xl border border-[#FCE7F3] p-8 shadow-lg shadow-pink-100/20">
+        <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
           {!isSuccess ? (
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-3" />
                   <input
                     id="email"
                     type="email"
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     disabled={isSubmitting}
-                    className="w-full pl-11 pr-4 py-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-11 pr-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     placeholder="your@email.com"
                     autoComplete="email"
                     autoFocus
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
               {/* Error Message */}
               {error && (
                 <div
-                  className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"
+                  className="bg-rose-bg border border-rose-fg/30 text-rose-fg px-4 py-3 rounded-xl text-sm"
                   role="alert"
                   aria-live="polite"
                 >
@@ -102,11 +102,11 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-pink-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
+                className="w-full bg-accent text-on-accent font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
-                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                     <span>Đang gửi...</span>
                   </>
                 ) : (
@@ -120,15 +120,15 @@ export default function ForgotPasswordPage() {
           ) : (
             /* Success State */
             <div className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 mb-2">
-                <Mail className="w-8 h-8 text-emerald-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-ok-bg mb-2">
+                <Mail className="w-8 h-8 text-ok-text" />
               </div>
-              <h2 className="text-lg font-semibold text-[#4A4A4A]">Kiểm tra email của bạn</h2>
-              <p className="text-sm text-[#6B7280] leading-relaxed">
+              <h2 className="text-lg font-semibold text-ink">Kiểm tra email của bạn</h2>
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Nếu email tồn tại trong hệ thống, chúng tôi đã gửi liên kết đặt lại mật khẩu.
                 Vui lòng kiểm tra hộp thư đến và làm theo hướng dẫn.
               </p>
-              <p className="text-xs text-[#9CA3AF]">
+              <p className="text-xs text-ink-3">
                 Không nhận được email? Kiểm tra thư mục spam hoặc thử lại sau vài phút.
               </p>
             </div>
@@ -138,7 +138,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-6 text-center">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 text-sm text-[#F472B6] hover:text-[#EC4899] font-medium hover:underline transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
             >
               <ArrowLeft size={16} />
               <span>Quay lại đăng nhập</span>
@@ -147,7 +147,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         {/* Footer Note */}
-        <p className="text-center text-xs text-[#9CA3AF] mt-6">
+        <p className="text-center text-xs text-ink-3 mt-6">
           Liên kết đặt lại mật khẩu sẽ hết hạn sau một khoảng thời gian nhất định
         </p>
       </div>

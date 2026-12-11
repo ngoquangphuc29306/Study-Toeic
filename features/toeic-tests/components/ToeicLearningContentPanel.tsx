@@ -40,39 +40,39 @@ const TONE_STYLES: Record<
   }
 > = {
   sky: {
-    wrapper: "border-sky-200/80 bg-sky-50/45",
-    title: "text-sky-800",
-    icon: "text-sky-600",
-    switchOn: "bg-sky-500",
-    divider: "border-sky-200/60",
+    wrapper: "border-sky-fg/80 bg-sky-bg/45",
+    title: "text-sky-fg",
+    icon: "text-sky-fg",
+    switchOn: "bg-sky-fg",
+    divider: "border-sky-fg/60",
   },
   violet: {
-    wrapper: "border-violet-200/80 bg-violet-50/45",
-    title: "text-violet-800",
-    icon: "text-violet-600",
-    switchOn: "bg-violet-500",
-    divider: "border-violet-200/60",
+    wrapper: "border-violet-fg/80 bg-violet-bg/45",
+    title: "text-violet-fg",
+    icon: "text-violet-fg",
+    switchOn: "bg-violet-fg",
+    divider: "border-violet-fg/60",
   },
   rose: {
-    wrapper: "border-[#FBCFE8] bg-[#FFF9FB]",
-    title: "text-[#9D174D]",
-    icon: "text-[#EC4899]",
-    switchOn: "bg-[#EC4899]",
-    divider: "border-[#FCE7F3]",
+    wrapper: "border-line bg-canvas-2",
+    title: "text-accent-text",
+    icon: "text-accent-text",
+    switchOn: "bg-accent",
+    divider: "border-line",
   },
   emerald: {
-    wrapper: "border-emerald-200/80 bg-emerald-50/45",
-    title: "text-emerald-800",
-    icon: "text-emerald-600",
-    switchOn: "bg-emerald-500",
-    divider: "border-emerald-200/60",
+    wrapper: "border-ok-text/80 bg-ok-bg/45",
+    title: "text-ok-text",
+    icon: "text-ok-text",
+    switchOn: "bg-ok-dot",
+    divider: "border-ok-text/60",
   },
   amber: {
-    wrapper: "border-amber-200/80 bg-amber-50/45",
-    title: "text-amber-900",
-    icon: "text-amber-600",
-    switchOn: "bg-amber-500",
-    divider: "border-amber-200/60",
+    wrapper: "border-no-text/80 bg-no-bg/45",
+    title: "text-no-text",
+    icon: "text-no-text",
+    switchOn: "bg-no-dot",
+    divider: "border-no-text/60",
   },
 };
 
@@ -113,7 +113,7 @@ function LearningSection({
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className={`flex min-h-8 items-center gap-2 text-left text-xs font-extrabold sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] rounded-lg ${styles.title}`}
+          className={`flex min-h-8 items-center gap-2 text-left text-xs font-extrabold sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg ${styles.title}`}
         >
           <span className={styles.icon} aria-hidden="true">
             {icon}
@@ -122,11 +122,11 @@ function LearningSection({
           <span
             aria-hidden="true"
             className={`relative ml-1 inline-flex h-4 w-7 shrink-0 items-center rounded-full px-0.5 transition-colors duration-200 ${
-              open ? styles.switchOn : "bg-slate-300"
+              open ? styles.switchOn : "bg-tint-2"
             }`}
           >
             <span
-              className={`size-3 rounded-full bg-white shadow-2xs transition-transform duration-150 ${
+              className={`size-3 rounded-full bg-surface shadow-2xs transition-transform duration-150 ${
                 open ? "translate-x-3" : "translate-x-0"
               }`}
             />
@@ -135,7 +135,7 @@ function LearningSection({
         {headerAction && <div className="flex items-center gap-2">{headerAction}</div>}
       </div>
       {open && (
-        <div className={`border-t ${styles.divider} bg-white/75 px-3.5 py-3 text-sm leading-6 text-[#493B42]`}>
+        <div className={`border-t ${styles.divider} bg-surface/75 px-3.5 py-3 text-sm leading-6 text-ink`}>
           {children}
         </div>
       )}
@@ -155,7 +155,7 @@ function CompactText({
     .map((line) => line.trim())
     .filter(Boolean);
   return (
-    <div className={`space-y-2 ${muted ? "text-[#6D5561]" : ""}`}>
+    <div className={`space-y-2 ${muted ? "text-ink-2" : ""}`}>
       {lines.map((line, index) => (
         <p
           key={`${index}-${line.slice(0, 24)}`}
@@ -218,7 +218,7 @@ export function ToeicLearningContentPanel({
         >
           {explanationVi && <CompactText value={explanationVi} />}
           {explanationEn && (
-            <div className={explanationVi ? "mt-2.5 border-t border-sky-100 pt-2.5" : ""}>
+            <div className={explanationVi ? "mt-2.5 border-t border-sky-fg/30 pt-2.5" : ""}>
               <CompactText value={explanationEn} muted />
             </div>
           )}
@@ -262,7 +262,7 @@ export function ToeicLearningContentPanel({
                 type="button"
                 disabled={savingAllVocabulary || unsavedVocabItems.length === 0}
                 onClick={() => onSaveAllVocabulary(unsavedVocabItems)}
-                className="toeic-pressable inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-[#EC4899] px-3 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:bg-emerald-600 disabled:opacity-90"
+                className="toeic-pressable inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-bold text-on-accent shadow-2xs transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:bg-ok-text disabled:opacity-90"
               >
                 {savingAllVocabulary ? (
                   <>
@@ -294,15 +294,15 @@ export function ToeicLearningContentPanel({
                   key={`${item.word}-${item.partOfSpeech ?? ""}`}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors ${
                     isSaved
-                      ? "border-emerald-200 bg-emerald-50/45"
-                      : "border-amber-100 bg-white"
+                      ? "border-ok-text/30 bg-ok-bg/45"
+                      : "border-no-text/30 bg-surface"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="font-extrabold text-[#493B42]">{item.word}</p>
+                      <p className="font-extrabold text-ink">{item.word}</p>
                       {item.partOfSpeech && (
-                        <span className="rounded-md bg-[#FFF1F2] px-1.5 py-0.5 text-[11px] font-bold italic text-[#9D174D]">
+                        <span className="rounded-md bg-tint px-1.5 py-0.5 text-[11px] font-bold italic text-accent-text">
                           {item.partOfSpeech}
                         </span>
                       )}
@@ -310,13 +310,13 @@ export function ToeicLearningContentPanel({
                         type="button"
                         onClick={() => speakWord(item.word)}
                         aria-label={`Nghe phát âm ${item.word}`}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#EC4899] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                     {item.meaningVi && (
-                      <p className="mt-0.5 text-xs font-medium text-[#6D5561] sm:text-sm">
+                      <p className="mt-0.5 text-xs font-medium text-ink-2 sm:text-sm">
                         {item.meaningVi}
                       </p>
                     )}
@@ -325,10 +325,10 @@ export function ToeicLearningContentPanel({
                     <button
                       type="button"
                       onClick={() => onSaveVocabulary(item)}
-                      className={`toeic-pressable inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                      className={`toeic-pressable inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isSaved
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border-[#FBCFE8] bg-[#FFF9FB] text-[#9D174D] hover:bg-[#FFF1F2]"
+                          ? "border-ok-text/30 bg-ok-bg text-ok-text"
+                          : "border-line bg-canvas-2 text-accent-text hover:bg-tint"
                       }`}
                     >
                       {isSaved ? (

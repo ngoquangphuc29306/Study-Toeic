@@ -295,20 +295,20 @@ export function PrivacyWorkspace({
       <section
         aria-labelledby={expiredHeadingId}
         data-workspace-state="access-expired"
-        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
+        className="mx-auto max-w-2xl rounded-2xl border border-line bg-canvas-2 p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint border border-line text-accent-text">
             <Lock aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1.5">
             <h1
               id={expiredHeadingId}
-              className="text-lg sm:text-xl font-black tracking-tight text-gray-900"
+              className="text-lg sm:text-xl font-black tracking-tight text-ink"
             >
               Phiên truy cập quyền riêng tư đã hết hạn
             </h1>
-            <p className="text-sm text-gray-700 leading-relaxed">
+            <p className="text-sm text-ink-2 leading-relaxed">
               Tài khoản của bạn cần xác thực lại trước khi xem cài đặt quyền riêng tư hoặc lịch sử hiệu chỉnh. Toàn bộ dữ liệu trước đó đã được ẩn.
             </p>
           </div>
@@ -318,7 +318,7 @@ export function PrivacyWorkspace({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             <span>Quay lại</span>
@@ -333,42 +333,42 @@ export function PrivacyWorkspace({
       ref={containerRef}
       data-workspace-state="active"
       data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-      className="mx-auto max-w-5xl space-y-5 text-left"
+      className="mx-auto max-w-[1760px] space-y-5 text-left"
     >
       {/* Workspace Header with Back Navigation */}
       <header
         data-privacy-reveal=""
-        className="relative overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 sm:p-6 space-y-4"
+        className="relative overflow-hidden rounded-2xl border border-line bg-canvas-2 p-5 sm:p-6 space-y-4"
       >
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             <span>Quay lại</span>
           </button>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3 py-1 text-xs font-semibold text-[#9D174D]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-accent-text">
             <Lock aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Không gian riêng tư · Chỉ mình bạn thấy</span>
           </span>
         </div>
 
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#F3C6DB] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint border border-line text-accent-text">
             <Shield aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1">
             <h1
               id={workspaceHeadingId}
-              className="text-xl sm:text-2xl font-black tracking-tight text-gray-900"
+              className="text-xl sm:text-2xl font-black tracking-tight text-ink"
             >
               Không gian quyền riêng tư học tập
             </h1>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-ink-2 leading-relaxed max-w-2xl">
               Quản lý các tùy chọn chia sẻ công khai độc lập, theo dõi lịch sử hiệu chỉnh tổng thành tích và truy cập kênh hỗ trợ khi cần.
             </p>
           </div>
@@ -391,31 +391,31 @@ export function PrivacyWorkspace({
         data-privacy-reveal=""
         aria-labelledby={historyHeadingId}
         data-section="private-adjustment-history"
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
               <History aria-hidden="true" className="h-5 w-5" />
             </span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id={historyHeadingId} className="text-lg font-bold text-gray-900">
+                <h2 id={historyHeadingId} className="text-lg font-bold text-ink">
                   Lịch sử hiệu chỉnh thành tích
                 </h2>
                 {history !== null && (
-                  <span className="rounded-full bg-[#FFF1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#9D174D] tabular-nums">
+                  <span className="rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-bold text-accent-text tabular-nums">
                     {history.length}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
+              <p className="text-xs text-ink-2 leading-relaxed max-w-2xl">
                 Hiển thị tóm tắt lý do, thời điểm và tổng chỉ số trước–sau cho các lần hiệu chỉnh thành tích của bạn. Chỉ xem, không chỉnh sửa trực tiếp và không lưu nội dung học riêng tư nguyên văn.
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-1 text-[11px] font-semibold text-[#9D174D]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-2 px-2.5 py-1 text-[11px] font-semibold text-accent-text">
             <Lock aria-hidden="true" className="h-3 w-3" />
             <span>Riêng tư</span>
           </span>
@@ -426,10 +426,10 @@ export function PrivacyWorkspace({
           <div
             role="alert"
             data-history-error=""
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg p-4 text-xs text-rose-fg"
           >
             <div className="flex items-start gap-2.5">
-              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
               <div className="space-y-1">
                 <p className="font-bold">Không thể tải lịch sử hiệu chỉnh</p>
                 <p>{historyError}</p>
@@ -439,7 +439,7 @@ export function PrivacyWorkspace({
               type="button"
               onClick={onReload}
               disabled={loading}
-              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-xs font-bold text-rose-fg hover:bg-rose-bg disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Tải lại</span>
@@ -455,28 +455,28 @@ export function PrivacyWorkspace({
             aria-busy="true"
             className="space-y-2.5"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 text-xs font-semibold text-[#BE185D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-semibold text-accent-text">
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 motion-safe:animate-spin" />
               <span>Đang tải lịch sử hiệu chỉnh...</span>
             </span>
             <div aria-hidden="true" className="space-y-2.5">
-              <div className="h-20 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]" />
-              <div className="h-20 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]" />
+              <div className="h-20 rounded-2xl border border-line bg-canvas" />
+              <div className="h-20 rounded-2xl border border-line bg-canvas" />
             </div>
           </div>
         )}
 
         {/* Unloaded state (history is null, not loading, no error) */}
         {!loading && history === null && !historyError && (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-4 text-xs text-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-dashed border-line bg-canvas p-4 text-xs text-ink-2">
             <div className="flex items-start gap-2.5">
-              <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
+              <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-accent-text" />
               <p>Chưa tải được dữ liệu lịch sử hiệu chỉnh. Bạn có thể tải lại để đồng bộ.</p>
             </div>
             <button
               type="button"
               onClick={onReload}
-              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F9A8D4] bg-white px-4 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Tải lại</span>
@@ -488,12 +488,12 @@ export function PrivacyWorkspace({
         {history !== null && history.length === 0 && (
           <div
             data-history-empty=""
-            className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-5 text-center space-y-1.5"
+            className="rounded-2xl border border-dashed border-line bg-canvas p-5 text-center space-y-1.5"
           >
-            <p className="text-sm font-bold text-gray-900">
+            <p className="text-sm font-bold text-ink">
               Chưa có bản ghi hiệu chỉnh nào
             </p>
-            <p className="text-xs text-gray-600 leading-relaxed max-w-md mx-auto">
+            <p className="text-xs text-ink-2 leading-relaxed max-w-md mx-auto">
               Tài khoản của bạn chưa ghi nhận lần hiệu chỉnh tổng thành tích nào. Khi có thay đổi đối soát, tóm tắt trước–sau sẽ xuất hiện tại đây.
             </p>
           </div>
@@ -512,54 +512,54 @@ export function PrivacyWorkspace({
                 <li
                   key={item.id}
                   data-adjustment-id={item.id}
-                  className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-4 space-y-3"
+                  className="rounded-2xl border border-line bg-canvas-2 p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1 min-w-0">
-                      <span className="inline-flex items-center rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9D174D]">
+                      <span className="inline-flex items-center rounded-full border border-line bg-canvas-2 px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
                         {kindLabel}
                       </span>
-                      <p className="text-sm font-semibold text-gray-900 leading-relaxed">
+                      <p className="text-sm font-semibold text-ink leading-relaxed">
                         {shortReason}
                       </p>
                     </div>
 
                     <time
                       dateTime={item.createdAt}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F3C6DB] bg-white px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums shrink-0"
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-2 tabular-nums shrink-0"
                     >
-                      <Clock aria-hidden="true" className="h-3.5 w-3.5 text-gray-500" />
+                      <Clock aria-hidden="true" className="h-3.5 w-3.5 text-ink-2" />
                       <span>{formattedDate}</span>
                     </time>
                   </div>
 
                   {totals.length === 0 ? (
-                    <p className="text-xs text-gray-500 border-t border-[#F3C6DB]/80 pt-2.5">
+                    <p className="text-xs text-ink-2 border-t border-line/80 pt-2.5">
                       Không có thay đổi tổng chỉ số hiển thị.
                     </p>
                   ) : (
-                    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 border-t border-[#F3C6DB]/80 pt-3">
+                    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 border-t border-line/80 pt-3">
                       {totals.map((metric) => (
                         <div
                           key={metric.id}
                           className={`rounded-xl border px-3 py-2 text-xs ${
                             metric.changed
-                              ? 'border-[#FBCFE8] bg-[#FFF7FA]'
-                              : 'border-slate-200/80 bg-slate-50/70'
+                              ? 'border-line bg-canvas-2'
+                              : 'border-line/80 bg-canvas-2/70'
                           }`}
                         >
-                          <dt className="text-[11px] font-semibold text-gray-600">
+                          <dt className="text-[11px] font-semibold text-ink-2">
                             {metric.label}
                           </dt>
-                          <dd className="mt-0.5 flex items-center gap-1.5 font-bold text-gray-900 tabular-nums">
-                            <span className="text-gray-600 font-semibold">
+                          <dd className="mt-0.5 flex items-center gap-1.5 font-bold text-ink tabular-nums">
+                            <span className="text-ink-2 font-semibold">
                               {metric.beforeText}
                             </span>
                             <ArrowRight
                               aria-hidden="true"
-                              className="h-3.5 w-3.5 shrink-0 text-[#BE185D]"
+                              className="h-3.5 w-3.5 shrink-0 text-accent-text"
                             />
-                            <span className={metric.changed ? 'text-[#9D174D]' : 'text-gray-900'}>
+                            <span className={metric.changed ? 'text-accent-text' : 'text-ink'}>
                               {metric.afterText}
                             </span>
                           </dd>
@@ -579,17 +579,17 @@ export function PrivacyWorkspace({
         data-privacy-reveal=""
         aria-labelledby={supportHeadingId}
         data-section="privacy-support"
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
             <Mail aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1">
-            <h2 id={supportHeadingId} className="text-lg font-bold text-gray-900">
+            <h2 id={supportHeadingId} className="text-lg font-bold text-ink">
               Hỗ trợ báo cáo & yêu cầu xóa tài khoản
             </h2>
-            <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
+            <p className="text-xs text-ink-2 leading-relaxed max-w-2xl">
               Liên hệ qua email khi bạn cần báo cáo vấn đề dữ liệu học tập hoặc gửi yêu cầu xóa tài khoản.
             </p>
           </div>
@@ -605,7 +605,7 @@ export function PrivacyWorkspace({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF7FA] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
+                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-canvas-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>Soạn báo cáo bằng Gmail (tab mới)</span>
@@ -619,7 +619,7 @@ export function PrivacyWorkspace({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
+                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 <Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>Yêu cầu xóa tài khoản qua Gmail (tab mới)</span>
@@ -627,20 +627,20 @@ export function PrivacyWorkspace({
               </a>
             </div>
 
-            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
-              <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
+            <div className="rounded-2xl border border-line bg-canvas p-3.5 flex items-start gap-2.5 text-xs text-ink-2 leading-relaxed">
+              <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-accent-text" />
               <p>
-                Các nút trên mở trang soạn thư Gmail trong tab mới, có thể yêu cầu đăng nhập Gmail. Bạn cũng có thể sao chép địa chỉ <span className="select-text break-all font-mono font-semibold text-[#9D174D]">{configuredSupportEmail}</span> để gửi từ dịch vụ email khác, hoặc{' '}
-                <a href={buildMailtoHref(configuredSupportEmail, 'Liên hệ hỗ trợ EasyTOEIC')} className="rounded font-semibold text-[#9D174D] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D]">mở ứng dụng email trên thiết bị</a>{' '}
+                Các nút trên mở trang soạn thư Gmail trong tab mới, có thể yêu cầu đăng nhập Gmail. Bạn cũng có thể sao chép địa chỉ <span className="select-text break-all font-mono font-semibold text-accent-text">{configuredSupportEmail}</span> để gửi từ dịch vụ email khác, hoặc{' '}
+                <a href={buildMailtoHref(configuredSupportEmail, 'Liên hệ hỗ trợ EasyTOEIC')} className="rounded font-semibold text-accent-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">mở ứng dụng email trên thiết bị</a>{' '}
                 nếu đã cấu hình. Thao tác bấm liên kết không tự động gửi thư và hệ thống không xác nhận đã nhận yêu cầu cho đến khi bạn tự gửi email.
               </p>
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
-            <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-slate-600" />
+          <div className="rounded-2xl border border-line bg-canvas-2 p-4 flex items-start gap-2.5 text-xs text-ink-2 leading-relaxed">
+            <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-ink-2" />
             <div className="space-y-1">
-              <p className="font-bold text-slate-900">
+              <p className="font-bold text-ink">
                 Kênh email hỗ trợ chưa được cấu hình
               </p>
               <p>

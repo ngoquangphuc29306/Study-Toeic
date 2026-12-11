@@ -569,7 +569,7 @@ export function ToeicAnnotatorOverlay({
               event.stopPropagation();
               setDraftText((current) => (current ? { ...current, expanded: true } : null));
             }}
-            className="toeic-popover pointer-events-auto absolute z-30 inline-flex min-h-7 items-center justify-center rounded-md bg-[#1E293B]/90 px-2.5 py-0.5 text-sm font-black tracking-widest shadow-md ring-1 ring-white/20 hover:bg-[#0F172A]"
+            className="toeic-popover pointer-events-auto absolute z-30 inline-flex min-h-7 items-center justify-center rounded-md bg-ink/90 px-2.5 py-0.5 text-sm font-black tracking-widest shadow-md ring-1 ring-white/20 hover:bg-ink"
           >
             ...
           </button>
@@ -577,7 +577,7 @@ export function ToeicAnnotatorOverlay({
 
         {draftText.kind === 'text' && draftText.expanded && (
           <form
-            className="toeic-popover pointer-events-auto absolute z-30 flex items-center gap-1 rounded-lg border-2 border-sky-400 bg-white px-2 py-1 shadow-lg"
+            className="toeic-popover pointer-events-auto absolute z-30 flex items-center gap-1 rounded-lg border-2 border-sky-fg bg-surface px-2 py-1 shadow-lg"
             style={{ left: `${draftText.x * 100}%`, top: `${draftText.y * 100}%` }}
             onPointerDown={(event) => event.stopPropagation()}
             onSubmit={(event) => {
@@ -605,14 +605,14 @@ export function ToeicAnnotatorOverlay({
                 else setDraftText(null);
               }}
               placeholder="Nhập rồi Enter"
-              className="w-44 bg-transparent text-sm font-semibold text-[#493B42] outline-none placeholder:text-slate-400"
+              className="w-44 bg-transparent text-sm font-semibold text-ink outline-none placeholder:text-ink-3"
             />
           </form>
         )}
 
         {draftText.kind === 'sticky' && (
           <div
-            className="toeic-popover pointer-events-auto absolute z-30 w-56 rounded-xl bg-[#FEF08A] p-3 shadow-xl ring-1 ring-amber-300"
+            className="toeic-popover pointer-events-auto absolute z-30 w-56 rounded-xl bg-[#FEF08A] p-3 shadow-xl ring-1 ring-no-text/30"
             style={{ left: `${draftText.x * 100}%`, top: `${draftText.y * 100}%` }}
             onPointerDown={(event) => event.stopPropagation()}
           >
@@ -623,7 +623,7 @@ export function ToeicAnnotatorOverlay({
                 setDraftText(null);
                 setText('');
               }}
-              className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white shadow-md hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-rose-fg text-on-accent shadow-md hover:bg-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg/30"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -650,7 +650,7 @@ export function ToeicAnnotatorOverlay({
               onBlur={() => {
                 if (text.trim()) void saveDraftText();
               }}
-              className="w-full resize-none bg-transparent text-sm font-medium leading-5 text-[#493B42] outline-none placeholder:text-amber-700/60"
+              className="w-full resize-none bg-transparent text-sm font-medium leading-5 text-ink outline-none placeholder:text-no-text/60"
             />
           </div>
         )}
@@ -810,8 +810,8 @@ export function ToeicAnnotatorOverlay({
                 canInteractItems ? 'pointer-events-auto cursor-grab active:cursor-grabbing' : 'pointer-events-none'
               } ${
                 isSticky
-                  ? 'min-h-[84px] w-52 max-w-[70vw] rounded-xl bg-[#FEF08A] p-3 text-sm font-medium leading-5 text-[#493B42] shadow-md ring-1 ring-amber-300/80'
-                  : 'max-w-[260px] rounded-md bg-transparent px-1 py-0.5 text-sm font-bold hover:ring-1 hover:ring-pink-300/60'
+                  ? 'min-h-[84px] w-52 max-w-[70vw] rounded-xl bg-[#FEF08A] p-3 text-sm font-medium leading-5 text-ink shadow-md ring-1 ring-no-text/80'
+                  : 'max-w-[260px] rounded-md bg-transparent px-1 py-0.5 text-sm font-bold hover:ring-1 hover:ring-accent/60'
               }`}
             >
               <span
@@ -831,7 +831,7 @@ export function ToeicAnnotatorOverlay({
                       .then(() => onDeleted(annotation.id))
                       .catch((cause) => onError(cause instanceof Error ? cause.message : 'Không thể xóa annotator.'));
                   }}
-                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-fg text-on-accent opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>

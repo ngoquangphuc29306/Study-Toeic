@@ -155,7 +155,7 @@ function PersonAvatar({
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        data-avatar="true" className={`${sizeClass} shrink-0 rounded-full border border-[#F3C6DB] object-cover`}
+        data-avatar="true" className={`${sizeClass} shrink-0 rounded-full border border-line object-cover`}
       />
     );
   }
@@ -164,7 +164,7 @@ function PersonAvatar({
     <span
       aria-hidden="true"
       data-avatar="true"
-      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] font-semibold text-[#9D174D]`}
+      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-tint font-semibold text-accent-text`}
     >
       {getInitials(person.displayName)}
     </span>
@@ -176,7 +176,7 @@ function RankDeltaBadge({ delta }: { delta: number | null }) {
   if (delta > 0) {
     return (
       <span
-        className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 border border-emerald-200 tabular-nums"
+        className="inline-flex items-center gap-0.5 rounded-full bg-ok-bg px-2 py-0.5 text-xs font-medium text-ok-text border border-ok-text/30 tabular-nums"
         aria-label={`Tăng ${delta} hạng`}
       >
         <ArrowUp className="h-3 w-3" aria-hidden={true} />
@@ -187,7 +187,7 @@ function RankDeltaBadge({ delta }: { delta: number | null }) {
   if (delta < 0) {
     return (
       <span
-        className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200 tabular-nums"
+        className="inline-flex items-center gap-0.5 rounded-full bg-tint px-2 py-0.5 text-xs font-medium text-ink-2 border border-line tabular-nums"
         aria-label={`Giảm ${Math.abs(delta)} hạng`}
       >
         <ArrowDown className="h-3 w-3" aria-hidden={true} />
@@ -197,7 +197,7 @@ function RankDeltaBadge({ delta }: { delta: number | null }) {
   }
   return (
     <span
-      className="inline-flex items-center gap-0.5 rounded-full bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 border border-slate-200"
+      className="inline-flex items-center gap-0.5 rounded-full bg-canvas-2 px-2 py-0.5 text-xs font-medium text-ink-2 border border-line"
       aria-label="Giữ nguyên hạng"
     >
       <Minus className="h-3 w-3" aria-hidden={true} />
@@ -326,12 +326,12 @@ export function LearningLeaderboard({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="min-w-0 space-y-5 text-[#4A4A4A]"
+      className="min-w-0 space-y-5 text-ink"
     >
       {/* Header & Filter Bar */}
       <div data-motion-reveal className="space-y-4">
         <h2 id={headingId} className="sr-only">Bảng xếp hạng học tập</h2>
-        {regularityContextLabel && <p className="text-sm text-gray-600">Tiêu chí đang xem: <span className="font-semibold text-pink-700">{regularityContextLabel}</span></p>}
+        {regularityContextLabel && <p className="text-sm text-ink-2">Tiêu chí đang xem: <span className="font-semibold text-accent-text">{regularityContextLabel}</span></p>}
         {formattedAsOf && <p className="sr-only">Cập nhật lúc {formattedAsOf}</p>}
 
         {/* Criterion & Period Filters */}
@@ -340,13 +340,13 @@ export function LearningLeaderboard({
             ref={criterionRef}
             role="group"
             aria-label="Chọn tiêu chí xếp hạng"
-            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-[#FCE7F3]/60 p-1"
+            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-tint/60 p-1"
           >
             {criterionIndicator && (
               <span
                 aria-hidden="true"
                 style={criterionIndicator}
-                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-[#DB2777] ${
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-accent ${
                   criterionAnimated
                     ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
                     : ''
@@ -362,8 +362,8 @@ export function LearningLeaderboard({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onFilter(opt.value, activePeriod)}
-                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
-                    isSelected ? 'text-white' : 'text-[#4A4A4A] hover:text-[#9D174D]'
+                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-on-accent' : 'text-ink hover:text-accent-text'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden={true} />
@@ -377,13 +377,13 @@ export function LearningLeaderboard({
             ref={periodRef}
             role="group"
             aria-label="Chọn kỳ xếp hạng"
-            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-[#FCE7F3]/60 p-1"
+            className="relative flex flex-wrap items-center gap-1 self-start rounded-2xl bg-tint/60 p-1"
           >
             {periodIndicator && (
               <span
                 aria-hidden="true"
                 style={periodIndicator}
-                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-white shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
+                className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-xl bg-surface shadow-[0_1px_3px_rgba(157,23,77,0.18)] ${
                   periodAnimated
                     ? 'motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]'
                     : ''
@@ -398,8 +398,8 @@ export function LearningLeaderboard({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onFilter(activeCriterion, opt.value)}
-                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-1 cursor-pointer ${
-                    isSelected ? 'text-[#9D174D]' : 'text-[#4B5563] hover:text-[#9D174D]'
+                  className={`toeic-pressable relative z-10 inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-bold motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 cursor-pointer ${
+                    isSelected ? 'text-accent-text' : 'text-ink-2 hover:text-accent-text'
                   }`}
                 >
                   {opt.label}
@@ -415,15 +415,15 @@ export function LearningLeaderboard({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
+          className="rounded-2xl border border-line bg-tint p-6 text-center space-y-3"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#F3C6DB]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent-text border border-line">
             <Lock className="h-6 w-6" aria-hidden={true} />
           </div>
-          <h3 className="text-base font-semibold text-[#1F2937]">
+          <h3 className="text-base font-semibold text-ink">
             Phiên truy cập bảng xếp hạng đã hết hạn
           </h3>
-          <p className="mx-auto max-w-md text-sm text-[#4B5563]">
+          <p className="mx-auto max-w-md text-sm text-ink-2">
             Dữ liệu cộng đồng tạm ẩn để bảo vệ quyền riêng tư của bạn và người học khác. Bạn có thể
             tải lại hoặc kiểm tra cài đặt quyền riêng tư.
           </p>
@@ -431,7 +431,7 @@ export function LearningLeaderboard({
             <button
               type="button"
               onClick={onRetry}
-              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#EC4899] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <RefreshCw className="h-4 w-4" aria-hidden={true} />
               Tải lại
@@ -439,7 +439,7 @@ export function LearningLeaderboard({
             <button
               type="button"
               onClick={onPrivacy}
-              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FBCFE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-accent-text hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <Shield className="h-4 w-4" aria-hidden={true} />
               Kiểm tra quyền riêng tư
@@ -449,21 +449,21 @@ export function LearningLeaderboard({
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="rounded-2xl border border-rose-fg/30 bg-rose-bg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-700 mt-0.5" aria-hidden={true} />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-fg mt-0.5" aria-hidden={true} />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-rose-900">
+              <p className="text-sm font-semibold text-rose-fg">
                 Chưa thể tải bảng xếp hạng lúc này
               </p>
-              <p className="text-sm text-rose-800">{error}</p>
+              <p className="text-sm text-rose-fg">{error}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-sm font-semibold text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Thử lại
@@ -474,35 +474,35 @@ export function LearningLeaderboard({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-4"
+          className="rounded-2xl border border-line bg-canvas p-6 space-y-4"
         >
-          <p className="text-sm font-medium text-[#4B5563]">Đang tải bảng xếp hạng học tập...</p>
+          <p className="text-sm font-medium text-ink-2">Đang tải bảng xếp hạng học tập...</p>
           <div className="space-y-2.5" aria-hidden="true">
-            <div className="h-14 rounded-xl bg-[#FCE7F3]/60" />
-            <div className="h-14 rounded-xl bg-[#FCE7F3]/40" />
-            <div className="h-14 rounded-xl bg-[#FCE7F3]/30" />
+            <div className="h-14 rounded-xl bg-tint/60" />
+            <div className="h-14 rounded-xl bg-tint/40" />
+            <div className="h-14 rounded-xl bg-tint/30" />
           </div>
         </div>
       ) : data?.status === 'updating' ? (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center space-y-3"
+          className="rounded-2xl border border-no-text/30 bg-no-bg p-6 text-center space-y-3"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 border border-amber-200">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-no-text border border-no-text/30">
             <RefreshCw className="h-5 w-5" aria-hidden={true} />
           </div>
-          <h3 className="text-base font-semibold text-amber-950">
+          <h3 className="text-base font-semibold text-no-text">
             Bảng xếp hạng đang được cập nhật
           </h3>
-          <p className="mx-auto max-w-md text-sm text-amber-900">
+          <p className="mx-auto max-w-md text-sm text-no-text">
             Hệ thống đang đồng bộ lại thứ hạng mới nhất để đảm bảo công bằng và quyền riêng tư. Dữ
             liệu sẽ hiển thị trở lại ngay khi hoàn tất.
           </p>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-no-text/30 bg-surface px-4 py-2 text-sm font-semibold text-no-text hover:bg-no-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Làm mới
@@ -512,11 +512,11 @@ export function LearningLeaderboard({
         <div className="space-y-6">
           {/* Leading ranks use the same podium for every metric; tied learners share a group. */}
           {topEntries.length === 0 && remainingEntries.length === 0 ? (
-            <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 text-center space-y-2">
-              <p className="text-base font-semibold text-[#1F2937]">
+            <div className="rounded-2xl border border-line bg-canvas p-6 text-center space-y-2">
+              <p className="text-base font-semibold text-ink">
                 Chưa có người học nào trong bảng kỳ này
               </p>
-              <p className="text-sm text-[#4B5563]">
+              <p className="text-sm text-ink-2">
                 Khi có người học bật công khai và hoàn thành lượt học hợp lệ, bảng sẽ hiển thị tại
                 đây.
               </p>
@@ -525,8 +525,8 @@ export function LearningLeaderboard({
             <div data-section="leaderboard-rankings" className="space-y-5">
               {topEntries.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="sr-only text-base font-bold text-[#1F2937] flex items-center gap-2">
-                    <Crown className="h-4 w-4 text-amber-600" aria-hidden={true} />
+                  <h3 className="sr-only text-base font-bold text-ink flex items-center gap-2">
+                    <Crown className="h-4 w-4 text-no-text" aria-hidden={true} />
                     Nhóm dẫn đầu (Hạng 1–3)
                   </h3>
 
@@ -534,7 +534,7 @@ export function LearningLeaderboard({
                     <ol
                       data-layout="podium"
                       aria-label="Bục vinh danh hạng 1 đến 3"
-                      className="grid grid-cols-3 items-end gap-2 rounded-2xl border border-pink-100 bg-white px-2 pb-6 pt-8 sm:gap-4 sm:px-6"
+                      className="grid grid-cols-3 items-end gap-2 rounded-2xl border border-line bg-surface px-2 pb-6 pt-8 sm:gap-4 sm:px-6"
                     >
                       {topEntries
                         .slice()
@@ -542,17 +542,17 @@ export function LearningLeaderboard({
                         .map((entry) => {
                           const orderClass =
                             entry.rank === 1
-                              ? 'col-start-2 row-start-1 pb-5 [&_[data-avatar]]:ring-amber-400 [&_[data-avatar]]:h-24 [&_[data-avatar]]:w-24 sm:[&_[data-avatar]]:h-28 sm:[&_[data-avatar]]:w-28'
+                              ? 'col-start-2 row-start-1 pb-5 [&_[data-avatar]]:ring-no-text [&_[data-avatar]]:h-24 [&_[data-avatar]]:w-24 sm:[&_[data-avatar]]:h-28 sm:[&_[data-avatar]]:w-28'
                               : entry.rank === 2
-                                ? 'col-start-1 row-start-1 pt-8 [&_[data-avatar]]:ring-slate-300'
-                                : 'col-start-3 row-start-1 pt-8 [&_[data-avatar]]:ring-orange-400';
+                                ? 'col-start-1 row-start-1 pt-8 [&_[data-avatar]]:ring-line'
+                                : 'col-start-3 row-start-1 pt-8 [&_[data-avatar]]:ring-no-text';
                           return (
                             <li
                               key={entry.entryId}
                               style={{ '--i': entry.rank } as React.CSSProperties}
                               className={`gm-rise min-w-0 text-center space-y-3 ${orderClass}`}
                             >
-                              <div className="inline-flex items-center gap-1 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-xs font-bold text-accent-text tabular-nums">
                                 <Medal className="h-3.5 w-3.5" aria-hidden={true} />
                                 Hạng {entry.rank}
                               </div>
@@ -560,15 +560,15 @@ export function LearningLeaderboard({
                                 <PersonAvatar person={entry} size="lg" />
                               </div>
                               <div>
-                                <p className="truncate text-sm font-bold text-[#1F2937]">
+                                <p className="truncate text-sm font-bold text-ink">
                                   {entry.displayName}
                                 </p>
-                                <p className="text-xs text-[#6B7280] tabular-nums">
+                                <p className="text-xs text-ink-2 tabular-nums">
                                   Lv.{entry.level}
                                 </p>
                               </div>
                               <div className="flex flex-wrap items-center justify-center gap-1.5">
-                                <span className="min-w-0 text-sm sm:text-base font-bold text-[#BE185D] tabular-nums">
+                                <span className="min-w-0 text-sm sm:text-base font-bold text-accent-text tabular-nums">
                                   {formatRankingValue(entry.value, activeCriterion, activePeriod)}
                                 </span>
                                 <RankDeltaBadge delta={entry.delta} />
@@ -589,16 +589,16 @@ export function LearningLeaderboard({
                           <div
                             key={group.rank}
                             style={{ '--i': group.rank } as React.CSSProperties}
-                            className="gm-rise rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-4 space-y-3"
+                            className="gm-rise rounded-2xl border border-line bg-canvas p-4 space-y-3"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-bold text-[#9D174D] tabular-nums">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-3 py-1 text-xs font-bold text-accent-text tabular-nums">
                                 <Medal className="h-3.5 w-3.5" aria-hidden={true} />
                                 {isTie
                                   ? `Đồng hạng ${group.rank} · ${group.entries.length} người`
                                   : `Hạng ${group.rank}`}
                               </span>
-                              <span className="text-xs font-semibold text-[#BE185D] tabular-nums">
+                              <span className="text-xs font-semibold text-accent-text tabular-nums">
                                 {formatRankingValue(
                                   group.entries[0].value,
                                   activeCriterion,
@@ -610,22 +610,22 @@ export function LearningLeaderboard({
                               {group.entries.map((entry) => (
                                 <li
                                   key={entry.entryId}
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-3"
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
                                     <PersonAvatar person={entry} />
                                     <div className="min-w-0">
-                                      <p className="truncate text-sm font-bold text-[#1F2937]">
+                                      <p className="truncate text-sm font-bold text-ink">
                                         {entry.displayName}
                                       </p>
-                                      <p className="text-xs text-[#6B7280] tabular-nums">
+                                      <p className="text-xs text-ink-2 tabular-nums">
                                         Lv.{entry.level}
                                       </p>
                                     </div>
                                   </div>
                                   <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
                                     <RankDeltaBadge delta={entry.delta} />
-                                    <span className="text-sm font-semibold text-[#9D174D] tabular-nums">
+                                    <span className="text-sm font-semibold text-accent-text tabular-nums">
                                       {formatRankingValue(
                                         entry.value,
                                         activeCriterion,
@@ -647,11 +647,11 @@ export function LearningLeaderboard({
               {/* 3. REMAINING ENTRIES LIST */}
               {remainingEntries.length > 0 && (
                 <div className="space-y-0">
-                  <h3 className="sr-only text-sm font-bold uppercase tracking-wide text-[#4B5563]">
+                  <h3 className="sr-only text-sm font-bold uppercase tracking-wide text-ink-2">
                     Danh sách tiếp theo
                   </h3>
-                  <div aria-hidden="true" className="grid grid-cols-[3rem_1fr_auto] gap-3 rounded-t-2xl border border-pink-100 bg-pink-50/40 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500"><span>Hạng</span><span>Học viên / Cấp độ</span><span>{activeCriterion === 'xp' ? 'XP' : activeCriterion === 'time' ? 'Thời gian' : 'Đều đặn'}</span></div>
-                  <ol className="overflow-hidden rounded-b-2xl border border-t-0 border-pink-100 divide-y divide-pink-100" aria-label="Danh sách xếp hạng tiếp theo">
+                  <div aria-hidden="true" className="grid grid-cols-[3rem_1fr_auto] gap-3 rounded-t-2xl border border-line bg-tint/40 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-ink-2"><span>Hạng</span><span>Học viên / Cấp độ</span><span>{activeCriterion === 'xp' ? 'XP' : activeCriterion === 'time' ? 'Thời gian' : 'Đều đặn'}</span></div>
+                  <ol className="overflow-hidden rounded-b-2xl border border-t-0 border-line divide-y divide-line" aria-label="Danh sách xếp hạng tiếp theo">
                     {remainingEntries.map((entry, entryIndex) => {
                       const isMe = data.me?.entryId === entry.entryId;
                       return (
@@ -660,28 +660,28 @@ export function LearningLeaderboard({
                           style={{ '--i': entryIndex } as React.CSSProperties}
                           className={`gm-rise flex items-center justify-between gap-3 px-4 py-3 ${
                             isMe
-                              ? 'border-[#F472B6] bg-[#FFF1F2]'
-                              : 'border-[#F3C6DB] bg-white'
+                              ? 'border-accent bg-tint'
+                              : 'border-line bg-surface'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-10 text-sm font-bold text-[#6B7280] tabular-nums">
+                            <span className="w-10 text-sm font-bold text-ink-2 tabular-nums">
                               #{entry.rank}
                             </span>
                             <PersonAvatar person={entry} size="sm" />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[#1F2937]">
+                              <p className="truncate text-sm font-semibold text-ink">
                                 {entry.displayName}
                                 {isMe ? ' (Bạn)' : ''}
                               </p>
-                              <p className="text-xs text-[#6B7280] tabular-nums">
+                              <p className="text-xs text-ink-2 tabular-nums">
                                 Lv.{entry.level}
                               </p>
                             </div>
                           </div>
                           <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
                             <RankDeltaBadge delta={entry.delta} />
-                            <span className="text-sm font-bold text-[#1F2937] tabular-nums">
+                            <span className="text-sm font-bold text-ink tabular-nums">
                               {formatRankingValue(entry.value, activeCriterion, activePeriod)}
                             </span>
                           </div>
@@ -699,7 +699,7 @@ export function LearningLeaderboard({
                     type="button"
                     disabled={loading}
                     onClick={onMore}
-                    className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                    className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-accent-text hover:bg-tint disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     {loading ? 'Đang tải thêm...' : 'Xem thêm'}
                   </button>
@@ -712,25 +712,25 @@ export function LearningLeaderboard({
             data-motion-reveal
             data-section="personal-standing"
             aria-label="Vị trí của bạn"
-            className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-4 sm:p-5 space-y-4"
+            className="rounded-2xl border border-line bg-tint p-4 sm:p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-[#831843] flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
+              <h3 className="text-base font-bold text-accent-text flex items-center gap-2">
+                <Users className="h-4 w-4 text-accent-text" aria-hidden={true} />
                 Vị trí của bạn
               </h3>
-              <span className="text-xs text-[#4B5563]">
+              <span className="text-xs text-ink-2">
                 Bảng cập nhật định kỳ, giữ nguyên thứ tự khi bạn đang xem
               </span>
             </div>
 
             {!data.participating ? (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-white p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-line bg-surface p-4">
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#1F2937]">
+                  <p className="text-sm font-semibold text-ink">
                     Bạn đang học ở chế độ riêng tư
                   </p>
-                  <p className="text-sm text-[#4B5563]">
+                  <p className="text-sm text-ink-2">
                     Tiến bộ cá nhân của bạn vẫn được ghi nhận đầy đủ. Bạn có thể bật tham gia bảng
                     xếp hạng bất cứ lúc nào nếu muốn xuất hiện cùng cộng đồng.
                   </p>
@@ -738,7 +738,7 @@ export function LearningLeaderboard({
                 <button
                   type="button"
                   onClick={onPrivacy}
-                  className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                  className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <Shield className="h-4 w-4" aria-hidden={true} />
                   Mở cài đặt quyền riêng tư
@@ -746,25 +746,25 @@ export function LearningLeaderboard({
               </div>
             ) : data.me ? (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#F472B6] bg-white p-3.5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-accent bg-surface p-3.5 shadow-sm">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="inline-flex min-w-[3rem] items-center justify-center rounded-xl bg-[#FCE7F3] px-2.5 py-1.5 text-sm font-bold text-[#9D174D] tabular-nums">
+                    <span className="inline-flex min-w-[3rem] items-center justify-center rounded-xl bg-tint px-2.5 py-1.5 text-sm font-bold text-accent-text tabular-nums">
                       #{data.me.rank}
                     </span>
                     <PersonAvatar person={data.me} />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#1F2937]">
+                      <p className="truncate text-sm font-bold text-ink">
                         {data.me.displayName}{' '}
-                        <span className="ml-1 rounded-full bg-[#FFF1F2] px-2 py-0.5 text-xs font-semibold text-[#BE185D]">
+                        <span className="ml-1 rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent-text">
                           Bạn
                         </span>
                       </p>
-                      <p className="text-xs text-[#4B5563] tabular-nums">Lv.{data.me.level}</p>
+                      <p className="text-xs text-ink-2 tabular-nums">Lv.{data.me.level}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <RankDeltaBadge delta={data.me.delta} />
-                    <span className="text-sm font-bold text-[#9D174D] tabular-nums">
+                    <span className="text-sm font-bold text-accent-text tabular-nums">
                       {formatRankingValue(data.me.value, activeCriterion, activePeriod)}
                     </span>
                   </div>
@@ -772,7 +772,7 @@ export function LearningLeaderboard({
 
                 {data.nearby.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">
                       Người học gần hạng bạn
                     </p>
                     <ol className="space-y-1.5" aria-label="Người học gần hạng bạn">
@@ -783,12 +783,12 @@ export function LearningLeaderboard({
                             key={peer.entryId}
                             className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm ${
                               isMe
-                                ? 'border border-[#F472B6] bg-[#FFF1F2] font-semibold text-[#831843]'
-                                : 'border border-[#F3C6DB] bg-white text-[#374151]'
+                                ? 'border border-accent bg-tint font-semibold text-accent-text'
+                                : 'border border-line bg-surface text-ink'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-10 text-xs font-bold text-[#6B7280] tabular-nums">
+                              <span className="w-10 text-xs font-bold text-ink-2 tabular-nums">
                                 #{peer.rank}
                               </span>
                               <PersonAvatar person={peer} size="sm" />
@@ -797,14 +797,14 @@ export function LearningLeaderboard({
                                   {peer.displayName}
                                   {isMe ? ' (Bạn)' : ''}
                                 </span>
-                                <span className="text-xs text-[#6B7280] tabular-nums">
+                                <span className="text-xs text-ink-2 tabular-nums">
                                   Lv.{peer.level}
                                 </span>
                               </div>
                             </div>
                             <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-2 text-right">
                               <RankDeltaBadge delta={peer.delta} />
-                              <span className="font-semibold text-[#1F2937] tabular-nums">
+                              <span className="font-semibold text-ink tabular-nums">
                                 {formatRankingValue(peer.value, activeCriterion, activePeriod)}
                               </span>
                             </div>
@@ -816,7 +816,7 @@ export function LearningLeaderboard({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-[#F3C6DB] bg-white p-4 text-sm text-[#4B5563]">
+              <div className="rounded-xl border border-line bg-surface p-4 text-sm text-ink-2">
                 Bạn chưa có thành tích đủ điều kiện trong kỳ này. Mọi lượt học hợp lệ sẽ được cập
                 nhật vào nhịp đồng bộ tiếp theo.
               </div>

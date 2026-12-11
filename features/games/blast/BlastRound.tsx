@@ -60,7 +60,7 @@ const LANES: readonly [LaneConfig, LaneConfig, LaneConfig, LaneConfig] = [
     fallbackX: 145,
     fallbackY: 146,
     pillClass:
-      'from-[#F43F5E] via-[#DB2777] to-[#BE185D] shadow-[0_8px_20px_rgba(219,39,119,0.34),inset_0_2px_1px_rgba(255,255,255,0.38)]',
+      'from-rose-fg via-accent to-accent shadow-[0_8px_20px_rgba(219,39,119,0.34),inset_0_2px_1px_rgba(255,255,255,0.38)]',
     beamColor: '#EC4899',
   },
   {
@@ -302,11 +302,11 @@ export function BlastRound({
 
       {/* Vietnamese Target Meaning */}
       <div className="text-center">
-        <h2 className="text-2xl font-black tracking-tight text-[#493B42] sm:text-3xl">
+        <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
           {prompt.meaning}
         </h2>
         {prompt.partOfSpeech && (
-          <p className="mt-1 text-xs font-semibold text-[#7A5969] sm:text-sm">
+          <p className="mt-1 text-xs font-semibold text-ink-2 sm:text-sm">
             ({prompt.partOfSpeech})
           </p>
         )}
@@ -319,7 +319,7 @@ export function BlastRound({
         aria-label="Vùng bắn mục tiêu Word Blast"
         data-reduced-motion={reducedMotion ? 'true' : 'false'}
         onPointerMove={handleArenaPointerMove}
-        className="relative h-[300px] overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#F8FAFC] sm:h-[320px]"
+        className="relative h-[300px] overflow-hidden rounded-2xl border border-line bg-canvas-2 sm:h-[320px]"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(148,163,184,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.14) 1px, transparent 1px)',
@@ -353,9 +353,9 @@ export function BlastRound({
           };
 
           const pillColorClass = isRevealCorrect
-            ? 'from-emerald-500 via-emerald-600 to-emerald-700 shadow-[0_8px_20px_rgba(16,185,129,0.4)]'
+            ? 'from-ok-dot via-ok-dot to-ok-dot shadow-[0_8px_20px_rgba(16,185,129,0.4)]'
             : isHitWrong
-              ? 'from-rose-500 via-red-600 to-red-700 shadow-[0_8px_20px_rgba(225,29,72,0.42)]'
+              ? 'from-rose-fg via-rose-fg to-rose-fg shadow-[0_8px_20px_rgba(225,29,72,0.42)]'
               : lane.pillClass;
 
           return (
@@ -384,17 +384,17 @@ export function BlastRound({
                         ? 'reveal-correct'
                         : 'idle'
                 }
-                className={`relative inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-gradient-to-b px-3.5 py-2 text-left text-xs font-extrabold text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 disabled:cursor-not-allowed sm:px-4 sm:text-sm ${pillColorClass} ${
+                className={`relative inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-gradient-to-b px-3.5 py-2 text-left text-xs font-extrabold text-on-accent transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed sm:px-4 sm:text-sm ${pillColorClass} ${
                   isHitCorrect
-                    ? 'scale-105 ring-4 ring-emerald-300/90'
+                    ? 'scale-105 ring-4 ring-ok-text/90'
                     : isRevealCorrect
-                      ? 'scale-105 ring-4 ring-emerald-300/80'
+                      ? 'scale-105 ring-4 ring-ok-text/80'
                       : isHitWrong
-                        ? 'ring-4 ring-rose-300/80'
+                        ? 'ring-4 ring-rose-fg/80'
                         : isRevealDimmed
                           ? 'opacity-40 grayscale-[35%]'
                           : isShot
-                            ? 'scale-110 ring-4 ring-amber-300/90 brightness-110'
+                            ? 'scale-110 ring-4 ring-no-text/90 brightness-110'
                             : isLocked
                               ? 'opacity-45'
                               : 'hover:scale-[1.04] active:scale-95'
@@ -404,20 +404,20 @@ export function BlastRound({
                   {idx + 1}
                 </span>
                 {isHitCorrect ? (
-                  <span className="inline-flex items-center gap-1 font-black text-amber-100 drop-shadow-xs">
+                  <span className="inline-flex items-center gap-1 font-black text-on-accent drop-shadow-xs">
                     +{reveal?.points ?? 0}
-                    <Check className="h-4 w-4 text-white" aria-hidden="true" />
+                    <Check className="h-4 w-4 text-on-accent" aria-hidden="true" />
                   </span>
                 ) : isHitWrong ? (
-                  <span className="inline-flex items-center gap-1 font-black text-white">
+                  <span className="inline-flex items-center gap-1 font-black text-on-accent">
                     Trượt!
-                    <X className="h-4 w-4 text-white" aria-hidden="true" />
+                    <X className="h-4 w-4 text-on-accent" aria-hidden="true" />
                   </span>
                 ) : (
                   <>
                     <span className="truncate">{word}</span>
                     {isRevealCorrect && (
-                      <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                      <Check className="h-4 w-4 shrink-0 text-on-accent" aria-hidden="true" />
                     )}
                   </>
                 )}
@@ -501,7 +501,7 @@ export function BlastRound({
             {/* Rotatable Barrel */}
             <div
               ref={barrelRef}
-              className="absolute bottom-[16px] left-1/2 h-[38px] w-[14px] -translate-x-1/2 origin-bottom rounded-t-full border border-[#9A3412]/40 bg-gradient-to-r from-[#C2410C] via-[#FB923C] to-[#EA580C] shadow-[0_2px_6px_rgba(154,52,18,0.35)] will-change-transform"
+              className="absolute bottom-[16px] left-1/2 h-[38px] w-[14px] -translate-x-1/2 origin-bottom rounded-t-full border border-[#9A3412]/40 bg-gradient-to-r from-no-dot via-[#FB923C] to-no-dot shadow-[0_2px_6px_rgba(154,52,18,0.35)] will-change-transform"
               style={{
                 transform: `translateX(-50%) rotate(${cannonAngle}deg) ${
                   shotVisual ? 'translateY(3px)' : ''
@@ -513,18 +513,18 @@ export function BlastRound({
             </div>
 
             {/* 3D Dome Turret Base */}
-            <div className="absolute bottom-0 left-1/2 h-[30px] w-[68px] -translate-x-1/2 rounded-t-full border-t border-x border-[#9A3412]/30 bg-gradient-to-b from-[#FB923C] via-[#EA580C] to-[#9A3412] shadow-[0_-2px_10px_rgba(234,88,12,0.35),inset_0_3px_5px_rgba(255,237,213,0.55)]">
-              <div className="mx-auto mt-1.5 h-2 w-8 rounded-full bg-white/30 blur-[1px]" />
+            <div className="absolute bottom-0 left-1/2 h-[30px] w-[68px] -translate-x-1/2 rounded-t-full border-t border-x border-[#9A3412]/30 bg-gradient-to-b from-[#FB923C] via-no-dot to-[#9A3412] shadow-[0_-2px_10px_rgba(234,88,12,0.35),inset_0_3px_5px_rgba(255,237,213,0.55)]">
+              <div className="mx-auto mt-1.5 h-2 w-8 rounded-full bg-surface/30 blur-[1px]" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Controls Strip Outside Arena */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#9B8591]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-ink-3">
         <span>
           Nhấn{' '}
-          <kbd className="rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">
+          <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">
             1–4
           </kbd>{' '}
           hoặc chạm vào từ để súng bắn (1 phát duy nhất)
@@ -533,7 +533,7 @@ export function BlastRound({
           type="button"
           aria-pressed={reducedMotion}
           onClick={toggleReducedMotion}
-          className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-[#FBCFE8] bg-white px-2.5 text-[11px] font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+          className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 text-[11px] font-bold text-accent-text hover:bg-tint"
         >
           {reducedMotion ? (
             <>

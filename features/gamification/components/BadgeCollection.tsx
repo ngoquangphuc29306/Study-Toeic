@@ -225,7 +225,7 @@ function LaurelLeaves() {
     <svg
       aria-hidden="true"
       viewBox="0 0 80 80"
-      className="pointer-events-none absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] text-[#DB2777]/75"
+      className="pointer-events-none absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] text-accent-text/75"
       fill="none"
     >
       <path
@@ -249,7 +249,7 @@ function FounderPetals() {
     <svg
       aria-hidden="true"
       viewBox="0 0 80 80"
-      className="pointer-events-none absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] text-[#EC4899]/60"
+      className="pointer-events-none absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] text-accent-text/60"
       fill="none"
     >
       <circle cx="40" cy="8" r="3" fill="currentColor" />
@@ -273,23 +273,23 @@ function MedalEmblem({
   const isTierIII = tier === 'III' || tier === 'III_100';
   const isFounder = tier === 'founder';
 
-  let ringClass = 'border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500';
+  let ringClass = 'border-2 border-dashed border-line bg-canvas-2 text-ink-2';
   if (!supported) {
-    ringClass = 'border-2 border-dotted border-slate-300 bg-slate-100 text-slate-500';
+    ringClass = 'border-2 border-dotted border-line bg-tint text-ink-2';
   } else if (tier === 'I') {
     // Tier I: single border
-    ringClass = 'border-2 border-[#F472B6] bg-[#FFF1F2] text-[#BE185D]';
+    ringClass = 'border-2 border-accent bg-tint text-accent-text';
   } else if (isTierII) {
     // Tier II: double border
-    ringClass = 'border-2 border-[#DB2777] ring-2 ring-[#F9A8D4] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]';
+    ringClass = 'border-2 border-accent ring-2 ring-tint-2 ring-offset-2 bg-tint text-accent-text';
   } else if (tier === 'III') {
     // Tier III: double border + leaves
-    ringClass = 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]';
+    ringClass = 'border-2 border-accent ring-2 ring-accent ring-offset-2 bg-tint text-accent-text';
   } else if (tier === 'III_100') {
     // Level 100: Tier III double border + leaves + distinct 100 seal
-    ringClass = 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]';
+    ringClass = 'border-2 border-accent-hover ring-2 ring-accent ring-offset-2 bg-tint-2 text-accent-text';
   } else if (isFounder) {
-    ringClass = 'border-2 border-[#EC4899] ring-2 ring-[#FBCFE8] ring-offset-2 bg-[#FFF0F6] text-[#BE185D]';
+    ringClass = 'border-2 border-accent ring-2 ring-tint-2 ring-offset-2 bg-canvas-2 text-accent-text';
   }
 
   return (
@@ -310,7 +310,7 @@ function MedalEmblem({
       {(tier === 'I' || tier === 'II' || tier === 'III' || tier === 'III_100') && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-1 -right-1 inline-flex min-w-[22px] items-center justify-center rounded-full border border-[#FBCFE8] bg-white px-1.5 py-0.5 text-[10px] font-black text-[#9D174D] shadow-2xs"
+          className="absolute -bottom-1 -right-1 inline-flex min-w-[22px] items-center justify-center rounded-full border border-line bg-surface px-1.5 py-0.5 text-[10px] font-black text-accent-text shadow-2xs"
         >
           {tier === 'III_100' ? 'III' : tier}
         </span>
@@ -320,7 +320,7 @@ function MedalEmblem({
         <span
           data-level-100-seal="true"
           aria-hidden="true"
-          className="absolute -top-1.5 -right-2 inline-flex items-center justify-center rounded-full bg-[#9D174D] px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums"
+          className="absolute -top-1.5 -right-2 inline-flex items-center justify-center rounded-full bg-accent-hover px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums"
         >
           100
         </span>
@@ -475,17 +475,17 @@ export function BadgeCollection({
       {/* Header & Selection Summary */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        className="rounded-2xl border border-line bg-canvas-2 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="space-y-1">
           <h2
             id={headingId}
-            className="text-xl sm:text-2xl font-black tracking-tight text-balance text-gray-900 flex items-center gap-2"
+            className="text-xl sm:text-2xl font-black tracking-tight text-balance text-ink flex items-center gap-2"
           >
-            <Sparkles aria-hidden="true" className="w-5 h-5 text-[#BE185D]" />
+            <Sparkles aria-hidden="true" className="w-5 h-5 text-accent-text" />
             <span>Bộ sưu tập huy hiệu</span>
           </h2>
-          <p className="text-xs sm:text-sm text-gray-600">
+          <p className="text-xs sm:text-sm text-ink-2">
             Chọn tối đa 3 huy hiệu đã đạt để trưng bày trên hồ sơ cá nhân. Bỏ chọn huy hiệu nổi bật không làm mất lịch sử đã đạt.
           </p>
         </div>
@@ -493,7 +493,7 @@ export function BadgeCollection({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <span
             aria-live="polite"
-            className="inline-flex items-center rounded-full border border-[#FBCFE8] bg-white px-3 py-1.5 text-xs font-bold text-[#9D174D] tabular-nums"
+            className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent-text tabular-nums"
           >
             Đã chọn {draftSelected.length}/{MAX_SELECTED_BADGES} huy hiệu
           </span>
@@ -502,7 +502,7 @@ export function BadgeCollection({
             onClick={handleSave}
             disabled={saving}
             aria-busy={saving || undefined}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <span>{saving ? 'Đang lưu...' : 'Lưu huy hiệu nổi bật'}</span>
           </button>
@@ -510,14 +510,14 @@ export function BadgeCollection({
       </div>
 
       {saveError && (
-        <div role="alert" data-motion-status="" className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-900">
+        <div role="alert" data-motion-status="" className="flex items-start gap-2.5 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-xs sm:text-sm text-rose-fg">
           <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
       {savedNotice && (
-        <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800">
+        <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-2xl border border-ok-text/30 bg-ok-bg px-4 py-2.5 text-xs sm:text-sm font-semibold text-ok-text">
           <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
           <span>{savedNotice}</span>
         </div>
@@ -534,16 +534,16 @@ export function BadgeCollection({
             !isSelected && draftSelected.length >= MAX_SELECTED_BADGES;
 
           let statusLabel = 'Chưa đạt';
-          let statusClass = 'border-slate-200 bg-slate-50 text-slate-700';
+          let statusClass = 'border-line bg-canvas-2 text-ink-2';
           if (!group.supported) {
             statusLabel = 'Chưa hỗ trợ';
-            statusClass = 'border-slate-300 bg-slate-100 text-slate-700';
+            statusClass = 'border-line bg-tint text-ink-2';
           } else if (group.pending) {
             statusLabel = 'Đang xác nhận';
-            statusClass = 'border-amber-200 bg-amber-50 text-amber-800';
+            statusClass = 'border-no-text/30 bg-no-bg text-no-text';
           } else if (latestAchieved) {
             statusLabel = 'Đã đạt';
-            statusClass = 'border-emerald-200 bg-emerald-50 text-emerald-800';
+            statusClass = 'border-ok-text/30 bg-ok-bg text-ok-text';
           }
 
           return (
@@ -555,9 +555,9 @@ export function BadgeCollection({
               aria-label={`${meta.name} — ${tierLabel} — ${statusLabel}`}
               className={`gm-rise group rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 motion-safe:transition-[border-color,background-color] motion-safe:duration-200 motion-reduce:transition-none ${
                 isSelected
-                  ? 'border-[#DB2777] bg-[#FFF7FA]'
-                  : 'border-[#F3C6DB] bg-white'
-              } ${group.supported && !latestAchieved ? 'bg-[#FFFCFD]' : ''}`}
+                  ? 'border-accent bg-canvas-2'
+                  : 'border-line bg-surface'
+              } ${group.supported && !latestAchieved ? 'bg-canvas-2' : ''}`}
             >
               <div className="flex items-start gap-3.5">
                 <MedalEmblem
@@ -568,7 +568,7 @@ export function BadgeCollection({
 
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                    <h3 className="text-sm sm:text-base font-bold text-ink">
                       {meta.name}
                     </h3>
                     <span
@@ -579,7 +579,7 @@ export function BadgeCollection({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold text-[#9D174D]">
+                    <p className="text-xs font-semibold text-accent-text">
                       {tierLabel}
                     </p>
                     {group.supported && group.milestones.length > 1 && (
@@ -587,35 +587,35 @@ export function BadgeCollection({
                         {group.milestones.map((m) => (
                           <span
                             key={`${group.code}-pip-${m.value}`}
-                            className={`h-1.5 w-4 rounded-full ${m.achievedAt ? 'bg-[#DB2777]' : 'bg-[#F8D7E6]'}`}
+                            className={`h-1.5 w-4 rounded-full ${m.achievedAt ? 'bg-accent' : 'bg-tint-2'}`}
                           />
                         ))}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-gray-600 leading-relaxed">
+                  <p className="text-xs text-ink-2 leading-relaxed">
                     {meta.conditionText}
                   </p>
                   {meta.note && (
-                    <p className="text-[11px] text-gray-500">{meta.note}</p>
+                    <p className="text-[11px] text-ink-2">{meta.note}</p>
                   )}
                 </div>
               </div>
 
               {/* Progress / Unsupported / Achieved Dates */}
-              <div className="space-y-2 pt-1 border-t border-[#F3C6DB]/80">
+              <div className="space-y-2 pt-1 border-t border-line/80">
                 {!group.supported ? (
-                  <p className="text-xs text-slate-700">
+                  <p className="text-xs text-ink-2">
                     Chưa hỗ trợ xác thực cho luồng học này nên chưa ghi nhận tiến độ.
                   </p>
                 ) : (
                   <>
                     {nextMilestone && group.progress !== null && !meta.isFounder && (
                       <div className="space-y-1">
-                        <div className="flex items-baseline justify-between gap-2 text-xs text-gray-600 tabular-nums">
+                        <div className="flex items-baseline justify-between gap-2 text-xs text-ink-2 tabular-nums">
                           <span>Tiến độ tới mốc kế ({nextMilestone.value} {meta.unit})</span>
-                          <strong className="text-gray-900">
+                          <strong className="text-ink">
                             {group.progress}/{nextMilestone.value}
                           </strong>
                         </div>
@@ -625,10 +625,10 @@ export function BadgeCollection({
                           aria-valuenow={Math.min(group.progress, nextMilestone.value)}
                           aria-valuemin={0}
                           aria-valuemax={nextMilestone.value}
-                          className="h-2 w-full overflow-hidden rounded-full bg-[#F8D7E6]"
+                          className="h-2 w-full overflow-hidden rounded-full bg-tint-2"
                         >
                           <div
-                            className="h-full w-full origin-left rounded-full bg-[#DB2777] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                            className="h-full w-full origin-left rounded-full bg-accent motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
                             style={{
                               transform: `scaleX(${
                                 nextMilestone.value > 0
@@ -649,7 +649,7 @@ export function BadgeCollection({
                           .map((m) => (
                             <span
                               key={`${group.code}-${m.value}`}
-                              className="inline-flex items-center rounded-lg border border-[#F3C6DB] bg-[#FFFDFD] px-2 py-0.5 text-[11px] text-gray-700 tabular-nums"
+                              className="inline-flex items-center rounded-lg border border-line bg-canvas-2 px-2 py-0.5 text-[11px] text-ink-2 tabular-nums"
                             >
                               {meta.isFounder
                                 ? `Đạt ngày ${formatAchievedDate(m.achievedAt!)}`
@@ -668,10 +668,10 @@ export function BadgeCollection({
                       aria-pressed={isSelected}
                       disabled={saving || selectionLimitReached}
                       onClick={() => toggleBadgeSelection(selectableId)}
-                      className={`toeic-pressable min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+                      className={`toeic-pressable min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                         isSelected
-                          ? 'border-[#DB2777] bg-[#DB2777] text-white hover:bg-[#BE185D]'
-                          : 'border-[#FBCFE8] bg-white text-[#9D174D] hover:bg-[#FFF1F2]'
+                          ? 'border-accent bg-accent text-on-accent hover:bg-accent-hover'
+                          : 'border-line bg-surface text-accent-text hover:bg-tint'
                       }`}
                     >
                       {isSelected && <Check aria-hidden="true" className="w-3.5 h-3.5" />}

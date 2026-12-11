@@ -33,22 +33,22 @@ const MILESTONE_OPTIONS: readonly MilestoneStyleOption[] = [
   {
     level: 5,
     label: 'Khởi sắc',
-    frameRingClass: 'border-2 border-[#F472B6] bg-[#FFF1F2] text-[#BE185D]',
+    frameRingClass: 'border-2 border-accent bg-tint text-accent-text',
   },
   {
     level: 20,
     label: 'Bền bước',
-    frameRingClass: 'border-2 border-[#DB2777] ring-2 ring-[#F9A8D4] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
+    frameRingClass: 'border-2 border-accent ring-2 ring-tint-2 ring-offset-2 bg-tint text-accent-text',
   },
   {
     level: 50,
     label: 'Vững nhịp',
-    frameRingClass: 'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
+    frameRingClass: 'border-2 border-accent ring-2 ring-accent ring-offset-2 bg-tint text-accent-text',
   },
   {
     level: 100,
     label: 'Đường dài',
-    frameRingClass: 'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]',
+    frameRingClass: 'border-2 border-accent-hover ring-2 ring-accent ring-offset-2 bg-tint-2 text-accent-text',
   },
 ];
 
@@ -219,12 +219,12 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
       <div className="space-y-1">
         <h2
           id={headingId}
-          className="text-lg sm:text-xl font-black tracking-tight text-gray-900 flex items-center gap-2"
+          className="text-lg sm:text-xl font-black tracking-tight text-ink flex items-center gap-2"
         >
-          <Award aria-hidden="true" className="w-5 h-5 text-[#BE185D]" />
+          <Award aria-hidden="true" className="w-5 h-5 text-accent-text" />
           <span>Khung đại diện & Danh hiệu</span>
         </h2>
-        <p className="text-xs sm:text-sm text-gray-600">
+        <p className="text-xs sm:text-sm text-ink-2">
           Cá nhân hóa hồ sơ theo các mốc Level đã mở (5 / 20 / 50 / 100). Mở mốc mới không tự thay đổi lựa chọn bạn đang dùng và không tự bật chia sẻ công khai.
         </p>
       </div>
@@ -233,7 +233,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
       <div
         data-motion-reveal=""
         aria-label="Xem trước hiển thị cá nhân"
-        className="rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-5 flex items-center gap-4"
+        className="rounded-2xl border border-line bg-canvas-2 p-5 flex items-center gap-4"
       >
         <div
           ref={previewFrameRef}
@@ -241,24 +241,24 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
           className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
             activeFrameMeta
               ? activeFrameMeta.frameRingClass
-              : 'border border-[#F3C6DB] bg-white text-gray-500'
+              : 'border border-line bg-surface text-ink-2'
           }`}
         >
           <User aria-hidden="true" className="h-7 w-7" />
         </div>
         <div className="min-w-0 space-y-1">
-          <p className="text-sm font-bold text-gray-900">
+          <p className="text-sm font-bold text-ink">
             Xem trước hồ sơ của bạn
           </p>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-ink-2">
             Khung:{' '}
-            <strong className="text-gray-900">
+            <strong className="text-ink">
               {activeFrameMeta ? `${activeFrameMeta.label} (Lv.${activeFrameMeta.level})` : 'Không khung'}
             </strong>
           </p>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-ink-2">
             Danh hiệu:{' '}
-            <strong className="text-[#9D174D]">
+            <strong className="text-accent-text">
               {activeTitleMeta ? activeTitleMeta.label : 'Không hiển thị'}
             </strong>
           </p>
@@ -269,19 +269,19 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         data-motion-reveal=""
         onSubmit={handleSubmit}
         aria-label="Tùy chỉnh khung, danh hiệu và hiệu ứng chúc mừng"
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-5"
+        className="rounded-2xl border border-line bg-surface p-5 space-y-5"
       >
         {/* Avatar Frame Selection */}
         <fieldset className="space-y-2.5">
-          <legend className="text-sm font-bold text-gray-900">
+          <legend className="text-sm font-bold text-ink">
             Khung đại diện
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <label
-              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-accent/40 ${
                 selectedFrame === null
-                  ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
+                  ? 'border-accent bg-tint text-accent-text'
+                  : 'border-line bg-surface text-ink hover:bg-canvas hover:border-accent/50'
               }`}
             >
               <input
@@ -307,10 +307,10 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                   key={`frame-${option.level}`}
                   className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                     !unlocked
-                      ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
+                      ? 'border-line bg-canvas-2 text-ink-2 cursor-not-allowed'
                       : checked
-                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
-                        : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        ? 'border-accent bg-tint text-accent-text cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-accent/40'
+                        : 'border-line bg-surface text-ink hover:bg-canvas hover:border-accent/50 cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-accent/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -330,13 +330,13 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                     />
                     <span className="truncate">
                       {option.label}
-                      <span className="block text-[11px] font-normal text-gray-600 tabular-nums">
+                      <span className="block text-[11px] font-normal text-ink-2 tabular-nums">
                         Lv.{option.level}
                       </span>
                     </span>
                   </span>
                   {!unlocked && (
-                    <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-3" />
                   )}
                 </label>
               );
@@ -346,15 +346,15 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
 
         {/* Optional Title Selection */}
         <fieldset className="space-y-2.5">
-          <legend className="text-sm font-bold text-gray-900">
+          <legend className="text-sm font-bold text-ink">
             Danh hiệu (tùy chọn)
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <label
-              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+              className={`min-h-[56px] flex items-center gap-2.5 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none focus-within:ring-2 focus-within:ring-accent/40 ${
                 selectedTitle === null
-                  ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                  : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4]'
+                  ? 'border-accent bg-tint text-accent-text'
+                  : 'border-line bg-surface text-ink hover:bg-canvas hover:border-accent/50'
               }`}
             >
               <input
@@ -380,10 +380,10 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                   key={`title-${option.level}`}
                   className={`min-h-[56px] flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-[transform,background-color,border-color,box-shadow] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                     !unlocked
-                      ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
+                      ? 'border-line bg-canvas-2 text-ink-2 cursor-not-allowed'
                       : checked
-                        ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
-                        : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] hover:border-[#F9A8D4] cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#BE185D]/40'
+                        ? 'border-accent bg-tint text-accent-text cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-accent/40'
+                        : 'border-line bg-surface text-ink hover:bg-canvas hover:border-accent/50 cursor-pointer motion-safe:hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-accent/40'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -403,13 +403,13 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
                     />
                     <span className="truncate">
                       {option.label}
-                      <span className="block text-[11px] font-normal text-gray-600 tabular-nums">
+                      <span className="block text-[11px] font-normal text-ink-2 tabular-nums">
                         Mở ở Lv.{option.level}
                       </span>
                     </span>
                   </span>
                   {!unlocked && (
-                    <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-3" />
                   )}
                 </label>
               );
@@ -418,19 +418,19 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         </fieldset>
 
         {/* Celebration Toggle */}
-        <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-2xl border border-line bg-canvas-2 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <span className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-              <Sparkles aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+            <span className="text-sm font-bold text-ink flex items-center gap-1.5">
+              <Sparkles aria-hidden="true" className="w-4 h-4 text-accent-text" />
               <span>Hiệu ứng chúc mừng sau phiên học</span>
             </span>
-            <p id={celebrationHelpId} className="text-xs text-gray-600">
+            <p id={celebrationHelpId} className="text-xs text-ink-2">
               Khi tắt hiệu ứng chúc mừng, thông báo lỗi lưu bài và lý do hiệu chỉnh vẫn luôn hiển thị rõ ràng.
             </p>
           </div>
 
           <label className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 cursor-pointer">
-            <span className="text-xs font-bold text-gray-800">
+            <span className="text-xs font-bold text-ink">
               {celebrationEnabled ? 'Đang bật' : 'Đang tắt'}
             </span>
             <input
@@ -450,14 +450,14 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
         </div>
 
         {saveError && (
-          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg">
             <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{saveError}</span>
           </div>
         )}
 
         {savedNotice && (
-          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-ok-text/30 bg-ok-bg p-2.5 text-xs font-semibold text-ok-text">
             <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
             <span>{savedNotice}</span>
           </div>
@@ -467,7 +467,7 @@ export function ProfileAppearance({ data, onSave }: ProfileAppearanceProps) {
           type="submit"
           disabled={saving}
           aria-busy={saving || undefined}
-          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
         >
           <span>{saving ? 'Đang lưu...' : 'Lưu tùy chỉnh hồ sơ'}</span>
         </button>

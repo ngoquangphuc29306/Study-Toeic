@@ -174,10 +174,10 @@ export default function ResetPasswordPage() {
   // Loading state
   if (pageState === 'loading') {
     return (
-      <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="inline-block w-12 h-12 border-4 border-[#F472B6] border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-sm text-[#9CA3AF]">Đang xác thực...</p>
+          <div className="inline-block w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin mb-4" />
+          <p className="text-sm text-ink-3">Đang xác thực...</p>
         </div>
       </div>
     );
@@ -186,31 +186,31 @@ export default function ResetPasswordPage() {
   // Expired/Invalid link state
   if (pageState === 'expired') {
     return (
-      <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4 py-8">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 mb-4 shadow-lg shadow-pink-100">
-              <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-2xl">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent p-0.5 mb-4 shadow-lg shadow-card">
+              <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-2xl">
                 🌸
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-[#4A4A4A] mb-1">Đặt lại mật khẩu</h1>
+            <h1 className="text-2xl font-bold text-ink mb-1">Đặt lại mật khẩu</h1>
           </div>
 
-          <div className="bg-white rounded-3xl border border-[#FCE7F3] p-8 shadow-lg shadow-pink-100/20">
+          <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
             <div className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 mb-2">
-                <AlertTriangle className="w-8 h-8 text-red-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-bg mb-2">
+                <AlertTriangle className="w-8 h-8 text-rose-fg" />
               </div>
-              <h2 className="text-lg font-semibold text-[#4A4A4A]">Liên kết không hợp lệ</h2>
-              <p className="text-sm text-[#6B7280] leading-relaxed">
+              <h2 className="text-lg font-semibold text-ink">Liên kết không hợp lệ</h2>
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.
                 Vui lòng yêu cầu liên kết mới.
               </p>
               <div className="pt-4">
                 <Link
                   href="/forgot-password"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium rounded-full hover:shadow-lg hover:shadow-pink-200 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent font-medium rounded-full hover:shadow-lg hover:shadow-card transition-all"
                 >
                   Yêu cầu liên kết mới
                 </Link>
@@ -220,7 +220,7 @@ export default function ResetPasswordPage() {
             <div className="mt-6 text-center">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 text-sm text-[#F472B6] hover:text-[#EC4899] font-medium hover:underline transition-colors"
+                className="inline-flex items-center gap-2 text-sm text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
               >
                 <ArrowLeft size={16} />
                 <span>Quay lại đăng nhập</span>
@@ -235,31 +235,31 @@ export default function ResetPasswordPage() {
   // Success state
   if (pageState === 'success') {
     return (
-      <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4 py-8">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 mb-4 shadow-lg shadow-pink-100">
-              <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-2xl">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent p-0.5 mb-4 shadow-lg shadow-card">
+              <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-2xl">
                 🌸
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-[#4A4A4A] mb-1">Đặt lại mật khẩu</h1>
+            <h1 className="text-2xl font-bold text-ink mb-1">Đặt lại mật khẩu</h1>
           </div>
 
-          <div className="bg-white rounded-3xl border border-[#FCE7F3] p-8 shadow-lg shadow-pink-100/20">
+          <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
             <div className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 mb-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-ok-bg mb-2">
+                <CheckCircle2 className="w-8 h-8 text-ok-text" />
               </div>
-              <h2 className="text-lg font-semibold text-[#4A4A4A]">Đổi mật khẩu thành công</h2>
-              <p className="text-sm text-[#6B7280] leading-relaxed">
+              <h2 className="text-lg font-semibold text-ink">Đổi mật khẩu thành công</h2>
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Mật khẩu của bạn đã được cập nhật thành công.
                 Bạn có thể đăng nhập với mật khẩu mới.
               </p>
               <div className="pt-4">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium rounded-full hover:shadow-lg hover:shadow-pink-200 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-on-accent font-medium rounded-full hover:shadow-lg hover:shadow-card transition-all"
                 >
                   Đăng nhập
                 </Link>
@@ -273,29 +273,29 @@ export default function ResetPasswordPage() {
 
   // Reset form state (pageState === 'ready')
   return (
-    <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 mb-4 shadow-lg shadow-pink-100">
-            <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-2xl">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent p-0.5 mb-4 shadow-lg shadow-card">
+            <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-2xl">
               🌸
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-[#4A4A4A] mb-1">Đặt lại mật khẩu</h1>
-          <p className="text-sm text-[#9CA3AF]">Nhập mật khẩu mới của bạn</p>
+          <h1 className="text-2xl font-bold text-ink mb-1">Đặt lại mật khẩu</h1>
+          <p className="text-sm text-ink-3">Nhập mật khẩu mới của bạn</p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white rounded-3xl border border-[#FCE7F3] p-8 shadow-lg shadow-pink-100/20">
+        <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* New Password Field */}
             <div>
-              <label htmlFor="newPassword" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+              <label htmlFor="newPassword" className="block text-sm font-medium text-ink mb-2">
                 Mật khẩu mới
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-3" />
                 <input
                   id="newPassword"
                   type={showNewPassword ? 'text' : 'password'}
@@ -303,7 +303,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   disabled={isSubmitting}
-                  className="w-full pl-11 pr-12 py-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full pl-11 pr-12 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder="Tối thiểu 8 ký tự"
                   autoComplete="new-password"
                   autoFocus
@@ -312,22 +312,22 @@ export default function ResetPasswordPage() {
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   disabled={isSubmitting}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F472B6] transition-colors disabled:opacity-50"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-[#9CA3AF]">Tối thiểu 8 ký tự</p>
+              <p className="mt-1.5 text-xs text-ink-3">Tối thiểu 8 ký tự</p>
             </div>
 
             {/* Confirm Password Field */}
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-ink mb-2">
                 Xác nhận mật khẩu
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-3" />
                 <input
                   id="confirmPassword"
                   type={showConfirmPassword ? 'text' : 'password'}
@@ -335,7 +335,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   disabled={isSubmitting}
-                  className="w-full pl-11 pr-12 py-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full pl-11 pr-12 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder="Nhập lại mật khẩu mới"
                   autoComplete="new-password"
                 />
@@ -343,7 +343,7 @@ export default function ResetPasswordPage() {
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   disabled={isSubmitting}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F472B6] transition-colors disabled:opacity-50"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
                 >
                   {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -354,7 +354,7 @@ export default function ResetPasswordPage() {
             {/* Error Message */}
             {error && (
               <div
-                className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"
+                className="bg-rose-bg border border-rose-fg/30 text-rose-fg px-4 py-3 rounded-xl text-sm"
                 role="alert"
                 aria-live="polite"
               >
@@ -366,11 +366,11 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-pink-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
+              className="w-full bg-accent text-on-accent font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="inline-block w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                   <span>Đang cập nhật...</span>
                 </>
               ) : (
@@ -386,7 +386,7 @@ export default function ResetPasswordPage() {
           <div className="mt-6 text-center">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 text-sm text-[#F472B6] hover:text-[#EC4899] font-medium hover:underline transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
             >
               <ArrowLeft size={16} />
               <span>Quay lại đăng nhập</span>

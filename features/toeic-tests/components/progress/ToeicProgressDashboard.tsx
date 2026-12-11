@@ -54,15 +54,15 @@ function formatDayShort(dayIso: string): string {
 
 function accuracyBarTone(accuracy: number | null): { bar: string; text: string; badge: string } {
   if (accuracy === null) {
-    return { bar: 'bg-slate-200', text: 'text-slate-400', badge: 'bg-slate-100 text-slate-500' };
+    return { bar: 'bg-tint-2', text: 'text-ink-3', badge: 'bg-tint text-ink-2' };
   }
   if (accuracy >= 80) {
-    return { bar: 'bg-emerald-500', text: 'text-emerald-700', badge: 'bg-emerald-50 text-emerald-700' };
+    return { bar: 'bg-ok-dot', text: 'text-ok-text', badge: 'bg-ok-bg text-ok-text' };
   }
   if (accuracy >= 60) {
-    return { bar: 'bg-amber-400', text: 'text-amber-700', badge: 'bg-amber-50 text-amber-700' };
+    return { bar: 'bg-no-dot', text: 'text-no-text', badge: 'bg-no-bg text-no-text' };
   }
-  return { bar: 'bg-rose-500', text: 'text-rose-700', badge: 'bg-rose-50 text-rose-700' };
+  return { bar: 'bg-rose-fg', text: 'text-rose-fg', badge: 'bg-rose-bg text-rose-fg' };
 }
 
 function KpiCard({
@@ -79,16 +79,16 @@ function KpiCard({
   sublabel?: string;
 }) {
   return (
-    <div className="flex min-h-28 items-center gap-4 rounded-2xl border border-pink-100 bg-white p-4 shadow-[0_4px_16px_rgba(236,72,153,0.06)]">
+    <div className="flex min-h-28 items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_4px_16px_rgba(236,72,153,0.06)]">
       <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}>
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-bold text-slate-500">{label}</p>
-        <p className="mt-1 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums">
+        <p className="text-xs font-bold text-ink-2">{label}</p>
+        <p className="mt-1 truncate text-2xl font-black tracking-tight text-ink tabular-nums">
           {value}
         </p>
-        {sublabel && <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-500">{sublabel}</p>}
+        {sublabel && <p className="mt-0.5 truncate text-[11px] font-semibold text-ink-2">{sublabel}</p>}
       </div>
     </div>
   );
@@ -106,10 +106,10 @@ function DailyTrendChart({
 
   if (recent.length === 0) {
     return (
-      <div className="flex h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-pink-200 bg-[#FFF9FB] p-6 text-center">
-        <TrendingUp className="h-8 w-8 text-pink-300" aria-hidden="true" />
-        <p className="mt-2 text-sm font-bold text-slate-700">Chưa có dữ liệu biểu đồ trong khoảng thời gian này</p>
-        <p className="mt-1 text-xs text-slate-500">
+      <div className="flex h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-canvas-2 p-6 text-center">
+        <TrendingUp className="h-8 w-8 text-accent-text" aria-hidden="true" />
+        <p className="mt-2 text-sm font-bold text-ink-2">Chưa có dữ liệu biểu đồ trong khoảng thời gian này</p>
+        <p className="mt-1 text-xs text-ink-2">
           Hoàn thành ít nhất 1 bài {mode === 'exam' ? 'Thi thử' : 'Luyện tập'} để xem xu hướng tiến bộ từng ngày.
         </p>
       </div>
@@ -142,17 +142,17 @@ function DailyTrendChart({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5 font-bold text-pink-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
+          <span className="inline-flex items-center gap-1.5 font-bold text-accent-text">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent" />
             {mode === 'exam' ? 'Điểm ước lượng (10–990)' : 'Độ chính xác (%)'}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-500">
-            <span className="h-2.5 w-2.5 rounded-sm bg-pink-100 ring-1 ring-pink-200" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink-2">
+            <span className="h-2.5 w-2.5 rounded-sm bg-tint ring-1 ring-accent" />
             Số câu đã làm
           </span>
         </div>
         {activePoint && (
-          <div className="rounded-lg bg-pink-50 px-2.5 py-1 text-[11px] font-bold text-pink-900 tabular-nums">
+          <div className="rounded-lg bg-tint px-2.5 py-1 text-[11px] font-bold text-ink tabular-nums">
             Ngày {formatDayShort(activePoint.point.day)}: {' '}
             {mode === 'exam' && activePoint.point.estimatedScore !== null
               ? `~${activePoint.point.estimatedScore} điểm`
@@ -352,7 +352,7 @@ export function ToeicProgressDashboard({
   return (
     <section className="space-y-5" aria-label="Tiến độ luyện đề">
       {/* Mode + Time Range + Streak Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-pink-200/80 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 pb-3">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Chế độ xem tiến độ">
           <button
             type="button"
@@ -384,7 +384,7 @@ export function ToeicProgressDashboard({
               aria-label="Lọc tiến độ theo đề"
               value={effectiveSelectedTestId}
               onChange={(event) => setSelectedTestId(event.target.value)}
-              className="min-h-9 rounded-xl border border-pink-200 bg-white px-3 text-xs font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+              className="min-h-9 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <option value="all">Cả bộ đề ({tests.length} đề)</option>
               {tests.map((test) => (
@@ -395,12 +395,12 @@ export function ToeicProgressDashboard({
             </select>
           )}
           {analytics && analytics.streakDays > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-extrabold text-orange-700 tabular-nums">
-              <Flame className="h-3.5 w-3.5 fill-orange-400 text-orange-500" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-no-text/30 bg-no-bg px-3 py-1.5 text-xs font-extrabold text-no-text tabular-nums">
+              <Flame className="h-3.5 w-3.5 fill-no-text text-no-text" aria-hidden="true" />
               Chuỗi {analytics.streakDays} ngày
             </span>
           )}
-          <div className="inline-flex rounded-xl border border-pink-100 bg-white p-0.5" role="group" aria-label="Khoảng thời gian">
+          <div className="inline-flex rounded-xl border border-line bg-surface p-0.5" role="group" aria-label="Khoảng thời gian">
             {timeRanges.map((range) => (
               <button
                 key={String(range.value)}
@@ -409,8 +409,8 @@ export function ToeicProgressDashboard({
                 onClick={() => setDays(range.value)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                   days === range.value
-                    ? 'bg-pink-500 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-pink-50'
+                    ? 'bg-accent text-on-accent shadow-xs'
+                    : 'text-ink-2 hover:bg-tint'
                 }`}
               >
                 {range.label}
@@ -423,35 +423,35 @@ export function ToeicProgressDashboard({
       {/* Active In-Progress Banner (Mode-aware) */}
       {!loadingAnalytics && analytics?.inProgress && (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-no-text/30 bg-no-bg/80 px-4 py-3 text-xs"
           role="status"
         >
           <div className="space-y-0.5">
             {mode === 'practice' ? (
               <>
-                <p className="font-extrabold text-amber-900 tabular-nums">
+                <p className="font-extrabold text-no-text tabular-nums">
                   Đang luyện tập · Đã trả lời {analytics.inProgress.answeredQuestions}/
                   {analytics.inProgress.totalQuestions} câu
                   {analytics.inProgress.checkedQuestions > 0 && (
                     <>
                       {' '}·{' '}
-                      <span className="text-emerald-700">
+                      <span className="text-ok-text">
                         {analytics.inProgress.correctQuestions}/{analytics.inProgress.checkedQuestions} câu đã kiểm tra trả lời đúng
                       </span>
                     </>
                   )}
                 </p>
-                <p className="text-[11px] font-medium text-amber-800/85">
+                <p className="text-[11px] font-medium text-no-text/85">
                   Các câu đã làm trong phiên này chỉ được tính một lần khi bạn nộp bài.
                 </p>
               </>
             ) : (
               <>
-                <p className="font-extrabold text-amber-900 tabular-nums">
+                <p className="font-extrabold text-no-text tabular-nums">
                   Đang thi thử · Đã trả lời {analytics.inProgress.answeredQuestions}/
                   {analytics.inProgress.totalQuestions} câu · Còn {analytics.inProgress.remainingQuestions} câu
                 </p>
-                <p className="text-[11px] font-medium text-amber-800/85">
+                <p className="text-[11px] font-medium text-no-text/85">
                   Điểm số và đáp án đúng/sai sẽ được tổng hợp sau khi bạn nộp bài thi.
                 </p>
               </>
@@ -460,7 +460,7 @@ export function ToeicProgressDashboard({
           {analytics.inProgress.latestAttemptId && (
             <Link
               href={`/app/tests/attempts/${analytics.inProgress.latestAttemptId}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-amber-700"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-no-text px-3.5 text-xs font-extrabold text-on-accent shadow-xs transition hover:bg-no-text/90"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {mode === 'exam' ? 'Tiếp tục thi' : 'Tiếp tục làm bài'}
@@ -473,21 +473,21 @@ export function ToeicProgressDashboard({
       {loadingAnalytics ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Đang tải thống kê">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl border border-pink-100 bg-white" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl border border-line bg-surface" />
           ))}
         </div>
       ) : mode === 'practice' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
-            icon={<FileText className="h-6 w-6 text-pink-600" aria-hidden="true" />}
-            iconBg="bg-pink-50"
+            icon={<FileText className="h-6 w-6 text-accent-text" aria-hidden="true" />}
+            iconBg="bg-tint"
             label="Phiên luyện đã nộp"
             value={analytics?.totalAttempts ?? 0}
             sublabel={`${analytics?.totalAnswered ?? 0} câu đã trả lời`}
           />
           <KpiCard
-            icon={<BarChart3 className="h-6 w-6 text-emerald-600" aria-hidden="true" />}
-            iconBg="bg-emerald-50"
+            icon={<BarChart3 className="h-6 w-6 text-ok-text" aria-hidden="true" />}
+            iconBg="bg-ok-bg"
             label="Tỉ lệ đúng trung bình"
             value={analytics?.accuracyPercent !== null && analytics?.accuracyPercent !== undefined ? `${analytics.accuracyPercent}%` : '—'}
             sublabel={
@@ -497,24 +497,24 @@ export function ToeicProgressDashboard({
             }
           />
           <KpiCard
-            icon={<RotateCcw className="h-6 w-6 text-rose-600" aria-hidden="true" />}
-            iconBg="bg-rose-50"
+            icon={<RotateCcw className="h-6 w-6 text-rose-fg" aria-hidden="true" />}
+            iconBg="bg-rose-bg"
             label="Tổng câu sai"
             value={analytics?.totalWrong ?? 0}
             sublabel="Có thể ôn lại ngay ở từng đề"
           />
           {analytics?.hasMeasuredDuration && analytics.totalDurationMinutes !== null ? (
             <KpiCard
-              icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-              iconBg="bg-sky-50"
+              icon={<Clock3 className="h-6 w-6 text-sky-fg" aria-hidden="true" />}
+              iconBg="bg-sky-bg"
               label="Thời gian luyện"
               value={formatStudyMinutes(analytics.totalDurationMinutes)}
               sublabel="Đo thực tế, tự dừng khi thoát"
             />
           ) : (
             <KpiCard
-              icon={<Target className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-              iconBg="bg-sky-50"
+              icon={<Target className="h-6 w-6 text-sky-fg" aria-hidden="true" />}
+              iconBg="bg-sky-bg"
               label="Câu khác nhau đã làm"
               value={(analytics?.parts ?? []).reduce((sum, p) => sum + p.answeredQuestions, 0)}
               sublabel={`${analytics?.distinctTests ?? 0} đề đã luyện`}
@@ -524,22 +524,22 @@ export function ToeicProgressDashboard({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
-            icon={<ClipboardCheck className="h-6 w-6 text-pink-600" aria-hidden="true" />}
-            iconBg="bg-pink-50"
+            icon={<ClipboardCheck className="h-6 w-6 text-accent-text" aria-hidden="true" />}
+            iconBg="bg-tint"
             label="Số bài đã thi"
             value={analytics?.totalAttempts ?? 0}
             sublabel={`${analytics?.totalCorrect ?? 0} đúng · ${analytics?.totalWrong ?? 0} sai · ${analytics?.totalUnanswered ?? 0} bỏ trống`}
           />
           <KpiCard
-            icon={<Award className="h-6 w-6 text-amber-600" aria-hidden="true" />}
-            iconBg="bg-amber-50"
+            icon={<Award className="h-6 w-6 text-no-text" aria-hidden="true" />}
+            iconBg="bg-no-bg"
             label="Điểm cao nhất (ước lượng)"
             value={analytics?.bestEstimatedScore ?? '—'}
             sublabel="Tính theo từng lần nộp bài"
           />
           <KpiCard
-            icon={<BarChart3 className="h-6 w-6 text-emerald-600" aria-hidden="true" />}
-            iconBg="bg-emerald-50"
+            icon={<BarChart3 className="h-6 w-6 text-ok-text" aria-hidden="true" />}
+            iconBg="bg-ok-bg"
             label="Điểm trung bình"
             value={analytics?.avgEstimatedScore ?? '—'}
             sublabel={
@@ -550,16 +550,16 @@ export function ToeicProgressDashboard({
           />
           {analytics?.hasMeasuredDuration && analytics.totalDurationMinutes !== null ? (
             <KpiCard
-              icon={<Clock3 className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-              iconBg="bg-sky-50"
+              icon={<Clock3 className="h-6 w-6 text-sky-fg" aria-hidden="true" />}
+              iconBg="bg-sky-bg"
               label="Thời gian thi thực tế"
               value={formatStudyMinutes(analytics.totalDurationMinutes)}
               sublabel={`${analytics.totalAnswered} câu đã trả lời`}
             />
           ) : (
             <KpiCard
-              icon={<FileText className="h-6 w-6 text-sky-600" aria-hidden="true" />}
-              iconBg="bg-sky-50"
+              icon={<FileText className="h-6 w-6 text-sky-fg" aria-hidden="true" />}
+              iconBg="bg-sky-bg"
               label="Tổng câu đã trả lời"
               value={analytics?.totalAnswered ?? 0}
               sublabel={`Trên ${analytics?.distinctTests ?? 0} đề khác nhau`}
@@ -570,13 +570,13 @@ export function ToeicProgressDashboard({
 
       {/* Daily Trend Chart + Weakest Part Callout */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <section className="rounded-3xl border border-pink-100 bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
+        <section className="rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-extrabold text-slate-900">
+              <h2 className="text-sm font-extrabold text-ink">
                 Xu hướng tiến bộ theo ngày
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-2">
                 Theo dõi độ chính xác và khối lượng câu làm qua từng buổi học
               </p>
             </div>
@@ -585,9 +585,9 @@ export function ToeicProgressDashboard({
         </section>
 
         {/* Listening vs Reading + Weakest Part Action Card */}
-        <section className="flex flex-col justify-between gap-4 rounded-3xl border border-pink-100 bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
+        <section className="flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
           <div className="space-y-4">
-            <h2 className="text-sm font-extrabold text-slate-900">Phân tích Kỹ năng</h2>
+            <h2 className="text-sm font-extrabold text-ink">Phân tích Kỹ năng</h2>
             {[
               {
                 label: 'Listening (Part 1–4)',
@@ -608,15 +608,15 @@ export function ToeicProgressDashboard({
               return (
                 <div key={label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-slate-700">
-                      <Icon className="h-3.5 w-3.5 text-pink-500" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 font-bold text-ink-2">
+                      <Icon className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
                       {label}
                     </span>
                     <span className={`font-extrabold tabular-nums ${tone.text}`}>
                       {accuracy !== null ? `${accuracy}% (${correct}/${total})` : 'Chưa có dữ liệu'}
                     </span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-pink-50">
+                  <div className="h-2.5 overflow-hidden rounded-full bg-tint">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${tone.bar}`}
                       style={{ width: `${accuracy ?? 0}%` }}
@@ -628,14 +628,14 @@ export function ToeicProgressDashboard({
           </div>
 
           {analytics?.weakestPart ? (
-            <div className="rounded-2xl border border-rose-200/80 bg-rose-50/60 p-4">
+            <div className="rounded-2xl border border-rose-fg/80 bg-rose-bg/60 p-4">
               <div className="flex items-start gap-2.5">
-                <Target className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                <Target className="mt-0.5 h-4 w-4 shrink-0 text-rose-fg" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-extrabold text-rose-800">
+                  <p className="text-xs font-extrabold text-rose-fg">
                     Ưu tiên cải thiện: Part {analytics.weakestPart.part} ({PART_NAMES[analytics.weakestPart.part]})
                   </p>
-                  <p className="mt-0.5 text-xs text-rose-700/90">
+                  <p className="mt-0.5 text-xs text-rose-fg/90">
                     Tỉ lệ đúng hiện tại {analytics.weakestPart.accuracyPercent}% ({analytics.weakestPart.correctQuestions}/
                     {analytics.weakestPart.answeredQuestions} câu).
                   </p>
@@ -646,7 +646,7 @@ export function ToeicProgressDashboard({
                           aria-label={`Chọn đề để luyện Part ${analytics.weakestPart.part}`}
                           value={selectedWeakTestId ?? ''}
                           onChange={(event) => setWeakPartTestOverride(event.target.value)}
-                          className="min-h-8 max-w-[200px] rounded-xl border border-rose-200 bg-white px-2.5 text-xs font-bold text-rose-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                          className="min-h-8 max-w-[200px] rounded-xl border border-rose-fg/30 bg-surface px-2.5 text-xs font-bold text-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg"
                         >
                           {tests.map((test) => {
                             const donePart = progressByTest
@@ -665,7 +665,7 @@ export function ToeicProgressDashboard({
                         onClick={() =>
                           onPracticeWeakPart(analytics.weakestPart!.part, selectedWeakTestId)
                         }
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-xl bg-rose-fg px-3 text-xs font-bold text-on-accent shadow-xs transition hover:bg-rose-fg/90"
                       >
                         Luyện ngay Part {analytics.weakestPart.part}
                       </button>
@@ -675,7 +675,7 @@ export function ToeicProgressDashboard({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-pink-200 bg-pink-50/40 p-3.5 text-xs leading-5 text-pink-900/80">
+            <div className="rounded-2xl border border-dashed border-line bg-tint/40 p-3.5 text-xs leading-5 text-ink/80">
               Hoàn thành các bài luyện để hệ thống tự động nhận diện Part yếu nhất cần ưu tiên ôn tập.
             </div>
           )}
@@ -683,16 +683,16 @@ export function ToeicProgressDashboard({
       </div>
 
       {/* 7-Part Mastery Breakdown */}
-      <section className="rounded-3xl border border-pink-100 bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
+      <section className="rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">Tiến độ & độ chính xác theo từng Part (1–7)</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-sm font-extrabold text-ink">Tiến độ & độ chính xác theo từng Part (1–7)</h2>
+            <p className="text-xs text-ink-2">
               Đếm theo số câu khác nhau đã trả lời · Chỉ đánh dấu hoàn thành khi trả lời đủ 100% câu trong phạm vi
             </p>
           </div>
           {analytics?.source === 'fallback' && (
-            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200">
+            <span className="rounded-full bg-no-bg px-2.5 py-1 text-[11px] font-bold text-no-text ring-1 ring-no-text/30">
               Thống kê Part từ các phiên luyện theo từng Part
             </span>
           )}
@@ -707,11 +707,11 @@ export function ToeicProgressDashboard({
             return (
               <div
                 key={stat.part}
-                className="rounded-2xl border border-pink-100/90 bg-[#FFFCFD] p-3.5"
+                className="rounded-2xl border border-line/90 bg-canvas-2 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-slate-800">
-                    Part {stat.part} · <span className="font-semibold text-slate-500">{PART_NAMES[stat.part]}</span>
+                  <span className="text-xs font-extrabold text-ink">
+                    Part {stat.part} · <span className="font-semibold text-ink-2">{PART_NAMES[stat.part]}</span>
                   </span>
                   <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ${tone.badge}`}>
                     {stat.accuracyPercent !== null ? `${stat.accuracyPercent}%` : '—'}
@@ -719,26 +719,26 @@ export function ToeicProgressDashboard({
                 </div>
                 <p className="mt-1.5 text-[11px] font-bold tabular-nums">
                   {stat.isCompleted ? (
-                    <span className="text-emerald-700">
+                    <span className="text-ok-text">
                       ✓ Hoàn thành {stat.answeredQuestions}/{stat.totalQuestions} câu
                     </span>
                   ) : stat.totalQuestions > 0 ? (
-                    <span className="text-pink-700">
+                    <span className="text-accent-text">
                       Đã trả lời {stat.answeredQuestions}/{stat.totalQuestions} câu
                     </span>
                   ) : (
-                    <span className="text-slate-400">Chưa có dữ liệu</span>
+                    <span className="text-ink-3">Chưa có dữ liệu</span>
                   )}
                 </p>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-pink-100/70">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-tint/70">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      stat.isCompleted ? 'bg-emerald-500' : 'bg-pink-500'
+                      stat.isCompleted ? 'bg-ok-dot' : 'bg-accent'
                     }`}
                     style={{ width: `${coveragePercent}%` }}
                   />
                 </div>
-                <p className="mt-2 text-[11px] font-medium text-slate-500 tabular-nums">
+                <p className="mt-2 text-[11px] font-medium text-ink-2 tabular-nums">
                   {stat.checkedQuestions > 0 ? (
                     <>
                       Đúng {stat.correctQuestions}/{stat.checkedQuestions} câu
@@ -760,7 +760,7 @@ export function ToeicProgressDashboard({
 
       {/* Per-Test Progress Cards */}
       <div className="space-y-3">
-        <h2 className="text-sm font-extrabold text-slate-900">Tiến độ theo từng đề thi</h2>
+        <h2 className="text-sm font-extrabold text-ink">Tiến độ theo từng đề thi</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visibleTests.map((test) => {
             const summary = progressByTest.get(test.id);
@@ -785,13 +785,13 @@ export function ToeicProgressDashboard({
             return (
               <article
                 key={test.id}
-                className="flex flex-col justify-between rounded-2xl border border-pink-200/80 bg-white p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)]"
+                className="flex flex-col justify-between rounded-2xl border border-line/80 bg-surface p-4 shadow-[0_5px_16px_rgba(236,72,153,0.06)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-extrabold text-slate-900">{test.name}</p>
-                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      <p className="text-sm font-extrabold text-ink">{test.name}</p>
+                      <p className="mt-0.5 text-[11px] font-medium text-ink-2">
                         {test.setName} · {test.year}
                       </p>
                     </div>
@@ -801,7 +801,7 @@ export function ToeicProgressDashboard({
                       disabled={busy}
                       aria-label={summary?.hiddenFromProgress ? `Hiện lại tiến độ ${test.name}` : `Ẩn tiến độ ${test.name}`}
                       title={summary?.hiddenFromProgress ? 'Hiện lại tiến độ' : 'Ẩn khỏi thống kê'}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-pink-50 hover:text-pink-700 disabled:opacity-40"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-tint hover:text-accent-text disabled:opacity-40"
                     >
                       {summary?.hiddenFromProgress ? (
                         <Eye className="h-4 w-4" aria-hidden="true" />
@@ -813,45 +813,45 @@ export function ToeicProgressDashboard({
 
                   {progressLoading ? (
                     <div className="mt-4 space-y-2" aria-label="Đang tải tiến độ">
-                      <div className="h-3 w-32 animate-pulse rounded bg-pink-100" />
-                      <div className="h-3 w-48 animate-pulse rounded bg-pink-100" />
+                      <div className="h-3 w-32 animate-pulse rounded bg-tint" />
+                      <div className="h-3 w-48 animate-pulse rounded bg-tint" />
                     </div>
                   ) : progressError ? (
-                    <p className="mt-4 text-xs text-slate-600">Tiến độ tạm thời chưa tải được.</p>
+                    <p className="mt-4 text-xs text-ink-2">Tiến độ tạm thời chưa tải được.</p>
                   ) : summary?.hiddenFromProgress ? (
-                    <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs font-medium text-slate-500">
+                    <p className="mt-4 rounded-xl bg-canvas-2 p-3 text-xs font-medium text-ink-2">
                       Đề này đang được ẩn khỏi thống kê tổng.
                     </p>
                   ) : (
                     <>
                       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                        <div className="rounded-xl bg-pink-50/80 p-2">
-                          <p className="text-[10px] font-bold text-pink-900/75">Đã nộp</p>
-                          <p className="mt-0.5 text-base font-black text-pink-700 tabular-nums">
+                        <div className="rounded-xl bg-tint/80 p-2">
+                          <p className="text-[10px] font-bold text-ink/75">Đã nộp</p>
+                          <p className="mt-0.5 text-base font-black text-accent-text tabular-nums">
                             {summary?.submittedAttempts ?? 0}
                           </p>
                         </div>
-                        <div className="rounded-xl bg-emerald-50/80 p-2">
-                          <p className="text-[10px] font-bold text-emerald-900/75">Gần nhất</p>
-                          <p className="mt-0.5 text-base font-black text-emerald-700 tabular-nums">
+                        <div className="rounded-xl bg-ok-bg/80 p-2">
+                          <p className="text-[10px] font-bold text-ok-text/75">Gần nhất</p>
+                          <p className="mt-0.5 text-base font-black text-ok-text tabular-nums">
                             {latest ?? '—'}
                           </p>
                         </div>
-                        <div className="rounded-xl bg-sky-50/80 p-2">
-                          <p className="text-[10px] font-bold text-sky-900/75">Tốt nhất</p>
-                          <p className="mt-0.5 text-base font-black text-sky-700 tabular-nums">
+                        <div className="rounded-xl bg-sky-bg/80 p-2">
+                          <p className="text-[10px] font-bold text-sky-fg/75">Tốt nhất</p>
+                          <p className="mt-0.5 text-base font-black text-sky-fg tabular-nums">
                             {best ?? '—'}
                           </p>
                         </div>
                       </div>
                       <div className="mt-3">
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-ink-2">
                           <span>Hoàn thành Part</span>
-                          <span className="font-bold text-pink-700 tabular-nums">{completedCount}/7 Part</span>
+                          <span className="font-bold text-accent-text tabular-nums">{completedCount}/7 Part</span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-pink-100">
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint">
                           <div
-                            className="h-full rounded-full bg-pink-500 transition-all"
+                            className="h-full rounded-full bg-accent transition-all"
                             style={{ width: `${Math.round((completedCount / 7) * 100)}%` }}
                           />
                         </div>
@@ -861,10 +861,10 @@ export function ToeicProgressDashboard({
                 </div>
 
                 {!summary?.hiddenFromProgress && summary?.latestAttemptId && summary.submittedAttempts > 0 && (
-                  <div className="mt-3 border-t border-slate-100 pt-2.5">
+                  <div className="mt-3 border-t border-line pt-2.5">
                     <Link
                       href={`/app/tests/attempts/${summary.latestAttemptId}/review`}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-pink-200 bg-pink-50/50 py-1.5 text-xs font-bold text-pink-700 transition hover:bg-pink-100"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-tint/50 py-1.5 text-xs font-bold text-accent-text transition hover:bg-tint"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                       Xem lại lần gần nhất

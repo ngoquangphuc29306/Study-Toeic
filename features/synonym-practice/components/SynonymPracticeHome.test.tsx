@@ -103,7 +103,7 @@ describe.each(labels)('%s real session lifecycle', label => {
     expect(first).toEqual(planner.mock.results[0].value.targets.map((item: { word: string }) => item.word));
     await press('Bắt đầu phiên mới');
     expect(dom.container.querySelector('select')?.value).toBe('all');
-    expect(button(dom.container, /^Topic A/).className).toContain('bg-[#F472B6]');
+    expect(button(dom.container, /^Topic A/).className).toContain('bg-accent');
     await start();
     const last = await finish();
     expect(last).toHaveLength(2);

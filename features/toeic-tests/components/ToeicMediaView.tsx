@@ -229,27 +229,27 @@ export function ToeicMediaView({
     return kind === 'audio' ? (
       <div
         data-toeic-media-skeleton="audio"
-        className="min-h-[88px] animate-pulse rounded-2xl border border-[#FCE7F3] bg-[#FFF8FA] p-3"
+        className="min-h-[88px] animate-pulse rounded-2xl border border-line bg-canvas-2 p-3"
         aria-live="polite"
       >
         <span className="sr-only">Đang tải media…</span>
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 shrink-0 rounded-xl bg-pink-100" />
-          <div className="h-4 flex-1 rounded-md bg-pink-100" />
-          <div className="h-4 w-20 rounded bg-pink-100" />
+          <div className="h-10 w-10 shrink-0 rounded-xl bg-tint" />
+          <div className="h-4 flex-1 rounded-md bg-tint" />
+          <div className="h-4 w-20 rounded bg-tint" />
         </div>
       </div>
     ) : (
       <div
         data-toeic-media-skeleton="image"
-        className="flex min-h-48 animate-pulse items-center justify-center rounded-xl border border-[#FCE7F3] bg-[#FFF8FA] p-3 text-sm text-pink-900/70"
+        className="flex min-h-48 animate-pulse items-center justify-center rounded-xl border border-line bg-canvas-2 p-3 text-sm text-ink/70"
         aria-live="polite"
       >
         Đang tải hình ảnh…
       </div>
     );
   }
-  if (state === 'error') return <div className="flex items-center justify-between gap-3 rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] p-3 text-sm text-[#9D174D]" role="alert"><span>Không thể tải media của câu hỏi.</span><button type="button" onClick={() => { mediaClient.clear(); void load(); }} className="min-h-9 rounded-lg bg-white px-3 font-bold text-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Thử lại</button></div>;
+  if (state === 'error') return <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-tint p-3 text-sm text-accent-text" role="alert"><span>Không thể tải media của câu hỏi.</span><button type="button" onClick={() => { mediaClient.clear(); void load(); }} className="min-h-9 rounded-lg bg-surface px-3 font-bold text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Thử lại</button></div>;
   if (!url) return null;
 
   if (kind === 'audio') {
@@ -276,7 +276,7 @@ export function ToeicMediaView({
     const progressRatio = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
     return (
       <section
-        className="rounded-2xl border border-[#FCE7F3] bg-white p-3.5 shadow-[0_4px_14px_rgba(236,72,153,0.06)]"
+        className="rounded-2xl border border-line bg-surface p-3.5 shadow-[0_4px_14px_rgba(236,72,153,0.06)]"
         aria-label="Điều khiển audio"
       >
         <audio
@@ -332,7 +332,7 @@ export function ToeicMediaView({
             type="button"
             onClick={() => void toggle()}
             disabled={playing ? !effectivePolicy.canPause : !effectivePolicy.canPlay}
-            className="toeic-pressable inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EC4899] to-[#F472B6] text-white shadow-sm transition-all hover:from-[#DB2777] hover:to-[#EC4899] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="toeic-pressable inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={playing ? (effectivePolicy.canPause ? 'Tạm dừng audio' : 'Đang phát phần nghe') : 'Phát audio'}
           >
             {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="ml-0.5 h-4 w-4" aria-hidden="true" />}
@@ -354,7 +354,7 @@ export function ToeicMediaView({
                       key={idx}
                       style={{ height: `${height}%` }}
                       className={`w-full rounded-full transition-colors duration-150 ${
-                        active ? 'bg-[#EC4899]' : 'bg-[#FCE7F3]'
+                        active ? 'bg-accent' : 'bg-tint'
                       }`}
                     />
                   );
@@ -388,7 +388,7 @@ export function ToeicMediaView({
             />
           </div>
 
-          <span className="rounded-lg bg-[#FFF7FA] px-2 py-1 font-mono text-xs font-semibold tabular-nums text-[#7A5969]">
+          <span className="rounded-lg bg-canvas-2 px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink-2">
             {formatSeconds(currentTime)} / {formatSeconds(duration)}
           </span>
 
@@ -396,7 +396,7 @@ export function ToeicMediaView({
             type="button"
             onClick={cycleSpeed}
             disabled={!effectivePolicy.canChangeSpeed}
-            className="toeic-pressable min-h-9 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-2.5 text-xs font-extrabold tabular-nums text-[#9D174D] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+            className="toeic-pressable min-h-9 rounded-xl border border-line bg-canvas-2 px-2.5 text-xs font-extrabold tabular-nums text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Đổi tốc độ audio"
           >
             {effectivePolicy.forcePlaybackRate ?? speed}x
@@ -408,7 +408,7 @@ export function ToeicMediaView({
               if (effectivePolicy.canMute) setMuted((value) => !value);
             }}
             disabled={!effectivePolicy.canMute}
-            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl text-[#9D174D]/80 transition-colors hover:bg-[#FFF1F2] hover:text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl text-accent-text/80 transition-colors hover:bg-tint hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           >
             {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
@@ -416,14 +416,14 @@ export function ToeicMediaView({
         </div>
 
         {practiceControls && (
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#FCE7F3] pt-2.5">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {[3, 5].map((seconds) => (
                 <button
                   key={seconds}
                   type="button"
                   onClick={() => seekBy(-seconds)}
-                  className="rounded-lg bg-[#FFF7FA] px-2.5 py-1 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FCE7F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="rounded-lg bg-canvas-2 px-2.5 py-1 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   ↶ {seconds}s
                 </button>
@@ -431,34 +431,34 @@ export function ToeicMediaView({
               <button
                 type="button"
                 onClick={() => seekBy(5)}
-                className="rounded-lg bg-[#FFF7FA] px-2.5 py-1 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FCE7F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                className="rounded-lg bg-canvas-2 px-2.5 py-1 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 ↷ 5s
               </button>
               <button
                 type="button"
                 onClick={() => restart()}
-                className="rounded-lg bg-[#FFF7FA] px-2.5 py-1 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FCE7F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                className="rounded-lg bg-canvas-2 px-2.5 py-1 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Nghe lại từ đầu
               </button>
             </div>
-            <p className="hidden flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#7A5969] sm:flex">
+            <p className="hidden flex-wrap items-center gap-1.5 text-[11px] font-medium text-ink-2 sm:flex">
               <span>
-                <kbd className="rounded border border-[#FBCFE8] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">Space</kbd> Phát/dừng
+                <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">Space</kbd> Phát/dừng
               </span>
               <span>·</span>
               <span>
-                <kbd className="rounded border border-[#FBCFE8] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">[</kbd>
-                <kbd className="ml-0.5 rounded border border-[#FBCFE8] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">]</kbd> Tua ±5s
+                <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">[</kbd>
+                <kbd className="ml-0.5 rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">]</kbd> Tua ±5s
               </span>
               <span>·</span>
               <span>
-                <kbd className="rounded border border-[#FBCFE8] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">0</kbd> Nghe lại
+                <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">0</kbd> Nghe lại
               </span>
               <span>·</span>
               <span>
-                <kbd className="rounded border border-[#FBCFE8] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">{part === 2 ? '1–3' : '1–4'}</kbd> Chọn đáp án
+                <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">{part === 2 ? '1–3' : '1–4'}</kbd> Chọn đáp án
               </span>
             </p>
           </div>
@@ -469,7 +469,7 @@ export function ToeicMediaView({
 
   return (
     <>
-      <figure className="group relative mx-auto w-fit max-w-full overflow-hidden rounded-2xl border border-[#FCE7F3] bg-white p-1.5 shadow-[0_4px_14px_rgba(236,72,153,0.06)]">
+      <figure className="group relative mx-auto w-fit max-w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-[0_4px_14px_rgba(236,72,153,0.06)]">
         <img
           src={url}
           alt={alt}
@@ -479,7 +479,7 @@ export function ToeicMediaView({
         <button
           type="button"
           onClick={() => setZoomed(true)}
-          className="toeic-pressable absolute right-3.5 top-3.5 inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-[#FBCFE8] bg-white/95 text-[#9D174D] shadow-sm backdrop-blur transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+          className="toeic-pressable absolute right-3.5 top-3.5 inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-line bg-surface/95 text-accent-text shadow-sm backdrop-blur transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           aria-label="Phóng to hình ảnh"
         >
           <Maximize2 className="h-4 w-4" aria-hidden="true" />
@@ -497,7 +497,7 @@ export function ToeicMediaView({
             <button
               type="button"
               onClick={() => setZoomed(false)}
-              className="toeic-pressable absolute right-3 top-3 z-10 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/95 text-slate-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="toeic-pressable absolute right-3 top-3 z-10 inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-surface/95 text-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               aria-label="Đóng hình ảnh phóng to"
             >
               <X className="h-4 w-4" aria-hidden="true" />

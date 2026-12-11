@@ -12,7 +12,6 @@ import {
   LoaderCircle,
   LogOut,
   RefreshCcw,
-  ShoppingBasket,
   Strikethrough,
 } from "lucide-react";
 import type {
@@ -84,7 +83,6 @@ import { ToeicExamTimer, formatToeicTime } from "./workspace/ToeicExamTimer";
 import { ToeicSplitPaneLayout } from "./workspace/ToeicSplitPaneLayout";
 import { ToeicShortcutsPopover } from "./workspace/ToeicShortcutsPopover";
 import { ToeicNotesDrawer } from "./workspace/ToeicNotesDrawer";
-import { ToeicVocabularyBasketDrawer } from "./workspace/ToeicVocabularyBasketDrawer";
 import {
   listSavedToeicVocabulary,
   normalizeToeicVocabularyWord,
@@ -138,14 +136,14 @@ function AutosaveIndicator({
   if (status === "error")
     return (
       <div
-        className="flex items-center gap-2 text-xs font-semibold text-[#9D174D]"
+        className="flex items-center gap-2 text-xs font-semibold text-accent-text"
         role="status"
       >
         <span>Chưa lưu được</span>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-[#FFF1F2] px-2 text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+          className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-tint px-2 text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Thử lại
         </button>
@@ -154,7 +152,7 @@ function AutosaveIndicator({
   if (status === "saving")
     return (
       <span
-        className="inline-flex items-center gap-2 text-xs font-semibold text-gray-500"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-ink-2"
         role="status"
       >
         <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />{" "}
@@ -163,18 +161,18 @@ function AutosaveIndicator({
     );
   if (status === "saved")
     return (
-      <span className="text-xs font-semibold text-emerald-600" role="status">
+      <span className="text-xs font-semibold text-ok-text" role="status">
         Đã lưu
       </span>
     );
   if (status === "pending")
     return (
-      <span className="text-xs font-semibold text-gray-500" role="status">
+      <span className="text-xs font-semibold text-ink-2" role="status">
         Chờ lưu{pendingCount ? ` · ${pendingCount}` : ""}
       </span>
     );
   return (
-    <span className="text-xs font-semibold text-gray-500" role="status">
+    <span className="text-xs font-semibold text-ink-2" role="status">
       Phiên đang sẵn sàng
     </span>
   );
@@ -240,14 +238,14 @@ function AnswerOptions({
             : "neutral";
         const buttonClass =
           optionStatus === "correct"
-            ? "border-emerald-500 bg-emerald-50/90 text-emerald-800 shadow-[0_0_0_1px_rgba(16,185,129,0.2)]"
+            ? "border-ok-text bg-ok-bg/90 text-ok-text shadow-[0_0_0_1px_rgba(16,185,129,0.2)]"
             : optionStatus === "incorrect"
-              ? "border-rose-400 bg-rose-50/90 text-rose-800 shadow-[0_0_0_1px_rgba(244,63,94,0.18)]"
+              ? "border-rose-fg bg-rose-bg/90 text-rose-fg shadow-[0_0_0_1px_rgba(244,63,94,0.18)]"
               : optionStatus === "selected"
-                ? "border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_1px_rgba(236,72,153,0.18)]"
+                ? "border-accent bg-tint text-accent-text shadow-[0_0_0_1px_rgba(236,72,153,0.18)]"
                 : isEliminated
-                  ? "border-[#FCE7F3] bg-[#FFFBFD] text-[#9B8591]"
-                  : "border-[#FCE7F3] bg-white text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]";
+                  ? "border-line bg-canvas text-ink-3"
+                  : "border-line bg-surface text-ink hover:border-accent/50 hover:bg-canvas-2";
         return (
           <div
             key={option}
@@ -274,7 +272,7 @@ function AnswerOptions({
             }}
             aria-disabled={disabled}
             aria-pressed={answer.selectedAnswer === option}
-            className={`toeic-option group relative flex min-h-12 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+            className={`toeic-option group relative flex min-h-12 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               annotatingText
                 ? "select-text cursor-text"
                 : disabled
@@ -286,12 +284,12 @@ function AnswerOptions({
               aria-hidden="true"
               className={`grid size-5 shrink-0 place-items-center rounded-full border text-xs font-black transition-colors ${
                 optionStatus === "correct"
-                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  ? "border-ok-text bg-ok-dot text-on-accent"
                   : optionStatus === "incorrect"
-                    ? "border-rose-500 bg-rose-500 text-white"
+                    ? "border-rose-fg bg-rose-fg text-on-accent"
                     : optionStatus === "selected"
-                      ? "border-[#EC4899] bg-[#EC4899] text-white"
-                      : "border-[#FBCFE8] bg-[#FFF9FB] text-[#9D174D]"
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-canvas-2 text-accent-text"
               }`}
             >
               {optionStatus === "correct" ? "✓" : optionStatus === "incorrect" ? "×" : optionStatus === "selected" ? "•" : option}
@@ -318,10 +316,10 @@ function AnswerOptions({
                   event.stopPropagation();
                   onToggleEliminate(option);
                 }}
-                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isEliminated
-                    ? "border-[#F9A8D4] bg-[#FFF1F2] text-[#9D174D] opacity-100"
-                    : "border-transparent text-[#9B8591] opacity-0 hover:border-[#FCE7F3] hover:bg-[#FFF1F2] hover:text-[#9D174D] group-hover:opacity-100"
+                    ? "border-line bg-tint text-accent-text opacity-100"
+                    : "border-transparent text-ink-3 opacity-0 hover:border-line hover:bg-tint hover:text-accent-text group-hover:opacity-100"
                 }`}
               >
                 <Strikethrough className="h-3.5 w-3.5" aria-hidden="true" />
@@ -330,7 +328,7 @@ function AnswerOptions({
             {!feedback && !compact && (
               <kbd
                 aria-hidden="true"
-                className="hidden shrink-0 rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9B8591] sm:inline-flex"
+                className="hidden shrink-0 rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink-3 sm:inline-flex"
               >
                 {optionIdx + 1}
               </kbd>
@@ -396,7 +394,6 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
   const [paletteFilter, setPaletteFilter] = useState<ToeicQuestionDrawerFilter | null>(null);
   const [noteScope, setNoteScope] = useState<"question" | "test">("question");
   const [notesPanelOpen, setNotesPanelOpen] = useState(false);
-  const [basketOpen, setBasketOpen] = useState(false);
   const [eliminatedByQuestion, setEliminatedByQuestion] = useState<
     Record<string, ReadonlyArray<ToeicOptionKey>>
   >({});
@@ -1239,30 +1236,30 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
 
   if (loading)
     return (
-      <main className="min-h-screen bg-[#FFF9FA] p-6">
+      <main className="min-h-screen bg-canvas p-6">
         <div className="mx-auto max-w-7xl animate-pulse space-y-4">
-          <div className="h-16 rounded-2xl bg-white" />
-          <div className="h-[60vh] rounded-3xl bg-white" />
+          <div className="h-16 rounded-2xl bg-surface" />
+          <div className="h-[60vh] rounded-3xl bg-surface" />
         </div>
       </main>
     );
   if (error || !session)
     return (
-      <main className="min-h-screen bg-[#FFF9FA] p-6">
+      <main className="min-h-screen bg-canvas p-6">
         <div
-          className="mx-auto max-w-xl rounded-3xl border border-[#FBCFE8] bg-white p-8 text-center"
+          className="mx-auto max-w-xl rounded-3xl border border-line bg-surface p-8 text-center"
           role="alert"
         >
-          <h1 className="text-xl font-extrabold text-[#493B42]">
+          <h1 className="text-xl font-extrabold text-ink">
             Không thể khôi phục phiên
           </h1>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-ink-2">
             {error?.message || "Phiên không còn khả dụng."}
           </p>
           <button
             type="button"
             onClick={() => void loadSession()}
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 font-bold text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <RefreshCcw className="h-4 w-4" aria-hidden="true" /> Thử lại
           </button>
@@ -1271,21 +1268,21 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     );
   if (session.status === "abandoned")
     return (
-      <main className="min-h-screen bg-[#FFF9FA] p-6">
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#FCE7F3] bg-white p-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F472B6]">
+      <main className="min-h-screen bg-canvas p-6">
+        <div className="mx-auto max-w-xl rounded-3xl border border-line bg-surface p-8 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-text">
             Phiên đã đóng
           </p>
-          <h1 className="mt-2 text-2xl font-black text-[#493B42]">
+          <h1 className="mt-2 text-2xl font-black text-ink">
             Phiên đã bỏ
           </h1>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-ink-2">
             Phiên này không thể nộp lại.
           </p>
           <button
             type="button"
             onClick={() => router.push("/app/tests")}
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 font-bold text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Về danh sách đề
           </button>
@@ -1302,7 +1299,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           currentIndex === 0 || (session.mode === "exam" && session.questions[currentIndex - 1]?.part <= 4) ||
           (session.mode === "exam" && currentPart !== null && currentPart <= 4)
         }
-        className="toeic-pressable inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-[#F472B6] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
+        className="toeic-pressable inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-accent text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
         aria-label="Câu trước"
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -1310,7 +1307,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
       <button
         type="button"
         onClick={() => setPaletteOpen((open) => !open)}
-        className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-500 px-3 text-sm font-bold tabular-nums text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+        className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-ok-dot px-3 text-sm font-bold tabular-nums text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         title="Câu đang xem — bấm để mở danh sách câu hỏi"
         aria-label={
           paletteOpen
@@ -1331,7 +1328,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           currentIndex === session.questions.length - 1 ||
           (session.mode === "exam" && currentPart !== null && currentPart <= 4)
         }
-        className="toeic-pressable inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-[#F472B6] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-40"
+        className="toeic-pressable inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-accent text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
         aria-label="Câu tiếp"
       >
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -1349,7 +1346,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
 
   const partNavigation = (
     <div
-      className={`flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#FCE7F3] bg-white/95 p-1.5 shadow-[0_2px_8px_rgba(236,72,153,0.04)] ${session.mode === "practice" ? "mx-3 mt-2.5 mb-2.5 sm:mx-5" : "mb-3"}`}
+      className={`flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-line bg-surface/95 p-1.5 shadow-[0_2px_8px_rgba(236,72,153,0.04)] ${session.mode === "practice" ? "mx-3 mt-2.5 mb-2.5 sm:mx-5" : "mb-3"}`}
       aria-label="Điều hướng Part"
     >
       {PARTS.filter((part) => session.selectedParts.includes(part)).map((part) => {
@@ -1368,12 +1365,12 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               currentPart !== null &&
               (currentPart <= 4 || part < 5)
             }
-            className={`toeic-pressable inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+            className={`toeic-pressable inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
               isActive
-                ? "bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white shadow-xs"
+                ? "bg-accent text-on-accent shadow-xs"
                 : isDone
-                  ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80"
-                  : "text-[#6D5561] hover:bg-[#FFF1F2] hover:text-[#9D174D]"
+                  ? "bg-ok-bg text-ok-text hover:bg-ok-bg/80"
+                  : "text-ink-2 hover:bg-tint hover:text-accent-text"
             }`}
             aria-current={isActive ? "page" : undefined}
           >
@@ -1382,10 +1379,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               <span
                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                   isActive
-                    ? "bg-white/20 text-white"
+                    ? "bg-surface/20 text-white"
                     : isDone
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-[#FFF7FA] text-[#9D174D]/80"
+                      ? "bg-ok-bg text-ok-text"
+                      : "bg-canvas-2 text-accent-text/80"
                 }`}
               >
                 {stat.answered}/{stat.total}
@@ -1404,23 +1401,23 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
     </div>
   );
   return (
-    <main className="h-[100dvh] overflow-hidden bg-[#FFF9FA] flex flex-col" id="main-content">
+    <main className="h-[100dvh] overflow-hidden bg-canvas flex flex-col" id="main-content">
       <header
-        className={`sticky top-0 z-30 border-b ${session.mode === "exam" ? "border-[#1E3A5F] bg-[#1E3A5F] text-white" : "border-[#FCE7F3] bg-white/95 text-[#493B42] backdrop-blur"}`}
+        className={`sticky top-0 z-30 border-b ${session.mode === "exam" ? "border-[#1E3A5F] bg-[#1E3A5F] text-white" : "border-line bg-surface/95 text-ink backdrop-blur"}`}
       >
         <div className="mx-auto flex min-h-16 max-w-none flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => { setExitError(null); setExitOpen(true); }}
-              className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${session.mode === "exam" ? "bg-white/10 text-white" : "text-pink-900/80 hover:bg-pink-50 hover:text-pink-900"}`}
+              className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${session.mode === "exam" ? "bg-surface/10 text-white" : "text-ink/80 hover:bg-tint hover:text-ink"}`}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Thoát
             </button>
             <div className="min-w-0 flex-1">
               <p
-                className={`${session.mode === "practice" ? "sr-only" : ""} truncate text-[11px] font-bold uppercase tracking-[0.12em] ${session.mode === "exam" ? "text-pink-100" : "text-[#F472B6]"}`}
+                className={`${session.mode === "practice" ? "sr-only" : ""} truncate text-[11px] font-bold uppercase tracking-[0.12em] ${session.mode === "exam" ? "text-accent-text" : "text-accent-text"}`}
               >
                 {session.mode === "exam" ? "Thi thử TOEIC" : "Luyện tập TOEIC"}
               </p>
@@ -1431,13 +1428,13 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                     : `${isListening ? "Listening" : "Reading"} · Đang xem câu ${currentContent?.question.questionNumber ?? currentIndex + 1}`}
                 </h1>
                 {session.mode === "practice" && currentPart !== null && (
-                  <span className="hidden shrink-0 rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9D174D] sm:inline-flex">
+                  <span className="hidden shrink-0 rounded-full border border-line bg-tint px-2.5 py-0.5 text-[11px] font-extrabold text-accent-text sm:inline-flex">
                     Part {currentPart}
                   </span>
                 )}
                 {session.mode === "practice" && (
                   <span
-                    className="hidden shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-emerald-700 md:inline-flex"
+                    className="hidden shrink-0 rounded-full border border-ok-text/30 bg-ok-bg px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-ok-text md:inline-flex"
                     title="Số câu đã chọn đáp án trong phiên này"
                   >
                     Đã trả lời {answeredCount}/{session.totalQuestions}
@@ -1486,7 +1483,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                 type="button"
                 onClick={openSubmit}
                 disabled={!canSubmit || submitBusy}
-                className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-sm font-bold text-white shadow-sm transition-all hover:from-[#DB2777] hover:to-[#EC4899] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+                className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent shadow-sm transition-all hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Nộp bài
               </button>
@@ -1500,7 +1497,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               onRetry={() => void autosave.retry()}
             />
             <span
-              className={`rounded-xl px-3 py-2 text-xs font-black tabular-nums sm:text-sm ${session.mode === "exam" ? "bg-white text-[#1E3A5F]" : "bg-emerald-50 text-emerald-700"}`}
+              className={`rounded-xl px-3 py-2 text-xs font-black tabular-nums sm:text-sm ${session.mode === "exam" ? "bg-surface text-ink" : "bg-ok-bg text-ok-text"}`}
             >
               Đã trả lời {answeredCount}/{session.totalQuestions}
             </span>
@@ -1515,7 +1512,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               type="button"
               onClick={openSubmit}
               disabled={!canSubmit || submitBusy}
-              className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#F472B6] px-3 text-sm font-bold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+              className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-3 text-sm font-bold text-on-accent shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               Nộp bài
             </button>
@@ -1527,10 +1524,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           aria-valuemin={0}
           aria-valuemax={session.totalQuestions}
           aria-valuenow={answeredCount}
-          className={`h-0.5 w-full overflow-hidden ${session.mode === "exam" ? "bg-white/15" : "bg-pink-100/80"}`}
+          className={`h-0.5 w-full overflow-hidden ${session.mode === "exam" ? "bg-surface/15" : "bg-tint/80"}`}
         >
           <div
-            className="h-full w-full origin-left bg-[#EC4899] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            className="h-full w-full origin-left bg-accent transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
             style={{
               transform: `scaleX(${
                 session.totalQuestions > 0
@@ -1545,7 +1542,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
         <section className="min-w-0">
           {notice && (
             <p
-              className={`rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-2 text-xs font-semibold text-[#9D174D] ${session.mode === "practice" ? "mx-3 mt-3 mb-3 sm:mx-5" : "mb-3"}`}
+              className={`rounded-xl border border-line bg-tint px-3 py-2 text-xs font-semibold text-accent-text ${session.mode === "practice" ? "mx-3 mt-3 mb-3 sm:mx-5" : "mb-3"}`}
               role="status"
               aria-live="polite"
             >
@@ -1554,7 +1551,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
           )}
           {(session.mode === "exam" || session.selectedParts.length > 1) && partNavigation}
           <div
-            className="relative border border-[#FCE7F3] bg-white"
+            className="relative border border-line bg-surface"
             data-toeic-lookup-content
             onMouseUp={() => {
               const draft = buildSelectionDraft(window.getSelection());
@@ -1572,17 +1569,17 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
             }}
           >
             {annotationError && (
-              <p className="relative z-40 mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert">
+              <p className="relative z-40 mb-3 rounded-xl border border-rose-fg/30 bg-rose-bg px-3 py-2 text-xs font-semibold text-rose-fg" role="alert">
                 {annotationError}
               </p>
             )}
             {contentLoading && (
               <div
-                className="flex min-h-[420px] items-center justify-center text-sm text-gray-500"
+                className="flex min-h-[420px] items-center justify-center text-sm text-ink-2"
                 aria-live="polite"
               >
                 <LoaderCircle
-                  className="mr-2 h-5 w-5 animate-spin text-[#F472B6]"
+                  className="mr-2 h-5 w-5 animate-spin text-accent-text"
                   aria-hidden="true"
                 />{" "}
                 Đang tải nội dung Part…
@@ -1590,7 +1587,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
             )}
             {!contentLoading && contentError && (
               <div
-                className="rounded-2xl bg-[#FFF1F2] p-5 text-[#9D174D]"
+                className="rounded-2xl bg-tint p-5 text-accent-text"
                 role="alert"
               >
                 <p className="font-bold">Không thể tải nội dung câu hỏi.</p>
@@ -1606,7 +1603,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                       });
                     }
                   }}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface px-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <RefreshCcw className="h-4 w-4" aria-hidden="true" /> Thử lại
                 </button>
@@ -1647,7 +1644,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           onError={setAnnotationError}
                         />
                       )}
-                      {!(currentContent.passage && currentContent.passage.part >= 6) && <p className="text-sm font-semibold text-slate-900">
+                      {!(currentContent.passage && currentContent.passage.part >= 6) && <p className="text-sm font-semibold text-ink">
                         {currentContent.passage?.title ||
                           (isListening
                             ? currentPart === 1 ? "Select the one statement that best describes what you see in the picture." : "Listen and select the best response."
@@ -1735,15 +1732,15 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                       {practiceListening && (
                         <details
                           key={currentRef?.questionId}
-                          className="overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB]"
+                          className="overflow-hidden rounded-2xl border border-line bg-canvas-2"
                         >
-                          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-[#9D174D] marker:content-none sm:text-sm">
+                          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-accent-text marker:content-none sm:text-sm">
                             <span>Chép chính tả (Dictation)</span>
-                            <span className="rounded-md bg-[#FCE7F3] px-2 py-0.5 text-[10px] font-bold text-[#9D174D]">
+                            <span className="rounded-md bg-tint px-2 py-0.5 text-[10px] font-bold text-accent-text">
                               Luyện nghe sâu
                             </span>
                           </summary>
-                          <div className="border-t border-[#FCE7F3] bg-white/80 p-3.5">
+                          <div className="border-t border-line bg-surface/80 p-3.5">
                             <DictationTool feedback={activePracticeFeedback} />
                           </div>
                         </details>
@@ -1756,27 +1753,27 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           {(isListening ||
                             groupPracticeFeedback?.transcript) && (
                             <details
-                              className="overflow-hidden rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB]"
+                              className="overflow-hidden rounded-2xl border border-line bg-canvas-2"
                               open={Boolean(groupPracticeFeedback?.transcript)}
                             >
-                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-[#9D174D] marker:content-none sm:text-sm">
+                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-accent-text marker:content-none sm:text-sm">
                                 <span className="flex items-center gap-2">
-                                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FCE7F3] text-[11px] text-[#EC4899]">
+                                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-tint text-[11px] text-accent-text">
                                     ▤
                                   </span>
                                   Transcript
                                 </span>
-                                <span className="text-[11px] font-semibold text-[#9D174D]/70">
+                                <span className="text-[11px] font-semibold text-accent-text/70">
                                   {groupPracticeFeedback?.transcript ? "Đã mở" : "Chưa mở"}
                                 </span>
                               </summary>
-                              <div className="border-t border-[#FCE7F3] bg-white/85 px-4 py-3 text-sm leading-6 text-[#3F2E37]">
+                              <div className="border-t border-line bg-surface/85 px-4 py-3 text-sm leading-6 text-ink">
                                 {groupPracticeFeedback?.transcript ? (
                                   <p className="whitespace-pre-wrap">
                                     {groupPracticeFeedback.transcript}
                                   </p>
                                 ) : (
-                                  <p className="text-[#7A5969]">
+                                  <p className="text-ink-2">
                                     {groupedContents.length > 1 && !allGroupQuestionsAnswered
                                       ? `Chọn đủ đáp án của cả nhóm (${groupAnsweredCount}/${groupedContents.length} câu) để mở transcript.`
                                       : "Kiểm tra đáp án để mở transcript của đoạn audio."}
@@ -1786,29 +1783,29 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             </details>
                           )}
                           <details
-                            className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-emerald-50/45"
+                            className="overflow-hidden rounded-2xl border border-ok-text/80 bg-ok-bg/45"
                             open={Boolean(groupPracticeFeedback?.translation)}
                           >
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-emerald-800 marker:content-none sm:text-sm">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-ok-text marker:content-none sm:text-sm">
                               <span className="flex items-center gap-2">
-                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 text-[11px] text-emerald-700">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-ok-bg text-[11px] text-ok-text">
                                   A文
                                 </span>
                                 {isListening
                                   ? "Dịch nghĩa Transcript"
                                   : "Bản dịch đoạn đọc"}
                               </span>
-                              <span className="text-[11px] font-semibold text-emerald-700/75">
+                              <span className="text-[11px] font-semibold text-ok-text/75">
                                 {groupPracticeFeedback?.translation ? "Đã mở" : "Chưa mở"}
                               </span>
                             </summary>
-                            <div className="border-t border-emerald-200/60 bg-white/85 px-4 py-3 text-sm leading-6 text-[#3F2E37]">
+                            <div className="border-t border-ok-text/60 bg-surface/85 px-4 py-3 text-sm leading-6 text-ink">
                               {groupPracticeFeedback?.translation ? (
                                 <p className="whitespace-pre-wrap">
                                   {groupPracticeFeedback.translation}
                                 </p>
                               ) : (
-                                <p className="text-[#7A5969]">
+                                <p className="text-ink-2">
                                   {groupedContents.length > 1 && !allGroupQuestionsAnswered
                                     ? `Chọn đủ đáp án của cả nhóm (${groupAnsweredCount}/${groupedContents.length} câu) để mở bản dịch.`
                                     : "Bản dịch sẽ hiện sau khi phản hồi học tập được mở."}
@@ -1840,10 +1837,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                       )}
                       {session.mode === "practice" && <div className="flex justify-end">
                         <button type="button" role="switch" aria-checked={immediate} onClick={() => setImmediate(value => !value)}
-                          className="toeic-pressable inline-flex items-center gap-2 rounded-lg border border-pink-200 bg-white px-3 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">
+                          className="toeic-pressable inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                           Hiện đáp án ngay
-                          <span aria-hidden="true" className={`relative flex h-4 w-8 items-center rounded-full px-0.5 transition-colors duration-200 ${immediate ? "bg-pink-500" : "bg-slate-400"}`}>
-                            <span className={`size-3 rounded-full bg-white shadow-xs transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${immediate ? "translate-x-4" : "translate-x-0"}`} />
+                          <span aria-hidden="true" className={`relative flex h-4 w-8 items-center rounded-full px-0.5 transition-colors duration-200 ${immediate ? "bg-accent" : "bg-slate-400"}`}>
+                            <span className={`size-3 rounded-full bg-surface shadow-xs transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${immediate ? "translate-x-4" : "translate-x-0"}`} />
                           </span>
                         </button>
                       </div>}
@@ -1855,10 +1852,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             onClick={toggleFlag}
                             disabled={!canMutate}
                             aria-pressed={currentAnswer.isFlagged}
-                            className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50 ${
+                            className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 ${
                               currentAnswer.isFlagged
-                                ? "border-amber-300 bg-amber-50 text-amber-800"
-                                : "border-slate-200 bg-white text-[#493B42]"
+                                ? "border-no-text/30 bg-no-bg text-no-text"
+                                : "border-line bg-surface text-ink"
                             }`}
                             aria-label={
                               currentAnswer.isFlagged
@@ -1867,7 +1864,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             }
                           >
                             <Flag
-                              className={`h-4 w-4 ${currentAnswer.isFlagged ? "fill-amber-400" : ""}`}
+                              className={`h-4 w-4 ${currentAnswer.isFlagged ? "fill-no-text" : ""}`}
                               aria-hidden="true"
                             />
                           </button>
@@ -1877,7 +1874,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                       {revealChoices && listeningContent.error && <p role="alert">{String(listeningContent.error)}</p>}
                       {groupedContents.length === 1 && !compactListeningChoices && (!optionListening || currentPart === 2) && (
                         <h2
-                          className="relative text-lg font-extrabold leading-8 text-[#493B42] sm:text-xl"
+                          className="relative text-lg font-extrabold leading-8 text-ink sm:text-xl"
                           data-toeic-text-target="question"
                           data-toeic-text-target-id={currentContent.question.id}
                           data-toeic-anchor-id={makeStemAnchorId(currentContent.question.id)}
@@ -1901,7 +1898,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                         <div className="space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-xs font-extrabold text-[#9D174D]">
+                              <span className="rounded-full border border-line bg-tint px-3 py-1 text-xs font-extrabold text-accent-text">
                                 Nhóm câu{" "}
                                 {groupedContents[0]?.question.questionNumber}–
                                 {
@@ -1909,12 +1906,12 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                                     ?.question.questionNumber
                                 }
                               </span>
-                              <span className="text-xs font-semibold text-[#7A5969]">
+                              <span className="text-xs font-semibold text-ink-2">
                                 ({groupedContents.length} câu hỏi)
                               </span>
                             </div>
                             {session.mode === "practice" && immediate && !allGroupQuestionsAnswered && (
-                              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 tabular-nums">
+                              <span className="rounded-full border border-no-text/30 bg-no-bg px-2.5 py-1 text-[11px] font-bold text-no-text tabular-nums">
                                 Đã chọn {groupAnsweredCount}/{groupedContents.length} · Chọn đủ để xem đáp án
                               </span>
                             )}
@@ -1925,11 +1922,11 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                             <article
                               key={item.ref.questionId}
                               data-toeic-question-card={item.question.questionNumber}
-                              className={`rounded-2xl border bg-white p-4 transition-shadow ${item.ref.questionId === currentRef?.questionId ? "border-[#F9A8D4] shadow-[0_0_0_2px_rgba(244,114,182,0.18)]" : "border-[#FCE7F3]"}`}
+                              className={`rounded-2xl border bg-surface p-4 transition-shadow ${item.ref.questionId === currentRef?.questionId ? "border-line shadow-[0_0_0_2px_rgba(244,114,182,0.18)]" : "border-line"}`}
                             >
                               <div className="mb-3 flex items-start justify-between gap-2">
                                 <h3
-                                  className="relative text-base font-extrabold leading-7 text-[#493B42]"
+                                  className="relative text-base font-extrabold leading-7 text-ink"
                                   data-toeic-text-target="question"
                                   data-toeic-text-target-id={item.question.id}
                                   data-toeic-anchor-id={makeStemAnchorId(item.question.id)}
@@ -1958,10 +1955,10 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                                   onClick={() => toggleFlagForQuestion(item.ref.questionId)}
                                   disabled={!canMutate}
                                   aria-pressed={itemAnswer.isFlagged}
-                                  className={`inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50 ${
+                                  className={`inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 ${
                                     itemAnswer.isFlagged
-                                      ? "border-amber-300 bg-amber-50 text-amber-800"
-                                      : "border-slate-200 bg-white text-[#493B42]"
+                                      ? "border-no-text/30 bg-no-bg text-no-text"
+                                      : "border-line bg-surface text-ink"
                                   }`}
                                   aria-label={
                                     itemAnswer.isFlagged
@@ -1970,7 +1967,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                                   }
                                 >
                                   <Flag
-                                    className={`h-4 w-4 ${itemAnswer.isFlagged ? "fill-amber-400" : ""}`}
+                                    className={`h-4 w-4 ${itemAnswer.isFlagged ? "fill-no-text" : ""}`}
                                     aria-hidden="true"
                                   />
                                 </button>
@@ -2045,7 +2042,7 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                           )}
                         </div>
                       ) : (
-                        <div className="rounded-2xl border border-[#FBCFE8] bg-white p-4 shadow-[0_2px_12px_rgba(236,72,153,0.08)]">
+                        <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_2px_12px_rgba(236,72,153,0.08)]">
                           <AnswerOptions
                             question={currentContent}
                             answer={currentAnswer}
@@ -2065,19 +2062,19 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
                         </div>
                       )}
                       {revealChoices && listeningContent.rows.some(row => row.translation) && (
-                        <details open className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-emerald-50/45 text-sm">
-                          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-emerald-800 marker:content-none sm:text-sm">
+                        <details open className="overflow-hidden rounded-2xl border border-ok-text/80 bg-ok-bg/45 text-sm">
+                          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs font-extrabold text-ok-text marker:content-none sm:text-sm">
                             <span>Dịch nghĩa câu hỏi</span>
                           </summary>
-                          <div className="space-y-2 border-t border-emerald-200/60 bg-white/85 px-4 py-3">
+                          <div className="space-y-2 border-t border-ok-text/60 bg-surface/85 px-4 py-3">
                             {listeningContent.rows.map((row, index) => row.translation && (
                               <p
                                 key={index}
                                 lang="vi"
                                 className={`rounded-lg px-2.5 py-1.5 ${
                                   row.label === activePracticeFeedback?.correctAnswer
-                                    ? "border border-emerald-200 bg-emerald-50 font-bold text-emerald-800"
-                                    : "text-[#493B42]"
+                                    ? "border border-ok-text/30 bg-ok-bg font-bold text-ok-text"
+                                    : "text-ink"
                                 }`}
                               >
                                 {row.label && `(${row.label}) `}{row.translation}
@@ -2106,24 +2103,16 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               />
             )}
           </div>
-          <div hidden={session.mode === "exam" && currentPart !== null && currentPart >= 5} className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-center justify-between gap-3 border-t border-[#FCE7F3] bg-white/95 px-4 py-2 shadow-[0_-6px_18px_rgba(236,72,153,0.06)] backdrop-blur sm:px-6">
+          <div hidden={session.mode === "exam" && currentPart !== null && currentPart >= 5} className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-2 shadow-[0_-6px_18px_rgba(236,72,153,0.06)] backdrop-blur sm:px-6">
             {session.mode === "practice" && (
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setBasketOpen(true)}
-                  className="toeic-pressable inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
-                >
-                  <ShoppingBasket className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
-                  <span>Giỏ từ</span>
-                </button>
                 <ToeicPracticeDictionary test={currentPayload?.test} testId={session.testId} enabledForSelection={annotationMode === "select" && !exitOpen && !submitOpen} />
                 <ToeicShortcutsPopover mode={session.mode} isListening={Boolean(isListening)} placement="top" align="start" />
               </div>
             )}
             {session.mode === "practice" && autosave.status === "error" && <AutosaveIndicator status={autosave.status} pendingCount={autosave.pendingCount} onRetry={() => void autosave.retry()} />}
             {session.mode === "exam" && currentPart !== null && currentPart <= 4 ? (
-              <p className="text-sm font-semibold text-slate-700" role="status">Part {currentPart} · Hết đoạn nghe, bài thi sẽ tự chuyển tiếp.</p>
+              <p className="text-sm font-semibold text-ink-2" role="status">Part {currentPart} · Hết đoạn nghe, bài thi sẽ tự chuyển tiếp.</p>
             ) : (
               session.mode === "practice" && navigationControls
             )}
@@ -2143,20 +2132,20 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
               type="button"
               onClick={() => { setPaletteOpen(false); setPaletteFilter(null); openSubmit(); }}
               disabled={!canSubmit || submitBusy}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#F472B6] text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               Nộp bài
             </button>
             <button
               type="button"
               onClick={() => { setPaletteOpen(false); setPaletteFilter(null); setAbandonOpen(true); }}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#FBCFE8] text-sm font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-bold text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" /> Bỏ bài
             </button>
             {notice && (
               <p
-                className="mt-3 rounded-xl bg-[#FFF1F2] p-3 text-xs text-[#9D174D]"
+                className="mt-3 rounded-xl bg-tint p-3 text-xs text-accent-text"
                 role="alert"
               >
                 {notice}
@@ -2177,11 +2166,6 @@ export function ToeicAttemptWorkspace({ attemptId }: { attemptId: string }) {
             onClose={() => setNotesPanelOpen(false)}
           />
         )}
-        <ToeicVocabularyBasketDrawer
-          open={basketOpen}
-          testId={session.testId}
-          onClose={() => setBasketOpen(false)}
-        />
       </div>
       <ToeicAbandonDialog
         intent="exit"

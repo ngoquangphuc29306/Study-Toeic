@@ -58,8 +58,8 @@ function Button({
       onMouseLeave={onTooltipLeave}
       onFocus={(event) => onTooltipEnter?.(tipText, event.currentTarget)}
       onBlur={onTooltipLeave}
-      className={`toeic-pressable flex h-8 w-8 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
-        active ? 'bg-[#F472B6] text-white shadow-sm' : 'text-[#493B42] hover:bg-pink-50'
+      className={`toeic-pressable flex h-8 w-8 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-fg/30 ${
+        active ? 'bg-accent text-on-accent shadow-sm' : 'text-ink hover:bg-tint'
       } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
     >
       {children}
@@ -296,16 +296,16 @@ export function ToeicAnnotatorToolbar({
     >
       <div ref={railRef} className="relative">
         <div
-          className="w-[88px] rounded-2xl border border-pink-200 bg-white p-2 shadow-2xl shadow-slate-950/20"
+          className="w-[88px] rounded-2xl border border-line bg-surface p-2 shadow-2xl shadow-slate-950/20"
           aria-label="Thanh công cụ Annotator"
         >
-          <div className="mb-1.5 flex w-full items-center justify-between border-b border-pink-100 pb-1">
+          <div className="mb-1.5 flex w-full items-center justify-between border-b border-line pb-1">
             <div
               role="button"
               tabIndex={0}
               aria-label="Kéo thanh công cụ Annotator"
               title="Kéo để di chuyển"
-              className="flex h-7 w-7 cursor-grab select-none items-center justify-center rounded-lg text-pink-900/75 hover:bg-pink-50 hover:text-pink-700 active:cursor-grabbing"
+              className="flex h-7 w-7 cursor-grab select-none items-center justify-center rounded-lg text-ink/75 hover:bg-tint hover:text-accent-text active:cursor-grabbing"
               onPointerDown={startDrag}
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
@@ -325,7 +325,7 @@ export function ToeicAnnotatorToolbar({
               type="button"
               onClick={onClose}
               aria-label="Đóng Annotator"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-pink-900/75 hover:bg-pink-50 hover:text-pink-700"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink/75 hover:bg-tint hover:text-accent-text"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -337,7 +337,7 @@ export function ToeicAnnotatorToolbar({
               <Hand className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Button label="Highlight" active={mode === 'highlight'} onClick={() => setTool('highlight')} onTooltipEnter={showTooltip} onTooltipLeave={hideTooltip}>
-              <Highlighter className={mode === 'highlight' ? 'h-4 w-4' : 'h-4 w-4 text-amber-600'} aria-hidden="true" />
+              <Highlighter className={mode === 'highlight' ? 'h-4 w-4' : 'h-4 w-4 text-no-text'} aria-hidden="true" />
             </Button>
             <Button label="Gạch chân" active={mode === 'underline'} onClick={() => setTool('underline')} onTooltipEnter={showTooltip} onTooltipLeave={hideTooltip}>
               <Underline className="h-4 w-4" aria-hidden="true" />
@@ -349,18 +349,18 @@ export function ToeicAnnotatorToolbar({
               <Eraser className="h-4 w-4" aria-hidden="true" />
             </Button>
             <label
-              className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#493B42] hover:bg-pink-50 focus-within:ring-2 focus-within:ring-sky-300"
+              className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-tint focus-within:ring-2 focus-within:ring-sky-fg/30"
               onMouseEnter={(event) => showTooltip('Chọn màu annotator', event.currentTarget)}
               onMouseLeave={hideTooltip}
               onFocus={(event) => showTooltip('Chọn màu annotator', event.currentTarget)}
               onBlur={hideTooltip}
             >
               <Palette className="h-4 w-4" aria-hidden="true" />
-              <span aria-hidden="true" className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full border border-slate-400" style={{ backgroundColor: color }} />
+              <span aria-hidden="true" className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full border border-line" style={{ backgroundColor: color }} />
               <input type="color" value={color} onChange={(event) => onColorChange(event.target.value)} className="sr-only" aria-label="Chọn màu annotator" />
             </label>
 
-            <div role="separator" className="col-span-2 my-0.5 h-px w-full bg-pink-100" />
+            <div role="separator" className="col-span-2 my-0.5 h-px w-full bg-tint" />
 
             {/* Group 2: Chú thích & Hình */}
             <Button label="Thêm văn bản" active={mode === 'text'} onClick={() => setTool('text')} onTooltipEnter={showTooltip} onTooltipLeave={hideTooltip}>
@@ -376,7 +376,7 @@ export function ToeicAnnotatorToolbar({
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
 
-            <div role="separator" className="col-span-2 my-0.5 h-px w-full bg-pink-100" />
+            <div role="separator" className="col-span-2 my-0.5 h-px w-full bg-tint" />
 
             {/* Group 3: Lịch sử & Quản lý */}
             <Button label="Hoàn tác" disabled={canUndo === undefined ? !undoStack.length : !canUndo} onClick={() => void (onUndo ? onUndo() : undo())} onTooltipEnter={showTooltip} onTooltipLeave={hideTooltip}>
@@ -407,10 +407,10 @@ export function ToeicAnnotatorToolbar({
               onTooltipEnter={showTooltip}
               onTooltipLeave={hideTooltip}
             >
-              <Trash2 className="h-4 w-4 text-rose-600" aria-hidden="true" />
+              <Trash2 className="h-4 w-4 text-rose-fg" aria-hidden="true" />
             </Button>
             <Button label="Xóa tất cả đánh dấu câu này" onClick={() => void onDeleteCurrentQuestion()} onTooltipEnter={showTooltip} onTooltipLeave={hideTooltip}>
-              <RotateCcw className="h-4 w-4 text-rose-700" aria-hidden="true" />
+              <RotateCcw className="h-4 w-4 text-rose-fg" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -419,7 +419,7 @@ export function ToeicAnnotatorToolbar({
           <div
             role="tooltip"
             style={{ top: tooltip.top }}
-            className={`pointer-events-none absolute z-[75] -translate-y-1/2 whitespace-nowrap rounded-lg bg-[#493B42] px-2.5 py-1 text-xs font-semibold text-white shadow-lg ${
+            className={`pointer-events-none absolute z-[75] -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold text-white shadow-lg ${
               flipLeft ? 'right-[96px]' : 'left-[96px]'
             }`}
           >
@@ -430,19 +430,19 @@ export function ToeicAnnotatorToolbar({
 
       {detailsOpen && (
         <div
-          className={`toeic-popover w-80 max-w-[calc(100vw-112px)] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-950/20 ${
+          className={`toeic-popover w-80 max-w-[calc(100vw-112px)] rounded-2xl border border-line bg-surface p-3 shadow-2xl shadow-slate-950/20 ${
             flipLeft ? 'origin-top-right' : 'origin-top-left'
           }`}
         >
           <div className="mb-3 flex items-center gap-2">
-            <label className="text-xs font-bold text-slate-600" htmlFor="toeic-annotation-stroke">
+            <label className="text-xs font-bold text-ink-2" htmlFor="toeic-annotation-stroke">
               Độ dày
             </label>
             <select
               id="toeic-annotation-stroke"
               value={strokeWidth}
               onChange={(event) => onStrokeWidthChange(Number(event.target.value))}
-              className="rounded-lg border border-slate-200 px-2 py-1 text-xs"
+              className="rounded-lg border border-line px-2 py-1 text-xs"
             >
               <option value="1">Mảnh</option>
               <option value="2">Vừa</option>
@@ -457,7 +457,7 @@ export function ToeicAnnotatorToolbar({
                   aria-label={`Màu ${item}`}
                   aria-pressed={color === item}
                   onClick={() => onColorChange(item)}
-                  className="h-5 w-5 rounded-full border-2 border-white ring-1 ring-slate-200"
+                  className="h-5 w-5 rounded-full border-2 border-white ring-1 ring-line"
                   style={{ backgroundColor: item }}
                 />
               ))}
@@ -465,11 +465,11 @@ export function ToeicAnnotatorToolbar({
           </div>
           {scoped.length > 0 && (
             <div className="mt-3 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Đánh dấu đã lưu</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Đánh dấu đã lưu</p>
               {scoped.map((item) => (
-                <div key={item.id} className="flex items-start justify-between gap-2 rounded-xl border border-[#FCE7F3] bg-white p-2 text-sm text-[#493B42]">
+                <div key={item.id} className="flex items-start justify-between gap-2 rounded-xl border border-line bg-surface p-2 text-sm text-ink">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-slate-300" style={{ backgroundColor: item.color }} />
+                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-line" style={{ backgroundColor: item.color }} />
                     <span className="break-words">{item.textContent ?? item.quote}</span>
                   </span>
                   <button
@@ -480,7 +480,7 @@ export function ToeicAnnotatorToolbar({
                         .then(() => onDeleted(item.id))
                         .catch((cause) => setError(cause instanceof Error ? cause.message : 'Không thể xóa.'))
                     }
-                    className="rounded-lg p-1 text-rose-700"
+                    className="rounded-lg p-1 text-rose-fg"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -489,7 +489,7 @@ export function ToeicAnnotatorToolbar({
             </div>
           )}
           {error && (
-            <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert">
+            <p className="mt-3 rounded-xl bg-rose-bg p-3 text-sm text-rose-fg" role="alert">
               {error}
             </p>
           )}

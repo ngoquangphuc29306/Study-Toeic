@@ -46,9 +46,10 @@ export function GameChrome({ children }: { children: ReactNode }) {
     } finally { setLeaving(false); }
   };
   return <GameNavigationGuard.Provider value={guard}>
-    <div inert={Boolean(destination)} className="min-h-screen bg-[#FFF9FA] text-[#493B42]">
-      <Navbar activeTab="games" setActiveTab={navigate} onNavigate={navigateTo} currentStreak={streak} streakFreezeCount={freezeCount} />
-      {children}
+    <div inert={Boolean(destination)} className="min-h-screen bg-canvas text-ink">
+      <Navbar activeTab="games" setActiveTab={navigate} onNavigate={navigateTo} currentStreak={streak} streakFreezeCount={freezeCount}>
+        {children}
+      </Navbar>
     </div>
     {destination && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="game-leave-title"
@@ -61,13 +62,13 @@ export function GameChrome({ children }: { children: ReactNode }) {
               event.preventDefault(); target?.focus();
             }
           }
-        }} className="w-full max-w-sm rounded-3xl border border-pink-200 bg-white p-6 shadow-xl">
+        }} className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-xl">
         <h2 id="game-leave-title" className="text-lg font-bold">Rời game để chuyển trang?</h2>
-        <p className="mt-2 text-sm text-[#806576]">Bạn sẽ rời phòng hoặc dừng lượt chơi hiện tại.</p>
-        {error && <p role="alert" className="mt-2 text-sm text-rose-600">{error}</p>}
+        <p className="mt-2 text-sm text-ink-2">Bạn sẽ rời phòng hoặc dừng lượt chơi hiện tại.</p>
+        {error && <p role="alert" className="mt-2 text-sm text-no-text">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button autoFocus disabled={leaving} onClick={() => setDestination(null)} className="rounded-xl border border-pink-200 px-4 py-2">Ở lại</button>
-          <button disabled={leaving} onClick={() => void confirm()} className="rounded-xl bg-pink-500 px-4 py-2 font-bold text-white">{leaving ? 'Đang rời…' : 'Rời game'}</button>
+          <button autoFocus disabled={leaving} onClick={() => setDestination(null)} className="rounded-xl border border-line px-4 py-2">Ở lại</button>
+          <button disabled={leaving} onClick={() => void confirm()} className="rounded-xl bg-accent px-4 py-2 font-bold text-on-accent">{leaving ? 'Đang rời…' : 'Rời game'}</button>
         </div>
       </section>
     </div>}

@@ -1,0 +1,183 @@
+/* Lucian UX/UI Prompt #047 & #014 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 */
+/* Mapped cleanly to EasyTOEIC semantic theme tokens (light & dark). */
+
+.ux-progress {
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--canvas-2);
+  --ux-ink: var(--ink);
+  --ux-ink-2: var(--ink-2);
+  --ux-ink-3: var(--ink-3);
+  --ux-line: var(--line);
+  --ux-accent: var(--accent);
+  --ux-mint: var(--ok-dot);
+  --ux-shadow-strong: rgb(219 39 119 / 0.22);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* #047 Period segmented control: elastic stretching knob */
+.u047-seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--tint);
+}
+
+.u047-knob {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: var(--l, 4px);
+  right: var(--r, 4px);
+  border-radius: 12px;
+  background: var(--ux-surface);
+  box-shadow: 0 4px 12px -6px var(--ux-shadow-strong), 0 0 0 1px var(--ux-line);
+  pointer-events: none;
+}
+
+.u047-seg.go-r .u047-knob {
+  transition: right 0.3s var(--ux-ease), left 0.5s var(--ux-spring) 0.07s;
+}
+
+.u047-seg.go-l .u047-knob {
+  transition: left 0.3s var(--ux-ease), right 0.5s var(--ux-spring) 0.07s;
+}
+
+.u047-opt {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border: 0;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ux-ink-2);
+  cursor: pointer;
+  transition: color 0.25s var(--ux-ease), transform 0.25s var(--ux-spring);
+}
+
+.u047-opt:hover {
+  color: var(--ux-ink);
+}
+
+.u047-opt:active {
+  transform: scale(0.95);
+}
+
+.u047-opt[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+
+.u047-opt:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 2px;
+}
+
+/* #014 To-do checklist animated check circle */
+.u014-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--ux-line);
+  background: var(--ux-surface);
+  flex-shrink: 0;
+  transition: background-color 0.3s var(--ux-ease), border-color 0.3s var(--ux-ease), transform 0.4s var(--ux-spring);
+}
+
+.u014-check.is-done {
+  border-color: var(--ux-mint);
+  background: var(--ux-mint);
+  transform: scale(1.04);
+}
+
+.u014-check.is-accent {
+  border-color: var(--ux-accent);
+  background: var(--ux-accent);
+  transform: scale(1.04);
+}
+
+.u014-check svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.35s var(--ux-ease) 0.08s;
+}
+
+.u014-check.is-done svg,
+.u014-check.is-accent svg {
+  stroke-dashoffset: 0;
+}
+
+/* #014 Progress ring */
+.u014-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.u014-ring svg {
+  width: 40px;
+  height: 40px;
+  transform: rotate(-90deg);
+}
+
+.u014-ring-track {
+  fill: none;
+  stroke: var(--ux-line);
+  stroke-width: 3.5;
+}
+
+.u014-ring-fill {
+  fill: none;
+  stroke: var(--ux-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s var(--ux-ease), stroke 0.3s var(--ux-ease);
+}
+
+.u014-ring.is-complete .u014-ring-fill {
+  stroke: var(--ux-mint);
+}
+
+.u014-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ux-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u047-seg.go-r .u047-knob,
+  .u047-seg.go-l .u047-knob,
+  .u047-opt,
+  .u014-check,
+  .u014-check svg,
+  .u014-ring-fill {
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+}

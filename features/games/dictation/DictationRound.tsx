@@ -218,15 +218,15 @@ export function DictationRound({
               data-diff-status={tok.status}
               className={
                 tok.status === 'matched'
-                  ? 'border-b-2 border-emerald-500 pb-0.5 text-emerald-600'
-                  : 'border-b-2 border-rose-500 pb-0.5 text-rose-600'
+                  ? 'border-b-2 border-ok-text pb-0.5 text-ok-text'
+                  : 'border-b-2 border-rose-fg pb-0.5 text-rose-fg'
               }
             >
               {tok.word}
             </span>
           ))}
         </p>
-        <p className="text-xs font-semibold text-[#64748B]">
+        <p className="text-xs font-semibold text-ink-2">
           {revealDiff.submittedText.trim()
             ? `Bạn gõ: “${revealDiff.submittedText.trim()}”`
             : 'Bạn chưa kịp gõ đáp án.'}
@@ -260,21 +260,21 @@ export function DictationRound({
           type="button"
           disabled={audioLoading || !audioUrl}
           onClick={replayAudio}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${
             isPlaying
-              ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D]'
-              : 'border-slate-200 bg-white text-[#1E293B] shadow-2xs hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+              ? 'border-accent bg-tint text-accent-text'
+              : 'border-line bg-surface text-ink shadow-2xs hover:border-accent/50 hover:bg-canvas-2'
           }`}
         >
           {audioLoading ? (
-            <LoaderCircle className="h-4 w-4 animate-spin text-[#EC4899]" aria-hidden="true" />
+            <LoaderCircle className="h-4 w-4 animate-spin text-accent-text" aria-hidden="true" />
           ) : (
-            <Volume2 className="h-4 w-4 text-[#EC4899]" aria-hidden="true" />
+            <Volume2 className="h-4 w-4 text-accent-text" aria-hidden="true" />
           )}
           <span>{audioLoading ? 'Đang tải audio…' : 'Nghe lại'}</span>
         </button>
 
-        <span className="text-xs font-medium text-[#64748B]">
+        <span className="text-xs font-medium text-ink-2">
           Ctrl: nghe lại · Enter: nộp
         </span>
       </div>
@@ -282,16 +282,16 @@ export function DictationRound({
       {audioError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-no-text/30 bg-no-bg px-3.5 py-2.5 text-xs font-semibold text-no-text"
         >
           <span className="inline-flex items-center gap-1.5">
-            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-no-text" aria-hidden="true" />
             {audioError}
           </span>
           <button
             type="button"
             onClick={() => void loadAudioUrl()}
-            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-900 shadow-2xs hover:bg-amber-100"
+            className="inline-flex items-center gap-1 rounded-lg bg-surface px-2.5 py-1 text-[11px] font-extrabold text-no-text shadow-2xs hover:bg-no-bg"
           >
             <RefreshCcw className="h-3 w-3" aria-hidden="true" />
             Thử lại
@@ -324,7 +324,7 @@ export function DictationRound({
         }}
         placeholder="Gõ câu bạn nghe được..."
         aria-label="Gõ câu tiếng Anh bạn nghe được"
-        className="w-full resize-none rounded-2xl border-2 border-sky-400 bg-white px-4 py-3 text-base font-semibold text-[#1E293B] shadow-2xs transition placeholder:text-slate-400 focus-visible:border-[#EC4899] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]/30 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50"
+        className="w-full resize-none rounded-2xl border-2 border-sky-fg bg-surface px-4 py-3 text-base font-semibold text-ink shadow-2xs transition placeholder:text-ink-3 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas-2"
       />
 
       {/* Dotted Word-Length Hint Strip (matches Ảnh 1) */}
@@ -332,13 +332,13 @@ export function DictationRound({
         <div
           aria-label={`Câu có ${prompt.wordLengths.length} từ`}
           data-dictation-hints="true"
-          className="flex flex-wrap items-center gap-2 rounded-2xl bg-slate-50/90 px-3.5 py-2.5"
+          className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas-2/90 px-3.5 py-2.5"
         >
           {prompt.wordLengths.map((len, idx) => (
             <span
               key={idx}
               data-dictation-word-hint={len}
-              className="inline-flex items-center rounded-lg bg-slate-200/70 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-slate-500"
+              className="inline-flex items-center rounded-lg bg-tint-2/70 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-ink-2"
             >
               {'•'.repeat(Math.min(12, len))}
             </span>
@@ -352,7 +352,7 @@ export function DictationRound({
           type="button"
           disabled={isLocked || !value.trim()}
           onClick={handleSubmit}
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-extrabold text-white shadow-sm transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-extrabold text-on-accent shadow-sm transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
           Nộp

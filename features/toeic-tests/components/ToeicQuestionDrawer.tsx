@@ -15,12 +15,12 @@ const partNames = [
   "Reading Comprehension",
 ];
 const styles = {
-  current: "border-pink-600 bg-pink-600 text-white",
-  correct: "border-emerald-400 bg-emerald-100 text-emerald-800",
-  incorrect: "border-red-400 bg-red-100 text-red-800",
-  unanswered: "border-[#FCE7F3] bg-white text-[#493B42]",
-  flagged: "border-amber-400 bg-amber-100 text-amber-900",
-  answered: "border-pink-300 bg-pink-100 text-pink-900",
+  current: "border-accent bg-accent text-on-accent",
+  correct: "border-ok-text bg-ok-bg text-ok-text",
+  incorrect: "border-rose-fg bg-rose-bg text-rose-fg",
+  unanswered: "border-line bg-surface text-ink",
+  flagged: "border-peach-fg bg-peach-bg text-peach-fg",
+  answered: "border-accent bg-tint text-ink",
 };
 const labels = {
   current: "Đang xem",
@@ -106,16 +106,16 @@ export function ToeicQuestionDrawer({
           onClose();
         }
       }}
-      className="toeic-drawer-right fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-hidden border-0 border-l border-[#FBCFE8] bg-[#FFFCFD] p-0 text-[#493B42] shadow-xl backdrop:bg-slate-950/50"
+      className="toeic-drawer-right fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-full overflow-hidden border-0 border-l border-line bg-canvas-2 p-0 text-ink shadow-xl backdrop:bg-slate-950/50"
     >
       <div className="flex h-full flex-col">
-        <header className="shrink-0 border-b border-[#FBCFE8] bg-[#FFF1F2] px-4 py-3 text-[#9D174D]">
+        <header className="shrink-0 border-b border-line bg-tint px-4 py-3 text-accent-text">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 id="toeic-question-list" className="text-base font-extrabold">
                 Danh sách câu hỏi
               </h2>
-              <p className="text-[11px] font-semibold text-[#9D174D]/80 tabular-nums">
+              <p className="text-[11px] font-semibold text-accent-text/80 tabular-nums">
                 Đã trả lời {answeredTotal}/{items.length} câu ({progressPercent}%)
               </p>
             </div>
@@ -124,20 +124,20 @@ export function ToeicQuestionDrawer({
               type="button"
               aria-label="Đóng bảng câu hỏi"
               onClick={onClose}
-              className="grid size-9 place-items-center rounded-lg hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="grid size-9 place-items-center rounded-lg hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X size={16} aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface/80">
             <div
-              className="h-full origin-left bg-gradient-to-r from-[#EC4899] to-[#F472B6] transition-transform duration-300"
+              className="h-full origin-left bg-accent transition-transform duration-300"
               style={{ transform: `scaleX(${items.length > 0 ? answeredTotal / items.length : 0})` }}
             />
           </div>
         </header>
         <div
-          className="flex shrink-0 flex-wrap gap-1.5 border-b border-[#FCE7F3] bg-[#FFF7FA] px-3 py-2.5"
+          className="flex shrink-0 flex-wrap gap-1.5 border-b border-line bg-canvas-2 px-3 py-2.5"
           aria-label="Lọc danh sách câu hỏi"
         >
           {legend.map((status) => {
@@ -149,18 +149,18 @@ export function ToeicQuestionDrawer({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(active ? null : status)}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active
-                    ? "border-pink-600 bg-pink-600 text-white shadow-sm"
-                    : "border-[#FCE7F3] bg-white text-[#493B42] hover:bg-pink-50"
+                    ? "border-accent bg-accent text-on-accent shadow-sm"
+                    : "border-line bg-surface text-ink hover:bg-tint"
                 }`}
               >
                 <i
                   aria-hidden="true"
-                  className={`size-3 rounded-sm border ${active ? "border-white/60 bg-white/25" : styles[status]}`}
+                  className={`size-3 rounded-sm border ${active ? "border-white/60 bg-surface/25" : styles[status]}`}
                 />
                 <span>{labels[status]}</span>
-                <span className={`tabular-nums ${active ? "text-white/95" : "text-pink-900/70"}`}>
+                <span className={`tabular-nums ${active ? "text-white/95" : "text-ink/70"}`}>
                   ({count})
                 </span>
               </button>
@@ -189,10 +189,10 @@ export function ToeicQuestionDrawer({
               return (
                 <section key={name}>
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="text-[13px] font-bold text-[#493B42]">
+                    <h3 className="text-[13px] font-bold text-ink">
                       Part {i + 1} - {name}
                     </h3>
-                    <span className="rounded-md bg-[#FFF1F2] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#9D174D]">
+                    <span className="rounded-md bg-tint px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-accent-text">
                       {partAnswered}/{group.length}
                     </span>
                   </div>
@@ -204,7 +204,7 @@ export function ToeicQuestionDrawer({
                         onClick={() => onSelect(q.index)}
                         aria-label={`Câu ${q.position + 1}, ${labels[q.status]}${q.flagged ? ", đánh dấu" : ""}`}
                         aria-current={q.current ? "step" : undefined}
-                        className={`toeic-pressable h-10 w-10 rounded-lg border text-xs font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-700 ${styles[q.current ? "current" : q.status]} ${q.flagged ? "ring-2 ring-amber-400" : ""}`}
+                        className={`toeic-pressable h-10 w-10 rounded-lg border text-xs font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${styles[q.current ? "current" : q.status]} ${q.flagged ? "ring-2 ring-peach-fg" : ""}`}
                       >
                         {q.position + 1}
                       </button>
@@ -214,15 +214,15 @@ export function ToeicQuestionDrawer({
               );
             })
           ) : (
-            <div className="rounded-2xl border border-[#FCE7F3] bg-white p-5 text-center" role="status">
-              <p className="text-sm font-semibold text-[#493B42]">
+            <div className="rounded-2xl border border-line bg-surface p-5 text-center" role="status">
+              <p className="text-sm font-semibold text-ink">
                 Không có câu hỏi nào khớp bộ lọc.
               </p>
               {filter && (
                 <button
                   type="button"
                   onClick={() => setFilter(null)}
-                  className="toeic-pressable mt-3 inline-flex min-h-9 items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-3 text-xs font-bold text-pink-800 hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="toeic-pressable mt-3 inline-flex min-h-9 items-center justify-center rounded-xl border border-line bg-tint px-3 text-xs font-bold text-ink hover:bg-tint-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Xem tất cả
                 </button>
@@ -233,7 +233,7 @@ export function ToeicQuestionDrawer({
         {children && (
           <footer
             data-toeic-drawer-footer
-            className="shrink-0 border-t border-[#FCE7F3] bg-[#FFFCFD] p-3.5"
+            className="shrink-0 border-t border-line bg-canvas-2 p-3.5"
           >
             {children}
           </footer>

@@ -39,12 +39,12 @@ export function CommunityMenu({ active, onNavigate }: { active: boolean; onNavig
       onKeyDown={event => { if (event.key === 'Escape') { hoverPreview.current = false; cancelClose(); setOpen(false); trigger.current?.focus(); } }}>
       <button ref={trigger} type="button" aria-expanded={open} aria-controls={id}
         onClick={() => { cancelClose(); if (hoverPreview.current) { hoverPreview.current = false; setOpen(true); } else setOpen(value => !value); }}
-        className={`flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-2 text-xs sm:px-2.5 sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 ${active || open ? 'bg-pink-50 text-pink-700' : 'text-gray-600 hover:bg-pink-50 hover:text-pink-700'}`}>
+        className={`flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-2 text-xs sm:px-2.5 sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${active || open ? 'bg-tint text-accent-text' : 'text-ink-2 hover:bg-tint-2 hover:text-accent-text'}`}>
         <Users aria-hidden="true" className="h-4 w-4" /><span>Cộng đồng</span>
         <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <nav id={id} aria-label="Cộng đồng" className="absolute right-0 top-full z-50 w-64 max-w-[calc(100vw-1.5rem)] pt-2">
-        <ul className="rounded-2xl border border-pink-100 bg-white p-1.5 shadow-lg shadow-pink-950/10">
+        <ul className="rounded-2xl border border-line bg-surface p-1.5 shadow-lg shadow-card/10">
           {destinations.map(({ href, label, icon: Icon }) => <li key={href}>
             <Link href={href} prefetch={false} aria-current={pathname === href ? 'page' : undefined} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -52,8 +52,8 @@ export function CommunityMenu({ active, onNavigate }: { active: boolean; onNavig
               trigger.current?.focus();
               setOpen(false);
               if (onNavigate) { event.preventDefault(); onNavigate(href); }
-            }} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-pink-50 hover:text-pink-700 aria-[current=page]:bg-pink-50 aria-[current=page]:text-pink-700 aria-[current=page]:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500">
-              <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-pink-600" />{label}
+            }} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-tint hover:text-accent-text aria-[current=page]:bg-tint aria-[current=page]:text-accent-text aria-[current=page]:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-text" />{label}
             </Link>
           </li>)}
         </ul>

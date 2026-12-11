@@ -32,6 +32,10 @@ import {
   Snowflake
 } from 'lucide-react';
 import { FlashcardInitialFilter, Topic, StudyStats, Vocabulary } from '../lib/types';
+import { Pip } from './mascot/Pip';
+import { IconBadge } from './ui/IconBadge';
+import { DashboardMiniLeaderboard } from './DashboardMiniLeaderboard';
+import { getCurrentProfile } from '@/services/profileService';
 import { SrsRating } from '../services/vocabService';
 import {
   IdempotencyConflictError,
@@ -51,6 +55,7 @@ const DashboardProgressPanel = dynamic(
 
 interface DashboardProps {
   userId: string | null;
+  userName?: string | null;
   topics: Topic[];
   vocabularies: Vocabulary[];
   stats: StudyStats;
@@ -75,6 +80,8 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({
   userId,
+  userName,
+  topics,
   vocabularies,
   dashboardMetrics,
   weekActivity,
@@ -89,6 +96,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onUpdateProgress,
 }) => {
   // Parent owns dashboard metrics and refreshes them with vocabulary changes.
+  const [fetchedName, setFetchedName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (userName || !userId) return;
+    let active = true;
+    void getCurrentProfile()
+      .then((profile) => {
+        if (!active || !profile) return;
+        const raw = profile.displayName?.trim() || profile.email?.split('@')[0] || null;
+        if (raw) setFetchedName(raw);
+      })
+      .catch(() => {
+        // Ignore profile lookup errors in tests or offline mode
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId, userName]);
+
+  const resolvedName = userName ?? fetchedName;
 
   // Daily Goal Settings State (user-scoped localStorage)
   const [dailyGoal, setDailyGoal] = useState<number>(() => {
@@ -388,365 +415,528 @@ export const Dashboard: React.FC<DashboardProps> = ({
   );
   const streakAtRisk = streakCount > 0 && !studiedToday;
   const toeicTodayCount = dashboardMetrics?.toeicAttemptsToday ?? 0;
-  const greetingText = useMemo(() => {
+  const greetingPrefix = useMemo(() => {
     const hour = new Date(nowMs).getHours();
-    if (hour < 12) return 'Chào buổi sáng! Sẵn sàng chinh phục TOEIC hôm nay?';
-    if (hour < 18) return 'Chào buổi chiều! Duy trì đà học tập của bạn nhé!';
-    return 'Chào buổi tối! Ôn nhẹ vài phút để giữ chuỗi học tập nhé!';
+    if (hour < 12) return 'Chào buổi sáng';
+    if (hour < 18) return 'Chào buổi chiều';
+    return 'Chào buổi tối';
   }, [nowMs]);
 
+  const greetingSubcopy = useMemo(() => {
+    const hour = new Date(nowMs).getHours();
+    if (hour < 12) return 'Thêm một bài học nhỏ nữa để tiến gần mục tiêu TOEIC hôm nay!';
+    if (hour < 18) return 'Duy trì đà học tập với Flashcards SRS hoặc 1 ván Game phản xạ nhé.';
+    return 'Ôn nhẹ vài phút buổi tối để giữ vững chuỗi học tập của bạn.';
+  }, [nowMs]);
+
+  const shortUserName = useMemo(() => {
+    if (!resolvedName) return null;
+    const trimmed = resolvedName.trim();
+    if (!trimmed) return null;
+    const parts = trimmed.split(/\s+/);
+    return parts.length <= 2 ? trimmed : parts.slice(-2).join(' ');
+  }, [resolvedName]);
+
+  const dueCount = dashboardMetrics?.dueVocabulary || 0;
+  const totalVocabCount = dashboardMetrics?.totalVocabulary || vocabularies.length;
+  const resumeTopicSummary = useMemo(() => {
+    if (topics.length === 0) return null;
+
+    const topicById = new Map(topics.map((t) => [t.id, t]));
+    let latestTopic: Topic | null = null;
+    let latestReviewedMs = -1;
+
+    for (const v of vocabularies) {
+      if (!v.last_reviewed_at) continue;
+      const parent = topicById.get(v.topic_id);
+      if (!parent) continue;
+      const ts = new Date(v.last_reviewed_at).getTime();
+      if (!Number.isNaN(ts) && ts > latestReviewedMs) {
+        latestReviewedMs = ts;
+        latestTopic = parent;
+      }
+    }
+
+    const chosenTopic =
+      latestTopic ??
+      topics.find((t) => vocabularies.some((v) => v.topic_id === t.id && v.status === 'learning')) ??
+      topics.find((t) => vocabularies.some((v) => v.topic_id === t.id)) ??
+      topics[0] ??
+      null;
+
+    if (!chosenTopic) return null;
+
+    const topicVocabs = vocabularies.filter((v) => v.topic_id === chosenTopic.id);
+    const total = topicVocabs.length;
+    const mastered = topicVocabs.filter((v) => v.status === 'mastered').length;
+    const due = topicVocabs.filter(
+      (v) =>
+        v.status !== 'mastered' &&
+        v.next_review_at &&
+        new Date(v.next_review_at).getTime() <= nowMs,
+    ).length;
+    const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+    return {
+      topic: chosenTopic,
+      total,
+      mastered,
+      due,
+      percent,
+      hasRecentStudy: latestReviewedMs > 0,
+    };
+  }, [topics, vocabularies, nowMs]);
+  const ringRadius = 46;
+  const ringLength = 2 * Math.PI * ringRadius;
+  const ringOffset = ringLength * (1 - (isLoadingMetrics ? 0 : newWordsPercent) / 100);
+  const skillTiles = [
+    { key: 'flashcard', label: 'Flashcards', meta: dueCount > 0 ? `${dueCount} từ đến hạn` : 'Ôn từ vựng', icon: Sparkles, tone: 'violet' as const, bg: 'bg-violet-bg', fg: 'text-violet-fg', onClick: () => onSelectTopicForFlashcard('all', dueCount > 0 ? 'due' : 'all') },
+    { key: 'toeic', label: 'Luyện đề ETS', meta: `${toeicTodayCount} phiên hôm nay`, icon: ClipboardCheck, tone: 'sky' as const, bg: 'bg-sky-bg', fg: 'text-sky-fg', onClick: () => onOpenToeicTests?.() },
+    { key: 'synonyms', label: 'Từ đồng nghĩa', meta: 'Luyện phản xạ', icon: GitCompareArrows, tone: 'mint' as const, bg: 'bg-mint-bg', fg: 'text-mint-fg', onClick: () => onSelectTopicForSynonyms('all') },
+    { key: 'new-set', label: 'Bộ từ mới', meta: 'Tạo bộ sưu tập', icon: PlusCircle, tone: 'peach' as const, bg: 'bg-peach-bg', fg: 'text-peach-fg', onClick: onOpenCollectionModal },
+  ];
+
   return (
-    <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-12">
-      {onboardingSlot}
-      {/* ThinkUI Studyhall-inspired 2-Column Focal Hub: Continue Learning (Left) + This Week Streak (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        {/* Left Primary Focal Card: Resume Learning */}
-        <div
-          data-dashboard-entrance
-          className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-[#FBCFE8] bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(236,72,153,0.07)]"
-        >
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-1 text-[11px] font-extrabold text-[#9D174D]">
-                {/* Animated SMIL Report Icon — Material Line Icons / line-md (MIT, via ThinkUI MCP) */}
-                <svg
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  className="text-[#EC4899]"
-                >
-                  <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-                    <path strokeDasharray="64" strokeWidth="2" d="M13 3l6 6v12h-14v-18h8">
-                      <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="64;0" />
-                    </path>
-                    <path strokeDasharray="14" strokeDashoffset="14" d="M12.5 3v5.5h6.5">
-                      <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0" />
-                    </path>
-                    <path strokeDasharray="6" strokeDashoffset="6" strokeWidth="2" d="M9 17v-3">
-                      <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.9s" dur="0.2s" to="0" />
-                    </path>
-                    <path strokeDasharray="6" strokeDashoffset="6" strokeWidth="2" d="M12 17v-4">
-                      <animate fill="freeze" attributeName="stroke-dashoffset" begin="1.1s" dur="0.2s" to="0" />
-                    </path>
-                    <path strokeDasharray="8" strokeDashoffset="8" strokeWidth="2" d="M15 17v-5">
-                      <animate fill="freeze" attributeName="stroke-dashoffset" begin="1.3s" dur="0.2s" to="0" />
-                    </path>
-                  </g>
-                </svg>
-                <span>EasyTOEIC · Trung tâm học tập</span>
-              </span>
-
-              {!isLoadingMetrics && (dashboardMetrics?.dueVocabulary || 0) > 0 && (
-                <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-extrabold text-rose-600 tabular-nums">
-                  {dashboardMetrics?.dueVocabulary} từ đang chờ ôn
-                </span>
-              )}
-            </div>
-
-            <div>
-              <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black tracking-tight text-[#2D1B24] leading-snug">
-                {greetingText}
-              </h1>
-              <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#6B5560]">
-                Ôn từ đến hạn trước, sau đó luyện phản xạ nhanh bằng 8 Game TOEIC hoặc làm đề ETS.
-              </p>
-            </div>
-
-            {/* Primary Resume CTA + Game Hub CTA */}
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => onSelectTopicForFlashcard('all', (dashboardMetrics?.dueVocabulary || 0) > 0 ? 'due' : 'all')}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(236,72,153,0.28)] transition hover:from-[#DB2777] hover:to-[#EC4899] cursor-pointer"
-              >
-                <Play className="w-4 h-4 fill-white" aria-hidden="true" />
-                <span>
-                  {(dashboardMetrics?.dueVocabulary || 0) > 0
-                    ? `Ôn ${dashboardMetrics?.dueVocabulary} từ đến hạn`
-                    : 'Bắt đầu ôn Flashcards'}
-                </span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-
-              <Link
-                href="/app/games"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-5 text-sm font-extrabold text-[#9D174D] transition hover:border-[#F472B6] hover:bg-[#FFF1F2]"
-              >
-                <Gamepad2 className="w-4 h-4 text-[#EC4899]" aria-hidden="true" />
-                <span>Khu Game TOEIC</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Quiet Supporting Quick-Action Strip */}
-          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#FCE7F3] pt-4">
-            <button
-              type="button"
-              onClick={() => onOpenToeicTests?.()}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-2.5 py-2.5 text-xs font-bold text-[#493B42] transition hover:border-sky-300 hover:bg-sky-50/50 hover:text-sky-800 cursor-pointer"
+    <div className="space-y-5 sm:space-y-6 pb-8 sm:pb-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* Main column: Hero -> Onboarding (if new) -> Continue Learning -> Quick Skills */}
+        <div className="contents min-w-0 xl:block xl:space-y-5">
+          {/* Scenic Sakura Hero Banner with 3D Puppy Mascot */}
+          <section
+            data-dashboard-entrance
+            className="relative order-1 overflow-hidden rounded-[2rem] border border-accent/15 bg-gradient-to-br from-[#FFF2F7] via-[#FCE7F3] to-[#FDE6EE] p-5 shadow-card sm:p-7 dark:from-[#2B1726] dark:via-[#221524] dark:to-[#1B1422]"
+          >
+            {/* Subtle layered sakura-sky landscape depth (pure CSS/SVG, zero layout cost) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 800 260"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-70 dark:opacity-25"
             >
-              <ClipboardCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
-              <span className="truncate">Luyện đề ETS</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectTopicForSynonyms('all')}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-2.5 py-2.5 text-xs font-bold text-[#493B42] transition hover:border-violet-300 hover:bg-violet-50/50 hover:text-violet-800 cursor-pointer"
-            >
-              <GitCompareArrows className="w-3.5 h-3.5 text-violet-600 shrink-0" aria-hidden="true" />
-              <span className="truncate">Từ đồng nghĩa</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenCollectionModal}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFFBFD] px-2.5 py-2.5 text-xs font-bold text-[#493B42] transition hover:border-[#F472B6] hover:bg-[#FFF1F2] hover:text-[#9D174D] cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-[#EC4899] shrink-0" aria-hidden="true" />
-              <span className="truncate">Bộ từ mới</span>
-            </button>
-          </div>
-        </div>
+              <circle cx="670" cy="48" r="96" fill="#FFFFFF" fillOpacity="0.45" />
+              <circle cx="520" cy="36" r="46" fill="#FFFFFF" fillOpacity="0.32" />
+              <path
+                d="M0 220 Q 180 175 390 205 T 800 185 L 800 260 L 0 260 Z"
+                fill="#F9A8D4"
+                fillOpacity="0.22"
+              />
+              <path
+                d="M0 238 Q 260 205 520 228 T 800 212 L 800 260 L 0 260 Z"
+                fill="#FFFFFF"
+                fillOpacity="0.42"
+              />
+            </svg>
 
-        {/* Right Supporting Card: High-Contrast Weekly Streak (Deep Plum #2D1B24) */}
-        <div
-          data-dashboard-entrance
-          className="lg:col-span-5 flex flex-col justify-between space-y-4 rounded-3xl bg-[#2D1B24] p-6 text-white shadow-[0_14px_34px_rgba(45,27,36,0.2)]"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 font-extrabold text-base">
-              <div className="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center text-amber-300 shrink-0">
-                <Flame className="w-5 h-5 fill-amber-400 text-amber-400" />
-              </div>
-              <span>Chuỗi tuần này</span>
-            </div>
-            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${
-              isLoadingMetrics
-                ? 'bg-white/10 text-white/60'
-                : streakAtRisk
-                ? 'bg-amber-400/20 text-amber-200'
-                : streakCount > 0
-                ? 'bg-emerald-400/20 text-emerald-200'
-                : 'bg-white/10 text-pink-100/80'
-            }`}>
-              {isLoadingMetrics
-                ? <span className="inline-block h-3 w-16 rounded bg-white/20 animate-pulse" aria-hidden="true" />
-                : streakAtRisk
-                ? '⏳ Chưa học hôm nay'
-                : streakCount > 0
-                ? '✓ Đã giữ chuỗi'
-                : 'Bắt đầu chuỗi mới'}
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2">
-              {isLoadingMetrics ? (
-                <div className="h-11 w-16 rounded-lg bg-white/15 animate-pulse" aria-hidden="true" />
-              ) : (
-                <span className="text-4xl sm:text-5xl font-black text-white tracking-tight tabular-nums">
-                  {streakCount}
-                </span>
-              )}
-              <span className="text-sm font-bold text-pink-200/80">ngày liên tiếp</span>
-            </div>
-            <p className="text-xs text-pink-100/75 font-medium leading-relaxed">
-              {isLoadingMetrics
-                ? <span className="inline-block h-3 w-48 rounded bg-white/15 animate-pulse" aria-hidden="true" />
-                : freezeUsedForDate
-                ? `❄️ Đã tự động dùng 1 Freeze để giữ chuỗi cho ngày hôm qua. Học hôm nay để nối tiếp!`
-                : streakAtRisk
-                ? `Học ít nhất 1 từ hoặc 1 bài luyện đề hôm nay để giữ vững chuỗi ${streakCount} ngày!`
-                : streakCount > 0
-                ? `Hôm nay: ${(dashboardMetrics?.uniqueVocabularyStudiedToday || 0) + newWordsCount} từ vựng · ${toeicTodayCount} phiên đề TOEIC.`
-                : 'Học từ vựng hoặc nộp 1 bài luyện đề TOEIC hôm nay để bắt đầu chuỗi!'}
-            </p>
-            {!isLoadingMetrics && (
-              <div className="pt-1 flex items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-sky-400/15 border border-sky-300/25 px-2.5 py-0.5 text-[11px] font-bold text-sky-200"
-                  title="Mỗi 7 ngày chuỗi liên tiếp được tặng +1 Freeze (tối đa 3)"
-                >
-                  <Snowflake className="w-3 h-3 text-sky-300" />
-                  <span className="tabular-nums">{streakFreezeCount} Freeze</span>
-                  <span className="text-sky-200/70 font-medium">· giữ chuỗi khi lỡ 1 ngày</span>
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Weekly Tracker Strip (Mon -> Sun) */}
-          <div className="pt-3 border-t border-white/10" aria-label="Lịch tuần này" aria-busy={isLoadingWeekActivity}>
-            <div className="flex items-center justify-between text-[11px] font-bold text-pink-100/70 mb-2">
-              <span>Lịch tuần này</span>
-              <span className="text-[#F472B6] font-extrabold tabular-nums">
-                {isLoadingWeekActivity
-                  ? <span className="inline-block h-3 w-6 rounded bg-white/15 animate-pulse" aria-hidden="true" />
-                  : `${studiedDaysThisWeekCount}/7 ngày`}
-              </span>
-            </div>
-            <div className="grid grid-cols-7 gap-1.5 text-center">
-              {weekDays.map((day) => {
-                const isFrozen = !day.isStudied && frozenDateSet.has(day.dateStr);
-                const tooltip = day.isStudied
-                  ? `${day.label} (${day.dateStr}): ${day.vocabCount} lượt từ vựng · ${day.toeicCount} đề TOEIC`
-                  : isFrozen
-                  ? `${day.label} (${day.dateStr}): Đã dùng Freeze giữ chuỗi`
-                  : `${day.label} (${day.dateStr}): Chưa học`;
-                return (
-                  <div
-                    key={day.dateStr}
-                    title={tooltip}
-                    className={`p-1.5 rounded-xl flex flex-col items-center justify-between gap-1 transition-all ${
-                      isLoadingWeekActivity
-                        ? 'bg-white/10 animate-pulse text-transparent'
-                        : day.isStudied
-                        ? 'bg-gradient-to-b from-[#EC4899] to-[#F43F5E] text-white shadow-xs font-bold'
-                        : isFrozen
-                        ? 'bg-sky-500/25 border border-sky-300/50 text-sky-100 font-bold'
-                        : day.isToday
-                        ? 'bg-white/15 border border-[#F472B6] text-pink-200 font-extrabold'
-                        : 'bg-white/5 text-white/45 font-medium'
-                    }`}
-                  >
-                    <span className="text-[10px] tracking-wider uppercase">{day.label}</span>
-                    <div className="my-0.5 flex items-center justify-center">
-                      {isLoadingWeekActivity ? (
-                        <span className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : day.isStudied ? (
-                        <Flame className="w-3.5 h-3.5 fill-white text-white" />
-                      ) : isFrozen ? (
-                        <Snowflake className="w-3.5 h-3.5 text-sky-300" />
-                      ) : day.isToday ? (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F472B6]" />
-                      ) : (
-                        <span className="text-[11px] tabular-nums">{day.dayNum}</span>
+            <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1 space-y-3.5">
+                <div className="flex items-start justify-between gap-3 sm:block">
+                  <div className="min-w-0 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-[11px] font-bold text-accent-text shadow-2xs backdrop-blur-xs">
+                        <Sparkles aria-hidden="true" className="size-3.5" />
+                        EasyTOEIC · Trung tâm học tập
+                      </span>
+                      {!isLoadingMetrics && dueCount > 0 && (
+                        <span className="rounded-full bg-no-bg px-2.5 py-1 text-[11px] font-bold text-no-text tabular-nums">
+                          {dueCount} từ đang chờ ôn
+                        </span>
                       )}
                     </div>
+
+                    <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-[1.95rem]">
+                      {greetingPrefix}
+                      {shortUserName ? (
+                        <>
+                          , <span className="text-accent-text">{shortUserName}!</span>
+                        </>
+                      ) : (
+                        '!'
+                      )}{' '}
+                      <span aria-hidden="true" className="inline-block">👋</span>
+                    </h1>
+                    <p className="max-w-md text-xs leading-relaxed text-ink-2 sm:text-sm">
+                      {greetingSubcopy}
+                    </p>
                   </div>
-                );
-              })}
+
+                  {/* Mobile inline mascot (never overlaps text or CTA) */}
+                  <Pip
+                    mood={studiedToday ? 'cheer' : 'happy'}
+                    priority
+                    className="h-28 w-24 sm:hidden motion-safe:animate-[pip-bob_3.4s_ease-in-out_infinite]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2.5 pt-0.5 sm:flex-row sm:items-center">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTopicForFlashcard('all', dueCount > 0 ? 'due' : 'all')}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-on-accent shadow-lift transition-all hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-tint"
+                  >
+                    <Play className="size-4 fill-current" aria-hidden="true" />
+                    <span>{dueCount > 0 ? `Ôn ${dueCount} từ đến hạn` : 'Tiếp tục học Flashcards'}</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </button>
+                  <Link
+                    href="/app/games"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface/90 px-5 text-sm font-bold text-ink backdrop-blur-xs transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Gamepad2 className="size-4 text-accent-text" aria-hidden="true" />
+                    <span>Khu Game TOEIC</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Desktop / Tablet 3D Puppy Mascot */}
+              <Pip
+                mood={studiedToday ? 'cheer' : 'happy'}
+                priority
+                className="hidden sm:block sm:h-48 sm:w-38 lg:h-52 lg:w-42 xl:h-56 xl:w-44 motion-safe:animate-[pip-bob_3.4s_ease-in-out_infinite]"
+              />
             </div>
-          </div>
+          </section>
+
+          {/* Onboarding Quick-Start Checklist (sits gracefully BELOW Hero so first impression stays clean) */}
+          {onboardingSlot && (
+            <div className="order-2">{onboardingSlot}</div>
+          )}
+
+          {/* Continue Learning Card — vibrant 1-tap bar on mobile, rich progress card on desktop */}
+          <section
+            data-dashboard-entrance
+            aria-label="Tiếp tục học"
+            className="order-4"
+          >
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="text-base font-bold text-ink">Tiếp tục học</h2>
+              <button
+                type="button"
+                onClick={() => onSelectTopicForFlashcard('all', 'all')}
+                className="cursor-pointer text-xs font-bold text-accent-text hover:underline"
+              >
+                Xem tất cả
+              </button>
+            </div>
+
+            <div className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5">
+              <div className="flex items-center gap-3.5 sm:gap-4">
+                <IconBadge icon={BookOpen} tone="accent" size={52} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-base font-bold text-ink sm:text-lg">
+                      {resumeTopicSummary ? resumeTopicSummary.topic.title : 'Kho từ vựng của bạn'}
+                    </p>
+                    {resumeTopicSummary?.hasRecentStudy && (
+                      <span className="hidden shrink-0 rounded-full bg-tint px-2 py-0.5 text-[10px] font-bold text-accent-text sm:inline-block">
+                        Vừa học gần nhất
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs font-medium text-ink-2">
+                    {resumeTopicSummary
+                      ? `${resumeTopicSummary.total} từ trong học phần · ${resumeTopicSummary.mastered} thành thạo${
+                          resumeTopicSummary.due > 0 ? ` · ${resumeTopicSummary.due} đến hạn` : ''
+                        }`
+                      : totalVocabCount > 0
+                      ? `${totalVocabCount} từ trong kho`
+                      : 'Chưa có từ nào — nạp bộ mẫu hoặc tạo Excel bằng AI'}
+                  </p>
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-tint">
+                      <div
+                        className={isLoadingMetrics ? 'h-full w-full animate-pulse rounded-full bg-tint-2' : 'h-full rounded-full bg-accent transition-[width] duration-500'}
+                        style={isLoadingMetrics ? undefined : { width: `${resumeTopicSummary?.percent ?? 0}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-extrabold tabular-nums text-ink-2 sm:text-sm">
+                      {isLoadingMetrics ? '–' : `${resumeTopicSummary?.percent ?? 0}%`}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectTopicForFlashcard(
+                      resumeTopicSummary ? resumeTopicSummary.topic.id : 'all',
+                      (resumeTopicSummary?.due ?? 0) > 0 ? 'due' : 'all',
+                    )
+                  }
+                  aria-label="Học tiếp"
+                  className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-accent text-sm font-bold text-on-accent shadow-xs transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:size-auto sm:min-h-11 sm:px-5"
+                >
+                  <Play className="size-4 fill-current" aria-hidden="true" />
+                  <span className="hidden sm:inline">Học tiếp</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Build Your Skills — Path Nodes on Mobile, Pastel Skill Tiles on Desktop */}
+          <section data-dashboard-entrance aria-label="Luyện tập nhanh" className="order-5">
+            <h2 className="mb-3 text-base font-bold text-ink">Luyện tập nhanh</h2>
+            <ul className="relative flex items-start justify-between px-1 sm:hidden">
+              <span aria-hidden="true" className="absolute inset-x-10 top-7 border-t-2 border-dashed border-tint-2" />
+              {skillTiles.map(({ key, label, icon, tone, fg, onClick }) => (
+                <li key={`node-${key}`} className="relative w-[4.5rem]">
+                  <button type="button" onClick={onClick} className="flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <IconBadge icon={icon} tone={tone} size={56} />
+                    <span className={`text-center text-[11px] font-bold leading-tight ${fg}`}>{label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <ul className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
+              {skillTiles.map(({ key, label, meta, icon, tone, bg, fg, onClick }) => (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={onClick}
+                    className={`group flex h-full w-full cursor-pointer flex-col items-start gap-3 rounded-3xl p-4 text-left transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${bg}`}
+                  >
+                    <IconBadge icon={icon} tone={tone} />
+                    <span>
+                      <span className={`block text-[15px] font-bold ${fg}`}>{label}</span>
+                      <span className={`block text-xs font-medium ${fg}`}>{meta}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
+
+        {/* Side column: Unified Daily Goal + Streak Card & Live Weekly Leaderboard */}
+        <aside className="contents min-w-0 xl:block xl:space-y-5">
+          {/* Unified Daily Goal + Weekly Streak + Freeze Card (single 7-day calendar across mobile & desktop!) */}
+          <section
+            data-dashboard-entrance
+            className="order-3 rounded-3xl border border-line bg-surface p-5 shadow-card"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+                <Target aria-hidden="true" className="size-4 text-accent-text" />
+                Mục tiêu hôm nay
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${
+                    isLoadingMetrics
+                      ? 'bg-tint text-ink-3'
+                      : streakAtRisk
+                      ? 'bg-no-bg text-no-text'
+                      : streakCount > 0
+                      ? 'bg-ok-bg text-ok-text'
+                      : 'bg-tint text-accent-text'
+                  }`}
+                >
+                  {isLoadingMetrics ? (
+                    <span className="inline-block h-3 w-14 animate-pulse rounded bg-tint-2" aria-hidden="true" />
+                  ) : streakAtRisk ? (
+                    '⏳ Chưa học hôm nay'
+                  ) : streakCount > 0 ? (
+                    '✓ Đã giữ chuỗi'
+                  ) : (
+                    'Bắt đầu chuỗi mới'
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleOpenGoalModal}
+                  title="Cài đặt mục tiêu hàng ngày"
+                  aria-label="Cài đặt mục tiêu hàng ngày"
+                  className="cursor-pointer rounded-full p-1.5 text-ink-3 transition-colors hover:bg-tint hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Settings aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Ring + Daily New Words + Streak Summary */}
+            <div className="mt-4 flex items-center gap-4">
+              <div className="relative size-24 shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 112 112" className="size-full -rotate-90">
+                  <circle cx="56" cy="56" r={ringRadius} fill="none" strokeWidth="10" className="stroke-tint" />
+                  <circle
+                    cx="56"
+                    cy="56"
+                    r={ringRadius}
+                    fill="none"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    className="stroke-accent transition-[stroke-dashoffset] duration-700"
+                    strokeDasharray={ringLength}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex flex-col items-center justify-center">
+                  <Flame className="size-4 fill-current text-accent" />
+                  <span className="text-base font-extrabold tabular-nums text-ink">
+                    {isLoadingMetrics ? '–' : `${newWordsPercent}%`}
+                  </span>
+                </span>
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div aria-label="Từ mới hôm nay" aria-busy={isLoadingMetrics}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-semibold text-ink-2">Từ mới hôm nay</span>
+                    {isLoadingMetrics ? (
+                      <span className="inline-block h-4 w-12 animate-pulse rounded bg-tint" aria-hidden="true" />
+                    ) : (
+                      <span className="text-sm font-extrabold tabular-nums text-ink">
+                        {newWordsCount}
+                        <span className="text-xs font-bold text-ink-3">/{dailyGoal}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-tint">
+                    <div
+                      data-dashboard-progress
+                      style={{ width: isLoadingMetrics ? '100%' : `${newWordsPercent}%` }}
+                      className={isLoadingMetrics ? 'h-full animate-pulse rounded-full bg-tint-2' : 'h-full rounded-full bg-accent transition-all duration-500'}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-ink tabular-nums">
+                    <Flame aria-hidden="true" className="size-3.5 fill-current text-accent" />
+                    {isLoadingMetrics ? '–' : `${streakCount} ngày`}
+                  </span>
+                  {!isLoadingMetrics && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full bg-sky-bg px-2 py-0.5 text-[11px] font-bold text-sky-fg tabular-nums"
+                      title="Freeze giữ chuỗi khi lỡ một ngày (mỗi 7 ngày chuỗi được tặng +1, tối đa 3)"
+                    >
+                      <Snowflake aria-hidden="true" className="size-3" />
+                      {streakFreezeCount} Freeze
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-[11px] leading-snug text-ink-2">
+                  {isLoadingMetrics ? (
+                    <span className="inline-block h-3 w-36 animate-pulse rounded bg-tint" aria-hidden="true" />
+                  ) : freezeUsedForDate ? (
+                    '❄️ Đã tự động dùng 1 Freeze giữ chuỗi hôm qua.'
+                  ) : streakAtRisk ? (
+                    `Học hôm nay để giữ vững chuỗi ${streakCount} ngày!`
+                  ) : streakCount > 0 ? (
+                    'Phong độ tuyệt vời! Tiếp tục duy trì nhé.'
+                  ) : (
+                    'Học 1 từ hoặc 1 đề hôm nay để mở chuỗi!'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {/* Single Unified 7-Day Tracker (Mon -> Sun) */}
+            <div className="mt-4 border-t border-line pt-3.5" aria-label="Lịch tuần này" aria-busy={isLoadingWeekActivity}>
+              <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-ink-2">
+                <span>Lịch tuần này</span>
+                <span className="tabular-nums text-accent-text">
+                  {isLoadingWeekActivity ? (
+                    <span className="inline-block h-3 w-6 animate-pulse rounded bg-tint" aria-hidden="true" />
+                  ) : (
+                    `${studiedDaysThisWeekCount}/7 ngày`
+                  )}
+                </span>
+              </div>
+              <div className="grid grid-cols-7 gap-1 text-center">
+                {weekDays.map((day) => {
+                  const isFrozen = !day.isStudied && frozenDateSet.has(day.dateStr);
+                  const tooltip = day.isStudied
+                    ? `${day.label} (${day.dateStr}): ${day.vocabCount} lượt từ vựng · ${day.toeicCount} đề TOEIC`
+                    : isFrozen
+                    ? `${day.label} (${day.dateStr}): Đã dùng Freeze giữ chuỗi`
+                    : `${day.label} (${day.dateStr}): Chưa học`;
+                  return (
+                    <div key={day.dateStr} title={tooltip} aria-label={tooltip} role="img" className="flex flex-col items-center gap-1">
+                      <span className="text-[10px] font-semibold text-ink-3">{day.label}</span>
+                      <span
+                        className={`flex size-8 items-center justify-center rounded-full text-[11px] font-bold tabular-nums transition-colors ${
+                          isLoadingWeekActivity
+                            ? 'animate-pulse bg-tint'
+                            : day.isStudied
+                            ? 'bg-accent text-on-accent'
+                            : isFrozen
+                            ? 'bg-sky-bg text-sky-fg'
+                            : day.isToday
+                            ? 'border-2 border-accent text-accent-text'
+                            : 'border border-line text-ink-3'
+                        }`}
+                      >
+                        {isLoadingWeekActivity ? null : day.isStudied ? (
+                          <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+                        ) : isFrozen ? (
+                          <Snowflake aria-hidden="true" className="size-3.5" />
+                        ) : (
+                          day.dayNum
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Compact Today Review & TOEIC Strip */}
+            <div className="mt-4 space-y-2 border-t border-line pt-3.5">
+              <button
+                type="button"
+                onClick={() => onSelectTopicForFlashcard('all', 'due')}
+                className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-tint px-3.5 py-2.5 text-left transition-colors hover:bg-tint-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-ink">
+                  <Clock aria-hidden="true" className="size-3.5 text-accent-text" />
+                  Ôn tập hôm nay
+                </span>
+                {isLoadingMetrics ? (
+                  <span className="inline-block h-4 w-12 animate-pulse rounded bg-tint-2" aria-hidden="true" />
+                ) : (
+                  <span className="text-xs font-extrabold tabular-nums text-ink">
+                    {unlimitedReview
+                      ? `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}`
+                      : `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}/${dailyReviewLimit}`}
+                    <span className="ml-1 font-semibold text-ink-2">từ</span>
+                  </span>
+                )}
+              </button>
+
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-sky-bg px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-sky-fg">
+                  <ClipboardCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                  Luyện đề TOEIC: <strong className="tabular-nums">{toeicTodayCount} phiên</strong>
+                </span>
+                {onOpenToeicTests && (
+                  <button
+                    type="button"
+                    onClick={onOpenToeicTests}
+                    className="cursor-pointer font-extrabold text-sky-fg hover:underline"
+                  >
+                    Vào phòng đề →
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Live Weekly Leaderboard (Top 5 with real avatars — mirrors Lingora right column) */}
+          <div className="order-6">
+            <DashboardMiniLeaderboard />
+          </div>
+        </aside>
       </div>
 
       {progressUserId && <DashboardProgressPanel userId={progressUserId} />}
 
-      {/* Daily Goal Strip */}
-      <div>
-        {/* Card 2: Mục Tiêu Hôm Nay Section */}
-        <div data-dashboard-entrance className="p-5 sm:p-6 rounded-3xl bg-white border border-[#FCE7F3] shadow-[0_6px_20px_rgba(236,72,153,0.06)] space-y-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 text-gray-900 font-extrabold text-base sm:text-lg">
-              <div className="w-9 h-9 rounded-2xl bg-pink-50 flex items-center justify-center text-[#ED4F8E] shrink-0">
-                <Target className="w-5 h-5" />
-              </div>
-              <span>Mục tiêu hôm nay</span>
-            </div>
-            <button
-              onClick={handleOpenGoalModal}
-              title="Cài đặt mục tiêu hàng ngày"
-              aria-label="Cài đặt mục tiêu hàng ngày"
-              className="p-2 rounded-xl text-gray-400 hover:text-[#ED4F8E] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
-            >
-              <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Ôn tập */}
-            <button
-              type="button"
-              onClick={() => onSelectTopicForFlashcard('all', 'due')}
-              className="p-4 rounded-2xl bg-[#FFF5F7] border border-[#FCE7F3] flex flex-col justify-between space-y-2 cursor-pointer hover:border-[#F472B6]/60 transition-all group text-left"
-            >
-              <div className="flex items-center justify-between text-xs font-bold text-gray-700">
-                <span className="inline-flex items-center gap-1.5 group-hover:text-[#ED4F8E] transition-colors">
-                  <Clock className="w-4 h-4 text-[#ED4F8E]" />
-                  Ôn tập hôm nay
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-pink-400 group-hover:translate-x-0.5 transition-transform" />
-              </div>
-
-              <div className="py-1 space-y-1">
-                {isLoadingMetrics ? (
-                  <div className="h-9 w-28 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
-                ) : (
-                  <div className="text-3xl font-black text-gray-900 tabular-nums">
-                    {unlimitedReview
-                      ? `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}`
-                      : `${dashboardMetrics?.uniqueVocabularyStudiedToday || 0}/${dailyReviewLimit}`
-                    } <span className="text-xs font-semibold text-gray-500">từ</span>
-                  </div>
-                )}
-                <div className="text-[11px] text-[#ED4F8E] font-semibold">
-                  {unlimitedReview ? 'Chế độ ôn không giới hạn' : 'Giới hạn ôn tập/ngày'}
-                </div>
-              </div>
-            </button>
-
-            {/* Từ mới */}
-            <div className="p-4 rounded-2xl bg-[#FFF1F2]/60 border border-[#FCE7F3] flex flex-col justify-between space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-                <BookOpen className="w-4 h-4 text-[#ED4F8E]" />
-                <span>Từ mới hôm nay</span>
-              </div>
-
-              <div className="py-1 space-y-2" aria-label="Từ mới hôm nay" aria-busy={isLoadingMetrics}>
-                {isLoadingMetrics ? (
-                  <div className="h-9 w-28 rounded-lg bg-gray-200 animate-pulse" aria-hidden="true" />
-                ) : (
-                  <div className="text-3xl font-black text-gray-900 tabular-nums">
-                    {newWordsCount}
-                    <span className="text-base font-bold text-gray-400">/{dailyGoal}</span>
-                  </div>
-                )}
-
-                <div className="w-full h-2 bg-[#FCE7F3] rounded-full overflow-hidden">
-                  <div
-                    data-dashboard-progress
-                    style={{ width: isLoadingMetrics ? '100%' : `${newWordsPercent}%` }}
-                    className={isLoadingMetrics ? 'h-full bg-gray-200 animate-pulse rounded-full' : 'h-full bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] rounded-full transition-all duration-500'}
-                  />
-                </div>
-
-                <div className="text-[11px] text-gray-500 font-semibold tabular-nums">
-                  {isLoadingMetrics
-                    ? <span className="inline-block h-3 w-20 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
-                    : `${newWordsPercent}% mục tiêu`}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* TOEIC today compact strip */}
-          <div className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-2.5 text-xs">
-            <span className="inline-flex items-center gap-2 font-bold text-sky-900">
-              <ClipboardCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
-              Luyện đề TOEIC hôm nay: <strong className="tabular-nums">{toeicTodayCount} phiên</strong>
-            </span>
-            {onOpenToeicTests && (
-              <button
-                type="button"
-                onClick={onOpenToeicTests}
-                className="font-extrabold text-sky-700 hover:underline cursor-pointer"
-              >
-                Vào phòng đề →
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Detail Views Overlay (If clicked 'Xem chi tiết') */}
       {activeDetailView === 'pending' && (
-        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-white border border-[#FCE7F3] shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
+        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-surface border border-line shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
           <div className="flex items-center justify-between">
             <button
               onClick={() => { setActiveDetailView(null); setDetailSearchTerm(''); }}
-              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-[#FFF1F2] border border-[#FCE7F3] text-gray-700 hover:text-[#ED4F8E] hover:bg-[#FFE4E6] text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-tint border border-line text-ink-2 hover:text-accent-text hover:bg-tint-2 text-xs font-bold transition-all cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Quay lại</span>
@@ -754,51 +944,51 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#E0F2FE] flex items-center justify-center text-[#0284C7] shadow-xs shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-sky-bg flex items-center justify-center text-sky-fg shadow-xs shrink-0">
               <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-2xl font-extrabold text-gray-900">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-ink">
                 Từ chưa đến hạn
               </h2>
-              <p className="text-xs text-gray-500 font-medium">
+              <p className="text-xs text-ink-2 font-medium">
                 {pendingItems.length} từ đang chờ ôn tập
               </p>
             </div>
           </div>
 
           <div className="relative max-w-sm">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               type="text"
               placeholder="Tìm từ vựng trong danh sách..."
               value={detailSearchTerm}
               onChange={(e) => setDetailSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#FCE7F3] rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#F472B6]"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-line rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
-          <div className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#FCE7F3] overflow-hidden shadow-2xs">
+          <div className="bg-surface rounded-[20px] sm:rounded-[24px] border border-line overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[500px]">
-                <thead className="bg-[#FFF5F7] border-b border-[#FCE7F3] text-gray-500 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="bg-canvas-2 border-b border-line text-ink-2 font-bold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Từ</th>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Nghĩa</th>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5 text-right">Thời gian tới hạn</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#FCE7F3]/60">
+                <tbody className="divide-y divide-line/60">
                   {pendingItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FFF5F7]/50 transition-colors">
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-gray-900">
+                    <tr key={item.id} className="hover:bg-canvas-2/50 transition-colors">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-ink">
                         {item.word}
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-600 font-medium">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-2 font-medium">
                         {item.meaning}
                       </td>
                       <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-right font-medium">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E0F2FE] text-[#0284C7] font-semibold text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-bg text-sky-fg font-semibold text-[11px]">
                           <Clock className="w-3 h-3" />
                           {item.due_in}
                         </span>
@@ -813,11 +1003,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       )}
 
       {activeDetailView === 'mastered' && (
-        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-white border border-[#FCE7F3] shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
+        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-surface border border-line shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
           <div className="flex items-center justify-between">
             <button
               onClick={() => { setActiveDetailView(null); setDetailSearchTerm(''); }}
-              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-[#FFF1F2] border border-[#FCE7F3] text-gray-700 hover:text-[#ED4F8E] hover:bg-[#FFE4E6] text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-tint border border-line text-ink-2 hover:text-accent-text hover:bg-tint-2 text-xs font-bold transition-all cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Quay lại</span>
@@ -825,34 +1015,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#D1FAE5] flex items-center justify-center text-[#059669] shadow-xs shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-ok-bg flex items-center justify-center text-ok-text shadow-xs shrink-0">
               <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-2xl font-extrabold text-gray-900">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-ink">
                 Từ đã thành thạo
               </h2>
-              <p className="text-xs text-gray-500 font-medium">
+              <p className="text-xs text-ink-2 font-medium">
                 {masteredItems.length} từ đã thành thạo
               </p>
             </div>
           </div>
 
           <div className="relative max-w-sm">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               type="text"
               placeholder="Tìm từ vựng..."
               value={detailSearchTerm}
               onChange={(e) => setDetailSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#FCE7F3] rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#F472B6]"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-line rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
-          <div className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#FCE7F3] overflow-hidden shadow-2xs">
+          <div className="bg-surface rounded-[20px] sm:rounded-[24px] border border-line overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[650px]">
-                <thead className="bg-[#FFF5F7] border-b border-[#FCE7F3] text-gray-500 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="bg-canvas-2 border-b border-line text-ink-2 font-bold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Từ</th>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Nghĩa</th>
@@ -861,29 +1051,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5 text-right">Hành động</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#FCE7F3]/60">
+                <tbody className="divide-y divide-line/60">
                   {masteredItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FFF5F7]/50 transition-colors">
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-gray-900">
+                    <tr key={item.id} className="hover:bg-canvas-2/50 transition-colors">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-ink">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handlePlayAudio(item.word)}
                             title="Nghe phát âm"
                             aria-label="Nghe phát âm"
-                            className="p-1 rounded-lg text-gray-400 hover:text-[#ED4F8E] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-ink-3 hover:text-accent-text hover:bg-tint transition-colors cursor-pointer"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
                           <span>{item.word}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-600 font-medium">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-2 font-medium">
                         {item.meaning}
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-400 font-mono text-[11px]">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-3 font-mono text-[11px]">
                         {item.ipa || '-'}
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-500 font-medium text-[11px]">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-2 font-medium text-[11px]">
                         {item.mastered_date}
                       </td>
                       <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-right">
@@ -897,7 +1087,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             setRelearnError(null);
                           }}
                           disabled={isRelearnSubmitting}
-                          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#FCE7F3] bg-white hover:bg-[#FFF1F2] text-gray-700 hover:text-[#ED4F8E] font-bold text-[11px] transition-all cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-line bg-surface hover:bg-tint text-ink-2 hover:text-accent-text font-bold text-[11px] transition-all cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>Học lại</span>
@@ -913,11 +1103,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       )}
 
       {activeDetailView === 'difficult' && (
-        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-white border border-[#FCE7F3] shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
+        <div className="p-4 sm:p-6 rounded-[20px] sm:rounded-[32px] bg-surface border border-line shadow-2xs space-y-4 sm:space-y-6 animate-fadeIn">
           <div className="flex items-center justify-between">
             <button
               onClick={() => { setActiveDetailView(null); setDetailSearchTerm(''); }}
-              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-[#FFF1F2] border border-[#FCE7F3] text-gray-700 hover:text-[#ED4F8E] hover:bg-[#FFE4E6] text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-tint border border-line text-ink-2 hover:text-accent-text hover:bg-tint-2 text-xs font-bold transition-all cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Quay lại</span>
@@ -925,34 +1115,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#FFE4E6] flex items-center justify-center text-[#E11D48] shadow-xs shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-tint flex items-center justify-center text-no-text shadow-xs shrink-0">
               <Brain className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-2xl font-extrabold text-gray-900">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-ink">
                 Từ vựng khó nhớ
               </h2>
-              <p className="text-xs text-gray-500 font-medium">
+              <p className="text-xs text-ink-2 font-medium">
                 {difficultItems.length} từ khó nhớ
               </p>
             </div>
           </div>
 
           <div className="relative max-w-sm">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               type="text"
               placeholder="Tìm từ vựng..."
               value={detailSearchTerm}
               onChange={(e) => setDetailSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#FCE7F3] rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#F472B6]"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-line rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
-          <div className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#FCE7F3] overflow-hidden shadow-2xs">
+          <div className="bg-surface rounded-[20px] sm:rounded-[24px] border border-line overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[650px]">
-                <thead className="bg-[#FFF5F7] border-b border-[#FCE7F3] text-gray-500 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="bg-canvas-2 border-b border-line text-ink-2 font-bold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Từ</th>
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5">Nghĩa</th>
@@ -961,39 +1151,39 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <th className="py-3 px-3 sm:py-3.5 sm:px-5 text-right">Hành động</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#FCE7F3]/60">
+                <tbody className="divide-y divide-line/60">
                   {difficultItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FFF5F7]/50 transition-colors">
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-gray-900">
+                    <tr key={item.id} className="hover:bg-canvas-2/50 transition-colors">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-bold text-ink">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handlePlayAudio(item.word)}
                             title="Nghe phát âm"
                             aria-label="Nghe phát âm"
-                            className="p-1 rounded-lg text-gray-400 hover:text-[#ED4F8E] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-ink-3 hover:text-accent-text hover:bg-tint transition-colors cursor-pointer"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
                           <span>{item.word}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-600 font-medium">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-2 font-medium">
                         {item.meaning}
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-gray-400 font-mono text-[11px]">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-ink-3 font-mono text-[11px]">
                         {item.ipa || '-'}
                       </td>
-                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-semibold text-[#E11D48]">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFE4E6] text-[#E11D48] text-[11px]">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-5 font-semibold text-no-text">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tint text-no-text text-[11px]">
                           {item.fail_count} lần
                         </span>
                       </td>
                       <td className="py-3 px-3 sm:py-3.5 sm:px-5 text-right">
                         <button
                           onClick={() => onSelectTopicForFlashcard('all')}
-                          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] text-white font-bold text-[11px] transition-all cursor-pointer shadow-2xs hover:opacity-95"
+                          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-[11px] transition-all cursor-pointer shadow-2xs hover:opacity-95"
                         >
-                          <Play className="w-3 h-3 fill-white" />
+                          <Play className="w-3 h-3 fill-current" />
                           <span>Luyện tập</span>
                         </button>
                       </td>
@@ -1010,15 +1200,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {activeDetailView === null && (
         <section className="space-y-4" role="status" aria-live="polite" aria-busy={isLoadingMetrics}>
           {/* Compact overall vocabulary bar */}
-          <div className="rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
+          <div className="rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(236,72,153,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#ED4F8E]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-tint text-accent-text">
                   <Layers className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-sm sm:text-base font-extrabold text-gray-900">Kho từ vựng của bạn</h2>
-                  <p className="text-xs text-gray-500">
+                  <h2 className="text-sm sm:text-base font-extrabold text-ink">Kho từ vựng của bạn</h2>
+                  <p className="text-xs text-ink-2">
                     {isLoadingMetrics
                       ? 'Đang tải thống kê…'
                       : `Tổng ${dashboardMetrics?.totalVocabulary || 0} từ · ${(dashboardMetrics?.masteredVocabulary || 0) + (dashboardMetrics?.learningVocabulary || 0)} từ đã học`}
@@ -1027,16 +1217,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
               {!isLoadingMetrics && (
                 <div className="flex flex-wrap items-center gap-3 text-xs font-bold tabular-nums">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 text-ok-text">
+                    <span className="h-2.5 w-2.5 rounded-full bg-ok-dot" />
                     Thành thạo: {dashboardMetrics?.masteredVocabulary || 0}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-pink-700">
-                    <span className="h-2.5 w-2.5 rounded-full bg-pink-400" />
+                  <span className="inline-flex items-center gap-1.5 text-accent-text">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent" />
                     Đang học: {dashboardMetrics?.learningVocabulary || 0}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-slate-500">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                  <span className="inline-flex items-center gap-1.5 text-ink-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-tint-2" />
                     Chưa học: {dashboardMetrics?.newVocabulary || 0}
                   </span>
                 </div>
@@ -1044,15 +1234,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             {!isLoadingMetrics && (dashboardMetrics?.totalVocabulary || 0) > 0 && (
-              <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-tint">
                 <div
-                  className="h-full bg-emerald-500 transition-all"
+                  className="h-full bg-ok-dot transition-all"
                   style={{
                     width: `${Math.round(((dashboardMetrics?.masteredVocabulary || 0) / (dashboardMetrics?.totalVocabulary || 1)) * 100)}%`,
                   }}
                 />
                 <div
-                  className="h-full bg-pink-400 transition-all"
+                  className="h-full bg-accent transition-all"
                   style={{
                     width: `${Math.round(((dashboardMetrics?.learningVocabulary || 0) / (dashboardMetrics?.totalVocabulary || 1)) * 100)}%`,
                   }}
@@ -1066,30 +1256,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Card 1: Cần ôn ngay */}
             <div
               data-dashboard-stat
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-purple-300 hover:shadow-md"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-2xs transition-all hover:border-violet-fg/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold text-gray-500">Cần ôn ngay</p>
+                  <p className="text-xs font-bold text-ink-2">Cần ôn ngay</p>
                   {isLoadingMetrics ? (
-                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-tint-2 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="mt-1 text-3xl font-black text-purple-600 tabular-nums">
+                    <p className="mt-1 text-3xl font-black text-violet-fg tabular-nums">
                       {dashboardMetrics?.dueVocabulary || 0}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đã đến hạn ôn tập</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-ink-2">Từ đã đến hạn ôn tập</p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-bg text-violet-fg">
                   <Clock className="h-5 w-5" />
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectTopicForFlashcard('all', 'due')}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] px-3 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-hover px-3 text-xs font-bold text-on-accent shadow-xs transition hover:opacity-95 cursor-pointer"
               >
-                <Play className="h-3.5 w-3.5 fill-white" />
+                <Play className="h-3.5 w-3.5 fill-current" />
                 Ôn tập ngay
               </button>
             </div>
@@ -1097,24 +1287,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Card 2: Chưa đến hạn */}
             <div
               data-dashboard-stat
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-sky-300 hover:shadow-md"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-2xs transition-all hover:border-sky-fg/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold text-gray-500">Chưa đến hạn</p>
-                  <p className="mt-1 text-3xl font-black text-sky-600 tabular-nums">
+                  <p className="text-xs font-bold text-ink-2">Chưa đến hạn</p>
+                  <p className="mt-1 text-3xl font-black text-sky-fg tabular-nums">
                     {pendingLearningVocabs.length}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đang trong chu kỳ nhớ</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-ink-2">Từ đang trong chu kỳ nhớ</p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-bg text-sky-fg">
                   <Calendar className="h-5 w-5" />
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveDetailView('pending')}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-ink-2 transition hover:bg-tint hover:text-accent-text cursor-pointer"
               >
                 Xem chi tiết
               </button>
@@ -1123,28 +1313,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Card 3: Đã thành thạo */}
             <div
               data-dashboard-stat
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-emerald-300 hover:shadow-md"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-2xs transition-all hover:border-ok-text/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold text-gray-500">Đã thành thạo</p>
+                  <p className="text-xs font-bold text-ink-2">Đã thành thạo</p>
                   {isLoadingMetrics ? (
-                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-tint-2 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="mt-1 text-3xl font-black text-emerald-600 tabular-nums">
+                    <p className="mt-1 text-3xl font-black text-ok-text tabular-nums">
                       {dashboardMetrics?.masteredVocabulary || 0}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ đã thuộc vững</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-ink-2">Từ đã thuộc vững</p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-ok-bg text-ok-text">
                   <CheckCircle2 className="h-5 w-5" />
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveDetailView('mastered')}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-ink-2 transition hover:bg-tint hover:text-accent-text cursor-pointer"
               >
                 Xem chi tiết
               </button>
@@ -1153,28 +1343,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Card 4: Từ khó nhớ */}
             <div
               data-dashboard-stat
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-[#FCE7F3] bg-white p-5 shadow-2xs transition-all hover:border-rose-300 hover:shadow-md"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-2xs transition-all hover:border-no-text/30 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold text-gray-500">Từ vựng khó nhớ</p>
+                  <p className="text-xs font-bold text-ink-2">Từ vựng khó nhớ</p>
                   {isLoadingMetrics ? (
-                    <div className="mt-1.5 h-8 w-16 rounded bg-gray-200 animate-pulse" aria-hidden="true" />
+                    <div className="mt-1.5 h-8 w-16 rounded bg-tint-2 animate-pulse" aria-hidden="true" />
                   ) : (
-                    <p className="mt-1 text-3xl font-black text-rose-600 tabular-nums">
+                    <p className="mt-1 text-3xl font-black text-no-text tabular-nums">
                       {dashboardMetrics?.difficultVocabulary || 0}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11px] font-medium text-gray-500">Từ thường hay quên</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-ink-2">Từ thường hay quên</p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-no-bg text-no-text">
                   <Brain className="h-5 w-5" />
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveDetailView('difficult')}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-gray-700 transition hover:bg-[#FFF1F2] hover:text-[#ED4F8E] cursor-pointer"
+                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-ink-2 transition hover:bg-tint hover:text-accent-text cursor-pointer"
               >
                 Xem chi tiết
               </button>
@@ -1191,7 +1381,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onClick={() => setIsGoalModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white border border-[#FCE7F3] rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-2xl"
+            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-line rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -1201,18 +1391,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <h3 id="daily-goal-modal-title" className="text-base sm:text-lg font-extrabold text-gray-900 flex items-center gap-2">
-                  <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-[#ED4F8E] shrink-0" />
+                <h3 id="daily-goal-modal-title" className="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+                  <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-accent-text shrink-0" />
                   <span>Cài đặt mục tiêu hàng ngày</span>
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-2">
                   Thiết lập số từ mới và ôn tập mỗi ngày
                 </p>
               </div>
               <button
                 onClick={() => setIsGoalModalOpen(false)}
                 aria-label="Đóng"
-                className="p-2 sm:p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 transition-colors cursor-pointer shrink-0"
+                className="p-2 sm:p-2.5 rounded-full bg-tint hover:bg-tint-2-2 text-ink-2 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1222,7 +1412,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="space-y-4 sm:space-y-5 text-xs">
               {/* Field 1: Số từ mới mỗi ngày */}
               <div className="space-y-2">
-                <label htmlFor="daily-goal-input" className="block font-bold text-gray-800">
+                <label htmlFor="daily-goal-input" className="block font-bold text-ink">
                   Số từ mới mỗi ngày
                 </label>
                 <input
@@ -1232,15 +1422,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   max={100}
                   value={tempGoal}
                   onChange={(e) => setTempGoal(parseInt(e.target.value, 10) || 0)}
-                  className="w-full p-2.5 sm:p-3 bg-[#FFF5F7] border border-[#FCE7F3] rounded-xl font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F472B6]"
+                  className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl font-bold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
                 />
-                <p className="text-[11px] text-gray-400">Giới hạn 1-100 từ</p>
+                <p className="text-[11px] text-ink-3">Giới hạn 1-100 từ</p>
               </div>
 
               {/* Field 2: Giới hạn ôn tập */}
-              <div className="space-y-2.5 pt-2 border-t border-[#FCE7F3]">
+              <div className="space-y-2.5 pt-2 border-t border-line">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="unlimited-review-toggle" className="font-bold text-gray-800">
+                  <label htmlFor="unlimited-review-toggle" className="font-bold text-ink">
                     Giới hạn ôn tập
                   </label>
 
@@ -1251,20 +1441,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     onClick={() => setTempUnlimited(!tempUnlimited)}
                     aria-label={tempUnlimited ? 'Tắt chế độ không giới hạn' : 'Bật chế độ không giới hạn'}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      tempUnlimited ? 'bg-[#ED4F8E]' : 'bg-gray-300'
+                      tempUnlimited ? 'bg-accent' : 'bg-tint-2'
                     }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                         tempUnlimited ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-gray-600 font-medium text-[11px]">
+                <div className="flex items-center gap-1.5 text-ink-2 font-medium text-[11px]">
                   {tempUnlimited && (
-                    <span className="text-[#ED4F8E] font-bold">✓</span>
+                    <span className="text-accent-text font-bold">✓</span>
                   )}
                   <span>
                     {tempUnlimited ? 'Không giới hạn số từ ôn tập' : 'Có giới hạn số từ ôn tập'}
@@ -1274,7 +1464,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {/* Daily Review Limit Input (shown when limited mode is active) */}
                 {!tempUnlimited && (
                   <div className="mt-3 space-y-2">
-                    <label htmlFor="daily-review-limit-input" className="block text-[11px] font-semibold text-gray-700">
+                    <label htmlFor="daily-review-limit-input" className="block text-[11px] font-semibold text-ink-2">
                       Số từ ôn tập tối đa mỗi ngày
                     </label>
                     <input
@@ -1284,26 +1474,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       max={999}
                       value={tempReviewLimit}
                       onChange={(e) => setTempReviewLimit(parseInt(e.target.value, 10) || 0)}
-                      className="w-full p-2.5 sm:p-3 bg-[#FFF5F7] border border-[#FCE7F3] rounded-xl font-bold text-gray-900 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#F472B6]"
+                      className="w-full p-2.5 sm:p-3 bg-canvas-2 border border-line rounded-xl font-bold text-ink text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-accent"
                       placeholder="20"
                     />
-                    <p className="text-[10px] text-gray-400">Giới hạn 1-999 từ</p>
+                    <p className="text-[10px] text-ink-3">Giới hạn 1-999 từ</p>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#FCE7F3]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
               <button
                 onClick={() => setIsGoalModalOpen(false)}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-colors cursor-pointer text-xs sm:text-sm"
+                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-tint text-ink-2 font-bold hover:bg-tint-2 transition-colors cursor-pointer text-xs sm:text-sm"
               >
                 Hủy
               </button>
               <button
                 onClick={handleSaveGoalSettings}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] text-white font-bold hover:opacity-95 shadow-2xs transition-all cursor-pointer text-xs sm:text-sm"
+                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold hover:opacity-95 shadow-2xs transition-all cursor-pointer text-xs sm:text-sm"
               >
                 Lưu
               </button>
@@ -1324,7 +1514,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           }}
         >
           <div
-            className="relative w-full max-w-md bg-white border border-[#FCE7F3] rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl"
+            className="relative w-full max-w-md bg-surface border border-line rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -1333,11 +1523,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <h3 id="relearn-modal-title" className="text-base sm:text-lg font-extrabold text-gray-900 flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-[#ED4F8E] shrink-0" />
+                <h3 id="relearn-modal-title" className="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+                  <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-accent-text shrink-0" />
                   <span>Xác nhận học lại</span>
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-2">
                   Bạn có chắc muốn học lại từ này?
                 </p>
               </div>
@@ -1349,37 +1539,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 }}
                 disabled={isRelearnSubmitting}
                 aria-label="Đóng"
-                className="p-2 sm:p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 sm:p-2.5 rounded-full bg-tint hover:bg-tint-2-2 text-ink-2 transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Content */}
-            <div className="p-4 rounded-2xl bg-[#FFF5F7] border border-[#FCE7F3] space-y-2">
+            <div className="p-4 rounded-2xl bg-canvas-2 border border-line space-y-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#ED4F8E] shadow-xs shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-surface flex items-center justify-center text-accent-text shadow-xs shrink-0">
                   <Volume2 className="w-4 h-4" />
                 </div>
-                <p className="font-bold text-gray-900 text-sm">
+                <p className="font-bold text-ink text-sm">
                   {relearnConfirmModal.vocabWord}
                 </p>
               </div>
-              <div className="text-xs text-gray-600 leading-relaxed pl-10">
-                Từ này sẽ được chuyển về danh sách <span className="font-bold text-[#ED4F8E]">&quot;Đang học&quot;</span> với lịch ôn tập mới. Bạn sẽ thấy từ này trong phần <span className="font-bold">&quot;Từ cần ôn ngay&quot;</span> hoặc <span className="font-bold">&quot;Từ chưa đến hạn&quot;</span>.
+              <div className="text-xs text-ink-2 leading-relaxed pl-10">
+                Từ này sẽ được chuyển về danh sách <span className="font-bold text-accent-text">&quot;Đang học&quot;</span> với lịch ôn tập mới. Bạn sẽ thấy từ này trong phần <span className="font-bold">&quot;Từ cần ôn ngay&quot;</span> hoặc <span className="font-bold">&quot;Từ chưa đến hạn&quot;</span>.
               </div>
             </div>
 
             {/* Error Message */}
             {relearnError && (
-              <div className="p-3.5 rounded-2xl bg-[#FFE4E6] border border-[#E11D48] text-[#E11D48] text-xs font-bold flex items-center justify-between gap-2">
+              <div className="p-3.5 rounded-2xl bg-tint border border-no-text text-no-text text-xs font-bold flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                   <span>{relearnError}</span>
                 </div>
                 <button
                   onClick={() => setRelearnError(null)}
-                  className="text-[#E11D48] hover:text-[#BE123C] cursor-pointer"
+                  className="text-no-text hover:text-ink cursor-pointer"
                   aria-label="Đóng thông báo lỗi"
                 >
                   <X className="w-4 h-4" />
@@ -1388,7 +1578,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             )}
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#FCE7F3]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
               <button
                 onClick={() => {
                   if (!isRelearnSubmitting) {
@@ -1396,14 +1586,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   }
                 }}
                 disabled={isRelearnSubmitting}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-colors cursor-pointer text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-tint text-ink-2 font-bold hover:bg-tint-2 transition-colors cursor-pointer text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Hủy
               </button>
               <button
                 onClick={handleRelearnVocab}
                 disabled={isRelearnSubmitting}
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#ED4F8E] to-[#F472B6] text-white font-bold hover:opacity-95 shadow-2xs transition-all cursor-pointer text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold hover:opacity-95 shadow-2xs transition-all cursor-pointer text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isRelearnSubmitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isRelearnSubmitting ? 'Đang xử lý...' : 'Xác nhận'}</span>
@@ -1416,8 +1606,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Success Toast */}
       {relearnSuccess && (
         <div className="fixed bottom-6 right-6 z-50 max-w-md animate-fadeIn">
-          <div className="p-4 rounded-2xl bg-[#D1FAE5] border border-[#059669] text-[#059669] shadow-2xl flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#059669] shrink-0 shadow-xs">
+          <div className="p-4 rounded-2xl bg-ok-bg border border-ok-text text-ok-text shadow-2xl flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-surface flex items-center justify-center text-ok-text shrink-0 shadow-xs">
               <Check className="w-4 h-4" />
             </div>
             <div className="flex-1 space-y-1">
@@ -1426,7 +1616,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <button
               onClick={() => setRelearnSuccess(null)}
-              className="text-[#059669] hover:text-[#047857] cursor-pointer shrink-0"
+              className="text-ok-text hover:text-ok-text cursor-pointer shrink-0"
               aria-label="Đóng thông báo"
             >
               <X className="w-4 h-4" />

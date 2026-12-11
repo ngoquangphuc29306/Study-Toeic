@@ -12,7 +12,7 @@ import { ToeicVocabularySaveDialog } from './ToeicVocabularySaveDialog';
 import { WordLessonCard, type TestDestination } from './WordLessonCard';
 
 const content = '[data-toeic-lookup-content]';
-const buttonClass = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-pink-200 bg-white px-3 text-sm font-semibold text-pink-800 hover:bg-pink-50 focus-visible:ring-2 focus-visible:ring-pink-500';
+const buttonClass = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-tint focus-visible:ring-2 focus-visible:ring-accent';
 type SelectionAnchor = { term: string; range: Range; context: string };
 
 function selectedTerm(): SelectionAnchor | null {
@@ -79,11 +79,11 @@ function LookupPopup({ anchor, onClose, onSave, test, testId, onDisable }: {
 
   const needsMeaning = result?.definitionLanguage === 'en' || !result?.definitions.length;
   const definition = needsMeaning ? meaning.trim() : result.definitions[0];
-  return <div ref={ref} data-toeic-lookup-popup role="dialog" aria-label="Tra từ" className="toeic-popover fixed z-50 flex flex-col max-h-[min(76dvh,36rem)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-pink-200 bg-white p-4 text-left text-sm text-slate-800 shadow-xl">
+  return <div ref={ref} data-toeic-lookup-popup role="dialog" aria-label="Tra từ" className="toeic-popover fixed z-50 flex flex-col max-h-[min(76dvh,36rem)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-line bg-surface p-4 text-left text-sm text-ink shadow-xl">
     <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2"><strong className="break-words text-lg">{anchor.term}</strong>{result?.lesson && <small className="rounded-full bg-pink-50 px-2 text-pink-800">AI</small>}
+      <div className="flex min-w-0 items-center gap-2"><strong className="break-words text-lg">{anchor.term}</strong>{result?.lesson && <small className="rounded-full bg-tint px-2 text-ink">AI</small>}
         {typeof window.SpeechSynthesisUtterance === 'function' && window.speechSynthesis &&
-          <button type="button" aria-label="Nghe phát âm" className="rounded-lg p-2 text-pink-700 hover:bg-pink-50" onClick={() => {
+          <button type="button" aria-label="Nghe phát âm" className="rounded-lg p-2 text-accent-text hover:bg-tint" onClick={() => {
             const speech = new SpeechSynthesisUtterance(anchor.term);
             speech.lang = 'en-US';
             window.speechSynthesis.cancel();
@@ -92,21 +92,21 @@ function LookupPopup({ anchor, onClose, onSave, test, testId, onDisable }: {
       <button type="button" aria-label="Đóng tra từ" onClick={onClose} className="rounded p-1"><X size={16} /></button>
     </div>
     {result?.lesson && test ? <WordLessonCard test={test} testId={testId} term={anchor.term} lesson={result.lesson} onDisable={onDisable} /> : result ? <>
-      <p className="text-slate-500">{[result.phonetic, result.partOfSpeech].filter(Boolean).join(' · ')}</p>
-      {result.definitions.length > 0 ? <div className="my-3 rounded-lg bg-pink-50 p-3">
-        <p className="text-xs font-semibold text-pink-800">{result.definitionLanguage === 'en' ? 'Định nghĩa tiếng Anh' : 'Nghĩa tiếng Việt'}</p>
+      <p className="text-ink-2">{[result.phonetic, result.partOfSpeech].filter(Boolean).join(' · ')}</p>
+      {result.definitions.length > 0 ? <div className="my-3 rounded-lg bg-tint p-3">
+        <p className="text-xs font-semibold text-ink">{result.definitionLanguage === 'en' ? 'Định nghĩa tiếng Anh' : 'Nghĩa tiếng Việt'}</p>
         <p className="mt-1">{result.definitions[0]}</p>
         {result.definitions.length > 1 && <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold">Nghĩa khác ({result.definitions.length - 1})</summary>
           <ul className="mt-1 list-disc pl-5">{result.definitions.slice(1).map(value => <li key={value}>{value}</li>)}</ul></details>}
       </div> : <p className="my-2">Chưa tìm thấy định nghĩa cho từ này.</p>}
-      {anchor.context && <blockquote className="my-3 border-l-2 border-pink-200 pl-3 text-slate-600"><span className="block text-xs font-bold">Trong bài</span>{anchor.context}</blockquote>}
-      {result.definitionLanguage === 'en' && <a className="text-xs text-pink-700 underline" href={'https://en.wiktionary.org/wiki/' + encodeURIComponent(result.term)} target="_blank" rel="noreferrer">Wiktionary</a>}
+      {anchor.context && <blockquote className="my-3 border-l-2 border-line pl-3 text-ink-2"><span className="block text-xs font-bold">Trong bài</span>{anchor.context}</blockquote>}
+      {result.definitionLanguage === 'en' && <a className="text-xs text-accent-text underline" href={'https://en.wiktionary.org/wiki/' + encodeURIComponent(result.term)} target="_blank" rel="noreferrer">Wiktionary</a>}
       {needsMeaning && <label className="my-2 block">Nhập nghĩa tiếng Việt để lưu từ.
           <input value={meaning} onChange={event => setMeaning(event.target.value)} className="mt-2 w-full rounded-lg border px-2 py-1" />
         </label>}
-      {result.examples[0] && <p className="mb-3 text-slate-600"><span className="block text-xs font-bold">Ví dụ</span>{result.examples[0]}</p>}
+      {result.examples[0] && <p className="mb-3 text-ink-2"><span className="block text-xs font-bold">Ví dụ</span>{result.examples[0]}</p>}
       <button type="button" disabled={!definition} className={buttonClass + ' disabled:opacity-50'} onClick={() => onSave({ word: result.term, partOfSpeech: result.partOfSpeech, meaningVi: definition })}>Lưu từ</button>
-    </> : <p role="status" className="mt-2">{error ? <>Không thể tra từ lúc này. <button type="button" className="font-semibold text-pink-700" onClick={() => { setError(false); setAttempt(n => n + 1); }}>Thử lại</button></> : 'Đang tra từ…'}</p>}
+    </> : <p role="status" className="mt-2">{error ? <>Không thể tra từ lúc này. <button type="button" className="font-semibold text-accent-text" onClick={() => { setError(false); setAttempt(n => n + 1); }}>Thử lại</button></> : 'Đang tra từ…'}</p>}
   </div>;
 }
 
@@ -178,14 +178,14 @@ export function ToeicPracticeDictionary({ testId, test, enabledForSelection }: {
 
   return <>
     <button type="button" className={buttonClass} onClick={() => { setAnchor(null); setBasket(true); }}><ShoppingBasket size={16} />Giỏ từ</button>
-    <button type="button" ref={trigger} disabled={!enabledForSelection} aria-pressed={active} title={enabled ? "Bôi đen chữ trong bài để tra từ" : "Bật tra từ khi bôi đen chữ"} className={buttonClass + ' aria-pressed:bg-pink-100 disabled:opacity-50'} onClick={() => { setAnchor(null); if (enabled) confirm.current?.showModal(); else toggleLookup(true); }}><BookOpen size={16} />Tra từ</button>
+    <button type="button" ref={trigger} disabled={!enabledForSelection} aria-pressed={active} title={enabled ? "Bôi đen chữ trong bài để tra từ" : "Bật tra từ khi bôi đen chữ"} className={buttonClass + ' aria-pressed:bg-tint disabled:opacity-50'} onClick={() => { setAnchor(null); if (enabled) confirm.current?.showModal(); else toggleLookup(true); }}><BookOpen size={16} />Tra từ</button>
     <dialog ref={confirm} aria-modal="true" aria-labelledby="toeic-lookup-confirm-title" aria-describedby="toeic-lookup-confirm-body"
-      className="fixed inset-0 m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-pink-200 bg-white p-6 text-[#493B42] shadow-xl backdrop:bg-slate-950/60">
+      className="fixed inset-0 m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-slate-950/60">
       <h2 id="toeic-lookup-confirm-title" className="text-lg font-bold">Tắt tra từ khi bôi đen?</h2>
       <p id="toeic-lookup-confirm-body" className="mt-2 text-sm leading-6">Khi tắt, bôi đen chữ trong bài sẽ không mở thẻ nghĩa. Bạn có thể bật lại bất cứ lúc nào bằng nút “Tra từ”.</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" autoFocus className={buttonClass} onClick={() => confirm.current?.close()}>Giữ bật</button>
-        <button type="button" className="rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => { toggleLookup(false); confirm.current?.close(); }}>Tắt tra từ</button>
+        <button type="button" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent" onClick={() => { toggleLookup(false); confirm.current?.close(); }}>Tắt tra từ</button>
       </div>
     </dialog>
     {active && <style>{'[data-toeic-lookup-content], [data-toeic-lookup-content] button, [data-toeic-lookup-content] [role="button"], [data-toeic-lookup-content] span { -webkit-user-select: text; user-select: text; }'}</style>}

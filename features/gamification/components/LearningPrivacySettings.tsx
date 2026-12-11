@@ -356,18 +356,18 @@ export function LearningPrivacySettings({
       <section
         ref={sectionRef}
         aria-labelledby={headingId}
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-tint text-accent-text">
               <Shield aria-hidden="true" className="h-5 w-5" />
             </span>
             <div>
-              <h2 id={headingId} className="text-lg font-bold text-gray-900">
+              <h2 id={headingId} className="text-lg font-bold text-ink">
                 Quyền riêng tư học tập
               </h2>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ink-2">
                 Mặc định mọi quyền công khai đều tắt để bảo vệ không gian học riêng tư.
               </p>
             </div>
@@ -378,7 +378,7 @@ export function LearningPrivacySettings({
               role="status"
               aria-live="polite"
               aria-busy="true"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 text-xs font-semibold text-[#BE185D]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-semibold text-accent-text"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 motion-safe:animate-spin" />
               <span>Đang tải cài đặt quyền riêng tư...</span>
@@ -391,7 +391,7 @@ export function LearningPrivacySettings({
             {[0, 1, 2, 3].map((slot) => (
               <div
                 key={slot}
-                className="h-24 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA]"
+                className="h-24 rounded-2xl border border-line bg-canvas"
               />
             ))}
           </div>
@@ -401,10 +401,10 @@ export function LearningPrivacySettings({
           <div
             role="alert"
             data-motion-status=""
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg p-4 text-xs text-rose-fg"
           >
             <div className="flex items-start gap-2.5">
-              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
               <div className="space-y-1">
                 <p className="font-bold">Không tải được cài đặt quyền riêng tư</p>
                 <p>{error}</p>
@@ -414,7 +414,7 @@ export function LearningPrivacySettings({
               type="button"
               onClick={handleReloadClick}
               disabled={loading}
-              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-xs font-bold text-rose-fg hover:bg-rose-bg disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Tải lại</span>
@@ -423,9 +423,9 @@ export function LearningPrivacySettings({
         )}
 
         {!loading && !error && (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-4 text-xs text-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-line bg-canvas p-4 text-xs text-ink-2">
             <div className="flex items-start gap-2.5">
-              <EyeOff aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
+              <EyeOff aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-accent-text" />
               <p>
                 Chưa có dữ liệu quyền riêng tư được tải. Các công tắc được ẩn cho đến khi đồng bộ thành công từ máy chủ.
               </p>
@@ -433,7 +433,7 @@ export function LearningPrivacySettings({
             <button
               type="button"
               onClick={handleReloadClick}
-              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F9A8D4] bg-white px-4 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Tải lại</span>
@@ -448,24 +448,24 @@ export function LearningPrivacySettings({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5"
+      className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-5"
     >
       {/* Header */}
       <header data-motion-reveal="" className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
             <Shield aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id={headingId} className="text-lg font-bold text-gray-900">
+              <h2 id={headingId} className="text-lg font-bold text-ink">
                 Quyền riêng tư học tập
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-0.5 text-[11px] font-bold text-[#9D174D] tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-2 px-2.5 py-0.5 text-[11px] font-bold text-accent-text tabular-nums">
                 Phiên bản v{value.version}
               </span>
             </div>
-            <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
+            <p className="text-xs text-ink-2 leading-relaxed max-w-2xl">
               Bốn quyền công khai mặc định bật và có thể tắt độc lập. Tắt mọi quyền công khai vẫn giữ trọn vẹn tiến bộ cá nhân của bạn.
             </p>
           </div>
@@ -475,7 +475,7 @@ export function LearningPrivacySettings({
           type="button"
           onClick={handleReloadClick}
           disabled={loading || isBusy}
-          className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] px-3.5 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+          className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-canvas px-3.5 py-2 text-xs font-bold text-accent-text hover:bg-tint disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
         >
           <RefreshCw
             aria-hidden="true"
@@ -488,12 +488,12 @@ export function LearningPrivacySettings({
       {/* Privacy guarantee + Phase 4 no-public-endpoint notice */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        className="rounded-2xl border border-line bg-canvas p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
-        <div className="flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
-          <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
+        <div className="flex items-start gap-2.5 text-xs text-ink-2 leading-relaxed">
+          <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-accent-text" />
           <div className="space-y-1">
-            <p className="font-semibold text-gray-900">
+            <p className="font-semibold text-ink">
               Chọn công tắc chưa tự động công khai dữ liệu
             </p>
             <p>
@@ -502,13 +502,13 @@ export function LearningPrivacySettings({
           </div>
         </div>
 
-        <div className="shrink-0 flex items-center gap-2 rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs">
-          <span className="text-gray-600">Đang bật:</span>
-          <span className="font-bold text-[#9D174D] tabular-nums">
+        <div className="shrink-0 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs">
+          <span className="text-ink-2">Đang bật:</span>
+          <span className="font-bold text-accent-text tabular-nums">
             {activeSavedCount}/4
           </span>
           {isDirty && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 tabular-nums">
+            <span className="rounded-full bg-no-bg px-2 py-0.5 text-[11px] font-bold text-no-text tabular-nums">
               Nháp: {activeDraftCount}/4
             </span>
           )}
@@ -520,17 +520,17 @@ export function LearningPrivacySettings({
         <div
           role="alert"
           data-motion-status=""
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3.5 text-xs text-rose-fg"
         >
           <div className="flex items-start gap-2">
-            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={handleReloadClick}
             disabled={loading || isBusy}
-            className="toeic-pressable min-h-[40px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[40px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-3 py-1.5 text-xs font-bold text-rose-fg hover:bg-rose-bg disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Tải lại dữ liệu</span>
@@ -546,7 +546,7 @@ export function LearningPrivacySettings({
         noValidate
       >
         <fieldset className="space-y-3 border-0 p-0 m-0">
-          <legend className="text-xs font-bold uppercase tracking-wide text-[#9D174D]">
+          <legend className="text-xs font-bold uppercase tracking-wide text-accent-text">
             Bốn quyền công khai độc lập
           </legend>
 
@@ -565,10 +565,10 @@ export function LearningPrivacySettings({
                   data-motion-reveal=""
                   className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 motion-safe:transition-[border-color,background-color,box-shadow] motion-safe:duration-150 motion-reduce:transition-none ${
                     changed
-                      ? 'border-[#DB2777] bg-[#FFF5F8]'
+                      ? 'border-accent bg-canvas-2'
                       : checked
-                        ? 'border-[#F9A8D4] bg-[#FFFDFD]'
-                        : 'border-[#F3C6DB] bg-white'
+                        ? 'border-line bg-canvas-2'
+                        : 'border-line bg-surface'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -576,8 +576,8 @@ export function LearningPrivacySettings({
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                           checked
-                            ? 'bg-[#FCE7F3] text-[#BE185D]'
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-tint text-accent-text'
+                            : 'bg-tint text-ink-2'
                         }`}
                       >
                         <Icon aria-hidden={true} className="h-4 w-4" />
@@ -585,11 +585,11 @@ export function LearningPrivacySettings({
                       <div className="space-y-0.5 min-w-0">
                         <label
                           htmlFor={switchId}
-                          className="block text-sm font-bold text-gray-900 cursor-pointer"
+                          className="block text-sm font-bold text-ink cursor-pointer"
                         >
                           {item.label}
                         </label>
-                        <span className="inline-block text-[11px] font-semibold text-[#9D174D]">
+                        <span className="inline-block text-[11px] font-semibold text-accent-text">
                           {item.scopeLabel}
                         </span>
                       </div>
@@ -599,8 +599,8 @@ export function LearningPrivacySettings({
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           checked
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-slate-100 text-slate-700'
+                            ? 'bg-ok-bg text-ok-text'
+                            : 'bg-tint text-ink-2'
                         }`}
                       >
                         {checked ? 'Đang bật' : 'Đang tắt'}
@@ -619,10 +619,10 @@ export function LearningPrivacySettings({
                         />
                         <span
                           aria-hidden="true"
-                          className="relative block h-7 w-12 rounded-full bg-slate-300 motion-safe:transition-colors motion-safe:duration-200 peer-checked:bg-[#DB2777] peer-disabled:opacity-60 peer-focus-visible:ring-2 peer-focus-visible:ring-[#BE185D] peer-focus-visible:ring-offset-2 motion-reduce:transition-none"
+                          className="relative block h-7 w-12 rounded-full bg-tint-2 motion-safe:transition-colors motion-safe:duration-200 peer-checked:bg-accent peer-disabled:opacity-60 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 motion-reduce:transition-none"
                         >
                           <span
-                            className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                            className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.25)] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
                               checked ? 'translate-x-5' : 'translate-x-0'
                             }`}
                           />
@@ -631,14 +631,14 @@ export function LearningPrivacySettings({
                     </div>
                   </div>
 
-                  <div id={descId} className="space-y-1 text-xs text-gray-600 leading-relaxed">
+                  <div id={descId} className="space-y-1 text-xs text-ink-2 leading-relaxed">
                     <p>{item.description}</p>
-                    <p className="text-[11px] text-gray-500">{item.independentNote}</p>
+                    <p className="text-[11px] text-ink-2">{item.independentNote}</p>
                   </div>
 
                   {changed && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#9D174D]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#DB2777]" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                       <span>
                         Chưa lưu · Đang lưu: {savedChecked ? 'Bật' : 'Tắt'} → Nháp:{' '}
                         {checked ? 'Bật' : 'Tắt'}
@@ -656,10 +656,10 @@ export function LearningPrivacySettings({
           <div
             role="alert"
             data-motion-status=""
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3.5 text-xs text-rose-fg"
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
               <div className="space-y-1">
                 <p className="font-bold">
                   {hasConflict ? 'Xung đột phiên bản cài đặt' : 'Không thể lưu thay đổi'}
@@ -673,7 +673,7 @@ export function LearningPrivacySettings({
                 type="button"
                 onClick={handleReloadClick}
                 disabled={loading || isBusy}
-                className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-3.5 py-2 text-xs font-bold text-rose-fg hover:bg-rose-bg disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               >
                 <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Tải lại phiên bản mới</span>
@@ -688,9 +688,9 @@ export function LearningPrivacySettings({
             role="status"
             aria-live="polite"
             data-motion-status=""
-            className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900"
+            className="flex items-center gap-2 rounded-2xl border border-ok-text/30 bg-ok-bg p-3 text-xs font-semibold text-ok-text"
           >
-            <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-700" />
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-ok-text" />
             <span>{savedNotice}</span>
           </div>
         )}
@@ -702,7 +702,7 @@ export function LearningPrivacySettings({
               type="submit"
               disabled={!isDirty || isBusy || loading}
               aria-busy={savingAction === 'save' || undefined}
-              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <span>
                 {savingAction === 'save'
@@ -718,7 +718,7 @@ export function LearningPrivacySettings({
                 type="button"
                 onClick={handleDiscardDraft}
                 disabled={isBusy}
-                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-2 text-xs font-bold text-gray-700 hover:bg-[#FFF9FA] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-4 py-2 text-xs font-bold text-ink-2 hover:bg-canvas disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Hủy bản nháp</span>
@@ -731,7 +731,7 @@ export function LearningPrivacySettings({
             onClick={handleRevokeAll}
             disabled={isBusy || loading}
             aria-busy={savingAction === 'revoke' || undefined}
-            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-2 text-xs font-bold text-rose-fg disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ShieldOff aria-hidden="true" className="h-4 w-4" />
             <span>

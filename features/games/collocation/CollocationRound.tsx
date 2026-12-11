@@ -96,7 +96,7 @@ export function CollocationRound({
       <div className="text-center">
         <h2
           data-collocation-stem="true"
-          className="text-2xl font-black leading-snug tracking-tight text-[#1E293B] sm:text-3xl"
+          className="text-2xl font-black leading-snug tracking-tight text-ink sm:text-3xl"
         >
           {stemParts ? (
             <>
@@ -104,14 +104,14 @@ export function CollocationRound({
               {revealedWord ? (
                 <span
                   data-collocation-filled="true"
-                  className="mx-1 inline-block border-b-[3px] border-emerald-500 px-1.5 pb-0.5 text-emerald-500"
+                  className="mx-1 inline-block border-b-[3px] border-ok-text px-1.5 pb-0.5 text-ok-text"
                 >
                   {revealedWord}
                 </span>
               ) : (
                 <span
                   aria-label="chỗ trống cần điền"
-                  className="mx-1.5 inline-block min-w-[96px] border-b-[3px] border-dashed border-[#EC4899]/70 align-baseline sm:min-w-[120px]"
+                  className="mx-1.5 inline-block min-w-[96px] border-b-[3px] border-dashed border-accent/70 align-baseline sm:min-w-[120px]"
                 >
                   &nbsp;
                 </span>
@@ -122,7 +122,7 @@ export function CollocationRound({
             prompt.stem
           )}
         </h2>
-        <p className="mt-2 text-sm font-semibold text-[#64748B]">“{prompt.meaning}”</p>
+        <p className="mt-2 text-sm font-semibold text-ink-2">“{prompt.meaning}”</p>
       </div>
 
       {/* 2x2 Option Grid */}
@@ -148,29 +148,29 @@ export function CollocationRound({
                       ? 'selected'
                       : 'idle'
               }
-              className={`flex min-h-[54px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
+              className={`flex min-h-[54px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed ${
                 isCorrectChoice
-                  ? 'border-emerald-400 bg-emerald-50 text-emerald-600'
+                  ? 'border-ok-text bg-ok-bg text-ok-text'
                   : isWrongChoice
-                    ? 'border-rose-400 bg-rose-50 text-rose-600'
+                    ? 'border-rose-fg bg-rose-bg text-rose-fg'
                     : isDimmed
-                      ? 'border-slate-200/80 bg-white text-slate-400 opacity-65'
+                      ? 'border-line/80 bg-surface text-ink-3 opacity-65'
                       : isSelected
-                        ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
-                        : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#1E293B] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                        ? 'border-accent bg-tint text-accent-text shadow-[0_0_0_2px_rgba(236,72,153,0.16)]'
+                        : 'border-line bg-canvas text-ink hover:border-accent/50 hover:bg-canvas-2'
               }`}
             >
               <span
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs font-extrabold ${
                   isCorrectChoice
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    ? 'border-ok-text bg-ok-dot text-on-accent'
                     : isWrongChoice
-                      ? 'border-rose-200 bg-white text-rose-500'
+                      ? 'border-rose-fg/30 bg-surface text-rose-fg'
                       : isDimmed
-                        ? 'border-slate-200 bg-slate-50 text-slate-400'
+                        ? 'border-line bg-canvas-2 text-ink-3'
                         : isSelected
-                          ? 'border-[#EC4899] bg-[#EC4899] text-white'
-                          : 'border-[#FBCFE8] bg-white text-[#9D174D]'
+                          ? 'border-accent bg-accent text-on-accent'
+                          : 'border-line bg-surface text-accent-text'
                 }`}
               >
                 {idx + 1}
@@ -181,9 +181,9 @@ export function CollocationRound({
         })}
       </div>
 
-      <p className="hidden text-center text-[11px] font-medium text-[#9B8591] sm:block">
+      <p className="hidden text-center text-[11px] font-medium text-ink-3 sm:block">
         Nhấn{' '}
-        <kbd className="rounded border border-[#FCE7F3] bg-[#FFF9FB] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9D174D]">
+        <kbd className="rounded border border-line bg-canvas-2 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-text">
           1–4
         </kbd>{' '}
         hoặc chạm để chọn nhanh

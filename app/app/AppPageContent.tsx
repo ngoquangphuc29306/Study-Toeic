@@ -42,7 +42,7 @@ function TabLoadingFallback() {
       role="status"
       aria-live="polite"
     >
-      <span className="text-[#5C635D]">Đang tải nội dung...</span>
+      <span className="text-ink-2">Đang tải nội dung...</span>
     </div>
   );
 }
@@ -1487,13 +1487,13 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
 
   if (authStatus === 'loading' || !authUserId) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF9FA] space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 animate-bounce shadow-lg shadow-pink-100">
-          <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-xl">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-canvas space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-accent p-0.5 animate-bounce shadow-lg shadow-card">
+          <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-xl">
             🌸
           </div>
         </div>
-        <p className="text-xs font-bold text-[#F472B6] animate-pulse">
+        <p className="text-xs font-bold text-accent-text animate-pulse">
           Đang xác thực...
         </p>
       </div>
@@ -1507,25 +1507,25 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
 
   if (isInitialDataPending && activeTab !== 'dashboard' && activeTab !== 'toeic-tests' && activeTab !== 'vocab-manager') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF9FA] space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 animate-bounce shadow-lg shadow-pink-100">
-          <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-xl">🌸</div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-canvas space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-accent p-0.5 animate-bounce shadow-lg shadow-card">
+          <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-xl">🌸</div>
         </div>
-        <p className="text-xs font-bold text-[#F472B6] animate-pulse">Đang tải dữ liệu EasyTOEIC...</p>
+        <p className="text-xs font-bold text-accent-text animate-pulse">Đang tải dữ liệu EasyTOEIC...</p>
       </div>
     );
   }
 
   if (dataStatus === 'error' && !hasSuccessfulData) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF9FA] px-6 text-center">
-        <div className="max-w-md rounded-2xl border border-rose-100 bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-extrabold text-[#4A4A4A]">Không thể tải dữ liệu</h1>
-          <p className="mt-2 text-sm text-gray-500">{dataError || 'Vui lòng thử lại.'}</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-canvas px-6 text-center">
+        <div className="max-w-md rounded-2xl border border-no-text/30 bg-surface p-6 shadow-sm">
+          <h1 className="text-lg font-extrabold text-ink">Không thể tải dữ liệu</h1>
+          <p className="mt-2 text-sm text-ink-2">{dataError || 'Vui lòng thử lại.'}</p>
           <button
             type="button"
             onClick={handleManualDataRetry}
-            className="mt-4 rounded-xl bg-[#F472B6] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#EC4899]"
+            className="mt-4 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition hover:bg-accent-hover"
           >
             Thử lại
           </button>
@@ -1535,8 +1535,8 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
   }
 
   return (
-    <div key={authUserId} className="min-h-screen bg-[#FFF9FA] text-[#4A4A4A] flex flex-col selection:bg-pink-200 selection:text-pink-900">
-      {/* Navigation Bar */}
+    <div key={authUserId} className="min-h-screen bg-canvas text-ink flex flex-col selection:bg-tint-2 selection:text-ink">
+      {/* App chrome: sidebar, top bar and mobile tab bar around the page content */}
       <Navbar
         localProgressUserId={localProgressUserId === authUserId ? localProgressUserId : undefined}
         activeTab={activeTab}
@@ -1547,17 +1547,16 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
         onOpenSqlModal={() => setIsSqlModalOpen(true)}
         onOpenAddModal={() => setIsAddModalOpen(true)}
         onOpenGuide={handleOpenGuideModal}
-      />
-
+      >
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <main className="flex-1 max-w-[1760px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-8">
         {dataStatus === 'error' && dataError && (
-          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-no-text/30 bg-no-bg px-4 py-3 text-sm text-no-text">
             <span>Dữ liệu hiện tại có thể đã cũ. {dataError}</span>
             <button
               type="button"
               onClick={handleManualDataRetry}
-              className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-100"
+              className="rounded-lg border border-no-text/30 bg-surface px-3 py-1.5 font-bold text-no-text hover:bg-no-bg"
             >
               Thử lại
             </button>
@@ -1695,6 +1694,7 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
           </fieldset>
         )}
       </main>
+      </Navbar>
 
       {/* Modals */}
       {isAddModalOpen && (
@@ -1786,14 +1786,6 @@ export default function AppPage({ localProgressUserId: previewOwner }: { localPr
         />
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-[#FCE7F3] bg-white/70 py-6 text-center text-xs text-gray-500 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <p className="font-medium text-gray-600">
-            EasyTOEIC — Nâng cao từ vựng TOEIC với Spaced Repetition & Giao diện Tối giản, Sạch sẽ
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

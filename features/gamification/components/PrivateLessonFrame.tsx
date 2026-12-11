@@ -82,20 +82,20 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="access-expired"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
+        className="mx-auto max-w-2xl rounded-2xl border border-line bg-canvas-2 p-6 sm:p-8 text-left space-y-5"
       >
         <div role="status" aria-live="polite" className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint border border-line text-accent-text">
             <Lock aria-hidden="true" className="w-5 h-5" />
           </span>
           <div className="space-y-1.5">
             <h1
               id={headingId}
-              className="text-lg sm:text-xl font-black tracking-tight text-gray-900"
+              className="text-lg sm:text-xl font-black tracking-tight text-ink"
             >
               Phiên học hiện không khả dụng
             </h1>
-            <p className="text-sm text-gray-700 leading-relaxed">
+            <p className="text-sm text-ink-2 leading-relaxed">
               Phiên truy cập của bạn đã kết thúc hoặc nội dung này hiện không mở cho tài khoản đang dùng. Bạn có thể quay lại để tiếp tục.
             </p>
           </div>
@@ -105,7 +105,7 @@ export function PrivateLessonFrame({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             <span>Quay lại</span>
@@ -122,7 +122,7 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="loading"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 text-left space-y-4"
+        className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-5 sm:p-6 text-left space-y-4"
       >
         <div
           role="status"
@@ -133,11 +133,11 @@ export function PrivateLessonFrame({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1
               id={headingId}
-              className="text-base sm:text-lg font-bold tracking-tight text-gray-900"
+              className="text-base sm:text-lg font-bold tracking-tight text-ink"
             >
               Đang chuẩn bị bài học
             </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 text-xs font-semibold text-[#BE185D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-semibold text-accent-text">
               <RefreshCw
                 aria-hidden="true"
                 className="w-3.5 h-3.5 motion-safe:animate-spin"
@@ -147,10 +147,10 @@ export function PrivateLessonFrame({
           </div>
 
           <div className="space-y-3" aria-hidden="true">
-            <div className="h-28 rounded-2xl bg-[#FFF1F2]/75 motion-safe:animate-pulse" />
+            <div className="h-28 rounded-2xl bg-tint/75 motion-safe:animate-pulse" />
             <div className="grid grid-cols-2 gap-3">
-              <div className="h-11 rounded-2xl bg-[#FFF1F2]/60 motion-safe:animate-pulse" />
-              <div className="h-11 rounded-2xl bg-[#FFF1F2]/60 motion-safe:animate-pulse" />
+              <div className="h-11 rounded-2xl bg-tint/60 motion-safe:animate-pulse" />
+              <div className="h-11 rounded-2xl bg-tint/60 motion-safe:animate-pulse" />
             </div>
           </div>
         </div>
@@ -170,20 +170,20 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="error"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-[#FFF5F7] p-6 sm:p-7 text-left space-y-5"
+        className="mx-auto max-w-2xl rounded-2xl border border-rose-fg/30 bg-canvas-2 p-6 sm:p-7 text-left space-y-5"
       >
         <div role="alert" className="flex items-start gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-bg text-rose-fg">
             <AlertTriangle aria-hidden="true" className="w-5 h-5" />
           </span>
           <div className="space-y-1">
             <h1
               id={headingId}
-              className="text-base sm:text-lg font-bold tracking-tight text-rose-950"
+              className="text-base sm:text-lg font-bold tracking-tight text-rose-fg"
             >
               Chưa thể mở bài học
             </h1>
-            <p className="text-sm text-rose-900 leading-relaxed">
+            <p className="text-sm text-rose-fg leading-relaxed">
               {safeErrorMessage}
             </p>
           </div>
@@ -193,7 +193,7 @@ export function PrivateLessonFrame({
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <RefreshCw aria-hidden="true" className="w-4 h-4" />
             <span>Thử tải lại</span>
@@ -201,7 +201,7 @@ export function PrivateLessonFrame({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             <span>Quay lại tiến bộ cá nhân</span>
@@ -218,20 +218,20 @@ export function PrivateLessonFrame({
         aria-labelledby={headingId}
         data-lesson-frame-state="empty"
         data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
-        className="mx-auto max-w-2xl rounded-2xl border border-[#F3C6DB] bg-[#FFF8FB] p-6 sm:p-8 text-left space-y-5"
+        className="mx-auto max-w-2xl rounded-2xl border border-line bg-canvas-2 p-6 sm:p-8 text-left space-y-5"
       >
         <div className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] border border-[#FBCFE8] text-[#BE185D]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint border border-line text-accent-text">
             <BookOpen aria-hidden="true" className="w-5 h-5" />
           </span>
           <div className="space-y-1.5">
             <h1
               id={headingId}
-              className="text-lg sm:text-xl font-black tracking-tight text-gray-900"
+              className="text-lg sm:text-xl font-black tracking-tight text-ink"
             >
               Chưa có bài học nào sẵn sàng
             </h1>
-            <p className="text-sm text-gray-700 leading-relaxed">
+            <p className="text-sm text-ink-2 leading-relaxed">
               Hiện chưa có nội dung từ vựng trong phiên ôn tập này. Bạn có thể quay lại trang tiến bộ cá nhân.
             </p>
           </div>
@@ -241,7 +241,7 @@ export function PrivateLessonFrame({
           <button
             type="button"
             onClick={onBack}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             <span>Quay lại tiến bộ cá nhân</span>
@@ -261,7 +261,7 @@ export function PrivateLessonFrame({
         <button
           type="button"
           onClick={onBack}
-          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center gap-1.5 rounded-2xl border border-[#F3C6DB] bg-white/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] hover:border-[#FBCFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 motion-safe:transition-colors motion-reduce:transition-none cursor-pointer"
+          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center gap-1.5 rounded-2xl border border-line bg-surface/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-accent-text hover:bg-tint hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-safe:transition-colors motion-reduce:transition-none cursor-pointer"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4 shrink-0" />
           <span>Quay lại tiến bộ cá nhân</span>

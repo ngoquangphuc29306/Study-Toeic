@@ -35,25 +35,25 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F472B6] to-[#FF85A1] p-0.5 mb-4 shadow-lg shadow-pink-100">
-            <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-[#F472B6] font-extrabold text-2xl">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent p-0.5 mb-4 shadow-lg shadow-card">
+            <div className="w-full h-full bg-surface rounded-[14px] flex items-center justify-center text-accent-text font-extrabold text-2xl">
               🌸
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-[#4A4A4A] mb-1">Đăng nhập</h1>
-          <p className="text-sm text-[#9CA3AF]">Chào mừng trở lại với EasyTOEIC</p>
+          <h1 className="text-2xl font-bold text-ink mb-1">Đăng nhập</h1>
+          <p className="text-sm text-ink-3">Chào mừng trở lại với EasyTOEIC</p>
         </div>
 
         {/* Login Form Card */}
-        <div className="bg-white rounded-3xl border border-[#FCE7F3] p-8 shadow-lg shadow-pink-100/20">
+        <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">
                 Email
               </label>
               <input
@@ -63,7 +63,7 @@ export default function LoginForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={isPending}
-                className="w-full px-4 py-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="your@email.com"
                 autoComplete="email"
               />
@@ -71,7 +71,7 @@ export default function LoginForm() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-ink mb-2">
                 Mật khẩu
               </label>
               <div className="relative">
@@ -82,7 +82,7 @@ export default function LoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   disabled={isPending}
-                  className="w-full px-4 py-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed pr-12"
+                  className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed pr-12"
                   placeholder="••••••••"
                   autoComplete="current-password"
                 />
@@ -90,7 +90,7 @@ export default function LoginForm() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isPending}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F472B6] transition-colors disabled:opacity-50"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -101,7 +101,7 @@ export default function LoginForm() {
             {/* Error Message */}
             {error && (
               <div
-                className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"
+                className="bg-rose-bg border border-rose-fg/30 text-rose-fg px-4 py-3 rounded-xl text-sm"
                 role="alert"
                 aria-live="polite"
               >
@@ -113,11 +113,11 @@ export default function LoginForm() {
             <button
               type="submit"
               disabled={isPending}
-              className="w-full bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-pink-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
+              className="w-full bg-accent text-on-accent font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
             >
               {isPending ? (
                 <>
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="inline-block w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                   <span>Đang đăng nhập...</span>
                 </>
               ) : (
@@ -133,7 +133,7 @@ export default function LoginForm() {
           <div className="mt-4 text-center">
             <Link
               href="/forgot-password"
-              className="text-sm text-[#9CA3AF] hover:text-[#F472B6] hover:underline transition-colors"
+              className="text-sm text-ink-3 hover:text-accent-text hover:underline transition-colors"
             >
               Quên mật khẩu?
             </Link>
@@ -141,11 +141,11 @@ export default function LoginForm() {
 
           {/* Sign Up Link */}
           <div className="mt-4 text-center">
-            <p className="text-sm text-[#6B7280]">
+            <p className="text-sm text-ink-2">
               Chưa có tài khoản?{' '}
               <Link
                 href="/signup"
-                className="text-[#F472B6] hover:text-[#EC4899] font-medium hover:underline transition-colors"
+                className="text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
               >
                 Tạo tài khoản
               </Link>
@@ -154,7 +154,7 @@ export default function LoginForm() {
         </div>
 
         {/* Footer Note */}
-        <p className="text-center text-xs text-[#9CA3AF] mt-6">
+        <p className="text-center text-xs text-ink-3 mt-6">
           Bằng việc đăng nhập, bạn đồng ý với các điều khoản sử dụng của EasyTOEIC
         </p>
       </div>

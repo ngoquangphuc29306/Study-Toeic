@@ -34,12 +34,12 @@ export function SignOutButton({ variant = 'default', className = '' }: SignOutBu
       <button
         onClick={handleSignOut}
         disabled={isPending}
-        className={`p-2 text-gray-500 hover:text-[#F472B6] hover:bg-[#FFF1F2] rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+        className={`p-2 text-ink-2 hover:text-accent-text hover:bg-tint rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
         aria-label="Đăng xuất"
         title="Đăng xuất"
       >
         {isPending ? (
-          <span className="inline-block w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+          <span className="inline-block w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />
         ) : (
           <LogOut className="w-4 h-4" />
         )}
@@ -51,12 +51,12 @@ export function SignOutButton({ variant = 'default', className = '' }: SignOutBu
     <button
       onClick={handleSignOut}
       disabled={isPending}
-      className={`flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 hover:text-[#F472B6] hover:bg-[#FFF1F2] rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`flex items-center gap-2 px-4 py-2 text-sm font-medium text-ink-2 hover:text-accent-text hover:bg-tint rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       aria-label="Đăng xuất"
     >
       {isPending ? (
         <>
-          <span className="inline-block w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+          <span className="inline-block w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />
           <span>Đang đăng xuất...</span>
         </>
       ) : (

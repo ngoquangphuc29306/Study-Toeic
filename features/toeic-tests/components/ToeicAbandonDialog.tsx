@@ -50,16 +50,16 @@ export function ToeicAbandonDialog({ open, busy = false, intent = 'abandon', err
   if (!open) return null;
   return (
     <div className="toeic-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#321C2B]/45 p-4" role="presentation">
-      <div className="toeic-modal-panel w-full max-w-md rounded-3xl border border-[#FCE7F3] bg-white p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={`${intent}-title`} aria-describedby={`${intent}-description`}>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F472B6]">Thoát phiên luyện đề</p>
-        <h2 id={`${intent}-title`} className="mt-2 text-xl font-extrabold text-[#493B42]">{intent === 'exit' ? 'Lưu tiến trình và thoát?' : 'Bạn muốn bỏ bài?'}</h2>
-        <p id={`${intent}-description`} className="mt-2 text-sm leading-6 text-gray-600">{intent === 'exit'
+      <div className="toeic-modal-panel w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={`${intent}-title`} aria-describedby={`${intent}-description`}>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-text">Thoát phiên luyện đề</p>
+        <h2 id={`${intent}-title`} className="mt-2 text-xl font-extrabold text-ink">{intent === 'exit' ? 'Lưu tiến trình và thoát?' : 'Bạn muốn bỏ bài?'}</h2>
+        <p id={`${intent}-description`} className="mt-2 text-sm leading-6 text-ink-2">{intent === 'exit'
           ? 'Đáp án sẽ được lưu để bạn tiếp tục bài đang làm khi quay lại.'
           : 'Chỉ chọn “Bỏ bài” nếu bạn muốn đóng phiên này.'}{intent === 'exit' && isExam && ' Thời gian thi vẫn tiếp tục tính khi bạn rời bài.'}</p>
-        {errorMessage && <p role="alert" className="mt-3 text-sm text-rose-700">{errorMessage}</p>}
+        {errorMessage && <p role="alert" className="mt-3 text-sm text-rose-fg">{errorMessage}</p>}
         <div className="mt-6 flex justify-end gap-3">
-          <button ref={cancelRef} type="button" onClick={onCancel} disabled={busy} className="min-h-11 rounded-xl border border-[#FBCFE8] px-4 font-bold text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">Ở lại</button>
-          <button ref={confirmRef} type="button" onClick={onConfirm} disabled={busy} className="min-h-11 rounded-xl bg-[#E11D48] px-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-60">{busy ? intent === 'exit' ? 'Đang lưu…' : 'Đang xử lý…' : intent === 'exit' ? 'Lưu tiến trình và thoát' : 'Bỏ bài'}</button>
+          <button ref={cancelRef} type="button" onClick={onCancel} disabled={busy} className="min-h-11 rounded-xl border border-line px-4 font-bold text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Ở lại</button>
+          <button ref={confirmRef} type="button" onClick={onConfirm} disabled={busy} className="min-h-11 rounded-xl bg-rose-fg px-4 font-bold text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">{busy ? intent === 'exit' ? 'Đang lưu…' : 'Đang xử lý…' : intent === 'exit' ? 'Lưu tiến trình và thoát' : 'Bỏ bài'}</button>
         </div>
       </div>
     </div>

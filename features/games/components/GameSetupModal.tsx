@@ -159,14 +159,14 @@ export function GameSetupModal({
         aria-modal="true"
         aria-labelledby="game-setup-title"
         onMouseDown={(event) => event.stopPropagation()}
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-2xl sm:p-6"
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-surface p-5 shadow-2xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="game-setup-title" className="text-xl font-black tracking-tight text-[#493B42]">
+            <h2 id="game-setup-title" className="text-xl font-black tracking-tight text-ink">
               Tự luyện · {game.title}
             </h2>
-            <p className="mt-1 text-xs font-medium leading-5 text-[#7A5969]">
+            <p className="mt-1 text-xs font-medium leading-5 text-ink-2">
               Chơi bao nhiêu {game.unitLabel}? Luyện một mình, vẫn lưu lịch sử và tính điểm tuần.
             </p>
           </div>
@@ -175,7 +175,7 @@ export function GameSetupModal({
             disabled={startingLength !== null}
             onClick={onClose}
             aria-label="Đóng hộp thoại chọn độ dài"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#7A5969] transition hover:bg-[#FFF1F2] hover:text-[#9D174D] disabled:opacity-40"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-ink-2 transition hover:bg-tint hover:text-accent-text disabled:opacity-40"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -184,7 +184,7 @@ export function GameSetupModal({
         {/* Source Selector */}
         <div className="mt-4 space-y-2.5">
           <div
-            className="flex flex-wrap gap-1.5 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-1"
+            className="flex flex-wrap gap-1.5 rounded-2xl border border-line bg-canvas-2 p-1"
             role="tablist"
             aria-label="Chọn nguồn học liệu"
           >
@@ -198,8 +198,8 @@ export function GameSetupModal({
               }}
               className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition ${
                 sourceTab === 'shared'
-                  ? 'bg-white text-[#9D174D] shadow-2xs ring-1 ring-[#FBCFE8]'
-                  : 'text-[#7A5969] hover:text-[#9D174D]'
+                  ? 'bg-surface text-accent-text shadow-2xs ring-1 ring-tint-2'
+                  : 'text-ink-2 hover:text-accent-text'
               }`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
@@ -216,8 +216,8 @@ export function GameSetupModal({
                 }}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition ${
                   sourceTab === 'test'
-                    ? 'bg-white text-[#9D174D] shadow-2xs ring-1 ring-[#FBCFE8]'
-                    : 'text-[#7A5969] hover:text-[#9D174D]'
+                    ? 'bg-surface text-accent-text shadow-2xs ring-1 ring-tint-2'
+                    : 'text-ink-2 hover:text-accent-text'
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -235,8 +235,8 @@ export function GameSetupModal({
                 }}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition ${
                   sourceTab === 'collection'
-                    ? 'bg-white text-[#9D174D] shadow-2xs ring-1 ring-[#FBCFE8]'
-                    : 'text-[#7A5969] hover:text-[#9D174D]'
+                    ? 'bg-surface text-accent-text shadow-2xs ring-1 ring-tint-2'
+                    : 'text-ink-2 hover:text-accent-text'
                 }`}
               >
                 <FolderHeart className="h-3.5 w-3.5" aria-hidden="true" />
@@ -248,9 +248,9 @@ export function GameSetupModal({
           {sourceTab === 'test' && (
             <div>
               {loadingSources ? (
-                <p className="text-xs text-[#7A5969]">Đang tải danh sách đề ETS…</p>
+                <p className="text-xs text-ink-2">Đang tải danh sách đề ETS…</p>
               ) : sourceLoadError ? (
-                <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
+                <div className="rounded-xl border border-dashed border-rose-fg/30 bg-rose-bg p-2.5 text-xs text-rose-fg">
                   <p className="font-bold">Không tải được danh sách đề ETS. Kiểm tra kết nối mạng.</p>
                   <button
                     type="button"
@@ -261,7 +261,7 @@ export function GameSetupModal({
                   </button>
                 </div>
               ) : tests.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-2.5 text-xs text-[#7A5969]">
+                <p className="rounded-xl border border-dashed border-line bg-canvas-2 p-2.5 text-xs text-ink-2">
                   Chưa có đề ETS khả dụng. Bạn có thể chuyển sang Kho chung để chơi ngay.
                 </p>
               ) : (
@@ -269,7 +269,7 @@ export function GameSetupModal({
                   aria-label="Chọn đề ETS"
                   value={selectedTestId}
                   onChange={(e) => setSelectedTestId(e.target.value)}
-                  className="w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-bold text-[#493B42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {tests.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -284,9 +284,9 @@ export function GameSetupModal({
           {sourceTab === 'collection' && (
             <div>
               {loadingSources ? (
-                <p className="text-xs text-[#7A5969]">Đang tải bộ từ vựng của bạn…</p>
+                <p className="text-xs text-ink-2">Đang tải bộ từ vựng của bạn…</p>
               ) : sourceLoadError ? (
-                <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
+                <div className="rounded-xl border border-dashed border-rose-fg/30 bg-rose-bg p-2.5 text-xs text-rose-fg">
                   <p className="font-bold">Không tải được bộ từ vựng của bạn. Kiểm tra kết nối mạng.</p>
                   <button
                     type="button"
@@ -297,15 +297,15 @@ export function GameSetupModal({
                   </button>
                 </div>
               ) : collections.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#FBCFE8] bg-[#FFF9FB] p-3 text-xs text-[#7A5969]">
-                  <p className="font-bold text-[#493B42]">Bạn chưa có bộ từ vựng cá nhân nào.</p>
+                <div className="rounded-xl border border-dashed border-line bg-canvas-2 p-3 text-xs text-ink-2">
+                  <p className="font-bold text-ink">Bạn chưa có bộ từ vựng cá nhân nào.</p>
                   <button
                     type="button"
                     onClick={() => {
                       setSourceTab('shared');
                       setError(null);
                     }}
-                    className="mt-1.5 font-extrabold text-[#EC4899] underline underline-offset-2"
+                    className="mt-1.5 font-extrabold text-accent-text underline underline-offset-2"
                   >
                     Dùng Kho chung để chơi ngay
                   </button>
@@ -315,7 +315,7 @@ export function GameSetupModal({
                   aria-label="Chọn bộ từ vựng của bạn"
                   value={selectedCollectionId}
                   onChange={(e) => setSelectedCollectionId(e.target.value)}
-                  className="w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-bold text-[#493B42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {collections.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -329,14 +329,14 @@ export function GameSetupModal({
         </div>
 
         {game.kind === 'collocation' && (
-          <p className="mt-2 text-xs leading-5 text-[#7A5969]">
+          <p className="mt-2 text-xs leading-5 text-ink-2">
             Trò này dùng mục từ ghi cả cụm tiếng Anh và nghĩa tiếng Việt. Từ đơn chưa tạo được câu điền cụm.
           </p>
         )}
 
         {/* 2x2 Length Picker Grid */}
         {game.kind === 'dictation' && startingLength !== null && (
-          <p role="status" className="mt-3 text-xs leading-5 text-[#7A5969]">
+          <p role="status" className="mt-3 text-xs leading-5 text-ink-2">
             Đang chuẩn bị audio khớp từng câu. Lần đầu với nguồn mới có thể mất khoảng một phút; câu đã chuẩn bị sẽ được dùng lại.
           </p>
         )}
@@ -350,10 +350,10 @@ export function GameSetupModal({
                 type="button"
                 disabled={startingLength !== null || !activeScope}
                 onClick={() => void handleStart(option.length)}
-                className={`flex min-h-[84px] flex-col items-center justify-center rounded-2xl border px-3 py-3 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-55 ${
+                className={`flex min-h-[84px] flex-col items-center justify-center rounded-2xl border px-3 py-3 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-55 ${
                   isPrimary
-                    ? 'border-transparent bg-gradient-to-br from-[#EC4899] to-[#F472B6] text-white shadow-[0_8px_20px_rgba(236,72,153,0.28)] hover:from-[#DB2777] hover:to-[#EC4899]'
-                    : 'border-[#FCE7F3] bg-[#FFF9FB] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF1F2]'
+                    ? 'border-transparent bg-accent text-on-accent shadow-[0_8px_20px_rgba(236,72,153,0.28)] hover:bg-accent'
+                    : 'border-line bg-canvas-2 text-ink hover:border-accent/50 hover:bg-tint'
                 }`}
               >
                 {isBusy ? (
@@ -365,7 +365,7 @@ export function GameSetupModal({
                     </span>
                     <span
                       className={`mt-1 text-xs font-semibold tabular-nums ${
-                        isPrimary ? 'text-pink-50' : 'text-[#7A5969]'
+                        isPrimary ? 'text-accent-text' : 'text-ink-2'
                       }`}
                     >
                       {game.unitLabel} · ~{option.estimatedMinutes} phút
@@ -380,10 +380,10 @@ export function GameSetupModal({
         {error && (
           <div
             role="alert"
-            className="mt-4 space-y-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
+            className="mt-4 space-y-2 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-fg" aria-hidden="true" />
               <p className="font-semibold leading-5">{error.message}</p>
             </div>
             {error.code === 'INSUFFICIENT_CONTENT' && sourceTab !== 'shared' && (
@@ -393,7 +393,7 @@ export function GameSetupModal({
                   setSourceTab('shared');
                   setError(null);
                 }}
-                className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100"
+                className="rounded-lg bg-surface px-2.5 py-1 text-[11px] font-extrabold text-rose-fg ring-1 ring-rose-fg/30 hover:bg-rose-bg"
               >
                 Chuyển sang Kho chung
               </button>

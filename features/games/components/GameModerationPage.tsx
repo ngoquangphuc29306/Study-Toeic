@@ -43,10 +43,10 @@ const KIND_LABELS: Record<GameContentKind, string> = {
 };
 
 const KIND_BADGE_STYLES: Record<GameContentKind, string> = {
-  vocabulary: 'bg-pink-50 text-pink-700 border-pink-200',
-  grammar: 'bg-sky-50 text-sky-700 border-sky-200',
-  sentence: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  dictation: 'bg-violet-50 text-violet-700 border-violet-200',
+  vocabulary: 'bg-tint text-accent-text border-line',
+  grammar: 'bg-sky-bg text-sky-fg border-sky-fg/30',
+  sentence: 'bg-ok-bg text-ok-text border-ok-text/30',
+  dictation: 'bg-violet-bg text-violet-fg border-violet-fg/30',
 };
 
 function PayloadPreview({ item }: { item: GameModerationItem }) {
@@ -63,21 +63,21 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
     return (
       <div className="space-y-1.5 text-sm">
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="text-base font-extrabold text-[#493B42]">{word}</span>
+          <span className="text-base font-extrabold text-ink">{word}</span>
           {pos && (
-            <span className="rounded-md bg-[#FFF1F2] px-1.5 py-0.5 text-xs font-bold italic text-[#9D174D]">
+            <span className="rounded-md bg-tint px-1.5 py-0.5 text-xs font-bold italic text-accent-text">
               {pos}
             </span>
           )}
           {equivalence && (
-            <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">
+            <span className="rounded-md bg-no-bg px-1.5 py-0.5 text-[11px] font-bold text-no-text">
               Nhóm nghĩa: {equivalence}
             </span>
           )}
         </div>
-        <p className="font-medium text-[#5E5057]">{meaning}</p>
+        <p className="font-medium text-ink-2">{meaning}</p>
         {accepted.length > 0 && (
-          <p className="text-xs text-[#7A5969]">
+          <p className="text-xs text-ink-2">
             Biến thể chấp nhận: <span className="font-semibold">{accepted.join(', ')}</span>
           </p>
         )}
@@ -90,15 +90,15 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
     const answerIdx = typeof p.answer === 'number' ? p.answer : -1;
     return (
       <div className="space-y-2 text-sm">
-        <p className="font-bold text-[#493B42]">{String(p.stem ?? '')}</p>
+        <p className="font-bold text-ink">{String(p.stem ?? '')}</p>
         <div className="grid gap-1.5 sm:grid-cols-2">
           {options.map((opt, idx) => (
             <div
               key={idx}
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                 idx === answerIdx
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  : 'border-[#FCE7F3] bg-[#FFF9FB] text-[#5E5057]'
+                  ? 'border-ok-text/30 bg-ok-bg text-ok-text'
+                  : 'border-line bg-canvas-2 text-ink-2'
               }`}
             >
               ({String.fromCharCode(65 + idx)}) {String(opt)}
@@ -113,13 +113,13 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
     const chunks = Array.isArray(p.chunks) ? p.chunks : [];
     return (
       <div className="space-y-1.5 text-sm">
-        {typeof p.text === 'string' && <p className="font-bold text-[#493B42]">{p.text}</p>}
+        {typeof p.text === 'string' && <p className="font-bold text-ink">{p.text}</p>}
         {chunks.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {chunks.map((chunk, idx) => (
               <span
                 key={idx}
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
+                className="rounded-lg border border-ok-text/30 bg-ok-bg px-2 py-0.5 text-xs font-bold text-ok-text"
               >
                 {String(chunk)}
               </span>
@@ -132,8 +132,8 @@ function PayloadPreview({ item }: { item: GameModerationItem }) {
 
   return (
     <div className="space-y-1 text-sm">
-      <p className="font-bold text-[#493B42]">{String(p.transcript ?? '')}</p>
-      <p className="text-xs text-[#7A5969]">
+      <p className="font-bold text-ink">{String(p.transcript ?? '')}</p>
+      <p className="text-xs text-ink-2">
         Audio: <span className="font-mono">{String(p.audioPath ?? '—')}</span>
         {typeof p.start === 'number' && typeof p.end === 'number' && (
           <span> · Mốc {p.start}s – {p.end}s</span>
@@ -292,23 +292,23 @@ export function GameModerationPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF9FA] px-4 py-6 sm:px-6 lg:px-8" id="main-content">
-      <div className="mx-auto max-w-5xl space-y-5">
+    <main className="min-h-screen bg-canvas px-4 py-6 sm:px-6 lg:px-8" id="main-content">
+      <div className="mx-auto max-w-[1760px] space-y-5">
         {/* Top Header */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#FBCFE8] bg-white p-5 shadow-[0_6px_20px_rgba(236,72,153,0.08)]">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(236,72,153,0.08)]">
           <div className="flex items-center gap-3">
             <Link
               href="/app"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] text-[#9D174D] transition hover:bg-[#FFF1F2]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-canvas-2 text-accent-text transition hover:bg-tint"
               aria-label="Quay lại ứng dụng"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#EC4899]">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent-text">
                 EasyTOEIC · Quản trị kho Game
               </p>
-              <h1 className="text-xl font-black text-[#493B42] sm:text-2xl">
+              <h1 className="text-xl font-black text-ink sm:text-2xl">
                 Kiểm duyệt kho nội dung Game
               </h1>
             </div>
@@ -318,7 +318,7 @@ export function GameModerationPage() {
               type="button"
               disabled={loading}
               onClick={() => void loadQueue()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] px-4 text-xs font-extrabold text-[#9D174D] transition hover:bg-[#FFF1F2] disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-2 rounded-2xl border border-line bg-canvas-2 px-4 text-xs font-extrabold text-accent-text transition hover:bg-tint disabled:opacity-50"
             >
               <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Làm mới
@@ -329,22 +329,22 @@ export function GameModerationPage() {
         {forbidden ? (
           <section
             role="alert"
-            className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs"
+            className="rounded-3xl border border-rose-fg/30 bg-surface p-8 text-center shadow-xs"
           >
-            <ShieldAlert className="mx-auto h-10 w-10 text-rose-500" aria-hidden="true" />
-            <h2 className="mt-3 text-lg font-extrabold text-[#493B42]">
+            <ShieldAlert className="mx-auto h-10 w-10 text-rose-fg" aria-hidden="true" />
+            <h2 className="mt-3 text-lg font-extrabold text-ink">
               Bạn chưa có quyền kiểm duyệt kho Game
             </h2>
-            <p className="mt-1.5 text-sm text-[#7A5969]">
+            <p className="mt-1.5 text-sm text-ink-2">
               Trang này chỉ dành cho tài khoản quản trị viên được cấp quyền{' '}
-              <code className="rounded bg-[#FFF1F2] px-1.5 py-0.5 text-xs font-bold text-[#9D174D]">
+              <code className="rounded bg-tint px-1.5 py-0.5 text-xs font-bold text-accent-text">
                 game_moderator
               </code>
               .
             </p>
             <Link
               href="/app"
-              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-5 text-sm font-bold text-white shadow-xs hover:from-[#DB2777] hover:to-[#EC4899]"
+              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-bold text-on-accent shadow-xs hover:bg-accent"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Quay lại EasyTOEIC
@@ -353,7 +353,7 @@ export function GameModerationPage() {
         ) : (
           <>
             {/* State Tabs & Kind Filters */}
-            <div className="space-y-3 rounded-3xl border border-[#FCE7F3] bg-white p-4 shadow-[0_4px_14px_rgba(236,72,153,0.05)]">
+            <div className="space-y-3 rounded-3xl border border-line bg-surface p-4 shadow-[0_4px_14px_rgba(236,72,153,0.05)]">
               <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Trạng thái kiểm duyệt">
                 {STATE_TABS.map((tab) => {
                   const active = filterState === tab.value;
@@ -371,8 +371,8 @@ export function GameModerationPage() {
                       }}
                       className={`rounded-full px-4 py-2 text-xs font-extrabold transition ${
                         active
-                          ? 'bg-gradient-to-r from-[#EC4899] to-[#F472B6] text-white shadow-xs'
-                          : 'border border-[#FCE7F3] bg-[#FFF9FB] text-[#7A5969] hover:bg-[#FFF1F2] hover:text-[#9D174D]'
+                          ? 'bg-accent text-on-accent shadow-xs'
+                          : 'border border-line bg-canvas-2 text-ink-2 hover:bg-tint hover:text-accent-text'
                       }`}
                     >
                       {tab.label}
@@ -381,8 +381,8 @@ export function GameModerationPage() {
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-[#FCE7F3] pt-3">
-                <span className="mr-1 text-xs font-bold text-[#7A5969]">Loại mục:</span>
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+                <span className="mr-1 text-xs font-bold text-ink-2">Loại mục:</span>
                 {(['all', 'vocabulary', 'grammar', 'sentence', 'dictation'] as const).map((kind) => (
                   <button
                     key={kind}
@@ -391,8 +391,8 @@ export function GameModerationPage() {
                     onClick={() => setFilterKind(kind)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                       filterKind === kind
-                        ? 'bg-[#FCE7F3] text-[#9D174D]'
-                        : 'text-[#7A5969] hover:bg-[#FFF9FB]'
+                        ? 'bg-tint text-accent-text'
+                        : 'text-ink-2 hover:bg-canvas-2'
                     }`}
                   >
                     {kind === 'all' ? 'Tất cả' : KIND_LABELS[kind]}
@@ -404,7 +404,7 @@ export function GameModerationPage() {
             {error && (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-xs font-bold text-rose-fg"
               >
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -414,7 +414,7 @@ export function GameModerationPage() {
                   type="button"
                   onClick={() => setError(null)}
                   aria-label="Đóng thông báo lỗi"
-                  className="rounded-lg p-1 hover:bg-rose-100"
+                  className="rounded-lg p-1 hover:bg-rose-bg"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -424,25 +424,25 @@ export function GameModerationPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800"
+                className="flex items-center gap-2 rounded-2xl border border-ok-text/30 bg-ok-bg px-4 py-2.5 text-xs font-bold text-ok-text"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-ok-text" aria-hidden="true" />
                 <span>{notice}</span>
               </div>
             )}
 
             {loading ? (
-              <div className="flex min-h-52 items-center justify-center gap-2 rounded-3xl border border-[#FCE7F3] bg-white text-sm text-[#7A5969]" role="status">
-                <LoaderCircle className="h-5 w-5 animate-spin text-[#EC4899]" aria-hidden="true" />
+              <div className="flex min-h-52 items-center justify-center gap-2 rounded-3xl border border-line bg-surface text-sm text-ink-2" role="status">
+                <LoaderCircle className="h-5 w-5 animate-spin text-accent-text" aria-hidden="true" />
                 Đang tải hàng chờ kiểm duyệt…
               </div>
             ) : visibleItems.length === 0 ? (
-              <section className="rounded-3xl border border-dashed border-[#FBCFE8] bg-white p-10 text-center">
-                <ShieldCheck className="mx-auto h-10 w-10 text-emerald-500" aria-hidden="true" />
-                <h2 className="mt-3 text-base font-extrabold text-[#493B42]">
+              <section className="rounded-3xl border border-dashed border-line bg-surface p-10 text-center">
+                <ShieldCheck className="mx-auto h-10 w-10 text-ok-text" aria-hidden="true" />
+                <h2 className="mt-3 text-base font-extrabold text-ink">
                   Không có mục nào trong danh sách này
                 </h2>
-                <p className="mt-1 text-xs text-[#7A5969]">
+                <p className="mt-1 text-xs text-ink-2">
                   Thử chuyển sang trạng thái hoặc loại mục khác để kiểm tra tiếp.
                 </p>
               </section>
@@ -455,22 +455,22 @@ export function GameModerationPage() {
                   return (
                     <article
                       key={item.itemId}
-                      className="rounded-3xl border border-[#FCE7F3] bg-white p-4 shadow-[0_4px_14px_rgba(236,72,153,0.05)] sm:p-5"
+                      className="rounded-3xl border border-line bg-surface p-4 shadow-[0_4px_14px_rgba(236,72,153,0.05)] sm:p-5"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FCE7F3] pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${KIND_BADGE_STYLES[item.kind]}`}
                           >
                             {KIND_LABELS[item.kind]}
                           </span>
-                          <span className="rounded-md bg-[#FFF9FB] px-2 py-0.5 font-mono text-[11px] font-bold text-[#7A5969]">
+                          <span className="rounded-md bg-canvas-2 px-2 py-0.5 font-mono text-[11px] font-bold text-ink-2">
                             v{item.version}
                           </span>
-                          <span className="text-xs font-bold text-[#7A5969] tabular-nums">
+                          <span className="text-xs font-bold text-ink-2 tabular-nums">
                             {item.sourceCount} nguồn
                           </span>
-                          <span className="hidden font-mono text-[10px] text-slate-400 sm:inline">
+                          <span className="hidden font-mono text-[10px] text-ink-3 sm:inline">
                             {item.itemId}
                           </span>
                         </div>
@@ -479,7 +479,7 @@ export function GameModerationPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void runAction(item, 'approve')}
-                            className="inline-flex min-h-8 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-extrabold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-8 items-center gap-1 rounded-xl bg-ok-text px-3 text-xs font-extrabold text-on-accent transition hover:bg-ok-text/90 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             Duyệt
@@ -490,7 +490,7 @@ export function GameModerationPage() {
                             onClick={() =>
                               isEditing ? setEditingItem(null) : openEditor(item)
                             }
-                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3 text-xs font-bold text-[#9D174D] transition hover:bg-[#FFF1F2] disabled:opacity-50"
+                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-accent-text transition hover:bg-tint disabled:opacity-50"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             Sửa
@@ -504,7 +504,7 @@ export function GameModerationPage() {
                                 setMergingItem(isMerging ? null : item);
                                 setMergeTargetId('');
                               }}
-                              className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                              className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-no-text/30 bg-no-bg px-3 text-xs font-bold text-no-text transition disabled:opacity-50"
                             >
                               <GitMerge className="h-3.5 w-3.5" aria-hidden="true" />
                               Gộp
@@ -514,7 +514,7 @@ export function GameModerationPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void runAction(item, 'reject')}
-                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-rose-fg/30 bg-rose-bg px-3 text-xs font-bold text-rose-fg transition disabled:opacity-50"
                           >
                             <X className="h-3.5 w-3.5" aria-hidden="true" />
                             Từ chối
@@ -523,7 +523,7 @@ export function GameModerationPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void runAction(item, 'hide')}
-                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                            className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-ink-2 transition hover:bg-tint disabled:opacity-50"
                           >
                             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                             Ẩn
@@ -536,7 +536,7 @@ export function GameModerationPage() {
                       </div>
 
                       {item.reports.length > 0 && (
-                        <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">
+                        <div className="mt-3 rounded-2xl border border-rose-fg/30 bg-rose-bg/70 p-3 text-xs text-rose-fg">
                           <p className="font-extrabold">
                             Báo lỗi từ người học ({item.reports.length}):
                           </p>
@@ -550,57 +550,57 @@ export function GameModerationPage() {
 
                       {/* Inline Editor */}
                       {isEditing && (
-                        <div className="mt-4 space-y-3 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] p-4">
-                          <p className="text-xs font-extrabold text-[#9D174D]">
+                        <div className="mt-4 space-y-3 rounded-2xl border border-line bg-canvas-2 p-4">
+                          <p className="text-xs font-extrabold text-accent-text">
                             Chỉnh sửa bản công khai & Duyệt
                           </p>
                           {item.kind === 'vocabulary' ? (
                             <div className="grid gap-3 sm:grid-cols-2">
-                              <label className="block text-xs font-bold text-[#493B42]">
+                              <label className="block text-xs font-bold text-ink">
                                 Từ tiếng Anh
                                 <input
                                   type="text"
                                   value={editWord}
                                   onChange={(e) => setEditWord(e.target.value)}
-                                  className="mt-1 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-semibold text-[#493B42]"
+                                  className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
                                 />
                               </label>
-                              <label className="block text-xs font-bold text-[#493B42]">
+                              <label className="block text-xs font-bold text-ink">
                                 Loại từ
                                 <input
                                   type="text"
                                   value={editPos}
                                   onChange={(e) => setEditPos(e.target.value)}
-                                  className="mt-1 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-semibold text-[#493B42]"
+                                  className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
                                 />
                               </label>
-                              <label className="block text-xs font-bold text-[#493B42] sm:col-span-2">
+                              <label className="block text-xs font-bold text-ink sm:col-span-2">
                                 Nghĩa tiếng Việt
                                 <input
                                   type="text"
                                   value={editMeaning}
                                   onChange={(e) => setEditMeaning(e.target.value)}
-                                  className="mt-1 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-semibold text-[#493B42]"
+                                  className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
                                 />
                               </label>
-                              <label className="block text-xs font-bold text-[#493B42]">
+                              <label className="block text-xs font-bold text-ink">
                                 Biến thể chấp nhận (phân tách dấu phẩy)
                                 <input
                                   type="text"
                                   value={editAccepted}
                                   onChange={(e) => setEditAccepted(e.target.value)}
                                   placeholder="bill, invoice"
-                                  className="mt-1 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-semibold text-[#493B42]"
+                                  className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
                                 />
                               </label>
-                              <label className="block text-xs font-bold text-[#493B42]">
+                              <label className="block text-xs font-bold text-ink">
                                 Nhóm nghĩa tương đương (tùy chọn)
                                 <input
                                   type="text"
                                   value={editEquivalence}
                                   onChange={(e) => setEditEquivalence(e.target.value)}
                                   placeholder="hoa don"
-                                  className="mt-1 w-full rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-semibold text-[#493B42]"
+                                  className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
                                 />
                               </label>
                             </div>
@@ -609,14 +609,14 @@ export function GameModerationPage() {
                               rows={6}
                               value={editRawJson}
                               onChange={(e) => setEditRawJson(e.target.value)}
-                              className="w-full rounded-xl border border-[#FBCFE8] bg-white p-3 font-mono text-xs text-[#493B42]"
+                              className="w-full rounded-xl border border-line bg-surface p-3 font-mono text-xs text-ink"
                             />
                           )}
                           <div className="flex justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => setEditingItem(null)}
-                              className="min-h-8 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#7A5969]"
+                              className="min-h-8 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink-2"
                             >
                               Hủy
                             </button>
@@ -624,7 +624,7 @@ export function GameModerationPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleSaveEdit()}
-                              className="min-h-8 rounded-xl bg-[#EC4899] px-4 text-xs font-extrabold text-white hover:bg-[#DB2777] disabled:opacity-50"
+                              className="min-h-8 rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent hover:bg-accent-hover disabled:opacity-50"
                             >
                               Lưu & Duyệt
                             </button>
@@ -634,21 +634,21 @@ export function GameModerationPage() {
 
                       {/* Inline Merge */}
                       {isMerging && (
-                        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-                          <label className="min-w-0 flex-1 text-xs font-bold text-amber-950">
+                        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-2xl border border-no-text/30 bg-no-bg/60 p-4">
+                          <label className="min-w-0 flex-1 text-xs font-bold text-no-text">
                             Mã UUID mục từ vựng đã duyệt muốn gộp vào:
                             <input
                               type="text"
                               value={mergeTargetId}
                               onChange={(e) => setMergeTargetId(e.target.value)}
                               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                              className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2 font-mono text-xs text-[#493B42]"
+                              className="mt-1 w-full rounded-xl border border-no-text/30 bg-surface px-3 py-2 font-mono text-xs text-ink"
                             />
                           </label>
                           <button
                             type="button"
                             onClick={() => setMergingItem(null)}
-                            className="min-h-9 rounded-xl border border-amber-200 bg-white px-3 text-xs font-bold text-amber-900"
+                            className="min-h-9 rounded-xl border border-no-text/30 bg-surface px-3 text-xs font-bold text-no-text"
                           >
                             Hủy
                           </button>
@@ -658,7 +658,7 @@ export function GameModerationPage() {
                             onClick={() =>
                               void runAction(item, 'merge', { targetId: mergeTargetId.trim() })
                             }
-                            className="min-h-9 rounded-xl bg-amber-600 px-4 text-xs font-extrabold text-white hover:bg-amber-700 disabled:opacity-50"
+                            className="min-h-9 rounded-xl bg-no-text px-4 text-xs font-extrabold text-on-accent hover:bg-no-text/90 disabled:opacity-50"
                           >
                             Xác nhận gộp
                           </button>
@@ -674,7 +674,7 @@ export function GameModerationPage() {
                       <button
                         type="button"
                         onClick={() => setPage((p) => Math.max(0, p - 1))}
-                        className="rounded-xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                        className="rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-accent-text hover:bg-tint"
                       >
                         Trang trước
                       </button>
@@ -683,7 +683,7 @@ export function GameModerationPage() {
                       <button
                         type="button"
                         onClick={() => setPage((p) => p + 1)}
-                        className="rounded-xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2]"
+                        className="rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-accent-text hover:bg-tint"
                       >
                         Trang sau
                       </button>

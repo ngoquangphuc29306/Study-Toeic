@@ -37,7 +37,7 @@ it('uses emerald styling for selected answer when feedback is correct', async ()
     );
     expect(dt).toBeTruthy();
     const card = dt!.parentElement!;
-    expect(card.className).toContain('emerald');
+    expect(card.className).toContain('bg-ok-bg');
     expect(card.className).not.toContain('rose');
   } finally {
     await dom.unmount();
@@ -62,7 +62,7 @@ it('uses rose styling for selected answer when feedback is incorrect', async () 
     );
     expect(dt).toBeTruthy();
     const card = dt!.parentElement!;
-    expect(card.className).toContain('rose');
+    expect(card.className).toContain('bg-rose-bg');
     expect(card.className).not.toContain('emerald');
   } finally {
     await dom.unmount();

@@ -1,3 +1,5 @@
+// Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047
+// Lucian UX/UI Prompt #014 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#014
 'use client';
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -9,6 +11,7 @@ import {
   ArrowRight,
   CalendarDays,
   Clock,
+  Compass,
   Flame,
   Gamepad2,
   GitCompareArrows,
@@ -16,12 +19,13 @@ import {
   Layers,
   RefreshCw,
   Target,
-  TrendingUp,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/use-prefers-reduced-motion';
 import { createPersonalPreviewService, PersonalPreviewAccessError } from '../services/personalPreviewService';
 import type { LearningGoal, PersonalProgressData, ProgressPeriod } from '../types';
+import './lucian-progress.css';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 
@@ -32,22 +36,80 @@ const PERIODS: readonly { value: ProgressPeriod; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
 ];
 
-const FEATURES: Record<string, { label: string; Icon: LucideIcon; tone: string }> = {
-  flashcards: { label: 'Flashcard & Từ vựng', Icon: Layers, tone: 'bg-[#FCE7F3] text-[#BE185D]' },
-  synonyms: { label: 'Từ đồng nghĩa', Icon: GitCompareArrows, tone: 'bg-violet-100 text-violet-700' },
-  games: { label: 'Game luyện tập', Icon: Gamepad2, tone: 'bg-amber-100 text-amber-700' },
-  toeic_practice: { label: 'Luyện đề TOEIC', Icon: GraduationCap, tone: 'bg-sky-100 text-sky-700' },
-  toeic_exam: { label: 'Thi thử TOEIC', Icon: Target, tone: 'bg-emerald-100 text-emerald-700' },
-};
+interface FeatureMeta {
+  key: string;
+  label: string;
+  ctaLabel: string;
+  href: string;
+  Icon: LucideIcon;
+  tone: string;
+  ctaColor: string;
+}
 
-const RING_RADIUS = 34;
+const FEATURE_CARDS: readonly FeatureMeta[] = [
+  {
+    key: 'flashcards',
+    label: 'Flashcard & Từ vựng',
+    ctaLabel: 'Học từ',
+    href: '/app?tab=flashcard',
+    Icon: Layers,
+    tone: 'bg-tint text-accent-text',
+    ctaColor: 'text-accent-text',
+  },
+  {
+    key: 'toeic_practice',
+    label: 'Luyện đề TOEIC',
+    ctaLabel: 'Luyện đề',
+    href: '/app?tab=toeic-tests',
+    Icon: GraduationCap,
+    tone: 'bg-sky-bg text-sky-fg',
+    ctaColor: 'text-sky-fg',
+  },
+  {
+    key: 'synonyms',
+    label: 'Từ đồng nghĩa',
+    ctaLabel: 'Luyện ngay',
+    href: '/app?tab=synonyms',
+    Icon: GitCompareArrows,
+    tone: 'bg-violet-bg text-violet-fg',
+    ctaColor: 'text-violet-fg',
+  },
+  {
+    key: 'games',
+    label: 'Game phản xạ',
+    ctaLabel: 'Chơi Game',
+    href: '/app/games',
+    Icon: Gamepad2,
+    tone: 'bg-peach-bg text-peach-fg',
+    ctaColor: 'text-peach-fg',
+  },
+  {
+    key: 'toeic_exam',
+    label: 'Thi thử TOEIC',
+    ctaLabel: 'Thi thử',
+    href: '/app?tab=toeic-tests',
+    Icon: Target,
+    tone: 'bg-mint-bg text-mint-fg',
+    ctaColor: 'text-mint-fg',
+  },
+];
+
+const RING_RADIUS = 38;
 
 function formatDuration(ms: number): string {
   const minutes = Math.floor(Math.max(0, ms) / 60_000);
   if (minutes < 60) return `${minutes} phút`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest > 0 ? `${hours} giờ ${rest} phút` : `${hours} giờ`;
+  return rest > 0 ? `${hours}g ${rest}p` : `${hours} giờ`;
+}
+
+function formatCompactDuration(ms: number): string {
+  const minutes = Math.floor(Math.max(0, ms) / 60_000);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest > 0 ? `${hours}h ${rest}m` : `${hours}h`;
 }
 
 function goalUnit(metric: LearningGoal['metric']): string {
@@ -57,14 +119,18 @@ function goalUnit(metric: LearningGoal['metric']): string {
 function formatAsOf(asOf: string): string | null {
   const parsed = new Date(asOf);
   if (Number.isNaN(parsed.getTime())) return null;
-  return new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(parsed);
+  return new Intl.DateTimeFormat('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(parsed);
 }
 
-/**
- * A number whose text is owned by GSAP. It counts up once when scrolled into view and
- * tweens between values afterwards; reduced motion writes the final value directly.
- */
-function CountUp({ value, format = (v: number) => String(Math.round(v)), className }: {
+function CountUp({
+  value,
+  format = (v: number) => String(Math.round(v)),
+  className,
+}: {
   value: number;
   format?: (value: number) => string;
   className?: string;
@@ -73,72 +139,151 @@ function CountUp({ value, format = (v: number) => String(Math.round(v)), classNa
   const shown = useRef<number | null>(null);
   const reduced = usePrefersReducedMotion();
   const formatRef = useRef(format);
-  useEffect(() => { formatRef.current = format; });
+  useEffect(() => {
+    formatRef.current = format;
+  });
 
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const write = (v: number) => { node.textContent = formatRef.current(v); };
-    if (reduced) { shown.current = value; write(value); return; }
+    const write = (v: number) => {
+      node.textContent = formatRef.current(v);
+    };
+    if (reduced) {
+      shown.current = value;
+      write(value);
+      return;
+    }
     const state = { v: shown.current ?? 0 };
     let trigger: ScrollTrigger | undefined;
-    const run = () => gsap.to(state, {
-      v: value, duration: shown.current === null ? 1.1 : 0.6, ease: 'power3.out',
-      onUpdate: () => { shown.current = state.v; write(state.v); },
-      onComplete: () => { shown.current = value; write(value); },
-    });
+    const run = () =>
+      gsap.to(state, {
+        v: value,
+        duration: shown.current === null ? 0.95 : 0.55,
+        ease: 'power3.out',
+        onUpdate: () => {
+          shown.current = state.v;
+          write(state.v);
+        },
+        onComplete: () => {
+          shown.current = value;
+          write(value);
+        },
+      });
     if (shown.current === null) {
       write(0);
-      trigger = ScrollTrigger.create({ trigger: node, start: 'top 92%', once: true, onEnter: run });
-      return () => { trigger?.kill(); gsap.killTweensOf(state); };
+      trigger = ScrollTrigger.create({
+        trigger: node,
+        start: 'top 95%',
+        once: true,
+        onEnter: run,
+      });
+      return () => {
+        trigger?.kill();
+        gsap.killTweensOf(state);
+      };
     }
     const tween = run();
-    return () => { tween.kill(); };
+    return () => {
+      tween.kill();
+    };
   }, [value, reduced]);
 
   return <span ref={ref} className={className} />;
 }
 
-function GoalRow({ heading, goal, newWordsSupported }: { heading: string; goal: LearningGoal | null; newWordsSupported: boolean }) {
-  if (!goal || goal.status === 'cancelled') {
-    return (
-      <li className="rounded-xl bg-[#FFF8FB] px-4 py-3">
-        <p className="text-sm font-semibold text-gray-800">{heading}</p>
-        <p className="text-xs text-gray-600">Chưa đặt mục tiêu — hoàn toàn tự nguyện.</p>
-      </li>
-    );
-  }
-  const unit = goalUnit(goal.metric);
-  const unsupported = goal.metric === 'new_words' && !newWordsSupported;
-  const ratio = goal.progress !== null && goal.target > 0 ? Math.min(1, Math.max(0, goal.progress / goal.target)) : 0;
+function MissionItem({
+  title,
+  progressLabel,
+  ratio,
+  done,
+  sublabel,
+}: {
+  title: string;
+  progressLabel: string;
+  ratio: number;
+  done: boolean;
+  sublabel?: string;
+}) {
+  const clamped = Math.min(1, Math.max(0, ratio));
   return (
-    <li className="space-y-2 rounded-xl bg-[#FFF8FB] px-4 py-3" data-pp-reveal>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-semibold text-gray-900">{heading}</p>
-        <p className="text-xs font-medium text-gray-600 tabular-nums">
-          {unsupported ? 'Chưa hỗ trợ xác minh' : goal.pending ? 'Đang xác nhận' : goal.progress !== null
-            ? `${goal.progress}/${goal.target} ${unit}` : `Mục tiêu ${goal.target} ${unit}`}
-        </p>
-      </div>
-      <div
-        role="progressbar"
-        aria-label={`${heading}: ${goal.progress ?? 0}/${goal.target} ${unit}`}
-        aria-valuenow={Math.min(goal.progress ?? 0, goal.target)}
-        aria-valuemin={0}
-        aria-valuemax={goal.target}
-        className="h-2 overflow-hidden rounded-full bg-[#F8D7E6]"
-      >
-        <div data-pp-bar={ratio} className="h-full w-full origin-left rounded-full bg-[#DB2777]" style={{ transform: `scaleX(${ratio})` }} />
+    <li className="px-4 py-3.5 transition-colors hover:bg-canvas-2/60">
+      <div className="flex items-start gap-3">
+        <span className={`u014-check mt-0.5 ${done ? 'is-done' : ''}`} aria-hidden="true">
+          <svg viewBox="0 0 18 18">
+            <path d="M4.2 9.2l3.1 3.1 6.5-6.6" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className={`text-sm font-bold leading-snug ${done ? 'text-ink-2 line-through decoration-ok-dot/70' : 'text-ink'}`}>
+              {title}
+            </p>
+            <span className="shrink-0 text-xs font-extrabold tabular-nums text-ink-2">
+              {progressLabel}
+            </span>
+          </div>
+          {sublabel && (
+            <p className="text-[11px] font-medium text-ink-3">{sublabel}</p>
+          )}
+          <div
+            role="progressbar"
+            aria-label={`${title}: ${progressLabel}`}
+            aria-valuenow={Math.round(clamped * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1.5 overflow-hidden rounded-full bg-tint"
+          >
+            <div
+              data-pp-bar={clamped}
+              className={`h-full w-full origin-left rounded-full ${done ? 'bg-ok-dot' : 'bg-accent'}`}
+              style={{ transform: `scaleX(${clamped})` }}
+            />
+          </div>
+        </div>
       </div>
     </li>
   );
 }
 
+function goalMissionProps(
+  heading: string,
+  goal: LearningGoal | null,
+  newWordsSupported: boolean,
+) {
+  if (!goal || goal.status === 'cancelled') {
+    return {
+      title: heading,
+      progressLabel: 'Chưa đặt',
+      ratio: 0,
+      done: false,
+      sublabel: 'Tự chọn đặt mục tiêu trong trang Chi tiết tiến độ.',
+    };
+  }
+  const unit = goalUnit(goal.metric);
+  const unsupported = goal.metric === 'new_words' && !newWordsSupported;
+  const progress = goal.progress ?? 0;
+  const ratio = goal.progress !== null && goal.target > 0 ? Math.min(1, Math.max(0, progress / goal.target)) : 0;
+  const done = !unsupported && !goal.pending && goal.progress !== null && progress >= goal.target;
+  return {
+    title: heading,
+    progressLabel: unsupported
+      ? 'Chưa xác minh'
+      : goal.pending
+      ? 'Đang xác nhận'
+      : `${progress}/${goal.target} ${unit}`,
+    ratio,
+    done,
+    sublabel: done ? 'Đã hoàn thành mục tiêu này!' : undefined,
+  };
+}
+
 export function DashboardProgressPanel({ userId }: { userId: string }) {
   const headingId = useId();
   const rootRef = useRef<HTMLElement>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const segRef = useRef<HTMLDivElement>(null);
+  const knobRef = useRef<HTMLSpanElement>(null);
+  const prevPeriodIndexRef = useRef<number>(0);
   const ringRef = useRef<SVGCircleElement>(null);
   const reduced = usePrefersReducedMotion();
   const service = useMemo(() => createPersonalPreviewService(userId), [userId]);
@@ -154,104 +299,145 @@ export function DashboardProgressPanel({ userId }: { userId: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load flag for an external fetch
     setLoading(true);
     setError(null);
-    service.progress(period, controller.signal)
-      .then(next => { if (!controller.signal.aborted) setData(next); })
+    service
+      .progress(period, controller.signal)
+      .then((next) => {
+        if (!controller.signal.aborted) setData(next);
+      })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         if (cause instanceof PersonalPreviewAccessError) setBlocked(true);
         else setError('Chưa thể tải tiến độ học tập lúc này.');
       })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [service, period, attempt]);
 
-  const retry = useCallback(() => setAttempt(value => value + 1), []);
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
-  // Sliding period indicator (GSAP, transform + width of an absolutely positioned element).
+  // Lucian #047 elastic segmented knob placement (stretches leading edge, springs trailing edge)
+  const placeKnob = useCallback((nextIndex: number, first = false) => {
+    const seg = segRef.current;
+    const knob = knobRef.current;
+    if (!seg || !knob) return;
+    const buttons = seg.querySelectorAll<HTMLButtonElement>('.u047-opt');
+    const active = buttons[nextIndex];
+    if (!active) return;
+
+    const prev = prevPeriodIndexRef.current;
+    const dir = first ? 0 : nextIndex > prev ? 1 : nextIndex < prev ? -1 : 0;
+    prevPeriodIndexRef.current = nextIndex;
+
+    seg.classList.toggle('go-r', dir > 0);
+    seg.classList.toggle('go-l', dir < 0);
+    knob.style.setProperty('--l', `${active.offsetLeft}px`);
+    knob.style.setProperty('--r', `${Math.max(4, seg.clientWidth - active.offsetLeft - active.offsetWidth)}px`);
+  }, []);
+
   useLayoutEffect(() => {
-    const tabs = tabsRef.current;
-    const indicator = indicatorRef.current;
-    const active = tabs?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!tabs || !indicator || !active) return;
-    const target = { x: active.offsetLeft, width: active.offsetWidth };
-    const first = !indicator.dataset.ready;
-    indicator.dataset.ready = '1';
-    if (first || reduced) gsap.set(indicator, { ...target, opacity: 1 });
-    else gsap.to(indicator, { ...target, duration: 0.4, ease: 'power3.out' });
-  }, [period, reduced, data !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+    const idx = PERIODS.findIndex((p) => p.value === period);
+    const first = !knobRef.current?.dataset.ready;
+    if (knobRef.current) knobRef.current.dataset.ready = '1';
+    placeKnob(idx >= 0 ? idx : 0, first);
 
-  // Entrance: scroll-triggered stagger, once. Content is visible by default when motion is reduced.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !data || reduced) return;
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>('[data-pp-reveal]');
-      gsap.set(items, { opacity: 0, y: 18 });
-      ScrollTrigger.batch(items, {
-        start: 'top 92%',
-        once: true,
-        onEnter: batch => gsap.to(batch, {
-          opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.07, overwrite: true, clearProps: 'transform',
-        }),
-      });
-    }, root);
-    return () => ctx.revert();
-  }, [data === null, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+    const handleResize = () => placeKnob(idx >= 0 ? idx : 0, true);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [period, placeKnob]);
 
-  // Progress bars grow from the left whenever their confirmed values change.
+  // Progress bars grow smoothly whenever values change
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !data || reduced) return;
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-pp-bar]').forEach((bar, index) => {
         const to = Number(bar.dataset.ppBar);
-        gsap.fromTo(bar, { scaleX: 0 }, { scaleX: to, duration: 0.8, delay: 0.15 + index * 0.06, ease: 'expo.out' });
+        gsap.fromTo(
+          bar,
+          { scaleX: 0 },
+          { scaleX: to, duration: 0.75, delay: 0.08 + index * 0.05, ease: 'expo.out' },
+        );
       });
     }, root);
     return () => ctx.revert();
   }, [data, reduced]);
 
-  // Habit ring (GSAP DrawSVG).
+  // Habit ring (GSAP DrawSVG)
   const habitPct = data ? Math.min(100, Math.round((Math.max(0, data.todayActiveMs) / 300_000) * 100)) : 0;
   useLayoutEffect(() => {
     const ring = ringRef.current;
     if (!ring) return;
-    if (reduced) { gsap.set(ring, { drawSVG: `0% ${habitPct}%` }); return; }
-    const tween = gsap.fromTo(ring, { drawSVG: '0% 0%' }, { drawSVG: `0% ${habitPct}%`, duration: 1.1, ease: 'expo.out', delay: 0.2 });
-    return () => { tween.kill(); };
+    if (reduced) {
+      gsap.set(ring, { drawSVG: `0% ${habitPct}%` });
+      return;
+    }
+    const tween = gsap.fromTo(
+      ring,
+      { drawSVG: '0% 0%' },
+      { drawSVG: `0% ${habitPct}%`, duration: 1.0, ease: 'expo.out', delay: 0.12 },
+    );
+    return () => {
+      tween.kill();
+    };
   }, [habitPct, reduced, data === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (blocked) return null;
 
-  const features = data
-    ? [...data.featureTotals].filter(item => item.key in FEATURES).sort((a, b) => b.activeMs - a.activeMs)
-    : [];
+  const featureTotalsMap = new Map((data?.featureTotals ?? []).map((item) => [item.key, item.activeMs]));
   const asOfLabel = data ? formatAsOf(data.asOf) : null;
   const todayMinutes = data ? Math.floor(Math.max(0, data.todayActiveMs) / 60_000) : 0;
   const level = data?.levelProgress;
   const levelSpan = level ? level.xpIntoLevel + level.xpToNextLevel : 0;
   const levelRatio = level && levelSpan > 0 ? Math.min(1, Math.max(0, level.xpIntoLevel / levelSpan)) : 0;
+  const periodLabel = PERIODS.find((p) => p.value === period)?.label ?? 'Hôm nay';
+
+  // Mission summaries
+  const dayGoalMission = data
+    ? goalMissionProps('Mục tiêu ngày', data.dayGoal, data.newWordsSupported)
+    : null;
+  const weekGoalMission = data
+    ? goalMissionProps('Mục tiêu tuần này', data.weekGoal, data.newWordsSupported)
+    : null;
+  const todayHabitDone = Boolean(data?.todayQualified || todayMinutes >= 5);
+  const todayMissionsDone = [todayHabitDone, Boolean(dayGoalMission?.done)].filter(Boolean).length;
+  const weekMissionsDone = [Boolean(weekGoalMission?.done), levelRatio >= 1].filter(Boolean).length;
+  const totalMissionsDone = todayMissionsDone + weekMissionsDone;
+  const overallMissionPct = Math.round((totalMissionsDone / 3) * 100);
 
   return (
     <section
       ref={rootRef}
       aria-labelledby={headingId}
       aria-busy={loading}
-      className="rounded-3xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5"
+      className="ux-progress rounded-3xl border border-line bg-surface p-5 sm:p-6 shadow-card space-y-5"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* Header Row: Title + Lucian #047 Elastic Segmented Period Control */}
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
-          <h2 id={headingId} className="text-xl font-black tracking-tight text-[#2D1B24]">Tiến độ học tập</h2>
-          <p className="text-xs text-gray-600 tabular-nums">
-            Số liệu đã xác nhận{asOfLabel ? ` · Cập nhật ${asOfLabel}` : ''}
-            {data ? ` · ${data.startsOn.slice(8)}/${data.startsOn.slice(5, 7)} – ${data.endsOn.slice(8)}/${data.endsOn.slice(5, 7)}` : ''}
+          <h2 id={headingId} className="text-xl font-extrabold tracking-tight text-ink">
+            Tiến độ học tập
+          </h2>
+          <p className="text-xs font-medium text-ink-2 tabular-nums">
+            {periodLabel}
+            {asOfLabel ? ` · Cập nhật ${asOfLabel}` : ''}
+            {data
+              ? ` · ${data.startsOn.slice(8)}/${data.startsOn.slice(5, 7)} – ${data.endsOn.slice(8)}/${data.endsOn.slice(5, 7)}`
+              : ''}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div ref={tabsRef} role="group" aria-label="Chọn kỳ thống kê" className="relative inline-flex gap-1 rounded-2xl bg-[#FCE7F3]/60 p-1">
-            <span ref={indicatorRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-1 bottom-1 w-0 rounded-xl bg-[#DB2777] opacity-0" />
-            {PERIODS.map(option => {
+          {/* Lucian #047 Elastic Period Segmented Control */}
+          <div
+            ref={segRef}
+            role="group"
+            aria-label="Chọn kỳ thống kê"
+            className="u047-seg overflow-x-auto max-w-full"
+          >
+            <span ref={knobRef} aria-hidden="true" className="u047-knob" />
+            {PERIODS.map((option, index) => {
               const selected = period === option.value;
               return (
                 <button
@@ -259,134 +445,289 @@ export function DashboardProgressPanel({ userId }: { userId: string }) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setPeriod(option.value)}
-                  className={`toeic-pressable relative z-10 min-h-[40px] whitespace-nowrap rounded-xl px-3 text-xs sm:text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1 cursor-pointer ${
-                    selected ? 'text-white' : 'text-gray-700 hover:text-[#9D174D]'
-                  }`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                      event.preventDefault();
+                      const dir = event.key === 'ArrowRight' ? 1 : -1;
+                      const nextIdx = (index + dir + PERIODS.length) % PERIODS.length;
+                      setPeriod(PERIODS[nextIdx]!.value);
+                    }
+                  }}
+                  className="u047-opt"
                 >
                   {option.label}
                 </button>
               );
             })}
           </div>
+
           <Link
             href="/app/progress"
-            className="toeic-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#F3C6DB] bg-white px-3.5 text-xs sm:text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-line bg-surface px-3.5 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span>Xem chi tiết</span>
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </div>
       </div>
 
+      {/* Error State (no data) */}
       {error && !data && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-sm text-rose-fg"
+        >
           <span>{error}</span>
-          <button type="button" onClick={retry} className="toeic-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 text-xs font-bold hover:bg-rose-100 cursor-pointer">
-            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            onClick={retry}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-3 text-xs font-bold hover:bg-rose-bg"
+          >
+            <RefreshCw aria-hidden="true" className="size-3.5" />
             Thử lại
           </button>
         </div>
       )}
 
+      {/* Initial Loading Skeleton */}
       {!data && !error && (
-        <div aria-hidden="true" className="h-28 rounded-2xl bg-[#FFF1F2] motion-safe:animate-pulse" />
+        <div aria-hidden="true" className="space-y-4">
+          <div className="h-28 rounded-2xl bg-tint/70 motion-safe:animate-pulse" />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="h-36 rounded-2xl bg-canvas-2 motion-safe:animate-pulse" />
+            <div className="h-36 rounded-2xl bg-canvas-2 motion-safe:animate-pulse" />
+          </div>
+        </div>
       )}
 
       {data && (
         <>
           {error && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-900">
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg px-3.5 py-2 text-sm text-rose-fg"
+            >
               <span>{error}</span>
-              <button type="button" onClick={retry} className="min-h-[36px] rounded-lg border border-rose-300 bg-white px-3 text-xs font-bold cursor-pointer">Thử lại</button>
+              <button
+                type="button"
+                onClick={retry}
+                className="min-h-[36px] cursor-pointer rounded-lg border border-rose-fg/30 bg-surface px-3 text-xs font-bold"
+              >
+                Thử lại
+              </button>
             </div>
           )}
 
-          {/* Summary: habit ring + four confirmed metrics */}
-          <div data-pp-reveal className={`grid grid-cols-1 gap-5 rounded-2xl bg-[#FFF8FB] p-4 sm:p-5 lg:grid-cols-[auto_1fr] lg:items-center transition-opacity duration-200 ${loading ? 'opacity-70' : ''}`}>
+          {/* Row 1: Summary Hero Strip (Ring + 4 Tinted-Icon Metric Tiles) */}
+          <div
+            className={`grid grid-cols-1 gap-5 rounded-2xl border border-line/70 bg-canvas-2 p-4 sm:p-5 lg:grid-cols-[auto_1fr] lg:items-center transition-opacity duration-200 ${
+              loading ? 'opacity-70' : ''
+            }`}
+          >
+            {/* Habit Ring + Summary CTA */}
             <div className="flex items-center gap-4">
-              <div className="relative h-[88px] w-[88px] shrink-0">
-                <svg viewBox="0 0 88 88" className="h-full w-full -rotate-90" aria-hidden="true">
-                  <circle cx="44" cy="44" r={RING_RADIUS} fill="none" stroke="#F8D7E6" strokeWidth="9" />
-                  <circle ref={ringRef} cx="44" cy="44" r={RING_RADIUS} fill="none" stroke="#DB2777" strokeWidth="9" strokeLinecap="round" />
+              <div className="relative size-[88px] shrink-0">
+                <svg viewBox="0 0 92 92" className="size-full -rotate-90" aria-hidden="true">
+                  <circle cx="46" cy="46" r={RING_RADIUS} fill="none" className="stroke-tint-2" strokeWidth="8.5" />
+                  <circle
+                    ref={ringRef}
+                    cx="46"
+                    cy="46"
+                    r={RING_RADIUS}
+                    fill="none"
+                    className="stroke-accent"
+                    strokeWidth="8.5"
+                    strokeLinecap="round"
+                  />
                 </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`Thói quen hôm nay: ${Math.min(todayMinutes, 5)}/5 phút`}>
-                  <span className="text-lg font-black leading-none text-[#2D1B24] tabular-nums">{Math.min(todayMinutes, 5)}/5</span>
-                  <span className="text-[10px] font-semibold text-gray-600">phút</span>
+                <div
+                  className="absolute inset-0 flex flex-col items-center justify-center"
+                  role="img"
+                  aria-label={`Thói quen hôm nay: ${Math.min(todayMinutes, 5)}/5 phút`}
+                >
+                  <span className="text-lg font-black leading-none text-ink tabular-nums">
+                    {habitPct}%
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-semibold text-ink-2">thói quen</span>
                 </div>
               </div>
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-[#2D1B24]">Thói quen hôm nay</p>
-                <p className="max-w-[16rem] text-xs leading-relaxed text-gray-600">
-                  {data.todayQualified ? 'Bạn đã chạm ngưỡng 5 phút — chuỗi hôm nay được giữ.' : 'Học đủ 5 phút để giữ chuỗi và tính vào tuần.'}
-                </p>
+
+              <div className="space-y-2">
+                <div>
+                  <p className="text-sm font-extrabold text-ink">
+                    Đã xong {Math.min(totalMissionsDone, 3)}/3 mốc ({Math.min(100, overallMissionPct)}%)
+                  </p>
+                  <p className="text-xs text-ink-2">
+                    {data.todayQualified
+                      ? 'Chuỗi hôm nay đã được xác nhận!'
+                      : `Học thêm ${Math.max(1, 5 - todayMinutes)} phút để đạt mốc 5 phút.`}
+                  </p>
+                </div>
+                <Link
+                  href="/app/progress"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink shadow-2xs transition-colors hover:bg-tint hover:text-accent-text"
+                >
+                  <Compass aria-hidden="true" className="size-3.5 text-accent-text" />
+                  <span>Xem lộ trình</span>
+                </Link>
               </div>
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4 lg:border-l lg:border-[#F8D7E6] lg:pl-6">
-              <div className="space-y-1">
-                <dt className="flex items-center gap-1.5 text-xs font-semibold text-gray-600"><Clock aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />Thời gian học</dt>
-                <dd className="text-xl font-black tracking-tight text-[#2D1B24] tabular-nums"><CountUp value={data.activeMs} format={formatDuration} /></dd>
+            {/* 4 Tinted-Icon Metric Tiles */}
+            <dl className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:border-l lg:border-line lg:pl-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sky-bg text-sky-fg">
+                  <Clock aria-hidden="true" className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <dd className="text-lg font-black leading-tight tracking-tight text-ink tabular-nums">
+                    <CountUp value={data.activeMs} format={formatCompactDuration} />
+                  </dd>
+                  <dt className="truncate text-[11px] font-semibold text-ink-2">Thời gian học</dt>
+                </div>
               </div>
-              <div className="space-y-1">
-                <dt className="flex items-center gap-1.5 text-xs font-semibold text-gray-600"><TrendingUp aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />XP trong kỳ</dt>
-                <dd className="text-xl font-black tracking-tight text-[#2D1B24] tabular-nums"><CountUp value={data.xp} format={v => `${Math.round(v)} XP`} /></dd>
+
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-peach-bg text-peach-fg">
+                  <Zap aria-hidden="true" className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <dd className="text-lg font-black leading-tight tracking-tight text-ink tabular-nums">
+                    <CountUp value={data.xp} format={(v) => `${Math.round(v)} XP`} />
+                  </dd>
+                  <dt className="truncate text-[11px] font-semibold text-ink-2">XP {periodLabel.toLowerCase()}</dt>
+                </div>
               </div>
-              <div className="space-y-1">
-                <dt className="flex items-center gap-1.5 text-xs font-semibold text-gray-600"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />Ngày thực học</dt>
-                <dd className="text-xl font-black tracking-tight text-[#2D1B24] tabular-nums"><CountUp value={data.learningDays} format={v => `${Math.round(v)} ngày`} /></dd>
+
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-violet-bg text-violet-fg">
+                  <CalendarDays aria-hidden="true" className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <dd className="text-lg font-black leading-tight tracking-tight text-ink tabular-nums">
+                    <CountUp value={data.learningDays} format={(v) => `${Math.round(v)} ngày`} />
+                  </dd>
+                  <dt className="truncate text-[11px] font-semibold text-ink-2">Ngày thực học</dt>
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <dt className="flex items-center gap-1.5 text-xs font-semibold text-gray-600"><Flame aria-hidden="true" className="h-3.5 w-3.5 text-[#BE185D]" />Cấp độ</dt>
-                <dd className="space-y-1.5">
-                  <p className="text-xl font-black tracking-tight text-[#2D1B24] tabular-nums">Lv.{level?.level}</p>
-                  <div
-                    role="progressbar"
-                    aria-label="Tiến độ cấp độ"
-                    aria-valuenow={level?.xpIntoLevel ?? 0}
-                    aria-valuemin={0}
-                    aria-valuemax={levelSpan}
-                    aria-valuetext={`${level?.xpIntoLevel}/${levelSpan} XP`}
-                    className="h-1.5 overflow-hidden rounded-full bg-[#F8D7E6]"
-                  >
-                    <div data-pp-bar={levelRatio} className="h-full w-full origin-left rounded-full bg-[#DB2777]" style={{ transform: `scaleX(${levelRatio})` }} />
-                  </div>
-                </dd>
+
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
+                  <Flame aria-hidden="true" className="size-4.5 fill-current" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <dd className="text-lg font-black leading-tight tracking-tight text-ink tabular-nums">
+                    Lv.{level?.level ?? 1}
+                  </dd>
+                  <dt className="truncate text-[11px] font-semibold text-ink-2">
+                    Cấp độ · {Math.round(levelRatio * 100)}%
+                  </dt>
+                </div>
               </div>
             </dl>
           </div>
 
+          {/* Row 2: 2-Column Mission Cards (NHIỆM VỤ HÔM NAY & NHIỆM VỤ TUẦN NÀY) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="space-y-3">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#2D1B24]"><Target aria-hidden="true" className="h-4 w-4 text-[#BE185D]" />Mục tiêu</h3>
-              <ul className="space-y-2.5">
-                <GoalRow heading="Mục tiêu ngày" goal={data.dayGoal} newWordsSupported={data.newWordsSupported} />
-                <GoalRow heading="Mục tiêu tuần này" goal={data.weekGoal} newWordsSupported={data.newWordsSupported} />
+            {/* Today Missions */}
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-canvas-2/60 px-4 py-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-2">
+                  Nhiệm vụ hôm nay
+                </h3>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                    todayMissionsDone === 2 ? 'bg-ok-bg text-ok-text' : 'bg-tint text-accent-text'
+                  }`}
+                >
+                  {todayMissionsDone}/2 xong
+                </span>
+              </div>
+              <ul className="divide-y divide-line">
+                <MissionItem
+                  title="Thói quen 5 phút mỗi ngày"
+                  progressLabel={`${Math.min(todayMinutes, 5)}/5 phút`}
+                  ratio={todayMinutes / 5}
+                  done={todayHabitDone}
+                />
+                {dayGoalMission && <MissionItem {...dayGoalMission} />}
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-[#2D1B24]">Thời gian theo hoạt động</h3>
-              {features.length === 0 || features.every(item => item.activeMs <= 0) ? (
-                <p data-pp-reveal className="rounded-xl bg-[#FFF8FB] px-4 py-3 text-xs text-gray-600">Chưa có thời gian học chủ động nào được xác nhận trong kỳ này.</p>
-              ) : (
-                <ul className="grid grid-cols-2 gap-2.5">
-                  {features.map(item => {
-                    const meta = FEATURES[item.key];
-                    return (
-                      <li key={item.key} data-pp-reveal className="flex items-center gap-3 rounded-xl border border-[#F8D7E6] bg-white px-3 py-2.5">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}>
-                          <meta.Icon aria-hidden="true" className="h-4 w-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-semibold text-gray-700">{meta.label}</span>
-                          <span className="block text-sm font-black text-[#2D1B24] tabular-nums">{formatDuration(item.activeMs)}</span>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+            {/* Weekly Missions */}
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-canvas-2/60 px-4 py-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-2">
+                  Nhiệm vụ tuần này
+                </h3>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                    weekMissionsDone === 2 ? 'bg-ok-bg text-ok-text' : 'bg-tint text-accent-text'
+                  }`}
+                >
+                  {weekMissionsDone}/2 xong
+                </span>
+              </div>
+              <ul className="divide-y divide-line">
+                {weekGoalMission && <MissionItem {...weekGoalMission} />}
+                <MissionItem
+                  title={`Tiến tới cấp Lv.${(level?.level ?? 1) + 1}`}
+                  progressLabel={
+                    levelSpan > 0 ? `${level?.xpIntoLevel ?? 0}/${levelSpan} XP` : `${data.xp} XP`
+                  }
+                  ratio={levelRatio}
+                  done={levelRatio >= 1}
+                  sublabel={
+                    level && level.xpToNextLevel > 0
+                      ? `Còn ${level.xpToNextLevel.toLocaleString('vi-VN')} XP nữa để lên cấp`
+                      : undefined
+                  }
+                />
+              </ul>
             </div>
+          </div>
+
+          {/* Row 3: Interactive Skill Breakdown Cards (always visible, lively hover & direct links) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURE_CARDS.map((card) => {
+              const activeMs = featureTotalsMap.get(card.key) ?? 0;
+              return (
+                <Link
+                  key={card.key}
+                  href={card.href}
+                  className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-2xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-lift active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${card.tone}`}
+                        >
+                          <card.Icon aria-hidden="true" className="size-4.5" />
+                        </span>
+                        <span className="truncate text-sm font-bold text-ink">
+                          {card.label}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-2xl font-black tracking-tight text-ink tabular-nums">
+                      {formatDuration(activeMs)}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-xs">
+                    <span className="font-medium text-ink-3">{periodLabel}</span>
+                    <span
+                      className={`inline-flex items-center gap-1 font-extrabold transition-transform group-hover:translate-x-0.5 ${card.ctaColor}`}
+                    >
+                      {card.ctaLabel}
+                      <ArrowRight aria-hidden="true" className="size-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </>
       )}

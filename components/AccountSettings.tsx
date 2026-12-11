@@ -244,26 +244,26 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-4 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
-        className="my-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[20px] sm:rounded-3xl border border-[#FCE7F3] bg-white shadow-2xl"
+        className="my-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[20px] sm:rounded-3xl border border-line bg-surface shadow-2xl"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-settings-title"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 rounded-t-[20px] sm:rounded-t-3xl border-b border-[#FCE7F3] bg-white px-4 sm:px-6 py-4">
+        <div className="sticky top-0 z-10 rounded-t-[20px] sm:rounded-t-3xl border-b border-line bg-surface px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] p-0.5 shadow-md shadow-pink-100">
-                <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-                  <User className="w-5 h-5 text-[#F472B6]" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent-hover p-0.5 shadow-md shadow-card">
+                <div className="w-full h-full bg-surface rounded-[10px] flex items-center justify-center">
+                  <User className="w-5 h-5 text-accent-text" />
                 </div>
               </div>
-              <h2 id="account-settings-title" className="text-lg sm:text-xl font-bold text-[#4A4A4A]">Tài khoản</h2>
+              <h2 id="account-settings-title" className="text-lg sm:text-xl font-bold text-ink">Tài khoản</h2>
             </div>
             <button
               onClick={onClose}
-              className="p-2 sm:p-2.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+              className="p-2 sm:p-2.5 text-ink-3 hover:text-ink-2 hover:bg-tint rounded-xl transition-colors"
               aria-label="Đóng"
             >
               <span className="text-2xl leading-none">&times;</span>
@@ -275,7 +275,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
         <div className="p-4 sm:p-6 space-y-6">
           {/* Profile Section */}
           <section>
-            <h3 className="text-sm font-semibold text-[#4A4A4A] mb-3">Hồ sơ cá nhân</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Hồ sơ cá nhân</h3>
             <div className="space-y-4">
               {/* Avatar */}
               <div className="flex items-center gap-4">
@@ -286,10 +286,10 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     <img
                       src={avatarPreview || profile?.avatarUrl || ''}
                       alt="Avatar"
-                      className="w-20 h-20 rounded-full object-cover border-2 border-[#FCE7F3]"
+                      className="w-20 h-20 rounded-full object-cover border-2 border-line"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] flex items-center justify-center text-white text-2xl font-bold border-2 border-[#FCE7F3]">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-on-accent text-2xl font-bold border-2 border-line">
                       {profile?.displayName?.[0]?.toUpperCase() || profile?.email?.[0]?.toUpperCase() || 'U'}
                     </div>
                   )}
@@ -310,7 +310,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isUploadingAvatar || isRemovingAvatar || isSavingProfile}
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#F472B6] bg-[#FFF9FA] border border-[#FCE7F3] rounded-lg hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-accent-text bg-canvas border border-line rounded-lg hover:bg-surface transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload size={14} />
                       Chọn ảnh
@@ -320,11 +320,11 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                         type="button"
                         onClick={handleAvatarRemove}
                         disabled={isUploadingAvatar || isRemovingAvatar || isSavingProfile}
-                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-fg bg-rose-bg border border-rose-fg/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {isRemovingAvatar ? (
                           <>
-                            <span className="inline-block w-3 h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                            <span className="inline-block w-3 h-3 border-2 border-rose-fg border-t-transparent rounded-full animate-spin" />
                             Đang xóa...
                           </>
                         ) : (
@@ -336,13 +336,13 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                       </button>
                     )}
                   </div>
-                  <p className="text-xs text-[#9CA3AF]">JPG, PNG hoặc WebP. Tối đa 2 MB.</p>
+                  <p className="text-xs text-ink-3">JPG, PNG hoặc WebP. Tối đa 2 MB.</p>
                 </div>
               </div>
 
               {/* Display Name */}
               <div>
-                <label htmlFor="displayName" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+                <label htmlFor="displayName" className="block text-sm font-medium text-ink mb-2">
                   Tên hiển thị
                 </label>
                 <input
@@ -351,29 +351,29 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isLoadingProfile || isSavingProfile}
-                  className="w-full px-4 py-2.5 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-base sm:text-sm text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full px-4 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder="Nhập tên của bạn"
                   maxLength={80}
                 />
               </div>
 
               {/* Email (read-only) */}
-              <div className="bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl p-4">
+              <div className="bg-canvas border border-line rounded-xl p-4">
                 {isLoadingProfile ? (
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gray-200 animate-pulse" />
+                    <div className="w-10 h-10 rounded-full bg-tint-2 animate-pulse" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-3 bg-gray-200 rounded animate-pulse w-32" />
+                      <div className="h-3 bg-tint-2 rounded animate-pulse w-32" />
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] flex items-center justify-center">
-                      <Mail className="w-5 h-5 text-white" />
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center">
+                      <Mail className="w-5 h-5 text-on-accent" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#9CA3AF] font-medium">Email tài khoản</p>
-                      <p className="text-sm font-medium text-[#4A4A4A]">
+                      <p className="text-xs text-ink-3 font-medium">Email tài khoản</p>
+                      <p className="text-sm font-medium text-ink">
                         {profile?.email || 'Không có email'}
                       </p>
                     </div>
@@ -383,14 +383,14 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
 
               {/* Account Created Date */}
               {profile?.createdAt && (
-                <div className="bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl p-4">
+                <div className="bg-canvas border border-line rounded-xl p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] flex items-center justify-center">
-                      <Calendar className="w-5 h-5 text-white" />
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center">
+                      <Calendar className="w-5 h-5 text-on-accent" />
                     </div>
                     <div>
-                      <p className="text-xs text-[#9CA3AF] font-medium">Ngày tạo tài khoản</p>
-                      <p className="text-sm font-medium text-[#4A4A4A]">
+                      <p className="text-xs text-ink-3 font-medium">Ngày tạo tài khoản</p>
+                      <p className="text-sm font-medium text-ink">
                         {new Date(profile.createdAt).toLocaleDateString('vi-VN', {
                           year: 'numeric',
                           month: 'long',
@@ -405,7 +405,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               {/* Profile Error Message */}
               {profileError && (
                 <div
-                  className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm"
+                  className="bg-rose-bg border border-rose-fg/30 text-rose-fg px-3 py-2 rounded-xl text-sm"
                   role="alert"
                   aria-live="polite"
                 >
@@ -416,7 +416,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               {/* Profile Success Message */}
               {profileSuccess && (
                 <div
-                  className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-2"
+                  className="bg-ok-bg border border-ok-text/30 text-ok-text px-3 py-2 rounded-xl text-sm flex items-center gap-2"
                   role="status"
                   aria-live="polite"
                 >
@@ -430,11 +430,11 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                 type="button"
                 onClick={handleProfileSave}
                 disabled={isSavingProfile || isLoadingProfile}
-                className="w-full bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium py-2.5 px-4 rounded-xl hover:shadow-md hover:shadow-pink-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2 text-sm"
+                className="w-full bg-accent text-on-accent font-medium py-2.5 px-4 rounded-xl hover:shadow-md hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2 text-sm"
               >
                 {isSavingProfile ? (
                   <>
-                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                     <span>Đang lưu...</span>
                   </>
                 ) : (
@@ -449,15 +449,15 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
 
           {/* Security Section */}
           <section>
-            <h3 className="text-sm font-semibold text-[#4A4A4A] mb-3">Bảo mật</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Bảo mật</h3>
             <form onSubmit={handlePasswordChange} className="space-y-4">
               {/* New Password Field */}
               <div>
-                <label htmlFor="newPassword" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+                <label htmlFor="newPassword" className="block text-sm font-medium text-ink mb-2">
                   Mật khẩu mới
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
                   <input
                     id="newPassword"
                     type={showNewPassword ? 'text' : 'password'}
@@ -465,7 +465,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
                     disabled={isSubmittingPassword}
-                    className="w-full pl-10 pr-11 py-2.5 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-base sm:text-sm text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-10 pr-11 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     placeholder="Tối thiểu 8 ký tự"
                     autoComplete="new-password"
                   />
@@ -473,7 +473,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
                     disabled={isSubmittingPassword}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F472B6] transition-colors disabled:opacity-50"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                     aria-label={showNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   >
                     {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -483,11 +483,11 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
 
               {/* Confirm Password Field */}
               <div>
-                <label htmlFor="confirmPasswordSettings" className="block text-sm font-medium text-[#4A4A4A] mb-2">
+                <label htmlFor="confirmPasswordSettings" className="block text-sm font-medium text-ink mb-2">
                   Xác nhận mật khẩu
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
                   <input
                     id="confirmPasswordSettings"
                     type={showConfirmPassword ? 'text' : 'password'}
@@ -495,7 +495,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     disabled={isSubmittingPassword}
-                    className="w-full pl-10 pr-11 py-2.5 bg-[#FFF9FA] border border-[#FCE7F3] rounded-xl text-base sm:text-sm text-[#4A4A4A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#F472B6] focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-10 pr-11 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     placeholder="Nhập lại mật khẩu mới"
                     autoComplete="new-password"
                   />
@@ -503,7 +503,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     disabled={isSubmittingPassword}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F472B6] transition-colors disabled:opacity-50"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                     aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
                   >
                     {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -514,7 +514,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               {/* Error Message */}
               {passwordError && (
                 <div
-                  className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm"
+                  className="bg-rose-bg border border-rose-fg/30 text-rose-fg px-3 py-2 rounded-xl text-sm"
                   role="alert"
                   aria-live="polite"
                 >
@@ -525,7 +525,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               {/* Success Message */}
               {passwordSuccess && (
                 <div
-                  className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-2"
+                  className="bg-ok-bg border border-ok-text/30 text-ok-text px-3 py-2 rounded-xl text-sm flex items-center gap-2"
                   role="status"
                   aria-live="polite"
                 >
@@ -538,11 +538,11 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
               <button
                 type="submit"
                 disabled={isSubmittingPassword}
-                className="w-full bg-gradient-to-r from-[#F472B6] to-[#FF85A1] text-white font-medium py-2.5 px-4 rounded-xl hover:shadow-md hover:shadow-pink-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2 text-sm"
+                className="w-full bg-accent text-on-accent font-medium py-2.5 px-4 rounded-xl hover:shadow-md hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2 text-sm"
               >
                 {isSubmittingPassword ? (
                   <>
-                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                     <span>Đang cập nhật...</span>
                   </>
                 ) : (
@@ -557,7 +557,7 @@ export function AccountSettings({ onClose }: AccountSettingsProps) {
 
           {/* Sign Out Section */}
           <section>
-            <h3 className="text-sm font-semibold text-[#4A4A4A] mb-3">Phiên đăng nhập</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Phiên đăng nhập</h3>
             <SignOutButton className="w-full justify-center" />
           </section>
         </div>

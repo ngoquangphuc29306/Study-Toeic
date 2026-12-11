@@ -84,7 +84,7 @@ function PreviewAvatar({ person }: { person: CommunityPerson }) {
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className="h-11 w-11 shrink-0 rounded-full border border-[#F3C6DB] object-cover"
+        className="h-11 w-11 shrink-0 rounded-full border border-line object-cover"
       />
     );
   }
@@ -92,7 +92,7 @@ function PreviewAvatar({ person }: { person: CommunityPerson }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] text-sm font-semibold text-[#9D174D]"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-tint text-sm font-semibold text-accent-text"
     >
       {getInitials(person.displayName)}
     </span>
@@ -180,15 +180,15 @@ export function SharePreview({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+      className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-5 text-ink"
     >
       {/* Header */}
       <div data-motion-reveal className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 id={headingId} className="text-xl font-bold text-[#1F2937]">
+          <h2 id={headingId} className="text-xl font-bold text-ink">
             Xem trước thẻ chia sẻ
           </h2>
-          <p className="text-sm text-[#4B5563]">
+          <p className="text-sm text-ink-2">
             Kiểm tra nội dung sẽ hiển thị trước khi bạn xác nhận đăng. Chia sẻ không cộng thêm XP
             và bạn có thể gỡ bất cứ lúc nào.
           </p>
@@ -198,7 +198,7 @@ export function SharePreview({
           type="button"
           onClick={onCancel}
           aria-label="Đóng xem trước chia sẻ"
-          className="toeic-pressable inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#F3C6DB] bg-white text-[#4B5563] hover:bg-[#FFF1F2] hover:text-[#9D174D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+          className="toeic-pressable inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 hover:bg-tint hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <X className="h-5 w-5" aria-hidden={true} />
         </button>
@@ -209,20 +209,20 @@ export function SharePreview({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
+          className="rounded-2xl border border-line bg-tint p-6 text-center space-y-3"
         >
-          <Lock className="mx-auto h-6 w-6 text-[#BE185D]" aria-hidden={true} />
-          <h3 className="text-base font-semibold text-[#1F2937]">
+          <Lock className="mx-auto h-6 w-6 text-accent-text" aria-hidden={true} />
+          <h3 className="text-base font-semibold text-ink">
             Phiên xem trước đã hết hạn
           </h3>
-          <p className="text-sm text-[#4B5563]">
+          <p className="text-sm text-ink-2">
             Quyền chia sẻ hoặc phiên đăng nhập đã thay đổi. Vui lòng tải lại bản xem trước mới.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={onRetry}
-              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <RefreshCw className="h-4 w-4" aria-hidden={true} />
               Tải lại xem trước
@@ -230,7 +230,7 @@ export function SharePreview({
             <button
               type="button"
               onClick={onCancel}
-              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-[#FBCFE8] bg-white px-4 py-2 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-accent-text hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               Đóng
             </button>
@@ -239,22 +239,22 @@ export function SharePreview({
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="rounded-2xl border border-rose-fg/30 bg-rose-bg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-700 mt-0.5" aria-hidden={true} />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-fg mt-0.5" aria-hidden={true} />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-rose-900">
+              <p className="text-sm font-semibold text-rose-fg">
                 Không thể tạo bản xem trước chia sẻ
               </p>
-              <p className="text-sm text-rose-800">{error}</p>
+              <p className="text-sm text-rose-fg">{error}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onRetry}
-              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-sm font-semibold text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <RefreshCw className="h-4 w-4" aria-hidden={true} />
               Thử lại
@@ -262,7 +262,7 @@ export function SharePreview({
             <button
               type="button"
               onClick={onCancel}
-              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-[#F3C6DB] bg-white px-4 py-2 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               Hủy
             </button>
@@ -273,20 +273,20 @@ export function SharePreview({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-3"
+          className="rounded-2xl border border-line bg-canvas p-6 space-y-3"
         >
-          <p className="text-sm font-medium text-[#4B5563]">Đang chuẩn bị thẻ xem trước...</p>
-          <div className="h-28 rounded-xl bg-[#FCE7F3]/50" aria-hidden="true" />
+          <p className="text-sm font-medium text-ink-2">Đang chuẩn bị thẻ xem trước...</p>
+          <div className="h-28 rounded-xl bg-tint/50" aria-hidden="true" />
         </div>
       ) : data ? (
         <div data-motion-reveal className="space-y-4">
           {/* Exact public card preview */}
           <div
             data-share-preview-card
-            className="rounded-2xl border-2 border-[#FBCFE8] bg-[#FFF1F2] p-5 space-y-3"
+            className="rounded-2xl border-2 border-line bg-tint p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3 py-1 text-xs font-semibold text-[#9D174D]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-3 py-1 text-xs font-semibold text-accent-text">
                 {data.surface === 'hall' ? (
                   <Award className="h-3.5 w-3.5" aria-hidden={true} />
                 ) : (
@@ -294,7 +294,7 @@ export function SharePreview({
                 )}
                 Nơi hiển thị: {SURFACE_LABELS[data.surface]}
               </span>
-              <span className="text-xs text-[#6B7280] tabular-nums">
+              <span className="text-xs text-ink-2 tabular-nums">
                 Đạt lúc {formatDateTime(data.card.achievedAt)}
               </span>
             </div>
@@ -302,18 +302,18 @@ export function SharePreview({
             <div className="flex items-center gap-3.5">
               <PreviewAvatar person={data.card.person} />
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-[#1F2937]">
+                <p className="truncate text-base font-bold text-ink">
                   {data.card.person.displayName}
                 </p>
-                <p className="text-xs text-[#6B7280] tabular-nums">Lv.{data.card.person.level}</p>
+                <p className="text-xs text-ink-2 tabular-nums">Lv.{data.card.person.level}</p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#F3C6DB] bg-white p-3.5 space-y-1">
-              <p className="text-sm font-bold text-[#831843]">
+            <div className="rounded-xl border border-line bg-surface p-3.5 space-y-1">
+              <p className="text-sm font-bold text-accent-text">
                 {GROUP_LABELS[data.card.group] ?? data.card.group}
               </p>
-              <p className="text-sm text-[#374151] tabular-nums">
+              <p className="text-sm text-ink tabular-nums">
                 {data.card.milestone !== null
                   ? `Mốc ${data.card.milestone.toLocaleString('vi-VN')} ${data.card.unit}`
                   : data.card.value !== null
@@ -325,17 +325,17 @@ export function SharePreview({
 
           {/* Sensitive content acknowledgment */}
           {data.sensitive && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+            <div className="rounded-2xl border border-no-text/30 bg-no-bg p-4 space-y-3">
               <div className="flex items-start gap-2.5">
                 <ShieldAlert
-                  className="h-5 w-5 shrink-0 text-amber-800 mt-0.5"
+                  className="h-5 w-5 shrink-0 text-no-text mt-0.5"
                   aria-hidden={true}
                 />
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-amber-950">
+                  <p className="text-sm font-semibold text-no-text">
                     Xác nhận nội dung có yếu tố học tập nhạy cảm
                   </p>
-                  <p className="text-xs text-amber-900">
+                  <p className="text-xs text-no-text">
                     Thẻ này gắn với quá trình khắc phục hoặc mục tiêu riêng tư. Hệ thống không hiển
                     thị chi tiết lỗi sai, nhưng cần bạn xác nhận lại trước khi công khai.
                   </p>
@@ -344,7 +344,7 @@ export function SharePreview({
 
               <label
                 htmlFor={sensitiveCheckboxId}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#1F2937]"
+                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-no-text/30 bg-surface px-3.5 py-2.5 text-sm font-medium text-ink"
               >
                 <input
                   id={sensitiveCheckboxId}
@@ -352,7 +352,7 @@ export function SharePreview({
                   checked={sensitiveAcknowledged}
                   disabled={publishing || isPublished}
                   onChange={(e) => setAcknowledgedKey(e.target.checked ? previewKey : null)}
-                  className="h-5 w-5 rounded border-amber-400 text-[#EC4899] focus:ring-2 focus:ring-[#EC4899]"
+                  className="h-5 w-5 rounded border-no-text text-accent-text focus:ring-2 focus:ring-accent"
                 />
                 <span>Tôi đã kiểm tra nội dung thẻ và đồng ý hiển thị công khai.</span>
               </label>
@@ -363,9 +363,9 @@ export function SharePreview({
           {publishError && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 flex items-start gap-2.5"
+              className="rounded-xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-sm text-rose-fg flex items-start gap-2.5"
             >
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700 mt-0.5" aria-hidden={true} />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-fg mt-0.5" aria-hidden={true} />
               <span>{publishError}</span>
             </div>
           )}
@@ -375,9 +375,9 @@ export function SharePreview({
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 flex items-center gap-2.5"
+              className="rounded-xl border border-ok-text/30 bg-ok-bg px-4 py-3 text-sm font-medium text-ok-text flex items-center gap-2.5"
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden={true} />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-ok-text" aria-hidden={true} />
               <span>Đã chia sẻ thành công. Thẻ của bạn đã được ghi nhận theo phiên bản mới nhất.</span>
             </div>
           )}
@@ -388,7 +388,7 @@ export function SharePreview({
               type="button"
               onClick={onCancel}
               disabled={publishing}
-              className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#4B5563] hover:bg-[#FFF9FA] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-2 hover:bg-canvas disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               {isPublished ? 'Hoàn tất' : 'Hủy'}
             </button>
@@ -397,7 +397,7 @@ export function SharePreview({
               disabled={!canConfirmPublish}
               aria-busy={publishing}
               onClick={handlePublish}
-              className="toeic-pressable inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#EC4899] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#DB2777] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+              className="toeic-pressable inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <Share2 className="h-4 w-4" aria-hidden={true} />
               {publishing

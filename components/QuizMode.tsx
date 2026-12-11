@@ -266,13 +266,13 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
   if (!poolVocabs || poolVocabs.length < 2 || questions.length === 0) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-8 bg-white rounded-3xl border border-pink-100 text-center space-y-4">
-        <HelpCircle className="w-12 h-12 text-pink-300 mx-auto" />
-        <h3 className="font-bold text-lg text-gray-800">Cần ít nhất 2 từ vựng để tạo bài Quiz</h3>
-        <p className="text-xs text-gray-500">Hãy thêm nhiều từ vựng hơn hoặc chọn &quot;Tất cả bài học&quot; để luyện tập.</p>
+      <div className="max-w-xl mx-auto my-12 p-8 bg-surface rounded-3xl border border-line text-center space-y-4">
+        <HelpCircle className="w-12 h-12 text-accent-text mx-auto" />
+        <h3 className="font-bold text-lg text-ink">Cần ít nhất 2 từ vựng để tạo bài Quiz</h3>
+        <p className="text-xs text-ink-2">Hãy thêm nhiều từ vựng hơn hoặc chọn &quot;Tất cả bài học&quot; để luyện tập.</p>
         <button
           onClick={onBackToDashboard}
-          className="px-4 py-2 bg-pink-500 text-white font-bold rounded-xl text-sm cursor-pointer"
+          className="px-4 py-2 bg-accent text-on-accent font-bold rounded-xl text-sm cursor-pointer"
         >
           Quay về Dashboard
         </button>
@@ -286,47 +286,47 @@ export const QuizMode: React.FC<QuizModeProps> = ({
     const scorePercent = Math.round((score / totalQ) * 100);
 
     return (
-      <div ref={completionRef} className="max-w-2xl mx-auto my-8 p-8 bg-white rounded-3xl border border-pink-100 shadow-lg text-center space-y-6">
-        <div data-quiz-completion-item className="w-20 h-20 mx-auto bg-gradient-to-tr from-rose-400 to-pink-500 rounded-3xl flex items-center justify-center text-white shadow-md">
+      <div ref={completionRef} className="max-w-2xl mx-auto my-8 p-8 bg-surface rounded-3xl border border-line shadow-lg text-center space-y-6">
+        <div data-quiz-completion-item className="w-20 h-20 mx-auto bg-gradient-to-tr from-rose-fg to-accent rounded-3xl flex items-center justify-center text-on-accent shadow-md">
           <Award className="w-10 h-10" />
         </div>
 
         <div data-quiz-completion-item className="space-y-2">
-          <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold uppercase tracking-wide">
+          <span className="px-3 py-1 rounded-full bg-tint text-accent-text text-xs font-bold uppercase tracking-wide">
             Kết Quả Bài Quiz
           </span>
-          <h2 className="text-3xl font-extrabold text-gray-800">
+          <h2 className="text-3xl font-extrabold text-ink">
             {scorePercent >= 80 ? 'Xuất Sắc! 🎉' : scorePercent >= 50 ? 'Tốt Lắm! 👏' : 'Cố Gắng Thêm Nhé! 💪'}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-ink-2">
             Bạn đã trả lời đúng {score} / {totalQ} câu hỏi ({scorePercent}%)
           </p>
         </div>
 
         {/* Score Progress Bar */}
-        <div data-quiz-completion-item className="w-full h-4 bg-gray-100 rounded-full overflow-hidden p-0.5 border border-gray-200">
+        <div data-quiz-completion-item className="w-full h-4 bg-tint rounded-full overflow-hidden p-0.5 border border-line">
           <div
             style={{ width: `${scorePercent}%` }}
             className={`h-full rounded-full transition-all duration-700 ${
               scorePercent >= 80
-                ? 'bg-gradient-to-r from-emerald-400 to-teal-500'
+                ? 'bg-ok-dot'
                 : scorePercent >= 50
-                ? 'bg-gradient-to-r from-pink-400 to-rose-500'
-                : 'bg-gradient-to-r from-amber-400 to-orange-500'
+                ? 'bg-gradient-to-r from-accent to-rose-fg'
+                : 'bg-no-dot'
             }`}
           />
         </div>
 
         {/* Incorrect items warning */}
         {incorrectItems.length > 0 && (
-          <div data-quiz-completion-item className="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-left space-y-2">
-            <h4 className="text-xs font-bold text-rose-800 flex items-center gap-1.5">
-              <XCircle className="w-4 h-4 text-rose-500" />
+          <div data-quiz-completion-item className="p-4 rounded-2xl bg-rose-bg border border-rose-fg/30 text-left space-y-2">
+            <h4 className="text-xs font-bold text-rose-fg flex items-center gap-1.5">
+              <XCircle className="w-4 h-4 text-rose-fg" />
               Các từ bạn đã làm sai ({incorrectItems.length} từ):
             </h4>
             <div className="flex flex-wrap gap-2 pt-1">
               {incorrectItems.map((item) => (
-                <span key={item.id} className="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-semibold text-rose-700">
+                <span key={item.id} className="px-2.5 py-1 rounded-lg bg-surface border border-rose-fg/30 text-xs font-semibold text-rose-fg">
                   {item.word} — {item.meaning}
                 </span>
               ))}
@@ -338,7 +338,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
         <div data-quiz-completion-item className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             onClick={restartQuiz}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
             Thử Lại Bài Quiz
@@ -346,7 +346,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
           <button
             onClick={() => onSwitchToFlashcards(filterTopic)}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-tint hover:bg-tint-2 text-accent-text border border-line font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             Luyện Flashcard Từ Này
@@ -354,7 +354,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
           <button
             onClick={onBackToDashboard}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition-all cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-tint hover:bg-tint-2 text-ink-2 font-bold text-sm transition-all cursor-pointer"
           >
             Về Trang Chủ
           </button>
@@ -371,7 +371,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={onBackToDashboard}
-          className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-pink-600 transition-colors bg-white px-3.5 py-2 rounded-xl border border-pink-100 shadow-2xs cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-ink-2 hover:text-accent-text transition-colors bg-surface px-3.5 py-2 rounded-xl border border-line shadow-2xs cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Dashboard</span>
@@ -381,7 +381,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
         <select
           value={filterTopic}
           onChange={(e) => handleTopicChange(e.target.value)}
-          className="bg-white border border-pink-100 rounded-xl text-xs font-bold px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-300"
+          className="bg-surface border border-line rounded-xl text-xs font-bold px-3 py-2 text-ink-2 focus:outline-none focus:ring-2 focus:ring-accent"
         >
           <option value="all">Tất cả chủ đề</option>
           {topics.map((t) => (
@@ -393,28 +393,28 @@ export const QuizMode: React.FC<QuizModeProps> = ({
       </div>
 
       {/* Progress header */}
-      <div className="bg-white p-4 rounded-2xl border border-pink-100 shadow-2xs space-y-2">
+      <div className="bg-surface p-4 rounded-2xl border border-line shadow-2xs space-y-2">
         <div className="flex items-center justify-between text-xs font-bold">
-          <span className="text-gray-700">
+          <span className="text-ink-2">
             Câu hỏi {currentQuestionIndex + 1} / {questions.length}
           </span>
-          <span className="text-pink-600">Điểm hiện tại: {score}</span>
+          <span className="text-accent-text">Điểm hiện tại: {score}</span>
         </div>
-        <div className="w-full h-2 bg-pink-50 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-tint rounded-full overflow-hidden">
           <div
             style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-            className="h-full bg-gradient-to-r from-rose-400 to-pink-500 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-rose-fg to-accent transition-all duration-300"
           />
         </div>
       </div>
 
       {/* Question Card */}
-      <div className="bg-white rounded-[36px] p-6 sm:p-8 space-y-6 border-2 border-[#FCE7F3] shadow-xs">
+      <div className="bg-surface rounded-[36px] p-6 sm:p-8 space-y-6 border-2 border-line shadow-xs">
         <div className="space-y-2">
-          <span className="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#F472B6] text-xs font-bold uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-tint text-accent-text text-xs font-bold uppercase tracking-wider">
             Trắc Nghiệm Phản Xạ
           </span>
-          <h3 className="text-xl sm:text-2xl font-extrabold text-gray-800 leading-snug pt-1">
+          <h3 className="text-xl sm:text-2xl font-extrabold text-ink leading-snug pt-1">
             {currentQ.promptText}
           </h3>
         </div>
@@ -422,15 +422,15 @@ export const QuizMode: React.FC<QuizModeProps> = ({
         {/* 4 Choices Grid */}
         <div className="grid grid-cols-1 gap-3 pt-2">
           {currentQ.options.map((option, idx) => {
-            let optionStyle = 'bg-white hover:bg-[#FFF1F2] border-[#FCE7F3] text-gray-700';
+            let optionStyle = 'bg-surface hover:bg-tint border-line text-ink-2';
 
             if (isAnswered) {
               if (idx === currentQ.correctAnswerIndex) {
-                optionStyle = 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold shadow-2xs';
+                optionStyle = 'bg-ok-bg border-ok-text/30 text-ok-text font-bold shadow-2xs';
               } else if (idx === selectedOptionIndex) {
-                optionStyle = 'bg-rose-50 border-rose-300 text-rose-800 font-bold';
+                optionStyle = 'bg-rose-bg border-rose-fg/30 text-rose-fg font-bold';
               } else {
-                optionStyle = 'bg-gray-50 border-gray-100 text-gray-400 opacity-60';
+                optionStyle = 'bg-canvas-2 border-line text-ink-3 opacity-60';
               }
             }
 
@@ -443,17 +443,17 @@ export const QuizMode: React.FC<QuizModeProps> = ({
                 className={`w-full p-4 rounded-2xl border-2 text-left text-sm transition-all flex items-center justify-between cursor-pointer ${optionStyle}`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-xl bg-[#FFF1F2] text-[#F472B6] font-bold flex items-center justify-center text-xs flex-shrink-0">
+                  <span className="w-7 h-7 rounded-xl bg-tint text-accent-text font-bold flex items-center justify-center text-xs flex-shrink-0">
                     {String.fromCharCode(65 + idx)}
                   </span>
                   <span>{option}</span>
                 </div>
 
                 {isAnswered && idx === currentQ.correctAnswerIndex && (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-ok-text flex-shrink-0" />
                 )}
                 {isAnswered && idx === selectedOptionIndex && idx !== currentQ.correctAnswerIndex && (
-                  <XCircle className="w-5 h-5 text-rose-500 flex-shrink-0" />
+                  <XCircle className="w-5 h-5 text-rose-fg flex-shrink-0" />
                 )}
               </button>
             );
@@ -462,18 +462,18 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
         {/* Explanation Card after answer */}
         {isAnswered && (
-          <div data-quiz-feedback className="p-4 rounded-2xl bg-[#FFF1F2] border border-[#FCE7F3] space-y-2">
+          <div data-quiz-feedback className="p-4 rounded-2xl bg-tint border border-line space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#F472B6]">Giải Thích Từ Vựng:</span>
-              <span className="text-xs font-semibold text-gray-600">
+              <span className="text-xs font-bold text-accent-text">Giải Thích Từ Vựng:</span>
+              <span className="text-xs font-semibold text-ink-2">
                 {currentQ.vocabulary.word} ({currentQ.vocabulary.part_of_speech})
               </span>
             </div>
-            <p className="text-sm font-bold text-gray-800">
+            <p className="text-sm font-bold text-ink">
               👉 Nghĩa: {currentQ.vocabulary.meaning}
             </p>
             {currentQ.vocabulary.example && (
-              <p className="text-xs text-gray-600 italic">
+              <p className="text-xs text-ink-2 italic">
                 Ví dụ: &ldquo;{currentQ.vocabulary.example}&rdquo;
               </p>
             )}
@@ -484,7 +484,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
         {isAnswered && (
           <button
             onClick={handleNextQuestion}
-            className="w-full py-3.5 px-6 rounded-2xl bg-[#F472B6] hover:bg-[#ec4899] text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-2xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>
               {currentQuestionIndex < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Kết Quả Quiz'}

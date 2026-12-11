@@ -66,7 +66,7 @@ function ToolButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`toeic-pressable inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] sm:flex-none ${active ? "border-[#F9A8D4] bg-[#FCE7F3] text-[#9D174D] shadow-2xs" : "border-transparent text-[#6D5561] hover:bg-white hover:text-[#9D174D]"}`}
+      className={`toeic-pressable inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex-none ${active ? "border-line bg-tint text-accent-text shadow-2xs" : "border-transparent text-ink-2 hover:bg-surface hover:text-accent-text"}`}
     >
       {children}
       <span>{label}</span>
@@ -94,7 +94,7 @@ function NoteFormatButton({
       aria-label={label}
       aria-pressed={active}
       onMouseDown={onMouseDown}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#493B42] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50 ${active ? "bg-[#FCE7F3] text-[#9D174D]" : "hover:bg-[#FFF1F2]"}`}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 ${active ? "bg-tint text-accent-text" : " hover:bg-tint-2"}`}
     >
       {children}
     </button>
@@ -229,10 +229,10 @@ export function ToeicNotesPanel({
       {!compactHeader && (
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-extrabold text-[#493B42]">
+            <h3 className="font-extrabold text-ink">
               {questionId ? "Ghi chú câu hỏi" : "Ghi chú bài thi"}
             </h3>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-2">
               Lưu trên tài khoản, có thể tiếp tục trên thiết bị khác.
             </p>
           </div>
@@ -241,7 +241,7 @@ export function ToeicNotesPanel({
               type="button"
               onClick={() => void remove()}
               disabled={busy}
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-xs font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-xs font-bold text-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg/30"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Xóa
             </button>
@@ -250,11 +250,11 @@ export function ToeicNotesPanel({
       )}
       {loading ? (
         <div
-          className="flex items-center gap-2 text-sm text-gray-500"
+          className="flex items-center gap-2 text-sm text-ink-2"
           role="status"
         >
           <LoaderCircle
-            className="h-4 w-4 animate-spin text-[#F472B6]"
+            className="h-4 w-4 animate-spin text-accent-text"
             aria-hidden="true"
           />{" "}
           Đang tải ghi chú…
@@ -264,12 +264,12 @@ export function ToeicNotesPanel({
           <label className="sr-only" htmlFor="toeic-rich-note-editor">
             Nội dung ghi chú
           </label>
-          <div className="flex flex-wrap items-center gap-1 border-b border-[#FCE7F3] pb-2" role="toolbar" aria-label="Định dạng ghi chú">
+          <div className="flex flex-wrap items-center gap-1 border-b border-line pb-2" role="toolbar" aria-label="Định dạng ghi chú">
             <NoteFormatButton label="In đậm" title="In đậm (Ctrl/Cmd+B)" active={activeFormats.bold} onMouseDown={runFormatCommand("bold")}><Bold className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="In nghiêng" title="In nghiêng (Ctrl/Cmd+I)" active={activeFormats.italic} onMouseDown={runFormatCommand("italic")}><Italic className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Gạch chân" title="Gạch chân (Ctrl/Cmd+U)" active={activeFormats.underline} onMouseDown={runFormatCommand("underline")}><Underline className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Gạch ngang" title="Gạch ngang" active={activeFormats.strike} onMouseDown={runFormatCommand("strikeThrough")}><Strikethrough className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
-            <span className="mx-1 h-5 w-px bg-[#FBCFE8]" aria-hidden="true" />
+            <span className="mx-1 h-5 w-px bg-tint-2" aria-hidden="true" />
             <NoteFormatButton label="Danh sách dấu đầu dòng" title="Danh sách dấu đầu dòng" active={false} onMouseDown={runFormatCommand("insertUnorderedList")}><List className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Danh sách đánh số" title="Danh sách đánh số" active={false} onMouseDown={runFormatCommand("insertOrderedList")}><ListOrdered className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
             <NoteFormatButton label="Danh sách checklist" title="Danh sách checklist" active={false} onMouseDown={toggleChecklistFormat}><CheckSquare className="h-4 w-4" aria-hidden="true" /></NoteFormatButton>
@@ -280,7 +280,7 @@ export function ToeicNotesPanel({
                 disabled={busy}
                 aria-label="Xóa ghi chú"
                 title="Xóa ghi chú"
-                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg/30"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -288,9 +288,9 @@ export function ToeicNotesPanel({
           </div>
           <div className="relative flex-1">
             {!content.trim() && (
-              <div className="pointer-events-none absolute inset-x-1 top-1 space-y-2 text-sm italic text-slate-400">
+              <div className="pointer-events-none absolute inset-x-1 top-1 space-y-2 text-sm italic text-ink-3">
                 <p>Viết ghi chú của bạn tại đây...</p>
-                <p className="text-xs text-slate-400/80">Ctrl+B: in đậm · Ctrl+I: nghiêng · Ctrl+U: gạch chân</p>
+                <p className="text-xs text-ink-3/80">Ctrl+B: in đậm · Ctrl+I: nghiêng · Ctrl+U: gạch chân</p>
               </div>
             )}
             <div
@@ -321,7 +321,7 @@ export function ToeicNotesPanel({
               }}
               onKeyUp={refreshFormats}
               onMouseUp={refreshFormats}
-              className="min-h-48 w-full rounded-xl bg-transparent p-1 text-sm leading-6 text-[#493B42] focus:outline-none [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_ul[data-toeic-list='checklist']]:list-none [&_ul[data-toeic-list='checklist']]:pl-0"
+              className="min-h-48 w-full rounded-xl bg-transparent p-1 text-sm leading-6 text-ink focus:outline-none [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_ul[data-toeic-list='checklist']]:list-none [&_ul[data-toeic-list='checklist']]:pl-0"
             />
           </div>
           <textarea
@@ -333,8 +333,8 @@ export function ToeicNotesPanel({
             placeholder="Ghi lại mẹo, từ khóa hoặc điều cần ôn…"
             className="hidden"
           />
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#FCE7F3] pt-3">
-            <span className="text-xs text-slate-500 tabular-nums note-text-counter" aria-live="polite">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <span className="text-xs text-ink-2 tabular-nums note-text-counter" aria-live="polite">
               {getToeicRichNotePlainText(parseStoredToeicNoteContent(content)).length}/5000 ký tự
             </span>
             <span className="hidden" aria-live="polite">
@@ -344,7 +344,7 @@ export function ToeicNotesPanel({
               type="button"
               onClick={() => void save()}
               disabled={busy || !content.trim()}
-              className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed disabled:opacity-50"
+              className="toeic-pressable inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />{" "}
               {busy ? "Đang lưu…" : "Lưu ghi chú"}
@@ -354,7 +354,7 @@ export function ToeicNotesPanel({
       )}
       {error && (
         <p
-          className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700"
+          className="rounded-xl bg-rose-bg p-3 text-sm text-rose-fg"
           role="alert"
         >
           {error}
@@ -377,7 +377,7 @@ export function DictationTool({
   const [revealed, setRevealed] = useState(false);
   if (!transcript)
     return (
-      <div className="rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
+      <div className="rounded-xl bg-canvas-2 p-3 text-sm text-ink-2">
         Chính tả chỉ khả dụng trong Practice sau khi đã mở phản hồi có
         transcript.
       </div>
@@ -385,8 +385,8 @@ export function DictationTool({
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="font-extrabold text-[#493B42]">Chính tả</h3>
-        <p className="text-xs text-gray-500">
+        <h3 className="font-extrabold text-ink">Chính tả</h3>
+        <p className="text-xs text-ink-2">
           Kết quả chỉ là luyện tập, không đổi đáp án hoặc điểm thi.
         </p>
       </div>
@@ -402,21 +402,21 @@ export function DictationTool({
         }}
         rows={4}
         placeholder="Gõ lại câu bạn vừa nghe…"
-        className="w-full resize-y rounded-2xl border border-[#FBCFE8] p-3 text-sm leading-6 focus:border-[#F472B6] focus:outline-none"
+        className="w-full resize-y rounded-2xl border border-line p-3 text-sm leading-6 focus:border-accent focus:outline-none"
       />
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setComparison(evaluateDictation(transcript, input))}
           disabled={!input.trim()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#F472B6] px-4 text-sm font-bold text-white disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent disabled:opacity-50"
         >
           <Check className="h-4 w-4" aria-hidden="true" /> Kiểm tra
         </button>
         <button
           type="button"
           onClick={() => setRevealed((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#FBCFE8] px-4 text-sm font-bold text-[#9D174D]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-bold text-accent-text"
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" />{" "}
           {revealed ? "Ẩn transcript" : "Hiện transcript"}
@@ -427,14 +427,14 @@ export function DictationTool({
             setInput("");
             setComparison(null);
           }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#FCE7F3] px-3 text-sm font-bold text-gray-600"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold text-ink-2"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" /> Xóa
         </button>
       </div>
       {comparison && (
         <div
-          className={`rounded-2xl p-4 text-sm ${comparison.isMatch ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}
+          className={`rounded-2xl p-4 text-sm ${comparison.isMatch ? "bg-ok-bg text-ok-text" : "bg-no-bg text-no-text"}`}
           role="status"
         >
           <p className="font-extrabold">
@@ -452,7 +452,7 @@ export function DictationTool({
       )}
       {revealed && (
         <p
-          className="rounded-xl bg-[#FFF8FA] p-3 text-sm leading-6 text-[#493B42]"
+          className="rounded-xl bg-canvas-2 p-3 text-sm leading-6 text-ink"
           aria-label="Transcript"
         >
           {transcript}
@@ -522,12 +522,12 @@ export function ToeicLearningToolsPanel({
   useEffect(() => () => onAnnotationModeChange?.('select'), [questionId, onAnnotationModeChange]);
   return (
     <section
-      className="rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] p-1"
+      className="rounded-xl border border-line bg-canvas-2 p-1"
       aria-label="Công cụ học"
     >
       <div className="flex flex-wrap items-center gap-1">
         {showLabel && (
-          <span className="mr-1 inline-flex min-h-10 items-center px-2 text-xs font-black text-[#493B42]">
+          <span className="mr-1 inline-flex min-h-10 items-center px-2 text-xs font-black text-ink">
             Công cụ học
           </span>
         )}
@@ -543,7 +543,7 @@ export function ToeicLearningToolsPanel({
           className={
             tool === "annotation"
               ? ""
-              : "mt-3 border-t border-[#FCE7F3] p-2 pt-4"
+              : "mt-3 border-t border-line p-2 pt-4"
           }
         >
           {tool === "notes" && (

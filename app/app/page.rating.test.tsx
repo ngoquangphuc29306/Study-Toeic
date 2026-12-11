@@ -22,7 +22,7 @@ vi.mock('../../contexts/ToastContext', () => ({ useToast: () => ({ showToast: vi
 vi.mock('../../services/appDataService', () => ({ loadAppCoreData: mocks.snapshot, loadAppDataSnapshot: mocks.snapshot, loadAppDerivedData: mocks.derived }));
 vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update }));
 vi.mock('../../features/review-reminder', () => ({ useReviewReminder: () => ({}), ReviewReminderPopup: () => null }));
-vi.mock('../../components/Navbar', () => ({ Navbar: () => null }));
+vi.mock('../../components/Navbar', () => ({ Navbar: ({ children }: { children?: React.ReactNode }) => <>{children}</> }));
 vi.mock('../../components/Dashboard', () => ({ Dashboard: (props: ComponentProps<typeof Dashboard>) => {
   mocks.rate = props.onUpdateProgress;
   return <><output>{JSON.stringify(props.vocabularies)}</output><button onClick={() => props.onSelectTopicForFlashcard('all')}>Study</button></>;

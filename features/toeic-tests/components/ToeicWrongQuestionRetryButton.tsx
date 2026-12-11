@@ -156,15 +156,15 @@ export function ToeicWrongQuestionRetryButton({
         role="dialog"
         aria-modal="true"
         aria-labelledby="toeic-retry-wrong-title"
-        className="w-full max-w-md rounded-2xl border border-[#FBCFE8] bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-bg text-rose-fg">
               <RotateCcw className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 id="toeic-retry-wrong-title" className="text-base font-extrabold text-[#493B42]">
+            <h2 id="toeic-retry-wrong-title" className="text-base font-extrabold text-ink">
               {conflictAttemptId ? 'Đề đang có phiên luyện dở' : 'Làm lại các câu trả lời sai?'}
             </h2>
           </div>
@@ -176,7 +176,7 @@ export function ToeicWrongQuestionRetryButton({
             }}
             disabled={busy}
             aria-label="Đóng"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-pink-50 hover:text-pink-700 disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-tint hover:text-accent-text disabled:opacity-40"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -184,11 +184,11 @@ export function ToeicWrongQuestionRetryButton({
 
         {conflictAttemptId ? (
           <>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-ink-2">
               Đề này đang có một phiên luyện tập khác chưa hoàn thành. Bạn muốn quay lại làm tiếp phiên cũ hay hủy phiên cũ để làm lại các câu sai ngay?
             </p>
             {error && (
-              <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert">
+              <p className="mt-3 rounded-xl border border-rose-fg/30 bg-rose-bg px-3 py-2 text-xs font-semibold text-rose-fg" role="alert">
                 {error}
               </p>
             )}
@@ -201,7 +201,7 @@ export function ToeicWrongQuestionRetryButton({
                   setConflictAttemptId(null);
                   router.push(`/app/tests/attempts/${conflictAttemptId}`);
                 }}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-pink-200 bg-pink-50 px-4 text-sm font-bold text-pink-700 hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-tint px-4 text-sm font-bold text-accent-text hover:bg-tint-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 Tiếp tục phiên đang làm
@@ -210,7 +210,7 @@ export function ToeicWrongQuestionRetryButton({
                 type="button"
                 disabled={busy}
                 onClick={() => void replaceAndStart()}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-60"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-rose-fg px-4 text-sm font-bold text-on-accent shadow-sm hover:bg-rose-fg/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg disabled:opacity-60"
               >
                 {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {busy ? 'Đang tạo phiên…' : 'Hủy phiên cũ & Tạo phiên mới'}
@@ -219,12 +219,12 @@ export function ToeicWrongQuestionRetryButton({
           </>
         ) : (
           <>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-ink-2">
               Hệ thống sẽ tạo một phiên luyện tập mới chỉ gồm các câu bạn đã làm sai. Lịch sử và kết quả bài làm cũ vẫn được giữ nguyên.
             </p>
 
             {error && (
-              <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert">
+              <p className="mt-3 rounded-xl border border-rose-fg/30 bg-rose-bg px-3 py-2 text-xs font-semibold text-rose-fg" role="alert">
                 {error}
               </p>
             )}
@@ -234,7 +234,7 @@ export function ToeicWrongQuestionRetryButton({
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={busy}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line bg-surface px-4 text-sm font-bold text-ink-2 hover:bg-canvas-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
               >
                 Hủy
               </button>
@@ -245,7 +245,7 @@ export function ToeicWrongQuestionRetryButton({
                     setConfirming(false);
                     router.push(`/app/tests/${fallbackTestId}`);
                   }}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-4 text-sm font-bold text-pink-700 hover:bg-pink-100"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line bg-tint px-4 text-sm font-bold text-accent-text hover:bg-tint-2"
                 >
                   Mở trang đề
                 </button>
@@ -254,7 +254,7 @@ export function ToeicWrongQuestionRetryButton({
                 type="button"
                 onClick={() => void start()}
                 disabled={busy}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#F472B6] px-4 text-sm font-bold text-white shadow-sm hover:bg-[#EC4899] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:opacity-60"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent shadow-sm hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
               >
                 {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {busy ? 'Đang tạo phiên…' : 'Bắt đầu làm lại'}
@@ -278,7 +278,7 @@ export function ToeicWrongQuestionRetryButton({
         }}
         className={
           className ??
-          'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#FBCFE8] bg-white px-3.5 text-sm font-bold text-[#9D174D] transition hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]'
+          'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-bold text-accent-text transition hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
         }
       >
         <RotateCcw className="h-4 w-4" aria-hidden="true" />

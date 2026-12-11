@@ -299,7 +299,7 @@ export function AccountPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFBFD]">
+    <div className="min-h-screen bg-canvas text-ink">
       <Navbar
         activeTab="account"
         setActiveTab={handleNavigateTab}
@@ -309,7 +309,7 @@ export function AccountPage() {
           setGuideTab(tab);
           setIsGuideOpen(true);
         }}
-      />
+      >
 
       {isGuideOpen && (
       <OnboardingGuideModal
@@ -321,11 +321,11 @@ export function AccountPage() {
 
       )}
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 pb-16 animate-in fade-in duration-300">
+      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 pb-16 animate-in fade-in duration-300">
         {/* Toast Notification */}
         {toast && (
           <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-bold text-white transition-all animate-in slide-in-from-bottom-5 duration-200 ${
-            toast.type === 'success' ? 'bg-emerald-600 shadow-emerald-200' : 'bg-rose-600 shadow-rose-200'
+            toast.type === 'success' ? 'bg-ok-text shadow-card' : 'bg-rose-fg shadow-card'
           }`}>
             {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
             <span>{toast.message}</span>
@@ -333,15 +333,15 @@ export function AccountPage() {
         )}
 
         {/* Page Title */}
-        <div className="border-b border-[#FCE7F3] pb-5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#DB2777] uppercase tracking-wider mb-1.5">
+        <div className="border-b border-line pb-5">
+          <div className="flex items-center gap-2 text-xs font-bold text-accent-text uppercase tracking-wider mb-1.5">
             <User className="w-3.5 h-3.5" />
             <span>Tài khoản cá nhân</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2D1B24] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
             Quản Lý Hồ Sơ & Bảo Mật
           </h1>
-          <p className="text-sm text-[#6B5560] mt-1">
+          <p className="text-sm text-ink-2 mt-1">
             Cập nhật thông tin cá nhân, cài đặt mật khẩu và quản lý phiên đăng nhập của bạn.
           </p>
         </div>
@@ -352,24 +352,24 @@ export function AccountPage() {
         {/* Left Column: Avatar & Basic Info Card */}
         <div className="lg:col-span-1 space-y-6">
           {/* Avatar Card */}
-          <div className="bg-white rounded-3xl p-6 border border-[#FCE7F3] shadow-sm relative overflow-hidden flex flex-col items-center text-center">
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-pink-100/60 rounded-full blur-2xl pointer-events-none" />
+          <div className="bg-surface rounded-3xl p-6 border border-line shadow-sm relative overflow-hidden flex flex-col items-center text-center">
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-tint/60 rounded-full blur-2xl pointer-events-none" />
 
             {/* Avatar Container */}
             <div className="relative group mb-4">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#F472B6] via-pink-300 to-[#FF85A1] shadow-lg shadow-pink-100">
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-accent shadow-lg shadow-card">
                 {avatarPreview || profile?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatarPreview || profile?.avatarUrl || ''}
                     alt="Avatar"
-                    className="w-full h-full object-cover rounded-full bg-white"
+                    className="w-full h-full object-cover rounded-full bg-surface"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-gradient-to-br from-[#F472B6] to-[#FFB6C1] flex items-center justify-center text-white text-2xl font-bold">
+                  <div className="w-full h-full rounded-full bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-on-accent text-2xl font-bold">
                     {profile?.displayName?.[0]?.toUpperCase() || profile?.email?.[0]?.toUpperCase() || 'U'}
                   </div>
                 )}
@@ -379,7 +379,7 @@ export function AccountPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-1 right-1 p-2.5 rounded-full bg-[#F472B6] hover:bg-[#EC4899] text-white shadow-md transition-all group-hover:scale-110 cursor-pointer"
+                className="absolute bottom-1 right-1 p-2.5 rounded-full bg-accent hover:bg-accent-hover text-on-accent shadow-md transition-all group-hover:scale-110 cursor-pointer"
                 title="Đổi ảnh đại diện"
                 aria-label="Đổi ảnh đại diện"
               >
@@ -397,25 +397,25 @@ export function AccountPage() {
             </div>
 
             {/* Display Name & Email */}
-            <h2 className="text-lg font-bold text-slate-800">
+            <h2 className="text-lg font-bold text-ink">
               {profile?.displayName || profile?.email?.split('@')[0] || 'User'}
             </h2>
-            <p className="text-xs font-medium text-slate-500 mt-0.5">{profile?.email || 'Không có email'}</p>
+            <p className="text-xs font-medium text-ink-2 mt-0.5">{profile?.email || 'Không có email'}</p>
 
             {/* Avatar Actions */}
             {selectedFile && (
-              <div className="w-full mt-4 p-3 bg-[#FFF9FA] border border-[#FCE7F3] rounded-2xl">
-                <p className="text-xs text-slate-600 mb-2">Ảnh đã chọn: {selectedFile.name}</p>
+              <div className="w-full mt-4 p-3 bg-canvas border border-line rounded-2xl">
+                <p className="text-xs text-ink-2 mb-2">Ảnh đã chọn: {selectedFile.name}</p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleAvatarUpload}
                     disabled={isUploadingAvatar}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-white bg-[#F472B6] rounded-lg hover:bg-[#EC4899] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-on-accent bg-accent rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isUploadingAvatar ? (
                       <>
-                        <span className="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span className="inline-block w-3 h-3 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                         Đang tải...
                       </>
                     ) : (
@@ -438,7 +438,7 @@ export function AccountPage() {
                       }
                     }}
                     disabled={isUploadingAvatar}
-                    className="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors disabled:opacity-50"
+                    className="px-3 py-2 text-xs font-medium text-ink-2 bg-tint rounded-lg hover:bg-tint-2 transition-colors disabled:opacity-50"
                   >
                     Hủy
                   </button>
@@ -451,11 +451,11 @@ export function AccountPage() {
                 type="button"
                 onClick={handleAvatarRemove}
                 disabled={isRemovingAvatar}
-                className="mt-4 flex items-center gap-2 px-4 py-2 text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-4 flex items-center gap-2 px-4 py-2 text-xs font-medium text-no-text bg-no-bg border border-no-text/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isRemovingAvatar ? (
                   <>
-                    <span className="inline-block w-3 h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-3 h-3 border-2 border-no-text border-t-transparent rounded-full animate-spin" />
                     Đang xóa...
                   </>
                 ) : (
@@ -469,13 +469,13 @@ export function AccountPage() {
 
             {/* Account Created Date */}
             {profile?.createdAt && (
-              <div className="w-full mt-6 pt-6 border-t border-[#FCE7F3]">
-                <div className="bg-[#FFF9FA] p-3 rounded-2xl border border-[#FCE7F3]">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 mb-1">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+              <div className="w-full mt-6 pt-6 border-t border-line">
+                <div className="bg-canvas p-3 rounded-2xl border border-line">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-ink-2 mb-1">
+                    <Calendar className="w-3.5 h-3.5 text-sky-fg" />
                     <span>Ngày tham gia</span>
                   </div>
-                  <p className="text-xs font-bold text-slate-700">
+                  <p className="text-xs font-bold text-ink-2">
                     {new Date(profile.createdAt).toLocaleDateString('vi-VN', {
                       year: 'numeric',
                       month: 'long',
@@ -492,25 +492,25 @@ export function AccountPage() {
         <div className="lg:col-span-2 space-y-8">
 
           {/* Section 1: Profile Information Form */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#FCE7F3] shadow-sm space-y-6">
-            <div className="flex items-center gap-2.5 pb-4 border-b border-[#FCE7F3]">
-              <div className="p-2 rounded-xl bg-[#FFF1F2] text-[#F472B6]">
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line shadow-sm space-y-6">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-line">
+              <div className="p-2 rounded-xl bg-tint text-accent-text">
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-800">Thông Tin Cá Nhân</h3>
-                <p className="text-xs text-slate-500">Cập nhật tên hiển thị và email tài khoản</p>
+                <h3 className="text-base sm:text-lg font-bold text-ink">Thông Tin Cá Nhân</h3>
+                <p className="text-xs text-ink-2">Cập nhật tên hiển thị và email tài khoản</p>
               </div>
             </div>
 
             <div className="space-y-5">
               {/* Display Name */}
               <div className="space-y-1.5">
-                <label htmlFor="displayName" className="block text-xs font-bold text-slate-700">
-                  Tên hiển thị <span className="text-rose-500">*</span>
+                <label htmlFor="displayName" className="block text-xs font-bold text-ink-2">
+                  Tên hiển thị <span className="text-no-text">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-3">
                     <User className="w-4 h-4" />
                   </div>
                   <input
@@ -521,21 +521,21 @@ export function AccountPage() {
                     disabled={isLoadingProfile || isSavingProfile}
                     placeholder="Nhập tên hiển thị của bạn"
                     maxLength={80}
-                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-[#FFF9FA] border border-[#FCE7F3] text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F472B6] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-canvas border border-line text-ink font-medium focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
 
               {/* Email (Read-only) */}
               <div className="space-y-1.5">
-                <label htmlFor="email" className="block text-xs font-bold text-slate-700">
+                <label htmlFor="email" className="block text-xs font-bold text-ink-2">
                   Email tài khoản
                 </label>
                 {isLoadingProfile ? (
-                  <div className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl animate-pulse" />
+                  <div className="w-full h-10 bg-canvas-2 border border-line rounded-xl animate-pulse" />
                 ) : (
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-3">
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
@@ -543,7 +543,7 @@ export function AccountPage() {
                       type="email"
                       value={profile?.email || ''}
                       disabled
-                      className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 text-slate-500 font-medium cursor-not-allowed"
+                      className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-canvas-2 border border-line text-ink-2 font-medium cursor-not-allowed"
                     />
                   </div>
                 )}
@@ -552,7 +552,7 @@ export function AccountPage() {
               {/* Profile Error Message */}
               {profileError && (
                 <div
-                  className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm"
+                  className="bg-no-bg border border-no-text/30 text-no-text px-3 py-2 rounded-xl text-sm"
                   role="alert"
                   aria-live="polite"
                 >
@@ -563,7 +563,7 @@ export function AccountPage() {
               {/* Profile Success Message */}
               {profileSuccess && (
                 <div
-                  className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-2"
+                  className="bg-ok-bg border border-ok-text/30 text-ok-text px-3 py-2 rounded-xl text-sm flex items-center gap-2"
                   role="status"
                   aria-live="polite"
                 >
@@ -578,7 +578,7 @@ export function AccountPage() {
                   type="button"
                   onClick={handleProfileSave}
                   disabled={isSavingProfile || isLoadingProfile}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#F472B6] to-[#FF85A1] hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-pink-200 transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-accent hover:opacity-95 text-on-accent font-extrabold text-sm shadow-md shadow-card transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSavingProfile ? (
                     <>
@@ -597,14 +597,14 @@ export function AccountPage() {
           </div>
 
           {/* Section 2: Security & Password */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#FCE7F3] shadow-sm space-y-6">
-            <div className="flex items-center gap-2.5 pb-4 border-b border-[#FCE7F3]">
-              <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line shadow-sm space-y-6">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-line">
+              <div className="p-2 rounded-xl bg-no-bg text-no-text">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-800">Bảo Mật Mật Khẩu</h3>
-                <p className="text-xs text-slate-500">Đổi mật khẩu mới để bảo vệ tài khoản tốt hơn</p>
+                <h3 className="text-base sm:text-lg font-bold text-ink">Bảo Mật Mật Khẩu</h3>
+                <p className="text-xs text-ink-2">Đổi mật khẩu mới để bảo vệ tài khoản tốt hơn</p>
               </div>
             </div>
 
@@ -613,11 +613,11 @@ export function AccountPage() {
 
                 {/* New Password */}
                 <div className="space-y-1.5">
-                  <label htmlFor="newPassword" className="block text-xs font-bold text-slate-700">
+                  <label htmlFor="newPassword" className="block text-xs font-bold text-ink-2">
                     Mật khẩu mới
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-3">
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
@@ -629,13 +629,13 @@ export function AccountPage() {
                       disabled={isSubmittingPassword}
                       placeholder="Tối thiểu 8 ký tự"
                       autoComplete="new-password"
-                      className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-[#FFF9FA] border border-[#FCE7F3] text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F472B6] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-canvas border border-line text-ink font-medium focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
                       disabled={isSubmittingPassword}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer disabled:opacity-50"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-ink-3 hover:text-ink-2 cursor-pointer disabled:opacity-50"
                       aria-label={showNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                     >
                       {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -645,11 +645,11 @@ export function AccountPage() {
 
                 {/* Confirm Password */}
                 <div className="space-y-1.5">
-                  <label htmlFor="confirmPassword" className="block text-xs font-bold text-slate-700">
+                  <label htmlFor="confirmPassword" className="block text-xs font-bold text-ink-2">
                     Xác nhận mật khẩu
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-3">
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
@@ -661,13 +661,13 @@ export function AccountPage() {
                       disabled={isSubmittingPassword}
                       placeholder="Nhập lại mật khẩu mới"
                       autoComplete="new-password"
-                      className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-[#FFF9FA] border border-[#FCE7F3] text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F472B6] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-canvas border border-line text-ink font-medium focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       disabled={isSubmittingPassword}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer disabled:opacity-50"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-ink-3 hover:text-ink-2 cursor-pointer disabled:opacity-50"
                       aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -679,7 +679,7 @@ export function AccountPage() {
               {/* Password Error */}
               {passwordError && (
                 <div
-                  className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm"
+                  className="bg-no-bg border border-no-text/30 text-no-text px-3 py-2 rounded-xl text-sm"
                   role="alert"
                   aria-live="polite"
                 >
@@ -690,7 +690,7 @@ export function AccountPage() {
               {/* Password Success */}
               {passwordSuccess && (
                 <div
-                  className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-sm flex items-center gap-2"
+                  className="bg-ok-bg border border-ok-text/30 text-ok-text px-3 py-2 rounded-xl text-sm flex items-center gap-2"
                   role="status"
                   aria-live="polite"
                 >
@@ -704,7 +704,7 @@ export function AccountPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingPassword}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2D1B24] hover:bg-[#3F2633] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-ink hover:bg-ink/90 text-canvas font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSubmittingPassword ? (
                     <>
@@ -723,34 +723,34 @@ export function AccountPage() {
           </div>
 
           {/* Section 3: Sessions & Logout */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#FCE7F3] shadow-sm space-y-6">
-            <div className="flex items-center gap-2.5 pb-4 border-b border-[#FCE7F3]">
-              <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line shadow-sm space-y-6">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-line">
+              <div className="p-2 rounded-xl bg-sky-bg text-sky-fg">
                 <LogOut className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-800">Phiên Đăng Nhập</h3>
-                <p className="text-xs text-slate-500">Quản lý phiên đăng nhập của bạn</p>
+                <h3 className="text-base sm:text-lg font-bold text-ink">Phiên Đăng Nhập</h3>
+                <p className="text-xs text-ink-2">Quản lý phiên đăng nhập của bạn</p>
               </div>
             </div>
 
             {/* Session Info */}
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-slate-700">Phiên đăng nhập hiện tại</p>
-              <p className="text-sm text-slate-500">Bạn đang đăng nhập trên thiết bị này.</p>
+              <p className="text-sm font-semibold text-ink-2">Phiên đăng nhập hiện tại</p>
+              <p className="text-sm text-ink-2">Bạn đang đăng nhập trên thiết bị này.</p>
             </div>
 
             {/* Logout Action */}
-            <div className="pt-4 border-t border-[#FCE7F3] flex items-center justify-between">
+            <div className="pt-4 border-t border-line flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-700">Đăng xuất khỏi thiết bị</p>
-                <p className="text-[11px] text-slate-500">Kết thúc phiên làm việc hiện tại trên trình duyệt này</p>
+                <p className="text-xs font-bold text-ink-2">Đăng xuất khỏi thiết bị</p>
+                <p className="text-[11px] text-ink-2">Kết thúc phiên làm việc hiện tại trên trình duyệt này</p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(true)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-sm border border-rose-200 transition-all cursor-pointer shadow-2xs"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-no-bg text-no-text font-extrabold text-sm border border-no-text/30 transition-all cursor-pointer shadow-2xs"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Đăng Xuất</span>
@@ -779,15 +779,15 @@ export function AccountPage() {
           aria-modal="true"
           aria-labelledby="logout-title"
         >
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-[#FCE7F3] shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-line shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-2xl bg-no-bg text-no-text flex items-center justify-center mx-auto">
               <LogOut className="w-6 h-6" />
             </div>
 
             <div className="text-center space-y-1">
-              <h3 id="logout-title" className="text-lg font-bold text-slate-800">Xác nhận Đăng Xuất</h3>
-              <p className="text-xs text-slate-500">
-                Bạn có chắc chắn muốn đăng xuất khỏi tài khoản <strong className="text-slate-800">{profile?.email}</strong> không?
+              <h3 id="logout-title" className="text-lg font-bold text-ink">Xác nhận Đăng Xuất</h3>
+              <p className="text-xs text-ink-2">
+                Bạn có chắc chắn muốn đăng xuất khỏi tài khoản <strong className="text-ink">{profile?.email}</strong> không?
               </p>
             </div>
 
@@ -795,16 +795,17 @@ export function AccountPage() {
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(false)}
-                className="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+                className="flex-1 py-2.5 rounded-2xl bg-tint hover:bg-tint-2 text-ink-2 text-xs font-bold transition-all cursor-pointer"
               >
                 Hủy bỏ
               </button>
-              <SignOutButton className="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer shadow-md shadow-rose-200 justify-center" />
+              <SignOutButton className="flex-1 py-2.5 rounded-2xl bg-rose-fg hover:bg-rose-fg/90 text-on-accent text-xs font-bold transition-all cursor-pointer shadow-md shadow-card justify-center" />
             </div>
           </div>
         </div>
       )}
       </main>
+      </Navbar>
     </div>
   );
 }

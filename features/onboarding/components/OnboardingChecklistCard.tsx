@@ -48,92 +48,85 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
   return (
     <section
       aria-label="Hướng dẫn bắt đầu nhanh"
-      className="rounded-3xl border border-[#FBCFE8] bg-white p-5 sm:p-6 shadow-[0_10px_28px_rgba(236,72,153,0.07)] space-y-4"
+      className="rounded-3xl border border-line bg-surface p-4 sm:p-5 shadow-card space-y-3.5"
     >
-      {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1F2] border border-[#FBCFE8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9D174D]">
-              {allCompleted ? (
-                <>
-                  <PartyPopper className="w-3.5 h-3.5 text-[#EC4899]" />
-                  Hoàn tất làm quen
-                </>
-              ) : (
-                <>
-                  <Compass className="w-3.5 h-3.5 text-[#EC4899]" />
-                  Bắt đầu nhanh · {completedCount}/3
-                </>
-              )}
-            </span>
-          </div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#2D1B24] tracking-tight">
+      {/* Compact Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-[11px] font-extrabold text-accent-text">
+            {allCompleted ? (
+              <>
+                <PartyPopper className="size-3.5" />
+                Hoàn tất
+              </>
+            ) : (
+              <>
+                <Compass className="size-3.5" />
+                Nhiệm vụ tân thủ · {completedCount}/3
+              </>
+            )}
+          </span>
+          <h2 className="text-sm sm:text-base font-extrabold text-ink tracking-tight">
             {allCompleted
               ? 'Bạn đã nắm trọn vòng lặp học trên EasyTOEIC!'
-              : '3 bước để bắt đầu học TOEIC hiệu quả ngay hôm nay'}
+              : '3 bước khởi đầu nhanh'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#6B5560]">
-            {allCompleted
-              ? 'Tiếp tục duy trì chuỗi Streak mỗi ngày hoặc mở lại hướng dẫn bất cứ lúc nào trong menu Avatar.'
-              : 'Hoàn thành nhanh 3 bước dưới đây để có bộ từ đầu tiên, kích hoạt Streak và thử Khu Game phản xạ.'}
-          </p>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onStartTour}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF7FA] px-3 py-1.5 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-bold text-accent-text hover:bg-tint transition-colors cursor-pointer"
           >
-            <Compass className="w-3.5 h-3.5" />
+            <Compass className="size-3.5" />
             <span>Xem Tour</span>
           </button>
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Ẩn hướng dẫn bắt đầu nhanh"
-            className="inline-flex items-center gap-1 rounded-xl border border-transparent px-2.5 py-1.5 text-xs font-semibold text-[#7D6671] hover:bg-[#FFF5F9] hover:text-[#2D1B24] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-ink-2 hover:bg-canvas-2 hover:text-ink transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-3.5" />
             <span>Ẩn</span>
           </button>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="h-1.5 w-full rounded-full bg-[#FCE7F3] overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-tint overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6] transition-all duration-500"
+          className="h-full rounded-full bg-accent transition-all duration-500"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      {/* 3 Action Steps */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+      {/* 3 Compact Action Steps */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Step 1: Vocabulary */}
         <div
           className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             hasVocabulary
-              ? 'border-emerald-200 bg-emerald-50/40'
-              : 'border-[#FCE7F3] bg-[#FFFBFD]'
+              ? 'border-ok-text/30 bg-ok-bg/40'
+              : 'border-line bg-canvas'
           }`}
         >
           <div className="flex items-start gap-3">
             <span
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                 hasVocabulary
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-[#2D1B24] text-white'
+                  ? 'bg-ok-dot text-on-accent'
+                  : 'bg-ink text-canvas'
               }`}
             >
               {hasVocabulary ? <Check className="w-3.5 h-3.5" /> : '1'}
             </span>
             <div className="space-y-1 min-w-0">
-              <h3 className="text-sm font-extrabold text-[#2D1B24]">
+              <h3 className="text-sm font-extrabold text-ink">
                 Có bộ từ vựng đầu tiên
               </h3>
-              <p className="text-xs text-[#6B5560] leading-relaxed">
+              <p className="text-xs text-ink-2 leading-relaxed">
                 {hasVocabulary
                   ? 'Kho từ của bạn đã sẵn sàng để ôn Flashcard và chơi Game.'
                   : 'Nạp nhanh 15 từ TOEIC mẫu trong 1 click hoặc dùng AI tạo file Excel từ ảnh/ghi chú của bạn.'}
@@ -147,7 +140,7 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
                 type="button"
                 onClick={onSeedStarterPack}
                 disabled={isSeedingStarterPack}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2D1B24] px-3 py-2 text-xs font-bold text-white hover:bg-[#3F2633] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-3 py-2 text-xs font-bold text-canvas hover:bg-ink/90 transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isSeedingStarterPack ? (
                   <>
@@ -156,7 +149,7 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#F472B6]" />
+                    <Sparkles className="w-3.5 h-3.5 text-accent-text" />
                     <span>Dùng 15 từ TOEIC mẫu</span>
                   </>
                 )}
@@ -165,9 +158,9 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
             <button
               type="button"
               onClick={onOpenAiExcelGuide}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-accent-text hover:bg-tint transition-colors cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#EC4899]" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-accent-text" />
               <span>Tạo Excel bằng AI</span>
             </button>
           </div>
@@ -177,25 +170,25 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
         <div
           className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             hasStudied
-              ? 'border-emerald-200 bg-emerald-50/40'
-              : 'border-[#FCE7F3] bg-[#FFFBFD]'
+              ? 'border-ok-text/30 bg-ok-bg/40'
+              : 'border-line bg-canvas'
           }`}
         >
           <div className="flex items-start gap-3">
             <span
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                 hasStudied
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-[#2D1B24] text-white'
+                  ? 'bg-ok-dot text-on-accent'
+                  : 'bg-ink text-canvas'
               }`}
             >
               {hasStudied ? <Check className="w-3.5 h-3.5" /> : '2'}
             </span>
             <div className="space-y-1 min-w-0">
-              <h3 className="text-sm font-extrabold text-[#2D1B24]">
+              <h3 className="text-sm font-extrabold text-ink">
                 Học 1 lượt Flashcard hoặc Luyện đề
               </h3>
-              <p className="text-xs text-[#6B5560] leading-relaxed">
+              <p className="text-xs text-ink-2 leading-relaxed">
                 {hasStudied
                   ? 'Tuyệt vời! Bạn đã bắt đầu kích hoạt chuỗi Streak học tập.'
                   : 'Lật vài thẻ Flashcard SRS hoặc làm thử 1 đề ETS bấm giờ để bắt đầu chuỗi Streak.'}
@@ -209,7 +202,7 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
               onClick={onStartFlashcard}
               disabled={!hasVocabulary}
               title={!hasVocabulary ? 'Hãy hoàn thành Bước 1 để có từ học Flashcard' : undefined}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-3 py-2 text-xs font-bold text-white hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-bold text-on-accent hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Học Flashcards</span>
@@ -217,9 +210,9 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
             <button
               type="button"
               onClick={onOpenToeicTests}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-xs font-bold text-[#2D1B24] hover:bg-[#FFF7FA] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink hover:bg-canvas-2 transition-colors cursor-pointer"
             >
-              <ClipboardCheck className="w-3.5 h-3.5 text-[#EC4899]" />
+              <ClipboardCheck className="w-3.5 h-3.5 text-accent-text" />
               <span>Thử Luyện đề</span>
             </button>
           </div>
@@ -229,25 +222,25 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
         <div
           className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             hasPlayedGame
-              ? 'border-emerald-200 bg-emerald-50/40'
-              : 'border-[#FCE7F3] bg-[#FFFBFD]'
+              ? 'border-ok-text/30 bg-ok-bg/40'
+              : 'border-line bg-canvas'
           }`}
         >
           <div className="flex items-start gap-3">
             <span
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                 hasPlayedGame
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-[#2D1B24] text-white'
+                  ? 'bg-ok-dot text-on-accent'
+                  : 'bg-ink text-canvas'
               }`}
             >
               {hasPlayedGame ? <Check className="w-3.5 h-3.5" /> : '3'}
             </span>
             <div className="space-y-1 min-w-0">
-              <h3 className="text-sm font-extrabold text-[#2D1B24]">
+              <h3 className="text-sm font-extrabold text-ink">
                 Khám phá khu Game phản xạ
               </h3>
-              <p className="text-xs text-[#6B5560] leading-relaxed">
+              <p className="text-xs text-ink-2 leading-relaxed">
                 {hasPlayedGame
                   ? 'Bạn đã khám phá Khu Game TOEIC — thử đấu bạn bè và leo top tuần nhé!'
                   : 'Ôn lại qua 8 mini-game (Trắc nghiệm, Nối từ, Word Blast, Nghe chép...) và lên bảng xếp hạng.'}
@@ -259,9 +252,9 @@ export const OnboardingChecklistCard: React.FC<OnboardingChecklistCardProps> = (
             <button
               type="button"
               onClick={onOpenGames}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] px-3 py-2 text-xs font-bold text-[#9D174D] hover:bg-[#FCE7F3] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-tint px-3 py-2 text-xs font-bold text-accent-text hover:bg-tint-2 transition-colors cursor-pointer"
             >
-              <Gamepad2 className="w-3.5 h-3.5 text-[#EC4899]" />
+              <Gamepad2 className="w-3.5 h-3.5 text-accent-text" />
               <span>Vào Khu Game →</span>
             </button>
           </div>

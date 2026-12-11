@@ -436,11 +436,11 @@ export function GoalSettings({
       <div className="space-y-1">
         <h2
           id={sectionHeadingId}
-          className="text-lg sm:text-xl font-black tracking-tight text-gray-900"
+          className="text-lg sm:text-xl font-black tracking-tight text-ink"
         >
           Mục tiêu & Nhắc học tự nguyện
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           Mọi mục tiêu và lịch nhắc đều mặc định tắt — bạn có thể chọn nhịp học phù hợp với mình và thay đổi bất cứ lúc nào.
         </p>
       </div>
@@ -451,30 +451,30 @@ export function GoalSettings({
           data-motion-reveal=""
           onSubmit={handleSaveDayGoal}
           aria-label="Cài đặt mục tiêu ngày"
-          className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+          className="rounded-2xl border border-line bg-surface p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-accent/50"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-0.5">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Clock aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+              <h3 className="text-base font-bold text-ink flex items-center gap-2">
+                <Clock aria-hidden="true" className="w-4 h-4 text-accent-text" />
                 <span>Mục tiêu ngày (tùy chọn)</span>
               </h3>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ink-2">
                 Chọn tối đa một chỉ tiêu: số phút học chủ động (gợi ý 10 phút) hoặc số từ mới hợp lệ lần đầu (gợi ý 5 từ).
               </p>
             </div>
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-xs font-bold text-gray-700 mb-1.5">
+            <legend className="text-xs font-bold text-ink-2 mb-1.5">
               Loại mục tiêu ngày
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-accent/40 ${
                   dayMode === 'none'
-                    ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                    : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA]'
+                    ? 'border-accent bg-tint text-accent-text'
+                    : 'border-line bg-surface text-ink-2 hover:bg-canvas'
                 }`}
               >
                 <input
@@ -489,10 +489,10 @@ export function GoalSettings({
               </label>
 
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-accent/40 ${
                   dayMode === 'active_minutes'
-                    ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                    : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA]'
+                    ? 'border-accent bg-tint text-accent-text'
+                    : 'border-line bg-surface text-ink-2 hover:bg-canvas'
                 }`}
               >
                 <input
@@ -507,14 +507,14 @@ export function GoalSettings({
               </label>
 
               <label
-                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                className={`min-h-[44px] flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 motion-reduce:transition-none focus-within:ring-2 focus-within:ring-accent/40 ${
                   !newWordsSupported
                     ? dayMode === 'new_words'
-                      ? 'border-amber-300 bg-amber-50 text-amber-900 cursor-not-allowed'
-                      : 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
+                      ? 'border-no-text/30 bg-no-bg text-no-text cursor-not-allowed'
+                      : 'border-line bg-canvas-2 text-ink-2 cursor-not-allowed'
                     : dayMode === 'new_words'
-                      ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                      : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF9FA] cursor-pointer'
+                      ? 'border-accent bg-tint text-accent-text cursor-pointer'
+                      : 'border-line bg-surface text-ink-2 hover:bg-canvas cursor-pointer'
                 }`}
               >
                 <input
@@ -532,8 +532,8 @@ export function GoalSettings({
           </fieldset>
 
           {!newWordsSupported && (
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-              <Info aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-slate-600" />
+            <div className="flex items-start gap-2 rounded-xl border border-line bg-canvas-2 p-3 text-xs text-ink-2">
+              <Info aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-ink-2" />
               <p>
                 {hasExistingUnsupportedNewWordsGoal ? (
                   <>
@@ -552,7 +552,7 @@ export function GoalSettings({
             <div className="space-y-1.5">
               <label
                 htmlFor={dayTargetInputId}
-                className="block text-xs font-bold text-gray-700"
+                className="block text-xs font-bold text-ink-2"
               >
                 {dayMode === 'active_minutes'
                   ? 'Số phút mục tiêu mỗi ngày (gợi ý 10 phút)'
@@ -571,23 +571,23 @@ export function GoalSettings({
                   setDayError(null);
                   setDaySavedNotice(null);
                 }}
-                className="w-full max-w-[180px] min-h-[44px] rounded-xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-base font-bold text-gray-900 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
+                className="w-full max-w-[180px] min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2 text-base font-bold text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:border-line disabled:bg-canvas-2 disabled:text-ink-2 disabled:cursor-not-allowed"
               />
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ink-2">
                 Đổi mục tiêu trong ngày sẽ tính lại từ đầu ngày hôm nay, không sửa hồi tố ngày cũ.
               </p>
             </div>
           )}
 
           {dayError && (
-            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg">
               <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{dayError}</span>
             </div>
           )}
 
           {daySavedNotice && (
-            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-ok-text/30 bg-ok-bg p-2.5 text-xs font-semibold text-ok-text">
               <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
               <span>{daySavedNotice}</span>
             </div>
@@ -597,7 +597,7 @@ export function GoalSettings({
             type="submit"
             disabled={dayBusy}
             aria-busy={dayBusy || undefined}
-            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+            className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
           >
             <span>{dayBusy ? 'Đang lưu...' : 'Lưu mục tiêu ngày'}</span>
           </button>
@@ -608,27 +608,27 @@ export function GoalSettings({
           data-motion-reveal=""
           onSubmit={handleSaveWeekGoal}
           aria-label="Cài đặt mục tiêu tuần"
-          className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+          className="rounded-2xl border border-line bg-surface p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-accent/50"
         >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Target aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+              <h3 className="text-base font-bold text-ink flex items-center gap-2">
+                <Target aria-hidden="true" className="w-4 h-4 text-accent-text" />
                 <span>Mục tiêu tuần (1–7 ngày học)</span>
               </h3>
               {weekGoal?.status === 'orientation' && (
-                <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+                <span className="inline-flex items-center rounded-full border border-sky-fg/30 bg-sky-bg px-2.5 py-0.5 text-xs font-semibold text-sky-fg">
                   Tuần làm quen
                 </span>
               )}
             </div>
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-ink-2">
               Thay đổi mục tiêu tuần áp dụng từ thứ Hai tới. Tuần thiết lập giữa kỳ là tuần làm quen và không cộng vào huy hiệu tuần.
             </p>
           </div>
 
           {nextWeekGoal && (
-            <div className="rounded-xl border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-2 text-xs text-[#9D174D]">
+            <div className="rounded-xl border border-line bg-canvas-2 px-3 py-2 text-xs text-accent-text">
               Đã lên lịch tuần tới ({nextWeekGoal.startsOn}):{' '}
               <strong className="tabular-nums">{nextWeekGoal.target} ngày học</strong>
               {nextWeekGoal.focus ? ` · ${getFocusLabel(nextWeekGoal.focus)}` : ''}
@@ -636,8 +636,8 @@ export function GoalSettings({
             </div>
           )}
 
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-[#F3C6DB] bg-[#FFFDFD] px-3.5 py-2.5 min-h-[44px] cursor-pointer">
-            <span className="text-xs sm:text-sm font-semibold text-gray-800">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-2 px-3.5 py-2.5 min-h-[44px] cursor-pointer">
+            <span className="text-xs sm:text-sm font-semibold text-ink">
               Bật kế hoạch mục tiêu tuần (gợi ý 3 ngày)
             </span>
             <input
@@ -658,7 +658,7 @@ export function GoalSettings({
               <div className="space-y-1.5">
                 <label
                   htmlFor={weekDaysInputId}
-                  className="block text-xs font-bold text-gray-700"
+                  className="block text-xs font-bold text-ink-2"
                 >
                   Số ngày học có ý nghĩa mỗi tuần (1–7)
                 </label>
@@ -676,10 +676,10 @@ export function GoalSettings({
                           setWeekError(null);
                           setWeekSavedNotice(null);
                         }}
-                        className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-sm font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer ${
+                        className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-sm font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                           active
-                            ? 'border-[#DB2777] bg-[#DB2777] text-white'
-                            : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF1F2]'
+                            ? 'border-accent bg-accent text-on-accent'
+                            : 'border-line bg-surface text-ink-2 hover:bg-tint'
                         }`}
                       >
                         {days}
@@ -692,7 +692,7 @@ export function GoalSettings({
               <div className="space-y-1.5">
                 <label
                   htmlFor={weekFocusSelectId}
-                  className="block text-xs font-bold text-gray-700"
+                  className="block text-xs font-bold text-ink-2"
                 >
                   Trọng tâm tuần (tùy chọn)
                 </label>
@@ -704,7 +704,7 @@ export function GoalSettings({
                     setWeekError(null);
                     setWeekSavedNotice(null);
                   }}
-                  className="w-full min-h-[44px] rounded-xl border border-[#FBCFE8] bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D]"
+                  className="w-full min-h-[44px] rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {FOCUS_PRESETS.map((preset) => (
                     <option key={preset.value || 'none'} value={preset.value}>
@@ -714,7 +714,7 @@ export function GoalSettings({
                 </select>
               </div>
 
-              <label className="flex items-center gap-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-gray-800 cursor-pointer">
+              <label className="flex items-center gap-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={weekRepeat}
@@ -731,14 +731,14 @@ export function GoalSettings({
           )}
 
           {weekError && (
-            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+            <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg">
               <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{weekError}</span>
             </div>
           )}
 
           {weekSavedNotice && (
-            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+            <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-ok-text/30 bg-ok-bg p-2.5 text-xs font-semibold text-ok-text">
               <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
               <span>{weekSavedNotice}</span>
             </div>
@@ -750,7 +750,7 @@ export function GoalSettings({
                 type="submit"
                 disabled={weekBusy}
                 aria-busy={weekBusy || undefined}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               >
                 <span>{weekBusy ? 'Đang lưu...' : 'Lưu mục tiêu tuần'}</span>
               </button>
@@ -762,7 +762,7 @@ export function GoalSettings({
                 onClick={handleStopRepeatWeek}
                 disabled={weekBusy}
                 aria-busy={weekBusy || undefined}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer"
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-accent-text hover:bg-tint disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
               >
                 <Repeat aria-hidden="true" className="w-4 h-4" />
                 <span>Tắt lặp lại (giữ tuần này)</span>
@@ -775,7 +775,7 @@ export function GoalSettings({
                 onClick={handleCancelCurrentWeek}
                 disabled={weekBusy}
                 aria-busy={weekBusy || undefined}
-                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer"
+                className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-fg/30 bg-rose-bg px-4 py-2.5 text-xs sm:text-sm font-semibold text-rose-fg disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
               >
                 <XCircle aria-hidden="true" className="w-4 h-4" />
                 <span>Hủy mục tiêu tuần này</span>
@@ -790,21 +790,21 @@ export function GoalSettings({
         data-motion-reveal=""
         onSubmit={handleSaveReminder}
         aria-label="Cài đặt nhắc học trong trang web"
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-[#F9A8D4]"
+        className="rounded-2xl border border-line bg-surface p-5 space-y-4 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 motion-reduce:transition-none hover:border-accent/50"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <Bell aria-hidden="true" className="w-4 h-4 text-[#BE185D]" />
+            <h3 className="text-base font-bold text-ink flex items-center gap-2">
+              <Bell aria-hidden="true" className="w-4 h-4 text-accent-text" />
               <span>Nhắc học nhẹ nhàng trong trang web</span>
             </h3>
-            <p id={reminderHelpId} className="text-xs text-gray-600 leading-relaxed">
+            <p id={reminderHelpId} className="text-xs text-ink-2 leading-relaxed">
               Mặc định tắt. Khi bật, lời nhắc chỉ hiện trong trang web sau giờ bạn chọn khi bạn ghé lại trong ngày — không đảm bảo nhắc đúng phút khi đã đóng trang web, và tối đa 1 lần/ngày trên toàn tài khoản (tính chung với nhắc ôn SRS).
             </p>
           </div>
 
           <label className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 cursor-pointer">
-            <span className="text-xs sm:text-sm font-bold text-gray-800">
+            <span className="text-xs sm:text-sm font-bold text-ink">
               {reminderEnabled ? 'Đang bật' : 'Đang tắt'}
             </span>
             <input
@@ -825,8 +825,8 @@ export function GoalSettings({
         {reminderEnabled && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-                <CalendarDays aria-hidden="true" className="w-3.5 h-3.5 text-[#BE185D]" />
+              <legend className="text-xs font-bold text-ink-2 flex items-center gap-1.5">
+                <CalendarDays aria-hidden="true" className="w-3.5 h-3.5 text-accent-text" />
                 <span>Ngày nhắc trong tuần (giờ Việt Nam)</span>
               </legend>
               <div className="flex flex-wrap gap-1.5">
@@ -839,10 +839,10 @@ export function GoalSettings({
                       aria-pressed={selected}
                       aria-label={item.fullLabel}
                       onClick={() => toggleReminderDay(item.day)}
-                      className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] cursor-pointer ${
+                      className={`toeic-pressable min-h-[44px] min-w-[44px] rounded-xl border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                         selected
-                          ? 'border-[#DB2777] bg-[#DB2777] text-white'
-                          : 'border-[#F3C6DB] bg-white text-gray-700 hover:bg-[#FFF1F2]'
+                          ? 'border-accent bg-accent text-on-accent'
+                          : 'border-line bg-surface text-ink-2 hover:bg-tint'
                       }`}
                     >
                       {item.label}
@@ -856,7 +856,7 @@ export function GoalSettings({
               <div className="space-y-1.5">
                 <label
                   htmlFor={reminderTimeId}
-                  className="block text-xs font-bold text-gray-700"
+                  className="block text-xs font-bold text-ink-2"
                 >
                   Khung giờ nhắc (sau giờ này khi mở trang web)
                 </label>
@@ -869,11 +869,11 @@ export function GoalSettings({
                     setReminderError(null);
                     setReminderSavedNotice(null);
                   }}
-                  className="min-h-[44px] rounded-xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-base font-bold text-gray-900 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D]"
+                  className="min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2 text-base font-bold text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-gray-800 cursor-pointer">
+              <label className="flex items-center gap-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={reminderPaused}
@@ -891,14 +891,14 @@ export function GoalSettings({
         )}
 
         {reminderError && (
-          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+          <div role="alert" data-motion-status="" className="flex items-start gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg">
             <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{reminderError}</span>
           </div>
         )}
 
         {reminderSavedNotice && (
-          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+          <div role="status" aria-live="polite" data-motion-status="" className="flex items-center gap-2 rounded-xl border border-ok-text/30 bg-ok-bg p-2.5 text-xs font-semibold text-ok-text">
             <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
             <span>{reminderSavedNotice}</span>
           </div>
@@ -908,7 +908,7 @@ export function GoalSettings({
           type="submit"
           disabled={reminderBusy}
           aria-busy={reminderBusy || undefined}
-          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+          className="toeic-pressable min-h-[44px] scroll-my-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
         >
           <span>{reminderBusy ? 'Đang lưu...' : 'Lưu cài đặt nhắc học'}</span>
         </button>

@@ -182,7 +182,7 @@ export function InvitationListener() {
     <aside
       role="dialog"
       aria-label="Lời mời chơi Game"
-      className="fixed right-4 top-4 z-50 w-[min(calc(100%-2rem),340px)] rounded-3xl border border-[#FBCFE8] bg-white p-4 shadow-[0_14px_38px_rgba(236,72,153,0.18)]"
+      className="fixed right-4 top-4 z-50 w-[min(calc(100%-2rem),340px)] rounded-3xl border border-line bg-surface p-4 shadow-[0_14px_38px_rgba(236,72,153,0.18)]"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -190,15 +190,15 @@ export function InvitationListener() {
             avatarUrl={resolveAvatarUrl(activeInvite.inviterAvatarPath)}
             displayName={activeInvite.inviterName}
             sizeClassName="h-9 w-9 text-xs"
-            fallbackClassName="bg-gradient-to-br from-[#EC4899] to-[#F472B6]"
+            fallbackClassName="bg-accent"
             onImgError={() => markAvatarFailed(activeInvite.inviterAvatarPath)}
           />
           <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[#493B42]">
-              <span className="text-[#EC4899]">{activeInvite.inviterName}</span> đang mời bạn chơi{' '}
+            <p className="text-xs font-extrabold text-ink">
+              <span className="text-accent-text">{activeInvite.inviterName}</span> đang mời bạn chơi{' '}
               {game.title}
             </p>
-            <p className="mt-0.5 text-[11px] font-medium text-[#7A5969]">
+            <p className="mt-0.5 text-[11px] font-medium text-ink-2">
               {activeInvite.length} {game.unitLabel} ·{' '}
               {activeInvite.mode === 'friends' ? 'Phòng bạn bè' : 'So tài nhanh'}
             </p>
@@ -208,14 +208,14 @@ export function InvitationListener() {
           type="button"
           onClick={() => void handleRespond(false)}
           aria-label="Đóng lời mời"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-[#FFF1F2] hover:text-[#9D174D]"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-tint hover:text-accent-text"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-[11px] font-bold text-rose-600">
+        <p role="alert" className="mt-2 text-[11px] font-bold text-rose-fg">
           {error}
         </p>
       )}
@@ -225,7 +225,7 @@ export function InvitationListener() {
           type="button"
           disabled={responding}
           onClick={() => void handleRespond(true)}
-          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-3 text-xs font-extrabold text-white shadow-xs hover:from-[#DB2777] hover:to-[#EC4899] disabled:opacity-55"
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-extrabold text-on-accent shadow-xs hover:bg-accent disabled:opacity-55"
         >
           <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
           Vào chơi
@@ -234,17 +234,17 @@ export function InvitationListener() {
           type="button"
           disabled={responding}
           onClick={() => void handleRespond(false)}
-          className="inline-flex min-h-9 items-center justify-center rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-xs font-bold text-[#7A5969] hover:bg-[#FFF1F2]"
+          className="inline-flex min-h-9 items-center justify-center rounded-xl border border-line bg-canvas-2 px-3 text-xs font-bold text-ink-2 hover:bg-tint"
         >
           Để sau
         </button>
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#FCE7F3] pt-2 text-[10px] font-bold text-[#9B8591]">
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2 text-[10px] font-bold text-ink-3">
         <button
           type="button"
           onClick={() => void handleQuickPref('quiet')}
-          className="inline-flex items-center gap-1 hover:text-[#9D174D]"
+          className="inline-flex items-center gap-1 hover:text-accent-text"
         >
           <Moon className="h-3 w-3" aria-hidden="true" />
           Không làm phiền khi luyện
@@ -252,7 +252,7 @@ export function InvitationListener() {
         <button
           type="button"
           onClick={() => void handleQuickPref('off')}
-          className="inline-flex items-center gap-1 hover:text-rose-600"
+          className="inline-flex items-center gap-1 hover:text-rose-fg"
         >
           <BellOff className="h-3 w-3" aria-hidden="true" />
           Tắt mọi lời mời

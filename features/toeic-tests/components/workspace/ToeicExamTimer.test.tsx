@@ -38,13 +38,13 @@ it('ticks down every second with tabular-nums and shows warning style below 300s
     const el = dom.container.firstElementChild as HTMLElement;
     expect(el.textContent).toBe('05:01');
     expect(el.className).toContain('tabular-nums');
-    expect(el.className).not.toContain('text-[#E11D48]');
+    expect(el.className).not.toContain('text-no-text');
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
     expect(el.textContent).toBe('04:59');
-    expect(el.className).toContain('text-[#E11D48]');
+    expect(el.className).toContain('text-no-text');
   } finally {
     await dom.unmount();
     vi.useRealTimers();

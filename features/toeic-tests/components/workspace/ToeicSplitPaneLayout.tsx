@@ -78,7 +78,7 @@ export function ToeicSplitPaneLayout({
 
   if (!hasLeftContent) {
     return (
-      <div className="mx-auto w-full max-w-3xl bg-[#FFF7FA] p-4 sm:p-7">
+      <div className="mx-auto w-full max-w-3xl bg-canvas-2 p-4 sm:p-7">
         {right}
       </div>
     );
@@ -87,11 +87,11 @@ export function ToeicSplitPaneLayout({
   return (
     <div
       ref={containerRef}
-      className={`flex flex-col overflow-hidden bg-white lg:flex-row ${desktopHeightClass}`}
+      className={`flex flex-col overflow-hidden bg-surface lg:flex-row ${desktopHeightClass}`}
     >
       <section
         style={{ ["--toeic-left-pane" as string]: `${ratio}%` }}
-        className="min-w-0 border-b border-pink-100 bg-[#FFFCFD] p-5 sm:p-7 lg:w-[var(--toeic-left-pane)] lg:shrink-0 lg:overflow-y-auto lg:border-b-0"
+        className="min-w-0 border-b border-line bg-canvas-2 p-5 sm:p-7 lg:w-[var(--toeic-left-pane)] lg:shrink-0 lg:overflow-y-auto lg:border-b-0"
       >
         {left}
       </section>
@@ -147,14 +147,14 @@ export function ToeicSplitPaneLayout({
             commitRatio(MAX_RATIO);
           }
         }}
-        className="group hidden w-2 shrink-0 cursor-col-resize select-none items-center justify-center bg-pink-50/70 transition-colors hover:bg-pink-100 focus-visible:bg-pink-200 focus-visible:outline-none lg:flex"
+        className="group hidden w-2 shrink-0 cursor-col-resize select-none items-center justify-center bg-tint/70 transition-colors hover:bg-tint focus-visible:bg-tint-2 focus-visible:outline-none lg:flex"
       >
         <span
           aria-hidden="true"
-          className="h-10 w-1 rounded-full bg-pink-200 transition-colors group-hover:bg-pink-400 group-focus-visible:bg-pink-500"
+          className="h-10 w-1 rounded-full bg-tint-2 transition-colors group-hover:bg-accent-hover group-focus-visible:bg-accent"
         />
       </div>
-      <section className="min-w-0 flex-1 bg-[#FFF7FA] p-4 sm:p-7 lg:overflow-y-auto">
+      <section className="min-w-0 flex-1 bg-canvas-2 p-4 sm:p-7 lg:overflow-y-auto">
         {right}
       </section>
     </div>

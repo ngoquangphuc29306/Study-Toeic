@@ -29,12 +29,12 @@ export function ToeicPassageRenderer({
       <section aria-labelledby={`passage-${passage.id}`} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#FCE7F3] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9D174D]">
+            <span className="rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-extrabold text-accent-text">
               Part {passage.part}
             </span>
             <h2
               id={`passage-${passage.id}`}
-              className="text-sm font-extrabold text-[#493B42] sm:text-base"
+              className="text-sm font-extrabold text-ink sm:text-base"
             >
               {passage.title || "Đoạn đọc"}
             </h2>
@@ -50,7 +50,7 @@ export function ToeicPassageRenderer({
                       .getElementById(`passage-${passage.id}-doc-${index}`)
                       ?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
-                  className="toeic-pressable rounded-lg border border-[#FBCFE8] bg-[#FFF9FB] px-2.5 py-1 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="toeic-pressable rounded-lg border border-line bg-canvas-2 px-2.5 py-1 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Đoạn {index + 1}
                 </button>
@@ -61,26 +61,26 @@ export function ToeicPassageRenderer({
 
         {passage.part === 6 && questionJumpItems && questionJumpItems.length > 0 && onSelectQuestion && (
           <div
-            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 py-2"
+            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-3 py-2"
             aria-label="Chỗ trống trong đoạn Part 6"
           >
-            <span className="mr-1 text-[11px] font-bold text-[#7A5969]">Chỗ trống:</span>
+            <span className="mr-1 text-[11px] font-bold text-ink-2">Chỗ trống:</span>
             {questionJumpItems.map((item) => (
               <button
                 key={item.questionId}
                 type="button"
                 onClick={() => onSelectQuestion(item.questionId, item.questionNumber)}
-                className={`toeic-pressable inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
+                className={`toeic-pressable inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   item.isCurrent
-                    ? "border-[#EC4899] bg-[#EC4899] text-white shadow-2xs"
+                    ? "border-accent bg-accent text-on-accent shadow-2xs"
                     : item.selectedAnswer
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70"
-                      : "border-[#FBCFE8] bg-white text-[#9D174D] hover:bg-[#FFF1F2]"
+                      ? "border-ok-text/30 bg-ok-bg text-ok-text hover:bg-ok-bg/70"
+                      : "border-line bg-surface text-accent-text hover:bg-tint"
                 }`}
               >
                 <span>[{item.questionNumber}]</span>
                 {item.selectedAnswer && (
-                  <span className={item.isCurrent ? "text-pink-100" : "text-emerald-600"}>
+                  <span className={item.isCurrent ? "text-accent-text" : "text-ok-text"}>
                     ({item.selectedAnswer})
                   </span>
                 )}
@@ -94,17 +94,17 @@ export function ToeicPassageRenderer({
             <article
               key={index}
               id={`passage-${passage.id}-doc-${index}`}
-              className="overflow-hidden rounded-2xl border border-[#FCE7F3] bg-white shadow-[0_3px_12px_rgba(236,72,153,0.05)]"
+              className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_3px_12px_rgba(236,72,153,0.05)]"
             >
               {(isMultiDoc || (doc.title && doc.title.trim() !== passage.title?.trim())) && (
-                <div className="flex items-center gap-2 border-b border-[#FCE7F3] bg-[#FFF9FB] px-4 py-2.5 sm:px-5">
+                <div className="flex items-center gap-2 border-b border-line bg-canvas-2 px-4 py-2.5 sm:px-5">
                   {isMultiDoc && (
-                    <span className="rounded-md bg-[#FCE7F3] px-2 py-0.5 text-[11px] font-extrabold text-[#9D174D]">
+                    <span className="rounded-md bg-tint px-2 py-0.5 text-[11px] font-extrabold text-accent-text">
                       Đoạn {index + 1}/{docs.length}
                     </span>
                   )}
                   {doc.title && doc.title.trim() !== passage.title?.trim() && (
-                    <h3 className="text-sm font-extrabold text-[#493B42]">{doc.title}</h3>
+                    <h3 className="text-sm font-extrabold text-ink">{doc.title}</h3>
                   )}
                 </div>
               )}
@@ -113,7 +113,7 @@ export function ToeicPassageRenderer({
                 data-toeic-text-target="passage"
                 data-toeic-text-target-id={passage.id}
                 data-toeic-document-index={index}
-                className="mx-auto max-w-[78ch] break-words px-4 py-4 text-[15px] leading-[1.7] text-[#3F2E37] sm:px-5"
+                className="mx-auto max-w-[78ch] break-words px-4 py-4 text-[15px] leading-[1.7] text-ink sm:px-5"
               >
                 <ToeicReadingDocument
                   body={doc.body}
@@ -130,28 +130,28 @@ export function ToeicPassageRenderer({
   }
   return (
     <section
-      className="rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-4 sm:p-5"
+      className="rounded-2xl border border-line bg-canvas-2 p-4 sm:p-5"
       aria-labelledby={`passage-${passage.id}`}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#EC4899]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent-text">
             Đoạn đọc
           </p>
           <h2
             id={`passage-${passage.id}`}
-            className="mt-1 text-base font-extrabold text-[#493B42]"
+            className="mt-1 text-base font-extrabold text-ink"
           >
             {passage.title || passage.passageType || "Nội dung bài nghe/đọc"}
           </h2>
         </div>
       </div>
-      <div className="space-y-2 text-[15px] leading-6 text-[#5E5057]">
+      <div className="space-y-2 text-[15px] leading-6 text-ink-2">
         {passage.content.documents.map((document, index) => (
           <div key={`${passage.id}-${index}`}>
             {document.title &&
               document.title.trim() !== passage.title?.trim() && (
-                <h3 className="mb-1 font-bold text-[#493B42]">
+                <h3 className="mb-1 font-bold text-ink">
                   {document.title}
                 </h3>
               )}

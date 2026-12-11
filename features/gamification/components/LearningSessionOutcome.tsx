@@ -9,7 +9,7 @@ type Props = { kind: LearningSessionKind; reference: string | null; receipts?: r
 export function LearningSessionOutcome({ sourcePending = false, sourceUnavailable = false, ...props }: Props) {
   const access = useLearningRollout();
   if (!access.enabled || !access.ownerId) return null;
-  if (sourceUnavailable || sourcePending) return <p role="status" className="mt-4 rounded-2xl border border-pink-100 bg-pink-50 p-4 text-sm text-slate-600">
+  if (sourceUnavailable || sourcePending) return <p role="status" className="mt-4 rounded-2xl border border-line bg-tint p-4 text-sm text-ink-2">
     {sourceUnavailable ? 'Một số hoạt động chưa được xác nhận thành tích. Bạn vẫn có thể tiếp tục học.'
       : 'Kết quả luyện tập vẫn được giữ. Đang xác nhận các hoạt động học tập…'}
   </p>;

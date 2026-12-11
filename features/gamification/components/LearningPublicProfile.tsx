@@ -43,22 +43,22 @@ interface FrameTitleMeta {
 const FRAME_TITLE_META: Record<number, FrameTitleMeta> = {
   5: {
     label: 'Khởi sắc',
-    frameClass: 'border-2 border-[#F472B6] bg-[#FFF1F2] text-[#BE185D]',
+    frameClass: 'border-2 border-accent bg-tint text-accent-text',
   },
   20: {
     label: 'Bền bước',
     frameClass:
-      'border-2 border-[#DB2777] ring-2 ring-[#F9A8D4] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
+      'border-2 border-accent ring-2 ring-tint-2 ring-offset-2 bg-tint text-accent-text',
   },
   50: {
     label: 'Vững nhịp',
     frameClass:
-      'border-2 border-[#BE185D] ring-2 ring-[#F472B6] ring-offset-2 bg-[#FCE7F3] text-[#9D174D]',
+      'border-2 border-accent ring-2 ring-accent ring-offset-2 bg-tint text-accent-text',
   },
   100: {
     label: 'Đường dài',
     frameClass:
-      'border-2 border-[#9D174D] ring-2 ring-[#DB2777] ring-offset-2 bg-[#FBCFE8] text-[#831843]',
+      'border-2 border-accent-hover ring-2 ring-accent ring-offset-2 bg-tint-2 text-accent-text',
   },
 };
 
@@ -104,7 +104,7 @@ function ProfileAvatar({
   const frameMeta = frameLevel !== null ? FRAME_TITLE_META[frameLevel] : null;
   const frameStyle = frameMeta
     ? frameMeta.frameClass
-    : 'border border-[#FBCFE8] bg-[#FFF1F2] text-[#9D174D]';
+    : 'border border-line bg-tint text-accent-text';
   const hasAvatar = Boolean(person.avatarUrl && person.avatarUrl.trim().length > 0 && !imgError);
 
   return (
@@ -179,26 +179,26 @@ export function LearningPublicProfile({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5 text-[#4A4A4A]"
+      className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-5 text-ink"
     >
 
       {accessExpired ? (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
+          className="rounded-2xl border border-line bg-tint p-6 text-center space-y-3"
         >
-          <Lock className="mx-auto h-6 w-6 text-[#BE185D]" aria-hidden={true} />
-          <p className="text-base font-semibold text-[#1F2937]">
+          <Lock className="mx-auto h-6 w-6 text-accent-text" aria-hidden={true} />
+          <p className="text-base font-semibold text-ink">
             Hồ sơ công khai hiện không khả dụng
           </p>
-          <p className="text-sm text-[#4B5563]">
+          <p className="text-sm text-ink-2">
             Phiên truy cập đã hết hạn hoặc người học đã tắt chế độ hồ sơ công khai.
           </p>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Tải lại
@@ -207,21 +207,21 @@ export function LearningPublicProfile({
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="rounded-2xl border border-rose-fg/30 bg-rose-bg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-700 mt-0.5" aria-hidden={true} />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-fg mt-0.5" aria-hidden={true} />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-rose-900">
+              <p className="text-sm font-semibold text-rose-fg">
                 Chưa thể tải hồ sơ công khai
               </p>
-              <p className="text-sm text-rose-800">{error}</p>
+              <p className="text-sm text-rose-fg">{error}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-sm font-semibold text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Thử lại
@@ -232,23 +232,23 @@ export function LearningPublicProfile({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-5 space-y-3"
+          className="rounded-2xl border border-line bg-canvas p-5 space-y-3"
         >
-          <p className="text-sm font-medium text-[#4B5563]">Đang tải hồ sơ công khai...</p>
-          <div className="h-16 rounded-xl bg-[#FCE7F3]/50" aria-hidden="true" />
+          <p className="text-sm font-medium text-ink-2">Đang tải hồ sơ công khai...</p>
+          <div className="h-16 rounded-xl bg-tint/50" aria-hidden="true" />
         </div>
       ) : data ? (
         <div data-motion-reveal className="space-y-5">
           {/* Identity + Selected Frame + Selected Title */}
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#F3C6DB] bg-[#FFF1F2]/70 p-4">
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-tint/70 p-4">
             <ProfileAvatar person={data.person} frameLevel={data.avatarFrame} />
 
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-lg font-bold text-[#1F2937]">
+                <p className="truncate text-lg font-bold text-ink">
                   {data.person.displayName}
                 </p>
-                <span className="rounded-full bg-[#FCE7F3] px-2.5 py-0.5 text-xs font-bold text-[#9D174D] tabular-nums">
+                <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-bold text-accent-text tabular-nums">
                   Lv.{data.person.level}
                 </span>
               </div>
@@ -257,14 +257,14 @@ export function LearningPublicProfile({
                 {titleMeta && (
                   <span
                     data-profile-title
-                    className="inline-flex items-center gap-1 rounded-full border border-[#F472B6] bg-[#FFF1F2] px-2.5 py-1 font-semibold text-[#831843]"
+                    className="inline-flex items-center gap-1 rounded-full border border-accent bg-tint px-2.5 py-1 font-semibold text-accent-text"
                   >
-                    <Award className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
+                    <Award className="h-3.5 w-3.5 text-accent-text" aria-hidden={true} />
                     Danh hiệu: {titleMeta.label}
                   </span>
                 )}
                 {frameMeta && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F3C6DB] bg-white px-2.5 py-1 font-medium text-[#4B5563]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink-2">
                     Khung: {frameMeta.label}
                   </span>
                 )}
@@ -274,13 +274,13 @@ export function LearningPublicProfile({
 
           {/* At most 3 featured badges */}
           <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-[#1F2937] flex items-center gap-1.5">
-              <Sparkles className="h-4 w-4 text-[#EC4899]" aria-hidden={true} />
+            <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4 text-accent-text" aria-hidden={true} />
               Huy hiệu nổi bật ({featuredBadges.length}/{MAX_FEATURED_BADGES})
             </h3>
 
             {featuredBadges.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-4 text-center text-sm text-[#4B5563]">
+              <div className="rounded-xl border border-dashed border-line bg-canvas p-4 text-center text-sm text-ink-2">
                 Người học chưa trưng bày huy hiệu nổi bật.
               </div>
             ) : (
@@ -297,14 +297,14 @@ export function LearningPublicProfile({
                     <li
                       key={`${badge.group}-${badge.milestone}-${index}`}
                       data-featured-badge
-                      className="rounded-xl border border-[#F3C6DB] bg-white p-3.5 flex items-center gap-3 shadow-xs"
+                      className="rounded-xl border border-line bg-surface p-3.5 flex items-center gap-3 shadow-xs"
                     >
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF1F2] text-[#BE185D]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-tint text-accent-text">
                         <Icon className="h-5 w-5" aria-hidden={true} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#1F2937]">{label}</p>
-                        <p className="text-xs font-medium text-[#9D174D] tabular-nums">
+                        <p className="truncate text-sm font-bold text-ink">{label}</p>
+                        <p className="text-xs font-medium text-accent-text tabular-nums">
                           {badge.group === 'founder'
                             ? 'Biểu trưng tri ân'
                             : `Mốc ${badge.milestone.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`}

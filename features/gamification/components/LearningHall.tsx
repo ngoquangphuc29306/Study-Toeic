@@ -123,20 +123,20 @@ function getRecordStateMeta(recordState: LearningPublicCard['recordState']) {
   if (recordState === 'current') {
     return {
       label: 'Đang giữ kỷ lục',
-      badgeClass: 'border-sky-300 bg-sky-100 text-sky-950',
-      cardClass: 'border-sky-300 bg-white ring-1 ring-sky-200/70',
-      groupClass: 'text-sky-800',
-      valueClass: 'text-sky-950',
+      badgeClass: 'border-sky-fg/30 bg-sky-bg text-sky-fg',
+      cardClass: 'border-sky-fg/30 bg-surface ring-1 ring-sky-fg/70',
+      groupClass: 'text-sky-fg',
+      valueClass: 'text-sky-fg',
       Icon: Award,
     };
   }
   if (recordState === 'past') {
     return {
       label: 'Từng giữ kỷ lục',
-      badgeClass: 'border-slate-300 bg-slate-100 text-slate-700',
-      cardClass: 'border-slate-200 bg-slate-50/80',
-      groupClass: 'text-slate-700',
-      valueClass: 'text-slate-800',
+      badgeClass: 'border-line bg-tint text-ink-2',
+      cardClass: 'border-line bg-canvas-2/80',
+      groupClass: 'text-ink-2',
+      valueClass: 'text-ink',
       Icon: Clock,
     };
   }
@@ -153,7 +153,7 @@ function HallAvatar({ person }: { person: CommunityPerson }) {
         src={person.avatarUrl!}
         alt={`Ảnh đại diện của ${person.displayName}`}
         onError={() => setImgError(true)}
-        className="h-10 w-10 shrink-0 rounded-full border border-[#F3C6DB] object-cover"
+        className="h-10 w-10 shrink-0 rounded-full border border-line object-cover"
       />
     );
   }
@@ -161,7 +161,7 @@ function HallAvatar({ person }: { person: CommunityPerson }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] bg-[#FFF1F2] text-xs font-semibold text-[#9D174D]"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-tint text-xs font-semibold text-accent-text"
     >
       {getInitials(person.displayName)}
     </span>
@@ -242,23 +242,23 @@ export function LearningHall({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-6 text-[#4A4A4A]"
+      className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-6 text-ink"
     >
       {/* Header */}
       <div data-motion-reveal className="space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <h2 id={headingId} className="text-xl sm:text-2xl font-bold text-[#1F2937]">
+            <h2 id={headingId} className="text-xl sm:text-2xl font-bold text-ink">
               Đại sảnh vinh danh
             </h2>
-            <p className="text-sm text-[#4B5563]">
+            <p className="text-sm text-ink-2">
               Vinh danh người dẫn đầu kỳ tuần/tháng đã chốt và các hành trình học tập bền bỉ có sự
               đồng ý công khai. Không vinh danh theo ngày và không thi đếm số lần vinh danh.
             </p>
           </div>
           {data && !isHiddenByState && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F3C6DB] bg-[#FFF9FA] px-3 py-1.5 text-xs font-medium text-[#4B5563] tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden={true} />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-accent-text" aria-hidden={true} />
               Dữ liệu tại {formatDateTime(data.asOf)}
             </span>
           )}
@@ -269,9 +269,9 @@ export function LearningHall({
       {revokeError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 flex items-center gap-2"
+          className="rounded-xl border border-rose-fg/30 bg-rose-bg px-4 py-3 text-sm text-rose-fg flex items-center gap-2"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700" aria-hidden={true} />
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-fg" aria-hidden={true} />
           <span>{revokeError}</span>
         </div>
       )}
@@ -281,21 +281,21 @@ export function LearningHall({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-[#FBCFE8] bg-[#FFF1F2] p-6 text-center space-y-3"
+          className="rounded-2xl border border-line bg-tint p-6 text-center space-y-3"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#BE185D] border border-[#F3C6DB]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent-text border border-line">
             <Lock className="h-6 w-6" aria-hidden={true} />
           </div>
-          <h3 className="text-base font-semibold text-[#1F2937]">
+          <h3 className="text-base font-semibold text-ink">
             Phiên truy cập Đại sảnh đã hết hạn
           </h3>
-          <p className="mx-auto max-w-md text-sm text-[#4B5563]">
+          <p className="mx-auto max-w-md text-sm text-ink-2">
             Các thẻ vinh danh tạm ẩn để đảm bảo quyền riêng tư. Vui lòng tải lại để tiếp tục xem.
           </p>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DB2777] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Tải lại
@@ -304,21 +304,21 @@ export function LearningHall({
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="rounded-2xl border border-rose-fg/30 bg-rose-bg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-700 mt-0.5" aria-hidden={true} />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-fg mt-0.5" aria-hidden={true} />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-rose-900">
+              <p className="text-sm font-semibold text-rose-fg">
                 Chưa thể tải Đại sảnh vinh danh
               </p>
-              <p className="text-sm text-rose-800">{error}</p>
+              <p className="text-sm text-rose-fg">{error}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onRetry}
-            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+            className="toeic-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-fg/30 bg-surface px-4 py-2 text-sm font-semibold text-rose-fg hover:bg-rose-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <RefreshCw className="h-4 w-4" aria-hidden={true} />
             Thử lại
@@ -329,12 +329,12 @@ export function LearningHall({
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-6 space-y-4"
+          className="rounded-2xl border border-line bg-canvas p-6 space-y-4"
         >
-          <p className="text-sm font-medium text-[#4B5563]">Đang tải Đại sảnh vinh danh...</p>
+          <p className="text-sm font-medium text-ink-2">Đang tải Đại sảnh vinh danh...</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-hidden="true">
-            <div className="h-40 rounded-2xl bg-[#FCE7F3]/50" />
-            <div className="h-40 rounded-2xl bg-[#FCE7F3]/50" />
+            <div className="h-40 rounded-2xl bg-tint/50" />
+            <div className="h-40 rounded-2xl bg-tint/50" />
           </div>
         </div>
       ) : data ? (
@@ -347,20 +347,20 @@ export function LearningHall({
             {/* Section A: Periodic Leaders */}
             <div
               data-hall-section="leaders"
-              className="flex flex-col rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-5 space-y-4"
+              className="flex flex-col rounded-2xl border border-line bg-canvas p-5 space-y-4"
             >
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-[#1F2937] flex items-center gap-2">
-                  <Crown className="h-5 w-5 text-[#EC4899]" aria-hidden={true} />
+                <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+                  <Crown className="h-5 w-5 text-accent-text" aria-hidden={true} />
                   Dẫn đầu kỳ đã chốt
                 </h3>
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-ink-2">
                   Ghi nhận mọi người đồng hạng nhất của kỳ tuần và kỳ tháng sau đối soát.
                 </p>
               </div>
 
               {data.leaders.length === 0 ? (
-                <div className="flex-1 rounded-xl border border-dashed border-[#FBCFE8] bg-white p-5 text-center text-sm text-[#4B5563]">
+                <div className="flex-1 rounded-xl border border-dashed border-line bg-surface p-5 text-center text-sm text-ink-2">
                   Chưa có người dẫn đầu nào được công bố cho kỳ đã chốt.
                 </div>
               ) : (
@@ -370,33 +370,33 @@ export function LearningHall({
                     return (
                       <li
                         key={card.id}
-                        className="rounded-xl border border-[#F3C6DB] bg-white p-4 space-y-2.5 shadow-xs"
+                        className="rounded-xl border border-line bg-surface p-4 space-y-2.5 shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <HallAvatar person={card.person} />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-[#1F2937]">
+                              <p className="truncate text-sm font-bold text-ink">
                                 {card.person.displayName}
                               </p>
-                              <p className="text-xs text-[#6B7280] tabular-nums">
+                              <p className="text-xs text-ink-2 tabular-nums">
                                 Lv.{card.person.level}
                               </p>
                             </div>
                           </div>
                           {periodBadge && (
-                            <span className="shrink-0 rounded-full bg-[#FCE7F3] px-2.5 py-1 text-xs font-semibold text-[#9D174D]">
+                            <span className="shrink-0 rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-accent-text">
                               {periodBadge}
                             </span>
                           )}
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
-                          <span className="font-medium text-[#374151]">
+                          <span className="font-medium text-ink">
                             {GROUP_LABELS[card.group] ?? card.group}
                           </span>
                           {card.value !== null && (
-                            <span className="font-bold text-[#BE185D] tabular-nums">
+                            <span className="font-bold text-accent-text tabular-nums">
                               {card.value.toLocaleString('vi-VN')} {card.unit}
                             </span>
                           )}
@@ -408,7 +408,7 @@ export function LearningHall({
                               type="button"
                               disabled={revokingId === card.id}
                               onClick={() => handleRevoke(card.id)}
-                              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-fg/30 bg-rose-bg px-3.5 py-2 text-xs font-semibold text-rose-fg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
                               {revokingId === card.id ? 'Đang gỡ...' : 'Gỡ khỏi Đại sảnh'}
@@ -425,14 +425,14 @@ export function LearningHall({
             {/* Section B: Learning Journeys */}
             <div
               data-hall-section="journeys"
-              className="flex flex-col rounded-2xl border border-[#FBCFE8] bg-[#FFF9FA] p-5 space-y-4"
+              className="flex flex-col rounded-2xl border border-line bg-canvas p-5 space-y-4"
             >
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-[#1F2937] flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-[#EC4899]" aria-hidden={true} />
+                <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-accent-text" aria-hidden={true} />
                   Hành trình bền bỉ
                 </h3>
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-ink-2">
                   Tôn vinh các mốc Nhớ lại, Gỡ nút thắt, Giữ lời, Nhịp học và Tích lũy — độc lập với
                   bảng xếp hạng.
                 </p>
@@ -451,10 +451,10 @@ export function LearningHall({
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleFilterClick(opt.value)}
-                      className={`toeic-pressable inline-flex min-h-[44px] items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${
+                      className={`toeic-pressable inline-flex min-h-[44px] items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
                         active
-                          ? 'bg-[#EC4899] text-white'
-                          : 'border border-[#F3C6DB] bg-white text-[#4B5563] hover:border-[#F472B6] hover:bg-[#FFF1F2]'
+                          ? 'bg-accent text-on-accent'
+                          : 'border border-line bg-surface text-ink-2 hover:border-accent hover:bg-tint'
                       }`}
                     >
                       {opt.label}
@@ -464,7 +464,7 @@ export function LearningHall({
               </div>
 
               {data.journeys.length === 0 ? (
-                <div className="flex-1 rounded-xl border border-dashed border-[#FBCFE8] bg-white p-5 text-center text-sm text-[#4B5563]">
+                <div className="flex-1 rounded-xl border border-dashed border-line bg-surface p-5 text-center text-sm text-ink-2">
                   Chưa có hành trình nào được chia sẻ trong nhóm này.
                 </div>
               ) : (
@@ -474,33 +474,33 @@ export function LearningHall({
                     return (
                       <li
                         key={card.id}
-                        className="rounded-xl border border-[#F3C6DB] bg-white p-4 space-y-2.5 shadow-xs"
+                        className="rounded-xl border border-line bg-surface p-4 space-y-2.5 shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <HallAvatar person={card.person} />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-[#1F2937]">
+                              <p className="truncate text-sm font-bold text-ink">
                                 {card.person.displayName}
                               </p>
-                              <p className="text-xs text-[#6B7280] tabular-nums">
+                              <p className="text-xs text-ink-2 tabular-nums">
                                 Lv.{card.person.level}
                               </p>
                             </div>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFF1F2] border border-[#FBCFE8] px-2.5 py-1 text-xs font-semibold text-[#9D174D]">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-tint border border-line px-2.5 py-1 text-xs font-semibold text-accent-text">
                             <GroupIcon className="h-3.5 w-3.5" aria-hidden={true} />
                             {GROUP_LABELS[card.group] ?? card.group}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
-                          <span className="text-[#4B5563]">
+                          <span className="text-ink-2">
                             {card.milestone !== null
                               ? `Hoàn thành mốc ${card.milestone.toLocaleString('vi-VN')} ${card.unit}`
                               : `Đã ghi nhận ${card.value?.toLocaleString('vi-VN') ?? ''} ${card.unit}`}
                           </span>
-                          <span className="text-xs text-[#6B7280] tabular-nums">
+                          <span className="text-xs text-ink-2 tabular-nums">
                             {formatDateTime(card.achievedAt)}
                           </span>
                         </div>
@@ -511,7 +511,7 @@ export function LearningHall({
                               type="button"
                               disabled={revokingId === card.id}
                               onClick={() => handleRevoke(card.id)}
-                              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                              className="toeic-pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-fg/30 bg-rose-bg px-3.5 py-2 text-xs font-semibold text-rose-fg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
                               {revokingId === card.id ? 'Đang gỡ...' : 'Gỡ khỏi Đại sảnh'}
@@ -530,26 +530,26 @@ export function LearningHall({
           <div
             data-motion-reveal
             data-hall-section="records"
-            className="rounded-2xl border-2 border-sky-200 bg-sky-50/80 p-5 space-y-4"
+            className="rounded-2xl border-2 border-sky-fg/30 bg-sky-bg/80 p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-sky-950 flex items-center gap-2">
-                  <Award className="h-5 w-5 text-sky-700" aria-hidden={true} />
+                <h3 className="text-base font-bold text-sky-fg flex items-center gap-2">
+                  <Award className="h-5 w-5 text-sky-fg" aria-hidden={true} />
                   Kỷ lục có căn cứ (Toàn thời gian)
                 </h3>
-                <p className="text-xs text-sky-900">
+                <p className="text-xs text-sky-fg">
                   Các mốc kỷ lục đã được đối soát sau 24 giờ cho tổng XP, thời gian học xác thực và
                   chuỗi dài nhất.
                 </p>
               </div>
-              <span className="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-semibold text-sky-900">
+              <span className="rounded-full border border-sky-fg/30 bg-surface px-3 py-1 text-xs font-semibold text-sky-fg">
                 Mục kỷ lục riêng biệt
               </span>
             </div>
 
             {data.records.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-sky-200 bg-white p-5 text-center text-sm text-[#4B5563]">
+              <div className="rounded-xl border border-dashed border-sky-fg/30 bg-surface p-5 text-center text-sm text-ink-2">
                 Chưa có kỷ lục nào đủ điều kiện xác nhận để công bố.
               </div>
             ) : (
@@ -562,13 +562,13 @@ export function LearningHall({
                       key={record.id}
                       data-record-state={record.recordState}
                       className={`rounded-xl border p-4 space-y-2.5 ${
-                        stateMeta?.cardClass ?? 'border-sky-200 bg-white'
+                        stateMeta?.cardClass ?? 'border-sky-fg/30 bg-surface'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p
                           className={`text-xs font-bold uppercase tracking-wide ${
-                            stateMeta?.groupClass ?? 'text-sky-800'
+                            stateMeta?.groupClass ?? 'text-sky-fg'
                           }`}
                         >
                           {GROUP_LABELS[record.group] ?? record.group}
@@ -585,10 +585,10 @@ export function LearningHall({
                       <div className="flex items-center gap-3 min-w-0">
                         <HallAvatar person={record.person} />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#1F2937]">
+                          <p className="truncate text-sm font-bold text-ink">
                             {record.person.displayName}
                           </p>
-                          <p className="text-xs text-[#6B7280] tabular-nums">
+                          <p className="text-xs text-ink-2 tabular-nums">
                             Lv.{record.person.level}
                           </p>
                         </div>
@@ -596,7 +596,7 @@ export function LearningHall({
                       {record.value !== null && (
                         <p
                           className={`text-lg font-bold tabular-nums ${
-                            stateMeta?.valueClass ?? 'text-sky-950'
+                            stateMeta?.valueClass ?? 'text-sky-fg'
                           }`}
                         >
                           {record.value.toLocaleString('vi-VN')} {record.unit}
@@ -607,7 +607,7 @@ export function LearningHall({
                           type="button"
                           disabled={revokingId === record.id}
                           onClick={() => handleRevoke(record.id)}
-                          className="toeic-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                          className="toeic-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-fg/30 bg-rose-bg px-3 py-2 text-xs font-semibold text-rose-fg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
                           {revokingId === record.id ? 'Đang gỡ...' : 'Gỡ khỏi Đại sảnh'}
@@ -626,7 +626,7 @@ export function LearningHall({
                 type="button"
                 disabled={loading}
                 onClick={onMore}
-                className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#FBCFE8] bg-white px-5 py-2.5 text-sm font-semibold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                className="toeic-pressable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-accent-text hover:bg-tint disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 {loading ? 'Đang tải thêm...' : 'Xem thêm'}
               </button>

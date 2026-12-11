@@ -12,19 +12,19 @@ interface SynonymSessionHeaderProps {
 
 export function SynonymSessionHeader({ title, current, total, tone = 'rose', score, onExit }: SynonymSessionHeaderProps) {
   const scoreClasses = {
-    rose: 'border-[#FCE7F3] bg-[#FFF1F2] text-[#D95476]',
-    indigo: 'border-indigo-100 bg-indigo-50 text-indigo-700',
-    amber: 'border-amber-200 bg-amber-50 text-amber-700',
+    rose: 'border-line bg-tint text-[#D95476]',
+    indigo: 'border-sky-fg/30 bg-sky-bg text-sky-fg',
+    amber: 'border-no-text/30 bg-no-bg text-no-text',
   } as const;
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <button type="button" onClick={onExit} aria-label="Thoát session" className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border border-[#FCE7F3] bg-white px-3 py-2.5 text-xs font-bold text-[#5C635D] transition hover:bg-[#FFF9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]">
+      <button type="button" onClick={onExit} aria-label="Thoát session" className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 py-2.5 text-xs font-bold text-ink-2 transition hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline">Thoát session</span>
       </button>
       <div className="min-w-0 flex-1 max-w-xs space-y-1.5">
-        <div className="flex justify-between gap-3 text-xs font-bold text-[#5C635D]">
+        <div className="flex justify-between gap-3 text-xs font-bold text-ink-2">
           <span className="truncate">{title}</span>
           <span className="shrink-0">{current} / {total}</span>
         </div>

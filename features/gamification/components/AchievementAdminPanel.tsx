@@ -171,19 +171,19 @@ function SnapshotBox({ title, data }: { title: string; data: unknown }) {
   if (isPlainRecord(data)) {
     const entries = Object.entries(data);
     return (
-      <div className="rounded-2xl border border-[#F3C6DB] bg-white p-3.5 space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-[#9D174D]">{title}</p>
+      <div className="rounded-2xl border border-line bg-surface p-3.5 space-y-2">
+        <p className="text-[11px] font-bold uppercase tracking-wide text-accent-text">{title}</p>
         {entries.length === 0 ? (
-          <p className="text-xs text-gray-500">Không có trường thay đổi.</p>
+          <p className="text-xs text-ink-2">Không có trường thay đổi.</p>
         ) : (
           <dl className="space-y-1.5">
             {entries.map(([key, val]) => (
               <div
                 key={key}
-                className="flex items-start justify-between gap-3 border-b border-rose-50 pb-1 last:border-b-0 last:pb-0 text-xs"
+                className="flex items-start justify-between gap-3 border-b border-rose-fg/30 pb-1 last:border-b-0 last:pb-0 text-xs"
               >
-                <dt className="font-mono text-[11px] text-gray-600 break-all">{key}</dt>
-                <dd className="font-mono text-[11px] font-semibold text-gray-900 text-right break-all">
+                <dt className="font-mono text-[11px] text-ink-2 break-all">{key}</dt>
+                <dd className="font-mono text-[11px] font-semibold text-ink text-right break-all">
                   {typeof val === 'object' && val !== null
                     ? safeFormatUnknown(val)
                     : String(val ?? '—')}
@@ -197,9 +197,9 @@ function SnapshotBox({ title, data }: { title: string; data: unknown }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#F3C6DB] bg-white p-3.5 space-y-2">
-      <p className="text-[11px] font-bold uppercase tracking-wide text-[#9D174D]">{title}</p>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[11px] text-gray-800">
+    <div className="rounded-2xl border border-line bg-surface p-3.5 space-y-2">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-accent-text">{title}</p>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[11px] text-ink">
         {safeFormatUnknown(data)}
       </pre>
     </div>
@@ -500,23 +500,23 @@ export function AchievementAdminPanel({
       {/* Header & Governance Banner */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#BE185D]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
               <ShieldCheck aria-hidden="true" className="h-5 w-5" />
             </span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id={headingId} className="text-lg font-bold text-gray-900">
+                <h2 id={headingId} className="text-lg font-bold text-ink">
                   Quản trị thành tích theo nguồn
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-0.5 text-[11px] font-bold text-[#9D174D]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-line bg-canvas-2 px-2.5 py-0.5 text-[11px] font-bold text-accent-text">
                   Chỉ quyền quản trị thành tích
                 </span>
               </div>
-              <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
+              <p className="text-xs text-ink-2 leading-relaxed max-w-2xl">
                 Tra cứu tóm tắt tài khoản, xem trước ảnh hưởng trước–sau và điều chỉnh tại nguồn kèm lý do kiểm toán. Không chỉnh sửa trực tiếp tổng XP, Level hay Freeze.
               </p>
             </div>
@@ -527,7 +527,7 @@ export function AchievementAdminPanel({
               role="status"
               aria-live="polite"
               aria-busy="true"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 text-xs font-semibold text-[#BE185D]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas-2 px-3 py-1 text-xs font-semibold text-accent-text"
             >
               <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 motion-safe:animate-spin" />
               <span>Đang đồng bộ dữ liệu...</span>
@@ -535,8 +535,8 @@ export function AchievementAdminPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5 flex items-start gap-2.5 text-xs text-gray-700 leading-relaxed">
-          <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#BE185D]" />
+        <div className="rounded-2xl border border-line bg-canvas p-3.5 flex items-start gap-2.5 text-xs text-ink-2 leading-relaxed">
+          <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-accent-text" />
           <p>
             Màn quản trị chỉ hiển thị tóm tắt an toàn và mã nguồn kiểm toán — không hiển thị nội dung học cá nhân nguyên văn (từ vựng riêng, ghi chú hay câu trả lời chi tiết).
           </p>
@@ -546,9 +546,9 @@ export function AchievementAdminPanel({
           <div
             role="alert"
             data-motion-status=""
-            className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
+            className="flex items-start gap-2 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3.5 text-xs text-rose-fg"
           >
-            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
             <span>{error}</span>
           </div>
         )}
@@ -565,7 +565,7 @@ export function AchievementAdminPanel({
               <label
                 id={inspectHeadingId}
                 htmlFor={inspectInputId}
-                className="block text-xs font-bold text-gray-800"
+                className="block text-xs font-bold text-ink"
               >
                 Tra cứu tài khoản theo User ID
               </label>
@@ -584,14 +584,14 @@ export function AchievementAdminPanel({
                 spellCheck={false}
                 enterKeyHint="search"
                 aria-invalid={inspectError ? 'true' : undefined}
-                className="w-full min-h-[44px] rounded-2xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
+                className="w-full min-h-[44px] rounded-2xl border border-line bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
               />
             </div>
             <button
               type="submit"
               disabled={isBusy}
               aria-busy={inspecting || undefined}
-              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <Search aria-hidden="true" className="h-4 w-4" />
               <span>{inspecting ? 'Đang tra cứu...' : 'Tra cứu tài khoản'}</span>
@@ -603,9 +603,9 @@ export function AchievementAdminPanel({
           <div
             role="alert"
             data-motion-status=""
-            className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"
+            className="flex items-start gap-2 rounded-xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg"
           >
-            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
             <span>{inspectError}</span>
           </div>
         )}
@@ -614,63 +614,63 @@ export function AchievementAdminPanel({
       {/* Read-only Account Summary */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-gray-900">
+          <h3 className="text-base font-bold text-ink">
             Tóm tắt tài khoản (chỉ đọc)
           </h3>
           {accountSummary?.asOf && (
-            <span className="text-[11px] text-gray-500 tabular-nums">
+            <span className="text-[11px] text-ink-2 tabular-nums">
               Cập nhật: {formatTimestamp(accountSummary.asOf)}
             </span>
           )}
         </div>
 
         {!accountSummary ? (
-          <div className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-4 text-xs text-gray-600">
+          <div className="rounded-2xl border border-dashed border-line bg-canvas p-4 text-xs text-ink-2">
             Chưa chọn tài khoản. Nhập User ID ở trên và nhấn <strong className="font-semibold">Tra cứu tài khoản</strong> để xem tóm tắt chỉ số và lịch sử điều chỉnh.
           </div>
         ) : (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-3 py-1 font-mono font-semibold text-[#9D174D]">
+              <span className="rounded-full border border-line bg-canvas-2 px-3 py-1 font-mono font-semibold text-accent-text">
                 ID: {accountSummary.userId}
               </span>
               {accountSummary.displayLabel && (
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-gray-800">
+                <span className="rounded-full border border-line bg-canvas-2 px-3 py-1 font-semibold text-ink">
                   {accountSummary.displayLabel}
                 </span>
               )}
               {typeof accountSummary.accountVersion === 'number' && (
-                <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 tabular-nums">
+                <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-ink-2 tabular-nums">
                   Phiên bản v{accountSummary.accountVersion}
                 </span>
               )}
             </div>
 
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
-                <dt className="text-[11px] font-semibold text-gray-600">Tổng XP xác nhận</dt>
-                <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
+              <div className="rounded-2xl border border-line bg-canvas p-3.5">
+                <dt className="text-[11px] font-semibold text-ink-2">Tổng XP xác nhận</dt>
+                <dd className="mt-1 text-lg font-extrabold text-ink tabular-nums">
                   {accountSummary.totalXp.toLocaleString('vi-VN')} XP
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
-                <dt className="text-[11px] font-semibold text-gray-600">Level hiện tại</dt>
-                <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
+              <div className="rounded-2xl border border-line bg-canvas p-3.5">
+                <dt className="text-[11px] font-semibold text-ink-2">Level hiện tại</dt>
+                <dd className="mt-1 text-lg font-extrabold text-ink tabular-nums">
                   Lv.{accountSummary.level}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
-                <dt className="text-[11px] font-semibold text-gray-600">Ngày học hợp lệ</dt>
-                <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
+              <div className="rounded-2xl border border-line bg-canvas p-3.5">
+                <dt className="text-[11px] font-semibold text-ink-2">Ngày học hợp lệ</dt>
+                <dd className="mt-1 text-lg font-extrabold text-ink tabular-nums">
                   {accountSummary.learningDays} ngày
                 </dd>
               </div>
-              <div className="rounded-2xl border border-[#F3C6DB] bg-[#FFF9FA] p-3.5">
-                <dt className="text-[11px] font-semibold text-gray-600">Thời gian xác thực</dt>
-                <dd className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums">
+              <div className="rounded-2xl border border-line bg-canvas p-3.5">
+                <dt className="text-[11px] font-semibold text-ink-2">Thời gian xác thực</dt>
+                <dd className="mt-1 text-lg font-extrabold text-ink tabular-nums">
                   {formatDurationMinutes(accountSummary.activeMs)}
                 </dd>
               </div>
@@ -682,13 +682,13 @@ export function AchievementAdminPanel({
       {/* Source-based Adjustment Form + Mandatory Preview */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-5"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-5"
       >
         <div className="space-y-1">
-          <h3 id={adjustHeadingId} className="text-base font-bold text-gray-900">
+          <h3 id={adjustHeadingId} className="text-base font-bold text-ink">
             Điều chỉnh tại nguồn (bắt buộc xem trước)
           </h3>
-          <p className="text-xs text-gray-600 leading-relaxed">
+          <p className="text-xs text-ink-2 leading-relaxed">
             Mọi thay đổi chỉ tác động vào nguồn cụ thể (<code className="font-mono text-[11px]">receipt</code> hoặc <code className="font-mono text-[11px]">time</code>). Máy chủ sẽ tự tính lại tổng, level và phần phụ thuộc; không làm thay đổi lịch SRS.
           </p>
         </div>
@@ -702,8 +702,8 @@ export function AchievementAdminPanel({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Subject User ID */}
             <div className="space-y-1.5">
-              <label htmlFor={subjectIdInputId} className="block text-xs font-bold text-gray-800">
-                Mã tài khoản mục tiêu (Subject ID) <span aria-hidden="true" className="text-rose-600">*</span>
+              <label htmlFor={subjectIdInputId} className="block text-xs font-bold text-ink">
+                Mã tài khoản mục tiêu (Subject ID) <span aria-hidden="true" className="text-rose-fg">*</span>
               </label>
               <input
                 id={subjectIdInputId}
@@ -719,17 +719,17 @@ export function AchievementAdminPanel({
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="w-full min-h-[44px] rounded-2xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
+                className="w-full min-h-[44px] rounded-2xl border border-line bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
               />
             </div>
 
             {/* Source Object ID */}
             <div className="space-y-1.5">
-              <label htmlFor={objectIdInputId} className="block text-xs font-bold text-gray-800">
+              <label htmlFor={objectIdInputId} className="block text-xs font-bold text-ink">
                 {action === 'add'
                   ? 'Mã biên nhận nguồn (Source Receipt ID)'
                   : 'Mã nguồn (Source ID)'}{' '}
-                <span aria-hidden="true" className="text-rose-600">*</span>
+                <span aria-hidden="true" className="text-rose-fg">*</span>
               </label>
               <input
                 id={objectIdInputId}
@@ -749,10 +749,10 @@ export function AchievementAdminPanel({
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="w-full min-h-[44px] rounded-2xl border border-[#FBCFE8] bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
+                className="w-full min-h-[44px] rounded-2xl border border-line bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
               />
               {action === 'add' && objectKind === 'receipt' && (
-                <p className="text-[11px] text-[#9D174D]">
+                <p className="text-[11px] text-accent-text">
                   Cần nhập đúng Source Receipt ID của biên nhận hợp lệ đang ở trạng thái pending/error bị thiếu phân bổ.
                 </p>
               )}
@@ -762,7 +762,7 @@ export function AchievementAdminPanel({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Object Kind */}
             <fieldset className="space-y-2 border-0 p-0 m-0">
-              <legend className="text-xs font-bold text-gray-800">
+              <legend className="text-xs font-bold text-ink">
                 Loại đối tượng nguồn
               </legend>
               <div className="grid grid-cols-2 gap-2.5">
@@ -785,10 +785,10 @@ export function AchievementAdminPanel({
                   return (
                     <label
                       key={option.value}
-                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold cursor-pointer motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-accent/40 ${
                         selected
-                          ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D]'
-                          : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA]'
+                          ? 'border-accent bg-tint text-accent-text'
+                          : 'border-line bg-surface text-ink hover:bg-canvas'
                       }`}
                     >
                       <input
@@ -815,7 +815,7 @@ export function AchievementAdminPanel({
 
             {/* Action */}
             <fieldset className="space-y-2 border-0 p-0 m-0">
-              <legend className="text-xs font-bold text-gray-800">
+              <legend className="text-xs font-bold text-ink">
                 Hành động điều chỉnh
               </legend>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -835,12 +835,12 @@ export function AchievementAdminPanel({
                     <label
                       key={option.value}
                       aria-disabled={option.disabled || undefined}
-                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-[#BE185D]/40 ${
+                      className={`min-h-[48px] flex items-center gap-2 rounded-2xl border p-3 text-xs font-semibold motion-safe:transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-accent/40 ${
                         option.disabled
-                          ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                          ? 'border-line bg-canvas-2 text-ink-3 cursor-not-allowed'
                           : selected
-                            ? 'border-[#DB2777] bg-[#FFF1F2] text-[#9D174D] cursor-pointer'
-                            : 'border-[#F3C6DB] bg-white text-gray-800 hover:bg-[#FFF9FA] cursor-pointer'
+                            ? 'border-accent bg-tint text-accent-text cursor-pointer'
+                            : 'border-line bg-surface text-ink hover:bg-canvas cursor-pointer'
                       }`}
                     >
                       <input
@@ -865,20 +865,20 @@ export function AchievementAdminPanel({
           </div>
 
           {/* Contract notice for add action */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
-            <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-slate-600" />
+          <div className="rounded-2xl border border-line bg-canvas-2 p-3 flex items-start gap-2 text-xs text-ink-2 leading-relaxed">
+            <Info aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-ink-2" />
             <p>
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-ink">
                 Bổ sung tại nguồn (add): chỉ hỗ trợ cho biên nhận (receipt)
               </strong>{' '}
-              hợp lệ đang ở trạng thái <code className="font-mono text-[11px]">pending</code>/<code className="font-mono text-[11px]">error</code> bị thiếu phân bổ — bắt buộc có đúng <strong className="font-semibold text-slate-900">Source Receipt ID</strong>. Không bao giờ tạo XP tùy ý hay chứng cứ nguồn mới; đối tượng thời gian (<code className="font-mono text-[11px]">time</code>) không hỗ trợ <code className="font-mono text-[11px]">add</code>.
+              hợp lệ đang ở trạng thái <code className="font-mono text-[11px]">pending</code>/<code className="font-mono text-[11px]">error</code> bị thiếu phân bổ — bắt buộc có đúng <strong className="font-semibold text-ink">Source Receipt ID</strong>. Không bao giờ tạo XP tùy ý hay chứng cứ nguồn mới; đối tượng thời gian (<code className="font-mono text-[11px]">time</code>) không hỗ trợ <code className="font-mono text-[11px]">add</code>.
             </p>
           </div>
 
           {/* Mandatory Reason */}
           <div className="space-y-1.5">
-            <label htmlFor={reasonInputId} className="block text-xs font-bold text-gray-800">
-              Lý do điều chỉnh <span aria-hidden="true" className="text-rose-600">*</span>
+            <label htmlFor={reasonInputId} className="block text-xs font-bold text-ink">
+              Lý do điều chỉnh <span aria-hidden="true" className="text-rose-fg">*</span>
             </label>
             <textarea
               id={reasonInputId}
@@ -892,9 +892,9 @@ export function AchievementAdminPanel({
               }}
               aria-describedby={reasonHelpId}
               placeholder="Ghi rõ căn cứ xác minh hoặc mã phiếu hỗ trợ..."
-              className="w-full rounded-2xl border border-[#FBCFE8] bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-1"
+              className="w-full rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
             />
-            <p id={reasonHelpId} className="text-[11px] text-gray-500">
+            <p id={reasonHelpId} className="text-[11px] text-ink-2">
               Lý do được lưu vĩnh viễn cùng người thực hiện, thời điểm và ảnh chụp trước–sau.
             </p>
           </div>
@@ -905,9 +905,9 @@ export function AchievementAdminPanel({
               role="status"
               aria-live="polite"
               data-motion-status=""
-              className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950"
+              className="flex items-start gap-2 rounded-2xl border border-no-text/30 bg-no-bg p-3 text-xs text-no-text"
             >
-              <ShieldAlert aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+              <ShieldAlert aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-no-text" />
               <span>{previewInvalidatedNotice}</span>
             </div>
           )}
@@ -917,9 +917,9 @@ export function AchievementAdminPanel({
             <div
               role="alert"
               data-motion-status=""
-              className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"
+              className="flex items-start gap-2 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3 text-xs text-rose-fg"
             >
-              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-700" />
+              <AlertTriangle aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-rose-fg" />
               <span>{formError}</span>
             </div>
           )}
@@ -930,9 +930,9 @@ export function AchievementAdminPanel({
               role="status"
               aria-live="polite"
               data-motion-status=""
-              className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900"
+              className="flex items-center gap-2 rounded-2xl border border-ok-text/30 bg-ok-bg p-3 text-xs font-semibold text-ok-text"
             >
-              <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-700" />
+              <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-ok-text" />
               <span>{applyNotice}</span>
             </div>
           )}
@@ -942,21 +942,21 @@ export function AchievementAdminPanel({
             <div
               data-motion-status=""
               aria-live="polite"
-              className="rounded-2xl border border-[#F9A8D4] bg-[#FFF7FA] p-4 space-y-3"
+              className="rounded-2xl border border-line bg-canvas-2 p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#9D174D]">
+                <div className="flex items-center gap-2 text-xs font-bold text-accent-text">
                   <Eye aria-hidden="true" className="h-4 w-4" />
                   <span>Bản xem trước ảnh hưởng (hợp lệ cho biểu mẫu hiện tại)</span>
                 </div>
-                <span className="rounded-full border border-[#FBCFE8] bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-gray-700">
+                <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink-2">
                   Token: {preview.token}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
                 <SnapshotBox title="Trước điều chỉnh (Before)" data={preview.before} />
-                <div className="hidden md:flex items-center justify-center text-[#BE185D]">
+                <div className="hidden md:flex items-center justify-center text-accent-text">
                   <ArrowRight aria-hidden="true" className="h-5 w-5" />
                 </div>
                 <SnapshotBox title="Sau điều chỉnh (After)" data={preview.after} />
@@ -970,7 +970,7 @@ export function AchievementAdminPanel({
               type="submit"
               disabled={isBusy}
               aria-busy={previewing || undefined}
-              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[#DB2777] bg-white px-5 py-2.5 text-sm font-bold text-[#9D174D] hover:bg-[#FFF1F2] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-accent bg-surface px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-tint disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <Eye aria-hidden="true" className="h-4 w-4" />
               <span>{previewing ? 'Đang xem trước...' : 'Xem trước ảnh hưởng'}</span>
@@ -981,14 +981,14 @@ export function AchievementAdminPanel({
               onClick={handleApplyClick}
               disabled={!hasValidPreview || isBusy}
               aria-busy={applying || undefined}
-              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#DB2777] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 cursor-pointer"
+              className="toeic-pressable min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
             >
               <ShieldCheck aria-hidden="true" className="h-4 w-4" />
               <span>{applying ? 'Đang áp dụng...' : 'Áp dụng điều chỉnh'}</span>
             </button>
 
             {!hasValidPreview && (
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-ink-2">
                 Cần bản xem trước hợp lệ trước khi áp dụng.
               </span>
             )}
@@ -999,20 +999,20 @@ export function AchievementAdminPanel({
       {/* Audit History */}
       <div
         data-motion-reveal=""
-        className="rounded-2xl border border-[#F3C6DB] bg-white p-5 sm:p-6 space-y-4"
+        className="rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
-          <History aria-hidden="true" className="h-4 w-4 text-[#BE185D]" />
-          <h3 className="text-base font-bold text-gray-900">
+          <History aria-hidden="true" className="h-4 w-4 text-accent-text" />
+          <h3 className="text-base font-bold text-ink">
             Lịch sử điều chỉnh nguồn
           </h3>
-          <span className="rounded-full bg-[#FFF1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#9D174D] tabular-nums">
+          <span className="rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-bold text-accent-text tabular-nums">
             {history.length}
           </span>
         </div>
 
         {history.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#FBCFE8] bg-[#FFF9FA] p-4 text-xs text-gray-600">
+          <p className="rounded-2xl border border-dashed border-line bg-canvas p-4 text-xs text-ink-2">
             Chưa có bản ghi điều chỉnh nào cho tài khoản đang xem.
           </p>
         ) : (
@@ -1020,17 +1020,17 @@ export function AchievementAdminPanel({
             {history.map((item) => (
               <li
                 key={item.id}
-                className="rounded-2xl border border-[#F3C6DB] bg-[#FFFDFD] p-3.5 space-y-1.5 text-xs"
+                className="rounded-2xl border border-line bg-canvas-2 p-3.5 space-y-1.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         item.action === 'exclude'
-                          ? 'bg-rose-100 text-rose-900'
+                          ? 'bg-rose-bg text-rose-fg'
                           : item.action === 'add'
-                            ? 'bg-sky-100 text-sky-900'
-                            : 'bg-emerald-100 text-emerald-900'
+                            ? 'bg-sky-bg text-sky-fg'
+                            : 'bg-ok-bg text-ok-text'
                       }`}
                     >
                       {item.action === 'exclude'
@@ -1041,25 +1041,25 @@ export function AchievementAdminPanel({
                             ? 'Bổ sung'
                             : item.action}
                     </span>
-                    <span className="rounded-full border border-[#FBCFE8] bg-[#FFF7FA] px-2.5 py-0.5 font-mono text-[11px] text-[#9D174D]">
+                    <span className="rounded-full border border-line bg-canvas-2 px-2.5 py-0.5 font-mono text-[11px] text-accent-text">
                       {item.objectKind}: {item.objectId}
                     </span>
                     {item.status && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      <span className="rounded-full bg-tint px-2 py-0.5 text-[11px] font-semibold text-ink-2">
                         {item.status}
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-gray-500 tabular-nums">
+                  <span className="text-[11px] text-ink-2 tabular-nums">
                     {formatTimestamp(item.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-gray-800 leading-relaxed">{item.reason}</p>
+                <p className="text-ink leading-relaxed">{item.reason}</p>
 
                 {item.actorLabel && (
-                  <p className="text-[11px] text-gray-500">
-                    Người thực hiện: <span className="font-semibold text-gray-700">{item.actorLabel}</span>
+                  <p className="text-[11px] text-ink-2">
+                    Người thực hiện: <span className="font-semibold text-ink-2">{item.actorLabel}</span>
                   </p>
                 )}
               </li>

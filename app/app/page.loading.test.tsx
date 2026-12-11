@@ -36,7 +36,7 @@ vi.mock('../../services/appDataService', () => ({ loadAppCoreData: mocks.core, l
 vi.mock('../../services/vocabService', () => ({ updateUserProgress: mocks.update, addCollection: mocks.addCollection, addTopic: mocks.addTopic, bulkAddVocabularies: mocks.bulkAdd }));
 vi.mock('../../services/vocabularyService', () => ({ updateVocabulary: mocks.edit }));
 vi.mock('../../features/review-reminder/hooks/useReviewReminder', () => ({ useReviewReminder: () => ({}) }));
-vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak, localProgressUserId }: { currentStreak: number | null; localProgressUserId?: string }) => <output data-streak data-progress-owner={localProgressUserId}>{currentStreak === null ? 'loading' : currentStreak}</output> }));
+vi.mock('../../components/Navbar', () => ({ Navbar: ({ currentStreak, localProgressUserId, children }: { currentStreak: number | null; localProgressUserId?: string; children?: React.ReactNode }) => <><output data-streak data-progress-owner={localProgressUserId}>{currentStreak === null ? 'loading' : currentStreak}</output>{children}</> }));
 vi.mock('../../components/Dashboard', () => ({ Dashboard: (props: ComponentProps<typeof Dashboard>) => {
   mocks.props = props;
   return <><output data-words>{JSON.stringify(props.vocabularies)}</output><button onClick={() => props.onSelectTopicForFlashcard('all')}>Study</button></>;

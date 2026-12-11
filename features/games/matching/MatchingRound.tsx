@@ -21,20 +21,20 @@ const EMPTY_PAIRS: MatchingPairs = [null, null, null, null];
 
 const PAIR_PALETTES = [
   {
-    tile: 'border-[#F472B6] bg-[#FFF1F2] text-[#9D174D]',
-    badge: 'bg-[#EC4899] text-white border-[#EC4899]',
+    tile: 'border-accent bg-tint text-accent-text',
+    badge: 'bg-accent text-on-accent border-accent',
   },
   {
-    tile: 'border-sky-400 bg-sky-50 text-sky-900',
-    badge: 'bg-sky-500 text-white border-sky-500',
+    tile: 'border-sky-fg bg-sky-bg text-sky-fg',
+    badge: 'bg-sky-fg text-on-accent border-sky-fg',
   },
   {
-    tile: 'border-amber-400 bg-amber-50 text-amber-900',
-    badge: 'bg-amber-500 text-white border-amber-500',
+    tile: 'border-no-text bg-no-bg text-no-text',
+    badge: 'bg-no-dot text-on-accent border-no-text',
   },
   {
-    tile: 'border-emerald-400 bg-emerald-50 text-emerald-900',
-    badge: 'bg-emerald-500 text-white border-emerald-500',
+    tile: 'border-ok-text bg-ok-bg text-ok-text',
+    badge: 'bg-ok-dot text-on-accent border-ok-text',
   },
 ] as const;
 
@@ -211,16 +211,16 @@ export function MatchingRound({
                 aria-pressed={isActive || isPaired}
                 onClick={() => handleClickLeft(leftIdx)}
                 data-match-state={isCorrectReveal ? 'correct' : isWrongReveal ? 'wrong' : 'idle'}
-                className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
+                className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed ${
                   isCorrectReveal
-                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                    ? 'border-ok-text bg-ok-bg text-ok-text'
                     : isWrongReveal
-                      ? 'border-rose-400 bg-rose-50 text-rose-600'
+                      ? 'border-rose-fg bg-rose-bg text-rose-fg'
                       : isPaired
                         ? palette.tile
                         : isActive
-                          ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
-                          : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                          ? 'border-accent bg-tint text-accent-text shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
+                          : 'border-line bg-canvas text-ink hover:border-accent/50 hover:bg-canvas-2'
                 }`}
               >
                 <span className="min-w-0 flex-1 break-words leading-5">{word}</span>
@@ -259,16 +259,16 @@ export function MatchingRound({
                 disabled={submitted || isRevealing}
                 aria-pressed={isActive || isPaired}
                 onClick={() => handleClickRight(rightIdx)}
-                className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] disabled:cursor-not-allowed ${
+                className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed ${
                   isCorrectReveal
-                    ? 'border-emerald-400 bg-emerald-50 font-extrabold text-emerald-700'
+                    ? 'border-ok-text bg-ok-bg font-extrabold text-ok-text'
                     : isRevealing
-                      ? 'border-slate-200 bg-white text-slate-600'
+                      ? 'border-line bg-surface text-ink-2'
                       : isPaired && palette
                         ? palette.tile
                         : isActive
-                          ? 'border-[#EC4899] bg-[#FFF1F2] text-[#9D174D] shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
-                          : 'border-[#FCE7F3] bg-[#FFFBFD] text-[#493B42] hover:border-[#F9A8D4] hover:bg-[#FFF9FB]'
+                          ? 'border-accent bg-tint text-accent-text shadow-[0_0_0_2px_rgba(236,72,153,0.2)]'
+                          : 'border-line bg-canvas text-ink hover:border-accent/50 hover:bg-canvas-2'
                 }`}
               >
                 <span className="min-w-0 flex-1 break-words leading-5">{meaning}</span>
@@ -290,19 +290,19 @@ export function MatchingRound({
       {isRevealing && wrongCorrections.length > 0 ? (
         <div
           data-matching-corrections="true"
-          className="space-y-1.5 rounded-2xl bg-slate-50/90 px-4 py-3 text-sm"
+          className="space-y-1.5 rounded-2xl bg-canvas-2/90 px-4 py-3 text-sm"
         >
           {wrongCorrections.map((item) => (
-            <p key={item.word} className="font-bold text-[#1E293B]">
-              {item.word} = <span className="text-emerald-600">{item.meaning}</span>
+            <p key={item.word} className="font-bold text-ink">
+              {item.word} = <span className="text-ok-text">{item.meaning}</span>
             </p>
           ))}
         </div>
       ) : (
-        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#7A5969] tabular-nums">
+        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-ink-2 tabular-nums">
           <span>{matchedCount}/4 cặp · đủ 4 cặp là tự nộp</span>
           {saving && (
-            <span className="inline-flex items-center gap-1 text-[#EC4899]" role="status">
+            <span className="inline-flex items-center gap-1 text-accent-text" role="status">
               <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               Đang lưu…
             </span>

@@ -40,12 +40,12 @@ export function ToeicPracticeFeedbackPanel({
   if (loading)
     return (
       <div
-        className="mt-3 flex items-center gap-2 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-3.5 text-sm text-[#6D5561]"
+        className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-canvas-2 p-3.5 text-sm text-ink-2"
         role="status"
         aria-live="polite"
       >
         <LoaderCircle
-          className="h-4 w-4 animate-spin text-[#EC4899]"
+          className="h-4 w-4 animate-spin text-accent-text"
           aria-hidden="true"
         />{" "}
         Đang kiểm tra đáp án…
@@ -54,7 +54,7 @@ export function ToeicPracticeFeedbackPanel({
   if (error)
     return (
       <div
-        className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800"
+        className="mt-3 rounded-2xl border border-rose-fg/30 bg-rose-bg p-3.5 text-sm text-rose-fg"
         role="alert"
       >
         <p className="font-bold">Không thể tải phản hồi cho câu này.</p>
@@ -62,7 +62,7 @@ export function ToeicPracticeFeedbackPanel({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2.5 inline-flex min-h-9 items-center gap-2 rounded-xl bg-white px-3 text-xs font-bold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+          className="mt-2.5 inline-flex min-h-9 items-center gap-2 rounded-xl bg-surface px-3 text-xs font-bold text-rose-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-fg"
         >
           <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Thử lại
         </button>
@@ -79,23 +79,23 @@ export function ToeicPracticeFeedbackPanel({
       <div
         className={`flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 ${
           feedback.isCorrect
-            ? "border-emerald-200 bg-emerald-50/70"
-            : "border-rose-200 bg-rose-50/70"
+            ? "border-ok-text/30 bg-ok-bg/70"
+            : "border-rose-fg/30 bg-rose-bg/70"
         }`}
       >
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5">
             {feedback.isCorrect ? (
               <CheckCircle2
-                className="h-5 w-5 text-emerald-600"
+                className="h-5 w-5 text-ok-text"
                 aria-hidden="true"
               />
             ) : (
-              <XCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
+              <XCircle className="h-5 w-5 text-rose-fg" aria-hidden="true" />
             )}
             <p
               className={`text-sm font-black sm:text-base ${
-                feedback.isCorrect ? "text-emerald-700" : "text-rose-700"
+                feedback.isCorrect ? "text-ok-text" : "text-rose-fg"
               }`}
             >
               {feedback.isCorrect ? "Chính xác" : "Chưa chính xác"}
@@ -105,15 +105,15 @@ export function ToeicPracticeFeedbackPanel({
             <div
               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 ${
                 feedback.isCorrect
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-800"
+                  ? "border-ok-text/30 bg-ok-bg text-ok-text"
+                  : "border-rose-fg/30 bg-rose-bg text-rose-fg"
               }`}
             >
               <dt className="font-semibold opacity-80">Bạn chọn</dt>
               <dd className="font-black">({feedback.selectedAnswer})</dd>
             </div>
             {!feedback.isCorrect && (
-              <div className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+              <div className="inline-flex items-center gap-1 rounded-lg border border-ok-text/30 bg-ok-bg px-2 py-0.5 text-ok-text">
                 <dt className="font-semibold opacity-80">Đáp án đúng</dt>
                 <dd className="font-black">({feedback.correctAnswer})</dd>
               </div>
@@ -123,7 +123,7 @@ export function ToeicPracticeFeedbackPanel({
         <button
           type="button"
           onClick={onReset}
-          className="toeic-pressable inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-2.5 text-xs font-bold text-[#9D174D] transition-colors hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+          className="toeic-pressable inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-xs font-bold text-accent-text transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Làm lại
         </button>

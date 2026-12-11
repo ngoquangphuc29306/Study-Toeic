@@ -90,115 +90,115 @@ function GameMiniPreview({ kind }: { kind: GameKind }) {
   switch (kind) {
     case 'grammar':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-[#FFF6FA] px-3 text-center">
-          <p className="text-xs font-bold text-[#493B42]">
-            Please <span className="inline-block w-12 border-b-2 border-[#EC4899]" /> the form.
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-canvas-2 px-3 text-center">
+          <p className="text-xs font-bold text-ink">
+            Please <span className="inline-block w-12 border-b-2 border-accent" /> the form.
           </p>
           <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">completion</span>
-            <span className="rounded-lg bg-[#EC4899] px-2.5 py-1 text-white shadow-2xs">complete</span>
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">completely</span>
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">completed</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">completion</span>
+            <span className="rounded-lg bg-accent px-2.5 py-1 text-on-accent shadow-2xs">complete</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">completely</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">completed</span>
           </div>
         </div>
       );
     case 'dictation':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl bg-teal-50/60 px-3 text-center">
+        <div className="flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl bg-ok-bg/60 px-3 text-center">
           <div className="flex items-center gap-1.5">
-            <Headphones className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
+            <Headphones className="h-3.5 w-3.5 text-ok-text" aria-hidden="true" />
             <div className="flex items-center gap-0.5">
               {[10, 18, 12, 22, 16, 20, 11, 17, 13, 19, 12].map((h, i) => (
-                <span key={i} style={{ height: `${h}px` }} className="w-1 rounded-full bg-teal-400/80" />
+                <span key={i} style={{ height: `${h}px` }} className="w-1 rounded-full bg-ok-dot/80" />
               ))}
             </div>
           </div>
-          <p className="text-xs font-semibold text-slate-700">
-            Thanks for <span className="rounded bg-teal-100 px-1.5 py-0.5 font-bold text-teal-800">letting</span> me know|
+          <p className="text-xs font-semibold text-ink-2">
+            Thanks for <span className="rounded bg-ok-bg px-1.5 py-0.5 font-bold text-ok-text">letting</span> me know|
           </p>
         </div>
       );
     case 'blast':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-orange-50/70 px-3">
-          <span className="rounded-full bg-white px-3 py-0.5 text-[11px] font-extrabold text-[#493B42] shadow-2xs">
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-no-bg/70 px-3">
+          <span className="rounded-full bg-surface px-3 py-0.5 text-[11px] font-extrabold text-ink shadow-2xs">
             hóa đơn
           </span>
           <div className="flex items-center gap-3 text-[10px] font-extrabold">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-800">step</span>
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-no-bg text-no-text">step</span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-no-dot to-rose-fg text-on-accent shadow-sm">
               invoice
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-800">jar</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-no-bg text-no-text">jar</span>
           </div>
         </div>
       );
     case 'quiz':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-fuchsia-50/65 px-3">
-          <p className="text-sm font-black text-[#493B42]">trigger</p>
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-violet-bg/65 px-3">
+          <p className="text-sm font-black text-ink">trigger</p>
           <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
-            <span className="rounded-lg bg-fuchsia-600 px-2.5 py-1 text-white">gây ra</span>
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">lãng phí</span>
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">trì hoãn</span>
-            <span className="rounded-lg bg-white px-2.5 py-1 text-slate-600 shadow-2xs">giữ lại</span>
+            <span className="rounded-lg bg-violet-fg px-2.5 py-1 text-on-accent">gây ra</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">lãng phí</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">trì hoãn</span>
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-ink-2 shadow-2xs">giữ lại</span>
           </div>
         </div>
       );
     case 'rain':
       return (
-        <div className="flex h-28 flex-col items-center justify-between rounded-2xl bg-sky-50/70 px-3 py-3">
-          <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-sky-900 shadow-2xs">
+        <div className="flex h-28 flex-col items-center justify-between rounded-2xl bg-sky-bg/70 px-3 py-3">
+          <span className="rounded-full bg-surface px-3 py-1 text-[11px] font-bold text-sky-fg shadow-2xs">
             ra ngoài ↓
           </span>
-          <div className="flex items-center gap-1.5 font-mono text-xs font-black tracking-widest text-sky-800">
+          <div className="flex items-center gap-1.5 font-mono text-xs font-black tracking-widest text-sky-fg">
             <span>H E A D</span>
-            <span className="text-sky-400">_ _ _</span>
+            <span className="text-sky-fg">_ _ _</span>
           </div>
         </div>
       );
     case 'matching':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-1.5 rounded-2xl bg-emerald-50/65 px-3 text-[10px] font-bold">
+        <div className="flex h-28 flex-col items-center justify-center gap-1.5 rounded-2xl bg-ok-bg/65 px-3 text-[10px] font-bold">
           <div className="flex w-full max-w-[200px] items-center justify-between gap-2">
-            <span className="flex-1 rounded-lg border border-sky-200 bg-sky-50 py-1 text-center text-sky-800">register</span>
-            <span className="h-0.5 w-4 bg-sky-300" />
-            <span className="flex-1 rounded-lg border border-sky-200 bg-sky-50 py-1 text-center text-sky-800">đăng ký</span>
+            <span className="flex-1 rounded-lg border border-sky-fg/30 bg-sky-bg py-1 text-center text-sky-fg">register</span>
+            <span className="h-0.5 w-4 bg-sky-fg" />
+            <span className="flex-1 rounded-lg border border-sky-fg/30 bg-sky-bg py-1 text-center text-sky-fg">đăng ký</span>
           </div>
           <div className="flex w-full max-w-[200px] items-center justify-between gap-2">
-            <span className="flex-1 rounded-lg border border-amber-200 bg-amber-50 py-1 text-center text-amber-800">carry</span>
-            <span className="h-0.5 w-4 bg-amber-300" />
-            <span className="flex-1 rounded-lg border border-amber-200 bg-amber-50 py-1 text-center text-amber-800">mang theo</span>
+            <span className="flex-1 rounded-lg border border-no-text/30 bg-no-bg py-1 text-center text-no-text">carry</span>
+            <span className="h-0.5 w-4 bg-no-dot" />
+            <span className="flex-1 rounded-lg border border-no-text/30 bg-no-bg py-1 text-center text-no-text">mang theo</span>
           </div>
         </div>
       );
     case 'collocation':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-amber-50/70 px-3">
-          <p className="text-xs font-black text-[#493B42]">
-            <span className="rounded-md bg-amber-200/80 px-2 py-0.5 text-amber-900">make</span> a decision
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-no-bg/70 px-3">
+          <p className="text-xs font-black text-ink">
+            <span className="rounded-md bg-no-bg/80 px-2 py-0.5 text-no-text">make</span> a decision
           </p>
           <div className="flex items-center gap-1.5 text-[10px] font-bold">
-            <span className="rounded-lg bg-white px-2 py-0.5 text-slate-600 shadow-2xs">do</span>
-            <span className="rounded-lg bg-amber-600 px-2 py-0.5 text-white">make</span>
-            <span className="rounded-lg bg-white px-2 py-0.5 text-slate-600 shadow-2xs">take</span>
-            <span className="rounded-lg bg-white px-2 py-0.5 text-slate-600 shadow-2xs">have</span>
+            <span className="rounded-lg bg-surface px-2 py-0.5 text-ink-2 shadow-2xs">do</span>
+            <span className="rounded-lg bg-no-text px-2 py-0.5 text-on-accent">make</span>
+            <span className="rounded-lg bg-surface px-2 py-0.5 text-ink-2 shadow-2xs">take</span>
+            <span className="rounded-lg bg-surface px-2 py-0.5 text-ink-2 shadow-2xs">have</span>
           </div>
         </div>
       );
     case 'sentence':
       return (
-        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-lime-50/75 px-3">
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-ok-bg/75 px-3">
           <div className="flex items-center gap-1 text-[10px] font-extrabold text-white">
             <span className="rounded-full bg-lime-600 px-2 py-0.5">She</span>
             <span className="rounded-full bg-lime-600 px-2 py-0.5">is</span>
             <span className="rounded-full bg-lime-600 px-2 py-0.5">pouring</span>
-            <span className="rounded-full bg-lime-200 px-2 py-0.5 text-lime-900">…</span>
+            <span className="rounded-full bg-ok-bg px-2 py-0.5 text-ok-text">…</span>
           </div>
-          <div className="flex flex-wrap justify-center gap-1 text-[10px] font-semibold text-slate-600">
-            <span className="rounded bg-white px-1.5 py-0.5 shadow-2xs">coffee</span>
-            <span className="rounded bg-white px-1.5 py-0.5 shadow-2xs">for</span>
-            <span className="rounded bg-white px-1.5 py-0.5 shadow-2xs">guests.</span>
+          <div className="flex flex-wrap justify-center gap-1 text-[10px] font-semibold text-ink-2">
+            <span className="rounded bg-surface px-1.5 py-0.5 shadow-2xs">coffee</span>
+            <span className="rounded bg-surface px-1.5 py-0.5 shadow-2xs">for</span>
+            <span className="rounded bg-surface px-1.5 py-0.5 shadow-2xs">guests.</span>
           </div>
         </div>
       );
@@ -248,21 +248,21 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
       className={
         embedded
           ? 'overflow-x-hidden py-2'
-          : 'min-h-screen overflow-x-hidden bg-gradient-to-b from-[#FFF7FA] via-[#FFFBFD] to-[#FFF1F6] px-4 py-6 sm:px-6 lg:px-8'
+          : 'min-h-screen overflow-x-hidden bg-gradient-to-b from-canvas-2 via-canvas to-tint px-4 py-6 sm:px-6 lg:px-8'
       }
     >
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-[1760px] space-y-6">
         {/* Top Back Link (standalone only) */}
         {!embedded && (
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/app"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#9D174D] shadow-2xs transition hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-accent-text shadow-2xs transition hover:bg-tint"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Về EasyTOEIC
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FBCFE8] bg-white px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#EC4899]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-extrabold tracking-wider text-accent-text">
               ● CHƠI LÀ ÔN
             </span>
           </div>
@@ -271,10 +271,10 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
         {/* Hero & Utility Bar */}
         <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-[#493B42] sm:text-4xl">
-              Khu <span className="text-[#EC4899]">Game</span> TOEIC
+            <h1 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">
+              Khu <span className="text-accent-text">Game</span> TOEIC
             </h1>
-            <p className="mt-1.5 text-sm font-medium text-[#7A5969]">
+            <p className="mt-1.5 text-sm font-medium text-ink-2">
               Ôn phản xạ từ vựng, ngữ pháp và nghe chép — đúng hơn, nhanh hơn thì điểm càng cao.
             </p>
           </div>
@@ -283,31 +283,31 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
             <button
               type="button"
               onClick={cycleInvitePref}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink shadow-2xs transition hover:bg-tint"
               title="Đổi chế độ nhận lời mời chơi Game"
             >
               {invitePref === 'off' ? (
-                <BellOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <BellOff className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
               ) : (
-                <Bell className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
+                <Bell className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
               )}
               <span>{INVITE_PREF_LABELS[invitePref]}</span>
             </button>
 
             <Link
               href="/app/games/history"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink shadow-2xs transition hover:bg-tint"
             >
-              <History className="h-3.5 w-3.5 text-[#EC4899]" aria-hidden="true" />
+              <History className="h-3.5 w-3.5 text-accent-text" aria-hidden="true" />
               <span>Lịch sử chơi</span>
             </Link>
 
             {GAME_FLAGS.leaderboard && (
               <Link
                 href="/app/games/leaderboard"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FBCFE8] bg-white px-3 text-xs font-bold text-[#493B42] shadow-2xs transition hover:bg-[#FFF1F2]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink shadow-2xs transition hover:bg-tint"
               >
-                <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                <Trophy className="h-3.5 w-3.5 text-no-text" aria-hidden="true" />
                 <span>Bảng xếp hạng tuần</span>
               </Link>
             )}
@@ -318,12 +318,12 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
               aria-pressed={!soundEnabled}
               aria-label={soundEnabled ? 'Tắt hiệu ứng âm thanh Game' : 'Bật hiệu ứng âm thanh Game'}
               title={soundEnabled ? 'Đang bật hiệu ứng âm thanh (độc lập với audio bài nghe)' : 'Đang tắt hiệu ứng âm thanh'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#FBCFE8] bg-white text-[#9D174D] shadow-2xs transition hover:bg-[#FFF1F2]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-accent-text shadow-2xs transition hover:bg-tint"
             >
               {soundEnabled ? (
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <VolumeX className="h-4 w-4 text-ink-3" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -332,13 +332,13 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
         {bannerNotice && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-[#FBCFE8] bg-white px-4 py-3 text-xs font-semibold text-[#9D174D] shadow-2xs"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-xs font-semibold text-accent-text shadow-2xs"
           >
             <span>{bannerNotice}</span>
             <button
               type="button"
               onClick={() => setBannerNotice(null)}
-              className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-extrabold hover:bg-[#FFF1F2]"
+              className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-extrabold hover:bg-tint"
             >
               Đã hiểu
             </button>
@@ -353,7 +353,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
           {GAME_CATALOG.map((game) => (
             <article
               key={game.kind}
-              className="group flex flex-col justify-between rounded-3xl border border-[#FCE7F3] bg-white p-4 shadow-[0_6px_20px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#F9A8D4] hover:shadow-[0_12px_28px_rgba(236,72,153,0.13)]"
+              className="group flex flex-col justify-between rounded-3xl border border-line bg-surface p-4 shadow-[0_6px_20px_rgba(236,72,153,0.06)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_12px_28px_rgba(236,72,153,0.13)]"
             >
               <div className="space-y-3">
                 <GameMiniPreview kind={game.kind} />
@@ -364,8 +364,8 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                     <GameIcon kind={game.kind} />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-sm font-black text-[#493B42]">{game.title}</h2>
-                    <p className="mt-0.5 text-xs font-medium text-[#7A5969]">{game.subtitle}</p>
+                    <h2 className="text-sm font-black text-ink">{game.title}</h2>
+                    <p className="mt-0.5 text-xs font-medium text-ink-2">{game.subtitle}</p>
                   </div>
                 </div>
               </div>
@@ -387,8 +387,8 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                     }
                   }}
                   aria-disabled={!game.playable}
-                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-white shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6] ${
-                    game.playable ? game.buttonBg : 'bg-slate-300 hover:bg-slate-400'
+                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-white shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    game.playable ? game.buttonBg : 'bg-tint-2 hover:bg-slate-400'
                   }`}
                 >
                   <User className="h-3.5 w-3.5" aria-hidden="true" />
@@ -403,7 +403,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                     }
                     setQuickMatchGame(game);
                   }}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-2.5 text-xs font-bold text-[#9D174D] transition hover:bg-[#FFF1F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-2 px-2.5 text-xs font-bold text-accent-text transition hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <Swords className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>So tài</span>
@@ -416,15 +416,15 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
         {/* Bottom Play With Friends Bar */}
         <section
           aria-label="Chơi với bạn bè"
-          className="flex flex-col gap-3 rounded-3xl border border-[#FBCFE8] bg-white p-4 shadow-[0_6px_20px_rgba(236,72,153,0.06)] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+          className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4 shadow-[0_6px_20px_rgba(236,72,153,0.06)] sm:flex-row sm:items-center sm:justify-between sm:px-5"
         >
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#EC4899]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent-text">
               <Users className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-[#493B42]">Chơi với bạn bè</h2>
-              <p className="text-xs font-medium text-[#7A5969]">
+              <h2 className="text-sm font-extrabold text-ink">Chơi với bạn bè</h2>
+              <p className="text-xs font-medium text-ink-2">
                 Tạo phòng rồi gửi mã mời, link hoặc QR cho bạn bè. 2–8 người cùng chơi.
               </p>
             </div>
@@ -440,7 +440,7 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
                 }
                 setCreateRoomOpen(true);
               }}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#FBCFE8] bg-[#FFF9FB] px-3.5 text-xs font-extrabold text-[#9D174D] transition hover:bg-[#FFF1F2]"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line bg-canvas-2 px-3.5 text-xs font-extrabold text-accent-text transition hover:bg-tint"
             >
               + Tạo phòng chơi
             </button>
@@ -451,13 +451,13 @@ export function GameLobbyPage({ embedded = false }: { embedded?: boolean }) {
               onChange={(e) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               placeholder="MÃ MỜI"
               aria-label="Nhập mã mời phòng chơi"
-              className="min-h-10 w-28 rounded-xl border border-[#FCE7F3] bg-[#FFF9FB] px-3 text-center font-mono text-xs font-extrabold tracking-widest text-[#493B42] placeholder:text-[#B89AA8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F472B6]"
+              className="min-h-10 w-28 rounded-xl border border-line bg-canvas-2 px-3 text-center font-mono text-xs font-extrabold tracking-widest text-ink placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
             <button
               type="button"
               disabled={roomCode.length < 6}
               onClick={() => router.push(`/app/games/room/${roomCode}`)}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#EC4899] to-[#F472B6] px-4 text-xs font-extrabold text-white shadow-xs transition hover:from-[#DB2777] hover:to-[#EC4899] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-accent px-4 text-xs font-extrabold text-on-accent shadow-xs transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-45"
             >
               Tham gia
             </button>
