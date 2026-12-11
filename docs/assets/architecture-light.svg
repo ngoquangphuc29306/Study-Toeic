@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 448" width="880" height="448" role="img" aria-labelledby="easytoeic-architecture-title easytoeic-architecture-desc">
+<title id="easytoeic-architecture-title">EasyTOEIC request paths</title>
+<desc id="easytoeic-architecture-desc">The learner's browser signs in and reads or writes study data directly in Supabase under row-level security, while the Next.js server checks sessions, signs media URLs, and calls lookup and AI providers.</desc>
+<defs><marker id="arrow-light" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#4f5d75"/></marker></defs>
+<rect width="880" height="448" fill="#f5f5f5"/>
+<text x="32" y="36" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" letter-spacing="1.2" fill="#5a6580">ARCHITECTURE · REQUEST PATHS</text>
+<path d="M200 200 H326" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<path d="M116 168 V100 Q116 92 124 92 H646" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<path d="M496 168 V128 Q496 120 504 120 H646" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<path d="M536 200 H646" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<path d="M432 232 V294" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<path d="M116 232 V320 Q116 328 124 328 H326" fill="none" stroke="#4f5d75" stroke-width="1.25" marker-end="url(#arrow-light)"/>
+<rect x="231.5" y="192" width="65" height="16" rx="2" fill="#f5f5f5"/>
+<text x="264" y="203.5" text-anchor="middle" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">pages · /api</text>
+<rect x="236.5" y="84" width="127" height="16" rx="2" fill="#f5f5f5"/>
+<text x="300" y="95.5" text-anchor="middle" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">sign-in · study data · RLS</text>
+<rect x="539" y="112" width="74" height="16" rx="2" fill="#f5f5f5"/>
+<text x="576" y="123.5" text-anchor="middle" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">session checks</text>
+<rect x="561.5" y="192" width="61" height="16" rx="2" fill="#f5f5f5"/>
+<text x="592" y="203.5" text-anchor="middle" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">word lookup</text>
+<rect x="438" y="256" width="48" height="16" rx="2" fill="#f5f5f5"/>
+<text x="444" y="267.5" text-anchor="start" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">sign URL</text>
+<rect x="169.5" y="320" width="105" height="16" rx="2" fill="#f5f5f5"/>
+<text x="222" y="331.5" text-anchor="middle" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10" fill="#4f5d75">playback · signed URL</text>
+<rect x="32" y="168" width="168" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="168" width="168" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="48" y="196" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#2d3142">Learner browser</text>
+<text x="48" y="214" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">React 19 · supabase-js</text>
+<rect x="328" y="168" width="208" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="328" y="168" width="208" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="344" y="196" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#2d3142">Next.js 15 server</text>
+<text x="344" y="214" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">middleware · pages · /api/*</text>
+<rect x="648" y="64" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="648" y="64" width="200" height="80" rx="6" fill="rgba(219,39,119,0.08)" stroke="#db2777" stroke-width="1.5"/>
+<text x="664" y="96" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#2d3142">Supabase</text>
+<text x="664" y="114" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">Auth · PostgreSQL 17</text>
+<text x="664" y="128" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">RLS · RPC · pg_cron</text>
+<rect x="648" y="164" width="200" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="648" y="164" width="200" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="664" y="192" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#2d3142">Lookup &amp; AI APIs</text>
+<text x="664" y="210" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">Gemini · Groq · OpenRouter</text>
+<text x="664" y="224" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">dictionaryapi.dev</text>
+<rect x="328" y="296" width="208" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="328" y="296" width="208" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="344" y="324" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#2d3142">Media storage</text>
+<text x="344" y="342" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#4f5d75">Supabase Storage · R2</text>
+<line x1="32" y1="392" x2="848" y2="392" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<rect x="32" y="412" width="16" height="12" rx="3" fill="rgba(219,39,119,0.08)" stroke="#db2777" stroke-width="1"/>
+<text x="56" y="422" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#4f5d75">Focal · data + logic</text>
+<rect x="178" y="412" width="16" height="12" rx="3" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="202" y="422" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#4f5d75">Server</text>
+<rect x="259" y="412" width="16" height="12" rx="3" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="283" y="422" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#4f5d75">Client</text>
+<rect x="340" y="412" width="16" height="12" rx="3" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="364" y="422" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#4f5d75">Store</text>
+<rect x="416" y="412" width="16" height="12" rx="3" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="440" y="422" font-family="Geist, Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="10.5" fill="#4f5d75">External</text>
+</svg>
