@@ -1,14 +1,26 @@
 'use client';
 
-import React, { useState, useTransition, useEffect } from 'react';
+import React, { Suspense, useState, useTransition, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signUp } from '@/lib/auth/actions';
 import { createClient } from '@/lib/supabase/client';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
+import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 
 export default function SignupPage() {
+  return (
+    <Suspense fallback={<div role="status" className="min-h-screen bg-canvas flex items-center justify-center text-ink-3">Đang tải...</div>}>
+      <SignupForm />
+    </Suspense>
+  );
+}
+
+function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = getSafeRedirectPath(searchParams.get('next'));
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,6 +30,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isGooglePending, setIsGooglePending] = useState(false);
+  const isBusy = isPending || isGooglePending;
 
   // Check if user is already authenticated - redirect to home
   useEffect(() => {
@@ -25,14 +39,15 @@ export default function SignupPage() {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        router.replace('/app');
+        router.replace(redirectTo);
       }
     };
     checkAuth();
-  }, [router]);
+  }, [router, redirectTo]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
     setError(null);
     setSuccessMessage(null);
 
@@ -69,6 +84,7 @@ export default function SignupPage() {
 
         {/* Signup Form Card */}
         <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
+          <GoogleSignInButton next={redirectTo} disabled={isPending} onPendingChange={setIsGooglePending} />
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Display Name Field */}
             <div>
@@ -81,7 +97,7 @@ export default function SignupPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={isBusy}
                 className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="Nhập tên của bạn"
                 autoComplete="name"
@@ -100,7 +116,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={isBusy}
                 className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="your@email.com"
                 autoComplete="email"
@@ -119,7 +135,7 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed pr-12"
                   placeholder="Tối thiểu 8 ký tự"
                   autoComplete="new-password"
@@ -128,7 +144,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
@@ -152,7 +168,7 @@ export default function SignupPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed pr-12"
                   placeholder="Nhập lại mật khẩu"
                   autoComplete="new-password"
@@ -160,7 +176,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
                 >
@@ -194,7 +210,7 @@ export default function SignupPage() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isBusy}
               className="w-full bg-accent text-on-accent font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
             >
               {isPending ? (
@@ -216,7 +232,7 @@ export default function SignupPage() {
             <p className="text-sm text-ink-2">
               Đã có tài khoản?{' '}
               <Link
-                href="/login"
+                href={`/login?next=${encodeURIComponent(redirectTo)}`}
                 className="text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
               >
                 Đăng nhập

@@ -37,6 +37,15 @@ export function getSafeRedirectPath(
     return fallback;
   }
 
+  // URL parsers strip control characters, which can turn a relative path
+  // into a protocol-relative URL. Reject them before parsing.
+  if (Array.from(path).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  })) {
+    return fallback;
+  }
+
   // Reject if it looks like an absolute URL
   try {
     // If path can be parsed as a URL with protocol, reject it
@@ -46,8 +55,7 @@ export function getSafeRedirectPath(
       return fallback;
     }
   } catch {
-    // URL parsing failed - might be a path with special chars
-    // Continue to basic validation
+    return fallback;
   }
 
   // Basic sanity check - reject obvious malformed inputs

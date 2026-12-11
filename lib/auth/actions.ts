@@ -16,6 +16,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { validateSignUp, validateSignIn } from '@/lib/validation/auth';
+import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 
 export interface AuthResult {
   success: boolean;
@@ -138,7 +139,7 @@ export async function signIn(
   }
 
   // Successful login - redirect to safe path
-  redirect(redirectTo);
+  redirect(getSafeRedirectPath(redirectTo));
 }
 
 /**

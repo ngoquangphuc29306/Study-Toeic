@@ -23,6 +23,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { validateDisplayName } from '@/lib/validation/displayName';
+import { getInitialDisplayName } from '@/lib/profile/initialDisplayName';
 import { validateAvatarFile, buildAvatarPath } from '@/lib/profile/avatarValidation';
 import { invalidateAvatarUrls, signAvatarUrls } from '@/features/games/server/avatarUrls';
 import {
@@ -124,12 +125,7 @@ export async function ensureCurrentProfile(): Promise<UserProfile> {
       throw new ProfileNotFoundError('No authenticated user');
     }
 
-    // Initialize display_name from auth metadata if available (Phase 9.5 signup)
-    // Normalize to null if not a non-empty string
-    const initialDisplayName =
-      typeof user.user_metadata?.display_name === 'string'
-        ? user.user_metadata.display_name.trim() || null
-        : null;
+    const initialDisplayName = getInitialDisplayName(user.user_metadata);
 
     // Atomic upsert with ignoreDuplicates
     // If profile exists: do nothing (preserves existing display_name and avatar_path)

@@ -6,14 +6,22 @@ import { useSearchParams } from 'next/navigation';
 import { signIn } from '@/lib/auth/actions';
 import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const callbackError = searchParams.get('error');
+    if (callbackError === 'oauth_cancelled') return 'Bạn đã hủy đăng nhập Google. Hãy thử lại khi sẵn sàng.';
+    if (callbackError === 'callback_failed') return 'Không thể hoàn tất xác thực. Vui lòng đăng nhập lại.';
+    return null;
+  });
   const [isPending, startTransition] = useTransition();
+  const [isGooglePending, setIsGooglePending] = useState(false);
+  const isBusy = isPending || isGooglePending;
 
   // Parse and validate next parameter - memoized to avoid recalculation
   const redirectTo = useMemo(() => {
@@ -23,6 +31,7 @@ export default function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
     setError(null);
 
     startTransition(async () => {
@@ -50,6 +59,7 @@ export default function LoginForm() {
 
         {/* Login Form Card */}
         <div className="bg-surface rounded-3xl border border-line p-8 shadow-lg shadow-card/20">
+          <GoogleSignInButton next={redirectTo} disabled={isPending} onPendingChange={setIsGooglePending} />
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email Field */}
             <div>
@@ -62,7 +72,7 @@ export default function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={isBusy}
                 className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="your@email.com"
                 autoComplete="email"
@@ -81,7 +91,7 @@ export default function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed pr-12"
                   placeholder="••••••••"
                   autoComplete="current-password"
@@ -89,7 +99,7 @@ export default function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  disabled={isPending}
+                  disabled={isBusy}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-accent-text transition-colors disabled:opacity-50"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
@@ -112,7 +122,7 @@ export default function LoginForm() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isBusy}
               className="w-full bg-accent text-on-accent font-medium py-3 px-6 rounded-full hover:shadow-lg hover:shadow-card transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-2"
             >
               {isPending ? (
@@ -144,7 +154,7 @@ export default function LoginForm() {
             <p className="text-sm text-ink-2">
               Chưa có tài khoản?{' '}
               <Link
-                href="/signup"
+                href={`/signup?next=${encodeURIComponent(redirectTo)}`}
                 className="text-accent-text hover:text-accent-text font-medium hover:underline transition-colors"
               >
                 Tạo tài khoản

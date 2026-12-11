@@ -13,6 +13,8 @@ Turn the words you miss in TOEIC practice into a personal vocabulary deck with s
 
 URL: https://easy-toeic.vercel.app/
 
+Google sign-in setup: [Google Cloud and Supabase configuration](docs/google-auth-setup.md).
+
 ## Overview
 
 TOEIC learners meet hundreds of unfamiliar words in practice tests and usually lose them once the test ends. EasyTOEIC keeps the test, the words, and the review schedule in one app. The interface is in Vietnamese.

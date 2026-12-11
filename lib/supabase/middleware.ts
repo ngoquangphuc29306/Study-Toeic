@@ -58,7 +58,7 @@ export async function updateSession(request: NextRequest) {
 
   if (isProtectedRoute && !user) {
     // User is not authenticated - redirect to login with next parameter
-    const loginUrl = buildLoginUrl(pathname);
+    const loginUrl = buildLoginUrl(pathname + request.nextUrl.search);
     const redirectResponse = NextResponse.redirect(new URL(loginUrl, request.url));
 
     // CRITICAL: Copy all cookies from session refresh to redirect response
