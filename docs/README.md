@@ -195,3 +195,9 @@ When documents contain conflicting information, the following precedence order a
 - All performance numbers are **targets**, not guaranteed contracts
 - Features documented but not verified in code are marked **Unverified**
 - Deferred decisions require explicit product owner approval before implementation
+
+## Kiến thức TOEIC
+
+- [Quy trình Markdown và template](knowledge-authoring/README.md)
+- [Audit 42 bài](knowledge-authoring/editorial-audit.md)
+- [Nghiệm thu và migration](knowledge-authoring/release-verification.md)

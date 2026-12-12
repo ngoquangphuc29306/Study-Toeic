@@ -1,22 +1,38 @@
 ---
+id: "lo-trinh-30-ngay-va-cap-toc-1-thang"
+slug: "lo-trinh-30-ngay-va-cap-toc-1-thang"
+aliases: []
 title: "Lộ trình ôn thi TOEIC cấp tốc 30 ngày (PrepEx & Thực chiến)"
+description: "Ôn thi TOEIC cấp tốc trong 30 ngày không thể tạo ra một nền tảng tiếng Anh hoàn toàn mới từ con số 0, nhưng giúp bạn tối đa hóa số điểm từ nền tảng sẵn có, quen áp lực phòng thi và lấy lại toàn bộ nhữ"
 category: "roadmap"
-skill: "general"
-description: "Kế hoạch ôn thi TOEIC cấp tốc trong 1 tháng (30 ngày / 4 tuần): mục tiêu thực tế theo quỹ thời gian 60–120 giờ, thứ tự ưu tiên các Part ra điểm nhanh nhất, lịch học chi tiết từng tuần/từng ngày và những việc cần tránh."
+kind: "roadmap"
+exam: "toeic-lr"
+parts: []
+skills: ["lo-trinh-30-ngay-va-cap-toc-1-thang"]
+level: "intermediate"
+order: 20
+estimated_minutes: 12
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "IIBC — Cấu trúc Listening & Reading", "url": "https://www.iibc-global.org/english/toeic/test/lr/about/format.html", "checked_at": "2026-12-12"}, {"title": "British Council — Tài liệu ngữ pháp", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
 ---
 
-# Lộ trình ôn thi TOEIC cấp tốc 30 ngày (PrepEx & Thực chiến)
+> **Gợi ý tự học:** Các mốc thời gian, cách chia buổi và thứ tự ưu tiên dưới đây là khung tham khảo, cần điều chỉnh theo năng lực và thời gian thực tế; không cam kết tăng điểm.
 
 Ôn thi TOEIC cấp tốc trong 30 ngày không thể tạo ra một nền tảng tiếng Anh hoàn toàn mới từ con số 0, nhưng giúp bạn **tối đa hóa số điểm từ nền tảng sẵn có**, quen áp lực phòng thi và lấy lại toàn bộ những câu đáng lẽ đã làm đúng.
 
 ---
 
-## 1. Thực tế 1 tháng ôn cấp tốc tăng được bao nhiêu điểm?
+## 1. Thực tế 1 tháng ôn cấp tốc tăng được bao nhiêu điểm? {#section-1-thuc-te-1-thang-on-cap-toc-tang-duoc-bao-nhieu-diem}
 
 - **Phép tính số giờ thực tế:**
   - Học 2 giờ/ngày trong 30 ngày = khoảng **60 giờ**.
   - Học 4 giờ/ngày trong 30 ngày = khoảng **120 giờ**.
-  - Để tăng từ mức 350 lên 850 từ mất gốc cần tới khoảng **800 giờ** học. Vì vậy, 1 tháng không đủ để thay đổi hoàn toàn năng lực tiếng Anh cốt lõi (năng lực thật chiếm 90–95% điểm số, chiến lược chiếm 5–10%).
+Năng lực ngôn ngữ và chiến lược làm bài đều có vai trò; tài liệu không gán một tỷ lệ điểm hay số giờ học cố định cho mọi người.
 - **Những gì 1 tháng làm được rất tốt:**
   1. Quen cấu trúc 7 Part và áp lực ngồi liên tục 120 phút.
   2. Lấy lại những điểm bị mất oan do hết giờ, chưa kịp tô phiếu, đọc nhầm câu hỏi hoặc bỏ trống câu.
@@ -26,7 +42,7 @@ description: "Kế hoạch ôn thi TOEIC cấp tốc trong 1 tháng (30 ngày / 
 
 ---
 
-## 2. Ngày đầu tiên: Kiểm tra đầu vào & Đo chỉ số
+## 2. Ngày đầu tiên: Kiểm tra đầu vào & Đo chỉ số {#section-2-ngay-dau-tien-kiem-tra-dau-vao-do-chi-so}
 
 Đừng lập lịch học khi chưa biết mình đang yếu ở đâu. Trong ngày đầu tiên (hoặc 1–2 ngày đầu), hãy làm trọn một đề thi thử chuẩn 200 câu trong 120 phút (hoặc làm một bài kiểm tra đầu vào nhanh nếu quỹ thời gian ngày 1 chỉ có 30 phút) và ghi lại 3 chỉ số sau:
 1. **Số câu đúng của từng Part** (không chỉ nhìn mỗi tổng điểm).
@@ -37,32 +53,32 @@ Nếu làm bài kiểm tra ngắn, ngày hôm sau hãy xem lại ít nhất 3 c�
 
 ---
 
-## 3. Thứ tự ưu tiên các Part khi chỉ còn 30 ngày
+## 3. Thứ tự ưu tiên các Part khi chỉ còn 30 ngày {#section-3-thu-tu-uu-tien-cac-part-khi-chi-con-30-ngay}
 
 Trong 1 tháng không thể dàn trải đều cả 7 Part. Hãy ưu tiên theo nguyên tắc: **học phần nào giúp số câu đúng tăng nhanh nhất**.
 
-### Ưu tiên 1: Part 5 (30 câu) — Tăng điểm nhanh nhất
+### Ưu tiên 1: Part 5 (30 câu) — Tăng điểm nhanh nhất {#uu-tien-1-part-5-30-cau-tang-diem-nhanh-nhat}
 - Dạng câu ngữ pháp trong Part 5 lặp đi lặp lại rất rõ (từ loại, thì động từ, giới từ, liên từ, đại từ, hòa hợp chủ vị). Chỉ cần ôn lại đúng các chủ điểm hay sai ở đề đầu vào và làm bài tập theo chuyên đề là thấy ngay hiệu quả.
 
-### Ưu tiên 2: Part 1 & Part 2 (31 câu ngắn)
+### Ưu tiên 2: Part 1 & Part 2 (31 câu ngắn) {#uu-tien-2-part-1-part-2-31-cau-ngan}
 - Part 1 (6 câu) và Part 2 (25 câu) gồm các câu ngắn; chỉ cần nghe một lần là nhận ra ngay mình sai do thiếu từ vựng hay nghe nhầm âm.
 - Nếu mục tiêu dưới 600 điểm, hãy dành **30 phút mỗi ngày nghe chép chính tả Part 1 và Part 2** (nghe – chép – đối chiếu transcript) để tai bắt kịp nối âm và từ khóa để hỏi.
 
-### Ưu tiên 3: Part 3, Part 4 & Part 6 — Làm quen dạng, không cày sâu
+### Ưu tiên 3: Part 3, Part 4 & Part 6 — Làm quen dạng, không cày sâu {#uu-tien-3-part-3-part-4-part-6-lam-quen-dang-khong-cay-sau}
 - Part 3 (39 câu) và Part 4 (30 câu) đòi hỏi khả năng nghe hiểu cả đoạn, khó cải thiện đột biến chỉ trong 1 tháng. Mục tiêu cấp tốc là làm quen với **hội thoại 3 người**, **câu hỏi kèm biểu đồ** và kỹ năng **đọc trước 3 câu hỏi** trong lúc băng đọc hướng dẫn.
 - Part 6 (16 câu) phần lớn kiểm tra ngữ pháp/từ vựng giống Part 5, cộng thêm 4 câu điền cả câu cần đọc câu trước và câu sau chỗ trống.
 
-### Ưu tiên 4: Part 7 (54 câu) — Tính theo thời gian, không ép làm hết
+### Ưu tiên 4: Part 7 (54 câu) — Tính theo thời gian, không ép làm hết {#uu-tien-4-part-7-54-cau-tinh-theo-thoi-gian-khong-ep-lam-het}
 - Sai lầm phổ biến nhất khi ôn cấp tốc là cố làm cho hết toàn bộ 54 câu dẫn đến vội vàng và sai hàng loạt.
 - Nếu mục tiêu ở mức **500 – 600 điểm**, bạn chỉ cần làm chắc chắn tới khoảng **câu 180 – 190** của phần Reading, phần còn lại tô hết một đáp án (vì TOEIC không trừ điểm câu sai). Chỉ những bài quá sức (có 30–50% từ mới) thì mạnh dạn bỏ qua để dồn thời gian cho các đoạn vừa sức.
 
 ---
 
-## 4. Kế hoạch ôn thi TOEIC cấp tốc 30 ngày
+## 4. Kế hoạch ôn thi TOEIC cấp tốc 30 ngày {#section-4-ke-hoach-on-thi-toeic-cap-toc-30-ngay}
 
 Tùy theo quỹ thời gian mỗi ngày của bạn, có thể chọn khung **4 tuần thực chiến (1–2+ giờ/ngày)** hoặc **lịch 30 ngày gọn (30 phút/ngày + buổi dài cuối tuần)**:
 
-### Phương án A: Lộ trình 4 tuần thực chiến (Chuyên sâu cho kỳ thi)
+### Phương án A: Lộ trình 4 tuần thực chiến (Chuyên sâu cho kỳ thi) {#phuong-an-a-lo-trinh-4-tuan-thuc-chien-chuyen-sau-cho-ky-thi}
 
 #### Tuần 1: Chữa đề đầu vào & Vá lỗ hổng Part 5
 - Chữa triệt để đề thi thử ngày đầu tiên; với mỗi câu sai, xác định rõ sai do ngữ pháp hay từ vựng.
@@ -93,7 +109,7 @@ Tùy theo quỹ thời gian mỗi ngày của bạn, có thể chọn khung **4 
 
 ---
 
-### Phương án B: Lịch 30 ngày gọn (30 phút/ngày thường + Buổi dài cho đề thi)
+### Phương án B: Lịch 30 ngày gọn (30 phút/ngày thường + Buổi dài cho đề thi) {#phuong-an-b-lich-30-ngay-gon-30-phut-ngay-thuong-buoi-dai-cho-de-thi}
 
 Phù hợp cho người bận rộn, kết hợp các phiên học 30 phút mỗi ngày với các buổi thi thử bấm giờ:
 
@@ -120,10 +136,17 @@ Phù hợp cho người bận rộn, kết hợp các phiên học 30 phút mỗ
 
 ---
 
-## 5. Những việc KHÔNG nên làm khi ôn cấp tốc
+## 5. Những việc KHÔNG nên làm khi ôn cấp tốc {#section-5-nhung-viec-khong-nen-lam-khi-on-cap-toc}
 
 1. **Ngồi gom và học thuộc mẹo:** Xem hàng chục video "mẹo đánh lụi" rất tốn thời gian mà gần như không tăng điểm. Mẹo hữu ích nhất là quy luật bạn tự rút ra sau khi tự làm và chữa hàng trăm câu.
 2. **Cày đề liên tục nhưng không chữa:** Làm 5 đề mà không chữa thì điểm vẫn dậm chân tại chỗ.
 3. **Cố gỡ bài đọc quá sức:** Bài đọc có tới 30–50% từ mới không thể giải quyết trong 1 tháng, hãy bỏ qua để giữ thời gian cho câu vừa sức.
 4. **Làm lại đề cũ để lấy điểm đẹp:** Điểm tăng trên đề cũ chỉ là ảo giác do nhớ đáp án.
 5. **Thức khuya cày đề vào tuần cuối:** Ngày thi cần sự tỉnh táo cao độ trong 2 giờ liên tục không nghỉ.
+
+## Nguồn đối chiếu {#sources}
+
+- [IIBC — Cấu trúc Listening & Reading](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)
+- [British Council — Tài liệu ngữ pháp](https://learnenglish.britishcouncil.org/free-resources/grammar)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

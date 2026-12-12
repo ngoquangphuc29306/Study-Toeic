@@ -1,16 +1,37 @@
-# TOEIC Part 7: Chiến lược đọc theo từng loại văn bản (Email, Bài báo, Biểu mẫu, Chat)
+---
+id: "part-7-xu-ly-theo-loai-van-ban"
+slug: "part-7-xu-ly-theo-loai-van-ban"
+aliases: []
+title: "TOEIC Part 7: Chiến lược đọc theo từng loại văn bản (Email, Bài báo, Biểu mẫu, Chat)"
+description: "Trong TOEIC Part 7 (54 câu đọc hiểu), mỗi loại văn bản có bố cục, chỗ giấu đáp án và bẫy riêng. Nắm được \"địa chỉ\" thông tin theo từng loại văn bản giúp bạn dò đúng chỗ nhanh hơn thay vì đọc lại cả bà"
+category: "reading"
+kind: "part-guide"
+exam: "toeic-lr"
+parts: [7]
+skills: ["part-7-xu-ly-theo-loai-van-ban"]
+level: "intermediate"
+order: 33
+estimated_minutes: 14
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "IIBC — Cấu trúc Listening & Reading", "url": "https://www.iibc-global.org/english/toeic/test/lr/about/format.html", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
 Trong TOEIC Part 7 (54 câu đọc hiểu), mỗi loại văn bản có bố cục, chỗ giấu đáp án và bẫy riêng. Nắm được "địa chỉ" thông tin theo từng loại văn bản giúp bạn dò đúng chỗ nhanh hơn thay vì đọc lại cả bài từ đầu mỗi lần gặp câu hỏi mới.
 
 ---
 
-## 1. Email, Thư (Letter) và Thư nội bộ (Memo)
+## 1. Email, Thư (Letter) và Thư nội bộ (Memo) {#section-1-email-thu-letter-va-thu-noi-bo-memo}
 
 Email xuất hiện ở hầu hết mọi đề thi, cả đoạn đơn lẫn đoạn đôi và đoạn ba. Thư giấy (*letter*) và thư nội bộ (*memo*) có bố cục gần như giống hệt email, chỉ khác phần đầu:
 - **Letter:** thường ghi địa chỉ và ngày ở đầu, dùng từ *enclosed* thay cho *attached*.
 - **Memo:** dùng dòng *Re:* thay cho *Subject:*.
 
-### 1.1. Bản đồ 5 phần của Email & "Địa chỉ" câu hỏi
+### 1.1. Bản đồ 5 phần của Email & "Địa chỉ" câu hỏi {#section-1-1-ban-do-5-phan-cua-email-dia-chi-cau-hoi}
 
 | Phần email | Thông tin chứa bên trong | Câu hỏi thường gặp |
 | :--- | :--- | :--- |
@@ -20,7 +41,7 @@ Email xuất hiện ở hầu hết mọi đề thi, cả đoạn đơn lẫn đ
 | **Đoạn cuối** | Yêu cầu, lời dặn, cảnh báo, hẹn liên lạc | *What is Ms. X asked to do? What will Mr. Y do?* |
 | **Chữ ký** | Tên, chức danh, tên công ty | *Who is Mr. Y? Where does he work?* |
 
-### 1.2. Cách xử lý từng phần & bẫy hay gặp
+### 1.2. Cách xử lý từng phần & bẫy hay gặp {#section-1-2-cach-xu-ly-tung-phan-bay-hay-gap}
 
 1. **Phần đầu (`From`, `To`, `Cc`, `Date`, `Subject`, `Attachment`):**
    - **Xác định vai trò:** Nhìn đuôi địa chỉ email (ví dụ `@brightwellclinic.com` là nhân viên phòng khám) kết hợp câu chào *Dear...* và chữ ký cuối thư. Cẩn thận **bẫy người ở dòng `Cc`** — đáp án sai hay gán việc của người được `Cc` cho người nhận chính.
@@ -40,17 +61,17 @@ Email xuất hiện ở hầu hết mọi đề thi, cả đoạn đơn lẫn đ
 
 ---
 
-## 2. Bài báo (Article), Thông cáo báo chí (Press Release) & Bản tin (Newsletter)
+## 2. Bài báo (Article), Thông cáo báo chí (Press Release) & Bản tin (Newsletter) {#section-2-bai-bao-article-thong-cao-bao-chi-press-release-ban-tin-newsletter}
 
 Nhóm bài báo trong Part 7 hầu như không có tin thời sự hay chính trị mà chủ yếu là **tin kinh doanh** (công ty mở chi nhánh, ra mắt sản phẩm, đổi lãnh đạo, dự án của thành phố).
 
-### 2.1. Phân biệt 3 loại văn bản
+### 2.1. Phân biệt 3 loại văn bản {#section-2-1-phan-biet-3-loai-van-ban}
 
 - **Article:** bài báo thường đăng trên báo địa phương, tạp chí, trang tin.
 - **Press release (Thông cáo báo chí):** do chính công ty viết ra để báo tin nên giọng văn luôn tích cực; thường có dòng *FOR IMMEDIATE RELEASE* ở trên cùng, dòng *Contact:* (người phụ trách báo chí) và đoạn cuối *About [Tên công ty]*.
 - **Newsletter (article):** bài viết trong bản tin nội bộ của công ty hoặc hội nhóm.
 
-### 2.2. 4 kỹ thuật đọc bài báo không dính bẫy
+### 2.2. 4 kỹ thuật đọc bài báo không dính bẫy {#section-2-2-4-ky-thuat-doc-bai-bao-khong-dinh-bay}
 
 1. **Đọc hết đoạn đầu để lấy ý chính:** Khác với email, bài báo hay mở đầu bằng một chi tiết gây tò mò trước khi vào ý chính ở câu 2–3. Cần đọc hết đoạn đầu để tránh chọn nhầm chi tiết mồi.
 2. **Tách phe người được trích lời:** Một bài báo thường có 2–3 người (người của công ty, khách hàng/chuyên gia bên ngoài, quan chức địa phương). Khi gặp tên người, tìm chức danh ngay ở lần đầu tên xuất hiện. Với câu *According to Mr. X,…*, chỉ tìm trong lời trích trực tiếp (ngoặc kép) hoặc câu tường thuật ngay sau tên người đó — tránh bẫy **"sai phe"**.
@@ -69,11 +90,11 @@ Nhóm bài báo trong Part 7 hầu như không có tin thời sự hay chính tr
 
 ---
 
-## 3. Biểu mẫu, Hóa đơn và Lịch trình (Forms, Invoices, Schedules)
+## 3. Biểu mẫu, Hóa đơn và Lịch trình (Forms, Invoices, Schedules) {#section-3-bieu-mau-hoa-don-va-lich-trinh-forms-invoices-schedules}
 
 Nhóm văn bản dạng bảng ít chữ, nhiều ô và nhiều con số. Nguyên tắc cốt lõi: **Không đọc từ trên xuống như đọc email, mà đọc như tra bảng.**
 
-### 3.1. Các loại văn bản dạng bảng & điểm cần nhìn trước
+### 3.1. Các loại văn bản dạng bảng & điểm cần nhìn trước {#section-3-1-cac-loai-van-ban-dang-bang-diem-can-nhin-truoc}
 
 | Dòng dẫn đề ghi | Loại văn bản | Cột / Chỗ cần nhìn trước |
 | :--- | :--- | :--- |
@@ -83,7 +104,7 @@ Nhóm văn bản dạng bảng ít chữ, nhiều ô và nhiều con số. Nguy�
 | *schedule, agenda, itinerary* | Lịch, chương trình họp, lịch trình đi | Cột giờ, cột người, ghi chú thay đổi |
 | *price list, estimate* | Bảng giá, báo giá | Điều kiện giảm giá, phí tính thêm |
 
-### 3.2. Quy trình 3 bước & 4 chỗ hay giấu đáp án
+### 3.2. Quy trình 3 bước & 4 chỗ hay giấu đáp án {#section-3-2-quy-trinh-3-buoc-4-cho-hay-giau-dap-an}
 
 **Quy trình 3 bước:**
 1. **Đọc khung:** Xem tiêu đề văn bản, tên các cột và các dòng chú thích dấu sao ở dưới cùng (chưa đọc số).
@@ -103,11 +124,11 @@ Nhóm văn bản dạng bảng ít chữ, nhiều ô và nhiều con số. Nguy�
 
 ---
 
-## 4. Chính sách & Hướng dẫn (Policies, Warranties, Instructions)
+## 4. Chính sách & Hướng dẫn (Policies, Warranties, Instructions) {#section-4-chinh-sach-huong-dan-policies-warranties-instructions}
 
 Nhóm này gồm: Chính sách đổi trả/hoàn tiền (*Return/Refund*), Phiếu bảo hành (*Warranty*), Hướng dẫn lắp đặt/sử dụng (*Instructions/Setup Guide*) và Quy định công ty (*Company Policy*). Đặc trưng là câu dài, nhiều điều kiện và ngoại lệ.
 
-### 4.1. Khung đọc 4 tầng
+### 4.1. Khung đọc 4 tầng {#section-4-1-khung-doc-4-tang}
 
 Trước khi nhìn câu hỏi, tóm tắt bài theo đúng 4 tầng:
 1. **Tầng 1 — Phạm vi (*Scope*):** Áp dụng cho ai, sản phẩm nào, thời hạn bao lâu?
@@ -115,7 +136,7 @@ Trước khi nhìn câu hỏi, tóm tắt bài theo đúng 4 tầng:
 3. **Tầng 3 — Ngoại lệ (*Exceptions*):** Trường hợp nào bị loại trừ (hàng giảm giá, hư hỏng do người dùng, phụ kiện đi kèm)?
 4. **Tầng 4 — Các bước / Hệ quả (*Steps / Consequences*):** Phải làm theo trình tự nào, nếu vi phạm hoặc quá hạn thì sao?
 
-### 4.2. Xử lý 3 dạng câu hỏi đặc trưng
+### 4.2. Xử lý 3 dạng câu hỏi đặc trưng {#section-4-2-xu-ly-3-dang-cau-hoi-dac-trung}
 
 - **Câu phân nhánh *"If a customer…"*:** Xác định khách hàng rơi vào nhánh nào (đủ điều kiện hay rơi vào ngoại lệ), kiểm tra xem có bị trừ phí hoặc đổi phương thức hoàn tiền không (ví dụ: hoàn tiền mặt hay phiếu mua hàng *store credit*).
 - **Phân biệt *"NOT covered"* vs. *"NOT mentioned"*:**
@@ -125,19 +146,19 @@ Trước khi nhìn câu hỏi, tóm tắt bài theo đúng 4 tầng:
 
 ---
 
-## 5. Chuỗi tin nhắn (Text-message chain) & Chat trực tuyến (Online chat discussion)
+## 5. Chuỗi tin nhắn (Text-message chain) & Chat trực tuyến (Online chat discussion) {#section-5-chuoi-tin-nhan-text-message-chain-chat-truc-tuyen-online-chat-discussion}
 
 Dòng dẫn đầu bài cho biết bạn đang đọc loại nào:
 - **Chuỗi tin nhắn (`text-message chain`):** Thường 2 người, ngắn, xoay quanh một người nhờ và một người giúp.
 - **Chat trực tuyến (`online chat discussion`):** Thường 3–4 người, dài hơn, cả nhóm bàn bạc một vấn đề rồi chốt phương án.
 
-### 5.1. 3 kỹ thuật đọc cả chuỗi chat
+### 5.1. 3 kỹ thuật đọc cả chuỗi chat {#section-5-1-3-ky-thuat-doc-ca-chuoi-chat}
 
 1. **Ghi "danh bạ" bên lề:** Ngay từ những tin đầu, gắn cho mỗi tên một vai ngắn (ví dụ: *báo tin, duyệt, thiết kế, khách*) dựa vào việc họ làm hoặc cụm như *my team, approve*. Cẩn thận **bẫy chữ `we` / `our`** — hai người thuộc hai bên (ví dụ: nhân viên nhà in và khách đặt in) đều xưng *we*.
 2. **Theo dõi mạch: Vấn đề → Đề xuất → Bị gạt → Chốt:** Trong chat nhóm, **đề xuất đầu tiên rất hay bị gạt** vì một lý do nào đó (đắt, trễ, không kịp). Đừng vội chọn đáp án chỉ vì nó xuất hiện sớm; hãy tìm đề xuất được người có quyền đồng ý ở phía sau.
 3. **Câu *What will Ms. X do next?*:** Tìm **tin cuối cùng của đúng Ms. X** (thường có *I'll…, Will do, I'm on it*), không phải tin nhắn cuối cùng của cả đoạn chat.
 
-### 5.2. Xử lý nhanh câu hỏi ý định (*What does X mean when she writes, "…"?*)
+### 5.2. Xử lý nhanh câu hỏi ý định (*What does X mean when she writes, "…"?*) {#section-5-2-xu-ly-nhanh-cau-hoi-y-dinh-what-does-x-mean-when-she-writes}
 
 - **Đặc điểm nhận dạng:** Trích nguyên câu ngắn (trung bình ~5 từ, nhiều câu khẩu ngữ như *Say no more, Even better, That settles it*) kèm giờ gửi. Thường nằm ở đoạn đơn (câu 147–175): tin nhắn 2 người thường là câu 2; chat nhóm 3–4 người thường là câu 3.
 - **Quy trình 3 bước:**
@@ -145,3 +166,9 @@ Dòng dẫn đầu bài cho biết bạn đang đọc loại nào:
   2. **Tìm tin nhắn mà câu trích đang trả lời:** Với tin nhắn 2 người, gần như luôn là tin ngay phía trên. Với chat nhóm 3–4 người, người viết có thể đang trả lời một tin **cách xa vài lượt phía trên** — hãy dò theo tên người được gọi hoặc chủ đề khớp với câu trích.
   3. **Đọc thêm 1 tin ngay phía sau** để kiểm chứng (tin sau thường xác nhận lại ý: cảm ơn, đồng ý hoặc chốt việc).
 - **3 bẫy cần tránh:** (1) Hiểu theo nghĩa đen từng chữ thay vì ý định, (2) Hiểu nhầm đại từ *it, one, them* chỉ cái gì, (3) Gắn câu trích vào nhầm tin nhắn ngay trên trong chat nhóm.
+
+## Nguồn đối chiếu {#sources}
+
+- [IIBC — Cấu trúc Listening & Reading](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

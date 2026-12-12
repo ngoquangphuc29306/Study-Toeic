@@ -41,6 +41,8 @@
     "prototype",
     "**/*.test.ts",
     "**/*.test.tsx",
-    "references"
+    "references",
+    ".superpowers",
+    ".next/standalone"
   ]
 }

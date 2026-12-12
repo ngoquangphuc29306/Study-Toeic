@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   Menu,
   Settings,
+  BookOpen,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -62,7 +63,7 @@ export type NavbarTab =
   | 'games';
 
 interface NavbarProps {
-  activeTab: NavbarTab | 'account' | 'progress';
+  activeTab: NavbarTab | 'account' | 'progress' | 'knowledge';
   setActiveTab: (tab: NavbarTab) => void;
   stats?: StudyStats;
   currentStreak: number | null; // Null until the authoritative aggregate succeeds.
@@ -285,6 +286,13 @@ function AppChrome({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
+                <SidebarMenuItem>
+                  <SidebarMenuButton size="lg" isActive={activeTab === 'knowledge'}
+                    onClick={() => goPath('/app/knowledge')} aria-current={activeTab === 'knowledge' ? 'page' : undefined}
+                    className="rounded-2xl px-3.5 text-[15px] font-semibold text-ink-2 hover:bg-tint hover:text-accent-text data-[active=true]:bg-tint data-[active=true]:text-accent-text">
+                    <BookOpen className="!size-5" /><span>Kiến thức TOEIC</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 {showSidebarLeaderboard && <SidebarMenuItem>
                   <SidebarMenuButton
                     size="lg"

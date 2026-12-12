@@ -1,19 +1,33 @@
 ---
+id: "cau-truc-de-thi-toeic"
+slug: "cau-truc-de-thi-toeic"
+aliases: []
 title: "Cấu trúc đề thi TOEIC mới nhất (Listening & Reading, Speaking & Writing)"
+description: "Khi nhắc đến \"TOEIC 4 kỹ năng\", thực chất kỳ thi gồm hai bài thi độc lập với cấu trúc, thời gian và phiếu điểm riêng: TOEIC Listening & Reading (200 câu trắc nghiệm) và TOEIC Speaking & Writing (19 câ"
 category: "exam-overview"
-skill: "general"
-description: "Tổng hợp chi tiết cấu trúc đề thi TOEIC Listening & Reading (7 Part, 200 câu, 120 phút) và TOEIC Speaking & Writing (19 câu, 80 phút), thang điểm, các dạng câu hỏi mới, cách phân bổ thời gian và bài tập thực hành."
+kind: "overview"
+exam: "both"
+parts: []
+skills: ["cau-truc-de-thi-toeic"]
+level: "intermediate"
+order: 8
+estimated_minutes: 18
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "IIBC — Listening & Reading", "url": "https://www.iibc-global.org/english/toeic/test/lr/about/format.html", "checked_at": "2026-12-12"}, {"title": "IIBC — Thang điểm và equating", "url": "https://www.iibc-global.org/english/toeic/test/lr/guide05.html", "checked_at": "2026-12-12"}, {"title": "ETS — Speaking & Writing", "url": "https://www.ets.org/toeic/about/speaking-writing.html", "checked_at": "2026-12-12"}, {"title": "ETS — TOEIC and CEFR", "url": "https://www.ets.org/pdfs/toeic/toeic-mapping-cefr-reference.pdf", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
 ---
-
-# Cấu trúc đề thi TOEIC mới nhất (Listening & Reading, Speaking & Writing)
 
 Khi nhắc đến "TOEIC 4 kỹ năng", thực chất kỳ thi gồm hai bài thi độc lập với cấu trúc, thời gian và phiếu điểm riêng: **TOEIC Listening & Reading** (200 câu trắc nghiệm) và **TOEIC Speaking & Writing** (19 câu thực hành nói và viết trên máy tính).
 
 ---
 
-## Phần A: Cấu trúc đề thi TOEIC Listening & Reading (7 Part, 200 câu, 120 phút)
+## Phần A: Cấu trúc đề thi TOEIC Listening & Reading (7 Part, 200 câu, 120 phút) {#phan-a-cau-truc-de-thi-toeic-listening-reading-7-part-200-cau-120-phut}
 
-### 1. Tổng quan đề thi TOEIC Listening & Reading
+### 1. Tổng quan đề thi TOEIC Listening & Reading {#section-1-tong-quan-de-thi-toeic-listening-reading}
 
 Bài thi TOEIC Nghe – Đọc gồm **200 câu trắc nghiệm**, làm trong **120 phút**, chia làm 2 phần thi liên tiếp:
 
@@ -30,7 +44,7 @@ Bài thi TOEIC Nghe – Đọc gồm **200 câu trắc nghiệm**, làm trong **
 
 ---
 
-### 2. Cấu trúc chi tiết phần Listening (Part 1 – 4)
+### 2. Cấu trúc chi tiết phần Listening (Part 1 – 4) {#section-2-cau-truc-chi-tiet-phan-listening-part-1-4}
 
 | Part | Tên | Số câu | Thứ tự câu | Nhiệm vụ của thí sinh |
 | :--- | :--- | :--- | :--- | :--- |
@@ -67,7 +81,7 @@ Bài thi TOEIC Nghe – Đọc gồm **200 câu trắc nghiệm**, làm trong **
 
 ---
 
-### 3. Cấu trúc chi tiết phần Reading (Part 5 – 7)
+### 3. Cấu trúc chi tiết phần Reading (Part 5 – 7) {#section-3-cau-truc-chi-tiet-phan-reading-part-5-7}
 
 | Part | Tên | Số câu | Thứ tự câu | Nhiệm vụ của thí sinh |
 | :--- | :--- | :--- | :--- | :--- |
@@ -110,7 +124,7 @@ Phần lớn thí sinh mất điểm phần Đọc không phải vì câu quá k
 
 ---
 
-### 4. Thứ tự học gợi ý khi mới bắt đầu
+### 4. Thứ tự học gợi ý khi mới bắt đầu {#section-4-thu-tu-hoc-goi-y-khi-moi-bat-dau}
 
 1. **Làm thử 1 đề đầy đủ:** Để biết năng lực hiện tại và xác định Part nào yếu nhất.
 2. **Học Part 1, Part 2 và Part 5 trước:** Đây là 3 Part nền tảng nhất giúp xây dựng phản xạ nghe câu ngắn và ngữ pháp/từ vựng căn bản.
@@ -119,7 +133,7 @@ Phần lớn thí sinh mất điểm phần Đọc không phải vì câu quá k
 
 ---
 
-## Phần B: Cấu trúc đề thi TOEIC Speaking & Writing (19 câu, 80 phút)
+## Phần B: Cấu trúc đề thi TOEIC Speaking & Writing (19 câu, 80 phút) {#phan-b-cau-truc-de-thi-toeic-speaking-writing-19-cau-80-phut}
 
 Bài thi TOEIC Speaking & Writing thi hoàn toàn trên máy tính, không có câu hỏi trắc nghiệm. Thí sinh nói vào micro và gõ bài trên bàn phím để giám khảo chấm theo tiêu chí riêng.
 
@@ -130,7 +144,7 @@ Bài thi TOEIC Speaking & Writing thi hoàn toàn trên máy tính, không có c
 
 Tổng thời gian buổi thi khoảng 80 phút (bài Viết dài gấp 3 lần bài Nói).
 
-### 1. Cấu trúc bài thi Speaking (11 câu, 5 dạng)
+### 1. Cấu trúc bài thi Speaking (11 câu, 5 dạng) {#section-1-cau-truc-bai-thi-speaking-11-cau-5-dang}
 
 | Câu | Dạng bài | Thời gian chuẩn bị | Thời gian nói | Thang chấm thô |
 | :--- | :--- | :--- | :--- | :--- |
@@ -146,7 +160,7 @@ Tổng thời gian buổi thi khoảng 80 phút (bài Viết dài gấp 3 lần 
 - **Câu 5–11:** Chấm thêm nội dung (trả lời đúng trọng tâm câu hỏi và đủ ý).
 - **Lưu ý thực tế:** Câu 5–7 chỉ có **3 giây** chuẩn bị; câu 3–4 chỉ có **30 giây** để nói (cần nêu tổng quan tranh trước khi tả chi tiết); câu 8–10 nghe câu hỏi qua điện thoại dựa trên bảng biểu/lịch trình cho sẵn (câu 10 được phát 2 lần).
 
-### 2. Cấu trúc bài thi Writing (8 câu, 3 dạng)
+### 2. Cấu trúc bài thi Writing (8 câu, 3 dạng) {#section-2-cau-truc-bai-thi-writing-8-cau-3-dang}
 
 | Câu | Dạng bài | Thời gian | Thang chấm thô |
 | :--- | :--- | :--- | :--- |
@@ -159,7 +173,7 @@ Tổng thời gian buổi thi khoảng 80 phút (bài Viết dài gấp 3 lần 
 - **Câu 6–7:** Đọc một email và thực hiện đầy đủ các yêu cầu đi kèm (ví dụ: hỏi 2 câu, cung cấp 1 thông tin, đưa ra 1 đề nghị). Chấm theo độ đa dạng câu, từ vựng, bố cục và mức độ hoàn thành yêu cầu.
 - **Câu 8:** Viết bài luận đồng ý hoặc phản đối một quan điểm, nên viết tối thiểu khoảng **300 từ** với lý do và ví dụ cụ thể.
 
-### 3. Bảng quy đổi mốc CEFR cho TOEIC Speaking & Writing
+### 3. Bảng quy đổi mốc CEFR cho TOEIC Speaking & Writing {#section-3-bang-quy-doi-moc-cefr-cho-toeic-speaking-writing}
 
 | Mốc CEFR | Speaking tối thiểu | Writing tối thiểu |
 | :--- | :--- | :--- |
@@ -173,7 +187,7 @@ Tổng thời gian buổi thi khoảng 80 phút (bài Viết dài gấp 3 lần 
 
 ---
 
-## Câu hỏi thường gặp (FAQ)
+## Câu hỏi thường gặp (FAQ) {#cau-hoi-thuong-gap-faq}
 
 **1. Đề thi TOEIC Listening & Reading có bao nhiêu câu và làm trong bao lâu?**
 Đề có 200 câu trắc nghiệm (100 câu Nghe ở Part 1–4 và 100 câu Đọc ở Part 5–7), làm trong 120 phút liên tục (khoảng 45 phút Nghe và 75 phút Đọc), không nghỉ giữa giờ.
@@ -182,51 +196,125 @@ Tổng thời gian buổi thi khoảng 80 phút (bài Viết dài gấp 3 lần 
 Không. Câu sai và câu bỏ trống đều không được tính điểm chứ không bị trừ. Vì vậy, không bao giờ được bỏ trống câu nào.
 
 **3. TOEIC Speaking và Writing có thi chung một buổi không?**
-Có, bài thi TOEIC Speaking & Writing là một bài thi riêng trên máy tính kéo dài khoảng 80 phút (20 phút Nói + 60 phút Viết). Ngoài ra tại IIG Việt Nam còn có hình thức thi riêng kỹ năng Speaking.
+Speaking và Writing là các bài thi riêng có thể được cung cấp cùng nhau hoặc tách riêng. Xác nhận gói thi và lịch tổ chức với IIG; không mặc định mọi ca thi đều gồm cả hai.
 
 ---
 
-## Bài tập thực hành: Kiểm tra nhanh về cấu trúc đề thi TOEIC
+## Bài tập thực hành: Kiểm tra nhanh về cấu trúc đề thi TOEIC {#bai-tap-thuc-hanh-kiem-tra-nhanh-ve-cau-truc-de-thi-toeic}
 
-Hãy tự trả lời 4 câu hỏi dưới đây trước khi mở xem đáp án:
 
-**1. Trong Part 2 (Question-Response), mỗi câu hỏi có bao nhiêu lựa chọn trả lời?**
-- (A) 2 lựa chọn
-- (B) 3 lựa chọn
-- (C) 4 lựa chọn
-- (D) 5 lựa chọn
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "Trong Part 2 (Question-Response), mỗi câu hỏi có bao nhiêu lựa chọn trả lời?",
+      "options": [
+        {
+          "id": "A",
+          "text": "2 lựa chọn"
+        },
+        {
+          "id": "B",
+          "text": "3 lựa chọn"
+        },
+        {
+          "id": "C",
+          "text": "4 lựa chọn"
+        },
+        {
+          "id": "D",
+          "text": "5 lựa chọn"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "1. **Đáp án: (B) 3 lựa chọn**\n   - **Giải thích:** Part 2 gồm 25 câu (từ câu 7 đến 31). Mỗi câu gồm 1 câu hỏi/câu nói và 3 câu phản hồi (A, B, C). Cả câu hỏi lẫn đáp án đều không được in trong đề thi."
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "Phần thi nào có dạng hội thoại 3 người nói và câu hỏi kèm biểu đồ (graphic)?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Part 3"
+        },
+        {
+          "id": "B",
+          "text": "Part 2"
+        },
+        {
+          "id": "C",
+          "text": "Part 5"
+        },
+        {
+          "id": "D",
+          "text": "Part 6"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "2. **Đáp án: (A) Part 3**\n   - **Giải thích:** Part 3 (câu 32–70) gồm 13 đoạn hội thoại. Một số đoạn có 3 người nói (thay vì 2 người) và có câu hỏi yêu cầu kết hợp thông tin nghe được với bảng biểu/hình ảnh in trong đề. (Part 4 cũng có câu hỏi kèm biểu đồ nhưng chỉ có 1 người nói)."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "Thứ tự các câu hỏi từ câu 147 đến câu 200 thuộc về Part nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Part 5 (câu 101–130)"
+        },
+        {
+          "id": "B",
+          "text": "Part 6 (câu 131–146)"
+        },
+        {
+          "id": "C",
+          "text": "Part 7"
+        },
+        {
+          "id": "D",
+          "text": "Part 4 (câu 71–100)"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "3. **Đáp án: (C) Part 7**\n   - **Giải thích:** Part 7 (Đọc hiểu) gồm 54 câu, đánh số từ câu 147 đến câu 200, bao gồm các đoạn văn đơn (147–175), đoạn kép (176–185) và đoạn ba (186–200)."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "Part 6 có tổng cộng bao nhiêu đoạn văn và mỗi đoạn có bao nhiêu câu hỏi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "3 đoạn văn, mỗi đoạn 4 câu hỏi"
+        },
+        {
+          "id": "B",
+          "text": "4 đoạn văn, mỗi đoạn 3 câu hỏi"
+        },
+        {
+          "id": "C",
+          "text": "2 đoạn văn, mỗi đoạn 8 câu hỏi"
+        },
+        {
+          "id": "D",
+          "text": "4 đoạn văn, mỗi đoạn 4 câu hỏi"
+        }
+      ],
+      "answerId": "D",
+      "explanationMarkdown": "4. **Đáp án: (D) 4 đoạn văn, mỗi đoạn 4 câu hỏi**\n   - **Giải thích:** Part 6 gồm tổng cộng 16 câu (từ câu 131 đến 146), chia thành 4 đoạn văn, mỗi đoạn có 4 chỗ trống (trong đó thường có 1 câu yêu cầu chọn cả một câu hoàn chỉnh để chèn vào đoạn)."
+    }
+  ],
+  "contextMarkdown": "Hãy tự trả lời 4 câu hỏi dưới đây trước khi mở xem đáp án:"
+}
+```
 
-**2. Phần thi nào có dạng hội thoại 3 người nói và câu hỏi kèm biểu đồ (graphic)?**
-- (A) Part 3
-- (B) Part 2
-- (C) Part 5
-- (D) Part 6
+## Nguồn đối chiếu {#sources}
 
-**3. Thứ tự các câu hỏi từ câu 147 đến câu 200 thuộc về Part nào?**
-- (A) Part 5 (câu 101–130)
-- (B) Part 6 (câu 131–146)
-- (C) Part 7
-- (D) Part 4 (câu 71–100)
+- [ETS — TOEIC and CEFR](https://www.ets.org/pdfs/toeic/toeic-mapping-cefr-reference.pdf)
 
-**4. Part 6 có tổng cộng bao nhiêu đoạn văn và mỗi đoạn có bao nhiêu câu hỏi?**
-- (A) 3 đoạn văn, mỗi đoạn 4 câu hỏi
-- (B) 4 đoạn văn, mỗi đoạn 3 câu hỏi
-- (C) 2 đoạn văn, mỗi đoạn 8 câu hỏi
-- (D) 4 đoạn văn, mỗi đoạn 4 câu hỏi
+- [IIBC — Listening & Reading](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)
+- [IIBC — Thang điểm và equating](https://www.iibc-global.org/english/toeic/test/lr/guide05.html)
+- [ETS — Speaking & Writing](https://www.ets.org/toeic/about/speaking-writing.html)
 
-<details>
-<summary>Xem đáp án & giải thích</summary>
-
-1. **Đáp án: (B) 3 lựa chọn**
-   - **Giải thích:** Part 2 gồm 25 câu (từ câu 7 đến 31). Mỗi câu gồm 1 câu hỏi/câu nói và 3 câu phản hồi (A, B, C). Cả câu hỏi lẫn đáp án đều không được in trong đề thi.
-
-2. **Đáp án: (A) Part 3**
-   - **Giải thích:** Part 3 (câu 32–70) gồm 13 đoạn hội thoại. Một số đoạn có 3 người nói (thay vì 2 người) và có câu hỏi yêu cầu kết hợp thông tin nghe được với bảng biểu/hình ảnh in trong đề. (Part 4 cũng có câu hỏi kèm biểu đồ nhưng chỉ có 1 người nói).
-
-3. **Đáp án: (C) Part 7**
-   - **Giải thích:** Part 7 (Đọc hiểu) gồm 54 câu, đánh số từ câu 147 đến câu 200, bao gồm các đoạn văn đơn (147–175), đoạn kép (176–185) và đoạn ba (186–200).
-
-4. **Đáp án: (D) 4 đoạn văn, mỗi đoạn 4 câu hỏi**
-   - **Giải thích:** Part 6 gồm tổng cộng 16 câu (từ câu 131 đến 146), chia thành 4 đoạn văn, mỗi đoạn có 4 chỗ trống (trong đó thường có 1 câu yêu cầu chọn cả một câu hoàn chỉnh để chèn vào đoạn).
-
-</details>
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

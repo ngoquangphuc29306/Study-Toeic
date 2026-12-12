@@ -1,0 +1,142 @@
+[
+  {
+    "article": "bi-dong-dieu-kien-gia-dinh-cau-khien",
+    "rule": "\\(`be` chia theo thì.*?\\)\\.",
+    "count": 1
+  },
+  {
+    "article": "bi-dong-dieu-kien-gia-dinh-cau-khien",
+    "rule": "\\* \\*\\*Quy tắc tân ngữ:\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "bi-dong-dieu-kien-gia-dinh-cau-khien",
+    "rule": "\\*\\*Câu thần chú:\\*\\*[^\\n]*if[^\\n]*will[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "bi-dong-dieu-kien-gia-dinh-cau-khien",
+    "rule": "\\*\\*Bẫy `unless \\+ not`:\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "cau-dieu-kien-gia-dinh-dao-ngu-va-cau-truc-dac-biet",
+    "rule": "\\*\\*Câu thần chú:\\*\\*[^\\n]*if[^\\n]*will[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "cau-truc-cau-co-ban-va-tu-loai",
+    "rule": "\\* \\*\\*Phép đếm nhanh:\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "cau-truc-chuc-nang-va-trang-tu-part-5",
+    "rule": "\\*\\*Lỗi hay gặp trong Writing:\\*\\*[^\\n]*I also am[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "cum-dong-tu-va-cap-tu-de-nham-part-5",
+    "rule": " — sai ~(?:46|51)%",
+    "count": 2
+  },
+  {
+    "article": "cum-dong-tu-va-cap-tu-de-nham-part-5",
+    "rule": "Thống kê trên 1\\.800 câu Part 5 cho thấy 2 nhóm \\*\\*cùng gốc khác đuôi\\*\\* có tỷ lệ sai cao nhất:",
+    "count": 1
+  },
+  {
+    "article": "cum-dong-tu-va-cap-tu-de-nham-part-5",
+    "rule": "## 2\\. Cặp từ dễ nhầm theo thống kê Part 5",
+    "count": 1
+  },
+  {
+    "article": "dang-thuc-dong-tu-va-hoa-hop-chu-vi",
+    "rule": "Một câu đơn hoàn chỉnh chỉ có \\*\\*1 động từ chính[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "dang-thuc-dong-tu-va-hoa-hop-chu-vi",
+    "rule": "Chỉ phép đếm dưới đây mới phân biệt dứt điểm được hai vai trò này\\.",
+    "count": 1
+  },
+  {
+    "article": "danh-tu-trong-toeic",
+    "rule": "\\(tỉ lệ sai lên tới ~46%\\)",
+    "count": 1
+  },
+  {
+    "article": "gioi-tu-va-lien-tu",
+    "rule": "\\*\\*`like`\\*\\* \\(\"giống như\"\\): Chỉ là \\*\\*giới từ\\*\\*, sau nó là danh từ hoặc đại từ\\.",
+    "count": 1
+  },
+  {
+    "article": "he-thong-thi-dong-tu-toeic",
+    "rule": "\\*\\*Mệnh đề thời gian & điều kiện không dùng `will`:\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "rule": "\\(như ~800 giờ từ mất gốc lên 850\\)",
+    "count": 1
+  },
+  {
+    "article": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "rule": "- Tính theo số giờ thực tế:[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "rule": "Nghiên cứu năm 2018 của nhóm MIT[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "rule": "\\| \\*\\*Miễn thi môn Ngoại ngữ tốt nghiệp THPT\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "rule": "\\*\\*Canh mốc thi an toàn:\\*\\*[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "lien-tu-va-phan-biet-gioi-tu-toeic",
+    "rule": "\\*\\*`like`\\*\\* \\(\"giống như\"\\): Chỉ là \\*\\*giới từ\\*\\*, sau nó là danh từ hoặc đại từ\\.",
+    "count": 1
+  },
+  {
+    "article": "lo-trinh-theo-moc-diem-450-den-990",
+    "rule": "Điểm TOEIC giữa các lần thi có thể dao động tự nhiên[^\\n]*",
+    "count": 1
+  },
+  {
+    "article": "lo-trinh-theo-moc-diem-450-den-990",
+    "rule": "\\(từ mất gốc lên 850 cần khoảng \\*\\*800 giờ\\*\\* học tập trung\\)",
+    "count": 1
+  },
+  {
+    "article": "part-1-mo-ta-tranh",
+    "rule": "\\(D\\) sai vì dùng \\*being\\* trong tranh không có người sửa\\.",
+    "count": 1
+  },
+  {
+    "article": "part-1-mo-ta-tranh",
+    "rule": "\\(C\\) có \\*being\\* trong tranh không người;",
+    "count": 1
+  },
+  {
+    "article": "part-1-mo-ta-tranh",
+    "rule": "Không có người trong phòng nên loại ngay \\(A\\) \\(\\*are being moved\\*\\) và \\(C\\) \\(\\*People are sitting\\*\\);",
+    "count": 1
+  },
+  {
+    "article": "part-1-mo-ta-tranh",
+    "rule": "Tranh không có người nên loại ngay \\(A\\), \\(B\\) \\(\\*is being repaired\\*\\) và \\(D\\) \\(vừa không có người vừa dính bẫy âm \\*boat/vote\\*\\)\\.",
+    "count": 1
+  },
+  {
+    "article": "part-7-ky-thuat-doc-va-dang-cau-hoi",
+    "rule": "\\*\\*Đặc điểm vị trí \\(thống kê trên 60 đề thi thử\\):\\*\\*",
+    "count": 1
+  }
+]

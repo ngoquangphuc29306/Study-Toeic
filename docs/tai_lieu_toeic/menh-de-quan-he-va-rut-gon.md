@@ -1,10 +1,31 @@
-# Chuyên đề Mệnh đề quan hệ & Cách rút gọn mệnh đề quan hệ trong TOEIC
+---
+id: "menh-de-quan-he-va-rut-gon"
+slug: "menh-de-quan-he-va-rut-gon"
+aliases: []
+title: "Chuyên đề Mệnh đề quan hệ & Cách rút gọn mệnh đề quan hệ trong TOEIC"
+description: "Mệnh đề quan hệ (Relative Clauses) và các dạng rút gọn mệnh đề quan hệ là một trong những chủ điểm ngữ pháp xuất hiện thường xuyên nhất trong TOEIC Part 5 và Part 6. Nắm vững cách dùng từng đại từ qua"
+category: "grammar"
+kind: "concept"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["menh-de-quan-he-va-rut-gon"]
+level: "intermediate"
+order: 25
+estimated_minutes: 22
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Ngữ pháp tiếng Anh", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
 Mệnh đề quan hệ (Relative Clauses) và các dạng rút gọn mệnh đề quan hệ là một trong những chủ điểm ngữ pháp xuất hiện thường xuyên nhất trong **TOEIC Part 5 và Part 6**. Nắm vững cách dùng từng đại từ quan hệ, các trường hợp đặc biệt và quy trình 3 bước xử lý câu rút gọn sẽ giúp bạn giải nhanh và tránh được nhiều bẫy chia thì hoặc chọn sai dạng động từ.
 
 ---
 
-## Phần 1: Tổng quan về Mệnh đề quan hệ
+## Phần 1: Tổng quan về Mệnh đề quan hệ {#phan-1-tong-quan-ve-menh-de-quan-he}
 
 **Mệnh đề quan hệ** là phần đứng ngay sau danh từ để bổ nghĩa hoặc mô tả rõ hơn cho danh từ đó.
 
@@ -17,9 +38,9 @@ Mệnh đề quan hệ thường bắt đầu bằng các **đại từ quan h�
 
 ---
 
-## Phần 2: Cách dùng các Đại từ quan hệ & Trạng từ quan hệ
+## Phần 2: Cách dùng các Đại từ quan hệ & Trạng từ quan hệ {#phan-2-cach-dung-cac-dai-tu-quan-he-trang-tu-quan-he}
 
-### 1. Đại từ quan hệ chỉ người và vật
+### 1. Đại từ quan hệ chỉ người và vật {#section-1-dai-tu-quan-he-chi-nguoi-va-vat}
 
 | Đối tượng thay thế | Làm Chủ ngữ (Subject) | Làm Tân ngữ (Object) | Chỉ Sở hữu (Possessive) |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +80,7 @@ Mệnh đề quan hệ thường bắt đầu bằng các **đại từ quan h�
 
 ---
 
-### 2. Trạng từ quan hệ (`where`, `when`, `why`)
+### 2. Trạng từ quan hệ (`where`, `when`, `why`) {#section-2-trang-tu-quan-he-where-when-why}
 
 | Trạng từ quan hệ | Chức năng & Tương đương | Ví dụ |
 | :--- | :--- | :--- |
@@ -71,9 +92,9 @@ Mệnh đề quan hệ thường bắt đầu bằng các **đại từ quan h�
 
 ---
 
-## Phần 3: Mệnh đề quan hệ nâng cao & Các lưu ý quan trọng trong TOEIC
+## Phần 3: Mệnh đề quan hệ nâng cao & Các lưu ý quan trọng trong TOEIC {#phan-3-menh-de-quan-he-nang-cao-cac-luu-y-quan-trong-trong-toeic}
 
-### 1. Hai trường hợp TUYỆT ĐỐI KHÔNG DÙNG `that`
+### 1. Hai trường hợp TUYỆT ĐỐI KHÔNG DÙNG `that` {#section-1-hai-truong-hop-tuyet-doi-khong-dung-that}
 1. **Trong mệnh đề quan hệ không xác định (sau dấu phẩy):**
    - Mệnh đề chứa thông tin bổ sung (bỏ đi câu vẫn đủ nghĩa) được ngăn cách bằng dấu phẩy → dùng `who`, `whom`, `which`, **không dùng `that`**.
    - *Sai:* *Ms. Tran, **that** leads the team, is very helpful.*
@@ -83,18 +104,18 @@ Mệnh đề quan hệ thường bắt đầu bằng các **đại từ quan h�
    - *Sai:* *The man to **that** I talked yesterday is my friend's father.*
    - *Đúng:* *The man to **whom** I talked yesterday is my friend's father.*
 
-### 2. Đảo giới từ lên trước Đại từ quan hệ (`Giới từ + whom / which`)
+### 2. Đảo giới từ lên trước Đại từ quan hệ (`Giới từ + whom / which`) {#section-2-dao-gioi-tu-len-truoc-dai-tu-quan-he-gioi-tu-whom-which}
 Khi trong mệnh đề quan hệ có giới từ đi kèm động từ/tính từ, có thể đảo giới từ lên ngay trước **`whom`** (chỉ người) hoặc **`which`** (chỉ vật):
 - *Doctor Robin, **with whom** we talked yesterday, is a very kind man.*
 - *This is the material **from which** our major product is made.*
 - *The office **to which** we will move this time is quite spacious.*
 - *We will continue to provide you with the high-quality programs and service **to which** you have become accustomed.* (`accustomed to`)
 
-### 3. Dùng `, which` để thay thế cho cả mệnh đề đứng trước
+### 3. Dùng `, which` để thay thế cho cả mệnh đề đứng trước {#section-3-dung-which-de-thay-the-cho-ca-menh-de-dung-truoc}
 - *He finished the report on time, **which** made his manager satisfied.*
 - *He was late for work today, **which** surprised everyone.* (Không dùng `that` ở đây).
 
-### 4. Đại từ quan hệ phức hợp (`Complex Relative Pronouns`)
+### 4. Đại từ quan hệ phức hợp (`Complex Relative Pronouns`) {#section-4-dai-tu-quan-he-phuc-hop-complex-relative-pronouns}
 Nhóm từ này có thể mở đầu một **mệnh đề danh từ** (làm chủ ngữ/tân ngữ) hoặc **mệnh đề trạng ngữ chỉ sự nhượng bộ**:
 
 | Đại từ phức hợp | Nghĩa trong Mệnh đề danh từ | Nghĩa trong Mệnh đề nhượng bộ | Ví dụ |
@@ -103,7 +124,7 @@ Nhóm từ này có thể mở đầu một **mệnh đề danh từ** (làm ch�
 | **`whichever`** | Bất kỳ cái nào mà (`Anything which`) | Dù cái nào đi nữa (`No matter which`) | ***Whichever** system has the lowest error rate will be selected.* |
 | **`whatever`** | Bất kỳ điều gì mà (`Anything which`) | Dù điều gì đi nữa (`No matter what`) | ***Whatever** your business needs, you can rely on our expertise.* |
 
-### 5. Hòa hợp Chủ ngữ – Động từ trong Mệnh đề quan hệ
+### 5. Hòa hợp Chủ ngữ – Động từ trong Mệnh đề quan hệ {#section-5-hoa-hop-chu-ngu-dong-tu-trong-menh-de-quan-he}
 1. **Động từ sau `who`, `which`, `that` chia theo danh từ đứng ngay trước nó:**
    - *The employee **who works** here...* (số ít) vs. *The employees **who work** here...* (số nhiều).
    - *The new parking policy, **which takes** effect on March 1, applies to all staff.* (`policy` số ít → `takes` và `applies`).
@@ -116,9 +137,9 @@ Nhóm từ này có thể mở đầu một **mệnh đề danh từ** (làm ch�
 
 ---
 
-## Phần 4: Rút gọn Mệnh đề quan hệ (`V-ing`, `V3/ed`, `to-V`)
+## Phần 4: Rút gọn Mệnh đề quan hệ (`V-ing`, `V3/ed`, `to-V`) {#phan-4-rut-gon-menh-de-quan-he-v-ing-v3-ed-to-v}
 
-### 1. Ba dạng rút gọn chuẩn
+### 1. Ba dạng rút gọn chuẩn {#section-1-ba-dang-rut-gon-chuan}
 
 #### Dạng 1: Dùng cụm `V-ing` (Chủ động & Nội động từ)
 - **Áp dụng:** Khi mệnh đề quan hệ mang nghĩa **chủ động** (có tân ngữ theo sau) hoặc dùng **nội động từ** (không cần tân ngữ).
@@ -150,7 +171,7 @@ Nhóm từ này có thể mở đầu một **mệnh đề danh từ** (làm ch�
 
 ---
 
-### 2. Quy trình 3 bước làm bài tập Rút gọn Mệnh đề quan hệ (Part 5)
+### 2. Quy trình 3 bước làm bài tập Rút gọn Mệnh đề quan hệ (Part 5) {#section-2-quy-trinh-3-buoc-lam-bai-tap-rut-gon-menh-de-quan-he-part-5}
 
 Khi gặp câu hỏi trắc nghiệm Part 5 có các đáp án biến thể của cùng một động từ (`V`, `V-s/es`, `V-ing`, `V3/ed`, `to-V`):
 
@@ -166,7 +187,7 @@ Khi gặp câu hỏi trắc nghiệm Part 5 có các đáp án biến thể củ
 
 ---
 
-### 3. Các bẫy kinh điển ở Part 5 & Writing cần tránh
+### 3. Các bẫy kinh điển ở Part 5 & Writing cần tránh {#section-3-cac-bay-kinh-dien-o-part-5-writing-can-tranh}
 
 1. **Bẫy động từ không chia tiếp diễn (`contain`, `include`, `require`...):**
    - Luật "không chia tiếp diễn" chỉ cấm dạng `be + V-ing` (ví dụ `is containing`), còn **`V-ing` trong rút gọn mệnh đề quan hệ vẫn dùng bình thường**.
@@ -179,120 +200,395 @@ Khi gặp câu hỏi trắc nghiệm Part 5 có các đáp án biến thể củ
 
 ---
 
-## Phần 5: Bài tập áp dụng (Có đáp án & Giải thích chi tiết)
+## Phần 5: Bài tập áp dụng (Có đáp án & Giải thích chi tiết) {#phan-5-bai-tap-ap-dung-co-dap-an-giai-thich-chi-tiet}
 
-### Nhóm A: Chọn Đại từ quan hệ phù hợp
+### Nhóm A: Chọn Đại từ quan hệ phù hợp {#nhom-a-chon-dai-tu-quan-he-phu-hop}
 
-**Câu 1.** The candidate _______ demonstrated strong leadership skills was offered the position.
-- (A) whom
-- (B) who
-- (C) whose
-- (D) which
 
-**Câu 2.** The report _______ you submitted yesterday requires a few revisions.
-- (A) who
-- (B) whom
-- (C) that
-- (D) whose
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "The candidate _______ demonstrated strong leadership skills was offered the position.",
+      "options": [
+        {
+          "id": "A",
+          "text": "whom"
+        },
+        {
+          "id": "B",
+          "text": "who"
+        },
+        {
+          "id": "C",
+          "text": "whose"
+        },
+        {
+          "id": "D",
+          "text": "which"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "1. **(B) who** — Đứng sau danh từ chỉ người (*The candidate*) và ngay trước động từ (*demonstrated*) → dùng `who` (không dùng `whom`). *(Ứng viên thể hiện kỹ năng lãnh đạo mạnh mẽ đã được mời nhận vị trí.)*"
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "The report _______ you submitted yesterday requires a few revisions.",
+      "options": [
+        {
+          "id": "A",
+          "text": "who"
+        },
+        {
+          "id": "B",
+          "text": "whom"
+        },
+        {
+          "id": "C",
+          "text": "that"
+        },
+        {
+          "id": "D",
+          "text": "whose"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "2. **(C) that** — Đứng sau danh từ chỉ vật (*The report*) và trước chủ ngữ (*you*) → dùng `that` hoặc `which`. *(Báo cáo mà bạn đã nộp hôm qua cần một vài sửa đổi.)*"
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "Company cars are available to all individuals _______ positions require them to travel on a regular basis.",
+      "options": [
+        {
+          "id": "A",
+          "text": "who"
+        },
+        {
+          "id": "B",
+          "text": "whom"
+        },
+        {
+          "id": "C",
+          "text": "that"
+        },
+        {
+          "id": "D",
+          "text": "whose"
+        }
+      ],
+      "answerId": "D",
+      "explanationMarkdown": "3. **(D) whose** — Đứng sau danh từ chỉ người (*individuals*) và trước danh từ (*positions*) để chỉ sở hữu → dùng `whose`. *(Xe công ty dành cho tất cả cá nhân có vị trí đòi hỏi phải đi công tác thường xuyên.)*"
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "The project, _______ offers the largest apartment complex, is expected to attract potential homebuyers.",
+      "options": [
+        {
+          "id": "A",
+          "text": "that"
+        },
+        {
+          "id": "B",
+          "text": "who"
+        },
+        {
+          "id": "C",
+          "text": "what"
+        },
+        {
+          "id": "D",
+          "text": "which"
+        }
+      ],
+      "answerId": "D",
+      "explanationMarkdown": "4. **(D) which** — Đứng sau danh từ chỉ vật (*The project*) và **sau dấu phẩy** (mệnh đề quan hệ không xác định) → không dùng `that`, chọn `which`. *(Dự án, nơi cung cấp khu căn hộ lớn nhất, được kỳ vọng sẽ thu hút người mua nhà tiềm năng.)*"
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "Paul Allen will be sent to the Seattle branch _______ he is scheduled to deliver a presentation on a new product model.",
+      "options": [
+        {
+          "id": "A",
+          "text": "which"
+        },
+        {
+          "id": "B",
+          "text": "what"
+        },
+        {
+          "id": "C",
+          "text": "where"
+        },
+        {
+          "id": "D",
+          "text": "when"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "5. **(C) where** — Thay thế cho địa điểm (*the Seattle branch*), theo sau là mệnh đề đầy đủ (*he is scheduled to deliver...*) → dùng trạng từ quan hệ `where`. *(Paul Allen sẽ được cử đến chi nhánh Seattle, nơi anh ấy dự kiến thuyết trình về mẫu sản phẩm mới.)*"
+    },
+    {
+      "id": "q-6",
+      "promptMarkdown": "We will continue to provide you with the high-quality programs and service _______ you have become accustomed.",
+      "options": [
+        {
+          "id": "A",
+          "text": "to"
+        },
+        {
+          "id": "B",
+          "text": "to which"
+        },
+        {
+          "id": "C",
+          "text": "which"
+        },
+        {
+          "id": "D",
+          "text": "which to"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "6. **(B) to which** — Cụm `become accustomed to` (quen với); giới từ `to` được đảo lên trước đại từ quan hệ `which` thay cho vật (*programs and service*). *(Chúng tôi sẽ tiếp tục cung cấp cho bạn các chương trình và dịch vụ chất lượng cao mà bạn đã quen thuộc.)*"
+    },
+    {
+      "id": "q-7",
+      "promptMarkdown": "Volunteers should keep in mind values of the charity event in _______ they participate actively.",
+      "options": [
+        {
+          "id": "A",
+          "text": "when"
+        },
+        {
+          "id": "B",
+          "text": "whose"
+        },
+        {
+          "id": "C",
+          "text": "that"
+        },
+        {
+          "id": "D",
+          "text": "which"
+        }
+      ],
+      "answerId": "D",
+      "explanationMarkdown": "7. **(D) which** — Ngay sau giới từ `in` chỉ có thể dùng `which` (chỉ vật: *the charity event*) hoặc `whom` (chỉ người); không dùng `that` sau giới từ. *(Các tình nguyện viên nên ghi nhớ giá trị của sự kiện từ thiện mà họ tham gia tích cực.)*"
+    },
+    {
+      "id": "q-8",
+      "promptMarkdown": "_______ wins the election must make the national economy get out of the recession.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Who"
+        },
+        {
+          "id": "B",
+          "text": "Whoever"
+        },
+        {
+          "id": "C",
+          "text": "Whichever"
+        },
+        {
+          "id": "D",
+          "text": "Whomever"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "8. **(B) Whoever** — Cần đại từ quan hệ phức hợp mở đầu mệnh đề danh từ làm chủ ngữ (`Anyone who wins...` = *Whoever wins...*). *(Bất kỳ ai thắng cử đều phải đưa nền kinh tế quốc gia thoát khỏi suy thoái.)*"
+    }
+  ]
+}
+```
 
-**Câu 3.** Company cars are available to all individuals _______ positions require them to travel on a regular basis.
-- (A) who
-- (B) whom
-- (C) that
-- (D) whose
+### Nhóm B: Rút gọn Mệnh đề quan hệ & Hòa hợp Chủ – Vị {#nhom-b-rut-gon-menh-de-quan-he-hoa-hop-chu-vi}
 
-**Câu 4.** The project, _______ offers the largest apartment complex, is expected to attract potential homebuyers.
-- (A) that
-- (B) who
-- (C) what
-- (D) which
 
-**Câu 5.** Paul Allen will be sent to the Seattle branch _______ he is scheduled to deliver a presentation on a new product model.
-- (A) which
-- (B) what
-- (C) where
-- (D) when
+```toeic-quiz
+{
+  "id": "practice-2",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-9",
+      "promptMarkdown": "The engineers _______ in the safety review will present their findings on Friday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "involving"
+        },
+        {
+          "id": "B",
+          "text": "involved"
+        },
+        {
+          "id": "C",
+          "text": "involve"
+        },
+        {
+          "id": "D",
+          "text": "involvement"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "9. **(B) involved** — Câu đã có động từ chính (*will present*). Sau chỗ trống không có tân ngữ, `involve` là ngoại động từ → rút gọn bị động `V3/ed` (*who are involved*). *(Các kỹ sư tham gia vào đánh giá an toàn sẽ trình bày kết quả vào thứ Sáu.)*"
+    },
+    {
+      "id": "q-10",
+      "promptMarkdown": "The team _______ the highest customer satisfaction score will receive a bonus.",
+      "options": [
+        {
+          "id": "A",
+          "text": "achieve"
+        },
+        {
+          "id": "B",
+          "text": "achieves"
+        },
+        {
+          "id": "C",
+          "text": "achieving"
+        },
+        {
+          "id": "D",
+          "text": "achieved"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "10. **(C) achieving** — Câu đã có động từ chính (*will receive*). Sau chỗ trống có tân ngữ (*the highest customer satisfaction score*) → rút gọn chủ động `V-ing` (*that achieves*). *(Đội đạt điểm hài lòng khách hàng cao nhất sẽ nhận được tiền thưởng.)*"
+    },
+    {
+      "id": "q-11",
+      "promptMarkdown": "The women _______ our organization are either full-time housewives or college students who want to make a difference in our community.",
+      "options": [
+        {
+          "id": "A",
+          "text": "join"
+        },
+        {
+          "id": "B",
+          "text": "joining"
+        },
+        {
+          "id": "C",
+          "text": "will join"
+        },
+        {
+          "id": "D",
+          "text": "will be joining"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "11. **(B) joining** — Câu đã có động từ chính (*are*). Sau chỗ trống có tân ngữ (*our organization*) → rút gọn chủ động `V-ing` (*who/that join*). *(Những phụ nữ tham gia tổ chức của chúng tôi hoặc là nội trợ toàn thời gian hoặc là sinh viên đại học...)*"
+    },
+    {
+      "id": "q-12",
+      "promptMarkdown": "The marketing team has prepared a short video _______ the main features of the new tablet.",
+      "options": [
+        {
+          "id": "A",
+          "text": "explains"
+        },
+        {
+          "id": "B",
+          "text": "explained"
+        },
+        {
+          "id": "C",
+          "text": "explaining"
+        },
+        {
+          "id": "D",
+          "text": "will explain"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "12. **(C) explaining** — Câu đã có động từ chính (*has prepared*) và không có liên từ. Sau chỗ trống có tân ngữ (*the main features*) → rút gọn chủ động `V-ing`. *(Đội ngũ marketing đã chuẩn bị một video ngắn giải thích các tính năng chính của máy tính bảng mới.)*"
+    },
+    {
+      "id": "q-13",
+      "promptMarkdown": "Any package _______ fragile items must be clearly labeled.",
+      "options": [
+        {
+          "id": "A",
+          "text": "contains"
+        },
+        {
+          "id": "B",
+          "text": "containing"
+        },
+        {
+          "id": "C",
+          "text": "is containing"
+        },
+        {
+          "id": "D",
+          "text": "contain"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "13. **(B) containing** — Câu đã có động từ chính (*must be clearly labeled*). `containing` là `V-ing` rút gọn của `that contains` (dùng bình thường dù `contain` không chia thì tiếp diễn). *(Bất kỳ gói hàng nào chứa đồ dễ vỡ đều phải được dán nhãn rõ ràng.)*"
+    },
+    {
+      "id": "q-14",
+      "promptMarkdown": "Employees who _______ to work remotely on Fridays must submit a request to their supervisors.",
+      "options": [
+        {
+          "id": "A",
+          "text": "wishes"
+        },
+        {
+          "id": "B",
+          "text": "wish"
+        },
+        {
+          "id": "C",
+          "text": "wishing"
+        },
+        {
+          "id": "D",
+          "text": "to wish"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "14. **(B) wish** — Sau `who` cần động từ chia thì (`wishing`, `to wish` loại). `who` thay cho `Employees` (số nhiều) → chọn `wish`. *(Nhân viên nào muốn làm việc từ xa vào thứ Sáu phải gửi đề nghị cho cấp trên.)*"
+    },
+    {
+      "id": "q-15",
+      "promptMarkdown": "The new parking policy, which _______ effect on March 1, applies to all staff members and visitors.",
+      "options": [
+        {
+          "id": "A",
+          "text": "take"
+        },
+        {
+          "id": "B",
+          "text": "takes"
+        },
+        {
+          "id": "C",
+          "text": "taking"
+        },
+        {
+          "id": "D",
+          "text": "have taken"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "15. **(B) takes** — Sau `which` cần động từ chia thì (`taking` loại). `which` thay cho `The new parking policy` (số ít) → chọn `takes`. *(Chính sách đỗ xe mới, có hiệu lực từ ngày 1 tháng 3, áp dụng cho toàn bộ nhân viên và khách.)*"
+    }
+  ]
+}
+```
 
-**Câu 6.** We will continue to provide you with the high-quality programs and service _______ you have become accustomed.
-- (A) to
-- (B) to which
-- (C) which
-- (D) which to
 
-**Câu 7.** Volunteers should keep in mind values of the charity event in _______ they participate actively.
-- (A) when
-- (B) whose
-- (C) that
-- (D) which
+## Nguồn đối chiếu {#sources}
 
-**Câu 8.** _______ wins the election must make the national economy get out of the recession.
-- (A) Who
-- (B) Whoever
-- (C) Whichever
-- (D) Whomever
+- [British Council — Ngữ pháp tiếng Anh](https://learnenglish.britishcouncil.org/free-resources/grammar)
 
----
-
-### Nhóm B: Rút gọn Mệnh đề quan hệ & Hòa hợp Chủ – Vị
-
-**Câu 9.** The engineers _______ in the safety review will present their findings on Friday.
-- (A) involving
-- (B) involved
-- (C) involve
-- (D) involvement
-
-**Câu 10.** The team _______ the highest customer satisfaction score will receive a bonus.
-- (A) achieve
-- (B) achieves
-- (C) achieving
-- (D) achieved
-
-**Câu 11.** The women _______ our organization are either full-time housewives or college students who want to make a difference in our community.
-- (A) join
-- (B) joining
-- (C) will join
-- (D) will be joining
-
-**Câu 12.** The marketing team has prepared a short video _______ the main features of the new tablet.
-- (A) explains
-- (B) explained
-- (C) explaining
-- (D) will explain
-
-**Câu 13.** Any package _______ fragile items must be clearly labeled.
-- (A) contains
-- (B) containing
-- (C) is containing
-- (D) contain
-
-**Câu 14.** Employees who _______ to work remotely on Fridays must submit a request to their supervisors.
-- (A) wishes
-- (B) wish
-- (C) wishing
-- (D) to wish
-
-**Câu 15.** The new parking policy, which _______ effect on March 1, applies to all staff members and visitors.
-- (A) take
-- (B) takes
-- (C) taking
-- (D) have taken
-
----
-
-### Đáp án & Giải thích chi tiết
-
-1. **(B) who** — Đứng sau danh từ chỉ người (*The candidate*) và ngay trước động từ (*demonstrated*) → dùng `who` (không dùng `whom`). *(Ứng viên thể hiện kỹ năng lãnh đạo mạnh mẽ đã được mời nhận vị trí.)*
-2. **(C) that** — Đứng sau danh từ chỉ vật (*The report*) và trước chủ ngữ (*you*) → dùng `that` hoặc `which`. *(Báo cáo mà bạn đã nộp hôm qua cần một vài sửa đổi.)*
-3. **(D) whose** — Đứng sau danh từ chỉ người (*individuals*) và trước danh từ (*positions*) để chỉ sở hữu → dùng `whose`. *(Xe công ty dành cho tất cả cá nhân có vị trí đòi hỏi phải đi công tác thường xuyên.)*
-4. **(D) which** — Đứng sau danh từ chỉ vật (*The project*) và **sau dấu phẩy** (mệnh đề quan hệ không xác định) → không dùng `that`, chọn `which`. *(Dự án, nơi cung cấp khu căn hộ lớn nhất, được kỳ vọng sẽ thu hút người mua nhà tiềm năng.)*
-5. **(C) where** — Thay thế cho địa điểm (*the Seattle branch*), theo sau là mệnh đề đầy đủ (*he is scheduled to deliver...*) → dùng trạng từ quan hệ `where`. *(Paul Allen sẽ được cử đến chi nhánh Seattle, nơi anh ấy dự kiến thuyết trình về mẫu sản phẩm mới.)*
-6. **(B) to which** — Cụm `become accustomed to` (quen với); giới từ `to` được đảo lên trước đại từ quan hệ `which` thay cho vật (*programs and service*). *(Chúng tôi sẽ tiếp tục cung cấp cho bạn các chương trình và dịch vụ chất lượng cao mà bạn đã quen thuộc.)*
-7. **(D) which** — Ngay sau giới từ `in` chỉ có thể dùng `which` (chỉ vật: *the charity event*) hoặc `whom` (chỉ người); không dùng `that` sau giới từ. *(Các tình nguyện viên nên ghi nhớ giá trị của sự kiện từ thiện mà họ tham gia tích cực.)*
-8. **(B) Whoever** — Cần đại từ quan hệ phức hợp mở đầu mệnh đề danh từ làm chủ ngữ (`Anyone who wins...` = *Whoever wins...*). *(Bất kỳ ai thắng cử đều phải đưa nền kinh tế quốc gia thoát khỏi suy thoái.)*
-9. **(B) involved** — Câu đã có động từ chính (*will present*). Sau chỗ trống không có tân ngữ, `involve` là ngoại động từ → rút gọn bị động `V3/ed` (*who are involved*). *(Các kỹ sư tham gia vào đánh giá an toàn sẽ trình bày kết quả vào thứ Sáu.)*
-10. **(C) achieving** — Câu đã có động từ chính (*will receive*). Sau chỗ trống có tân ngữ (*the highest customer satisfaction score*) → rút gọn chủ động `V-ing` (*that achieves*). *(Đội đạt điểm hài lòng khách hàng cao nhất sẽ nhận được tiền thưởng.)*
-11. **(B) joining** — Câu đã có động từ chính (*are*). Sau chỗ trống có tân ngữ (*our organization*) → rút gọn chủ động `V-ing` (*who/that join*). *(Những phụ nữ tham gia tổ chức của chúng tôi hoặc là nội trợ toàn thời gian hoặc là sinh viên đại học...)*
-12. **(C) explaining** — Câu đã có động từ chính (*has prepared*) và không có liên từ. Sau chỗ trống có tân ngữ (*the main features*) → rút gọn chủ động `V-ing`. *(Đội ngũ marketing đã chuẩn bị một video ngắn giải thích các tính năng chính của máy tính bảng mới.)*
-13. **(B) containing** — Câu đã có động từ chính (*must be clearly labeled*). `containing` là `V-ing` rút gọn của `that contains` (dùng bình thường dù `contain` không chia thì tiếp diễn). *(Bất kỳ gói hàng nào chứa đồ dễ vỡ đều phải được dán nhãn rõ ràng.)*
-14. **(B) wish** — Sau `who` cần động từ chia thì (`wishing`, `to wish` loại). `who` thay cho `Employees` (số nhiều) → chọn `wish`. *(Nhân viên nào muốn làm việc từ xa vào thứ Sáu phải gửi đề nghị cho cấp trên.)*
-15. **(B) takes** — Sau `which` cần động từ chia thì (`taking` loại). `which` thay cho `The new parking policy` (số ít) → chọn `takes`. *(Chính sách đỗ xe mới, có hiệu lực từ ngày 1 tháng 3, áp dụng cho toàn bộ nhân viên và khách.)*
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

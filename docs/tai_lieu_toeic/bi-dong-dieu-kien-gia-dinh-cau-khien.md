@@ -1,20 +1,34 @@
 ---
+id: "bi-dong-dieu-kien-gia-dinh-cau-khien"
+slug: "bi-dong-dieu-kien-gia-dinh-cau-khien"
+aliases: []
 title: "Câu bị động, Câu điều kiện, Câu giả định, Câu cầu khiến & Mệnh lệnh"
+description: "Đây là 5 cấu trúc câu đặc biệt xuất hiện thường xuyên trong TOEIC Part 5 và email/thông báo Part 6–7. Nắm chắc dấu hiệu nhận diện và các bẫy cấu trúc đi kèm giúp bạn xử lý nhanh mà không cần dịch hết "
 category: "grammar"
-skill: "reading"
-description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong TOEIC Part 5–6: Câu bị động (công thức, bẫy nội động từ, be + V3 + giới từ/to V), Câu điều kiện (loại 1–3, đảo ngữ Should/Had/Were, unless/provided that/in case), Câu giả định (recommend that + V0), Câu cầu khiến (have, get, make, let, help, allow) và Câu mệnh lệnh."
+kind: "concept"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["bi-dong-dieu-kien-gia-dinh-cau-khien"]
+level: "intermediate"
+order: 1
+estimated_minutes: 14
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Ngữ pháp tiếng Anh", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}, {"title": "British Council — Time and if clauses", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/verbs-time-clauses-if-clauses", "checked_at": "2026-12-12"}, {"title": "British Council — Active and passive voice", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/active-passive-voice", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
 ---
-
-# Câu bị động, Câu điều kiện, Câu giả định, Câu cầu khiến & Mệnh lệnh
 
 Đây là 5 cấu trúc câu đặc biệt xuất hiện thường xuyên trong TOEIC Part 5 và email/thông báo Part 6–7. Nắm chắc dấu hiệu nhận diện và các bẫy cấu trúc đi kèm giúp bạn xử lý nhanh mà không cần dịch hết câu.
 
 ---
 
-## 1. Câu bị động (Passive Voice)
+## 1. Câu bị động (Passive Voice) {#section-1-cau-bi-dong-passive-voice}
 
-### Công thức chuẩn: `S + be + V3/ed + (by O)`
-(`be` chia theo thì và số ít/nhiều; `be` không bao giờ đứng trần sau chủ ngữ mà chỉ để nguyên sau `will` hoặc modal verbs).
+### Công thức chuẩn: `S + be + V3/ed + (by O)` {#cong-thuc-chuan-s-be-v3-ed-by-o}
+(`be` chia theo thì và chủ ngữ; dạng nguyên mẫu còn xuất hiện sau modal, trong câu mệnh lệnh và câu giả định, ví dụ “Please be seated” hoặc “We request that he be informed”).
 
 | Thì / Dạng | Công thức Bị động | Ví dụ TOEIC |
 | :--- | :--- | :--- |
@@ -25,12 +39,12 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
 | **Quá khứ hoàn thành** | `had + been + V3` | *The contract **had been signed**.* |
 | **Tương lai / Modals** | `will / modal + be + V3` | *Forms **must be submitted** by Friday.* |
 
-### Mẹo chọn nhanh & Trường hợp đặc biệt
-* **Quy tắc tân ngữ:** Nhìn ngay sau chỗ trống — có cụm danh từ làm tân ngữ $\rightarrow$ chủ động; không có tân ngữ (giới từ, trạng từ thời gian/nơi chốn, `to V`, dấu chấm) $\rightarrow$ **bị động**.
+### Mẹo chọn nhanh & Trường hợp đặc biệt {#meo-chon-nhanh-truong-hop-dac-biet}
+* **Kiểm tra chủ động/bị động:** Xác định nghĩa và cấu trúc của động từ. Có/không có tân ngữ chỉ là dấu hiệu hỗ trợ: nội động từ không cần tân ngữ, còn động từ hai tân ngữ có thể giữ một tân ngữ ở thể bị động.
 * **Động từ 2 tân ngữ (`give, send, offer, tell, show, grant, award`):** Khi chuyển sang bị động lấy người làm chủ ngữ, phía sau vẫn còn 1 danh từ chỉ vật (*Members **will be offered** a discount*).
 * **Bị động kép:** *It is + V3 (said/believed/reported/expected) + that...* hoặc *S + be + V3 + to V* (*The economy is expected to recover*).
 
-### 2 bẫy bị động kinh điển
+### 2 bẫy bị động kinh điển {#section-2-bay-bi-dong-kinh-dien}
 1. **Nội động từ KHÔNG CÓ dạng bị động (Luôn chia CHỦ ĐỘNG):**
    * `occur, happen, take place, arise, emerge` (xảy ra)
    * `arrive, proceed, depart` (đến, đi)
@@ -40,13 +54,13 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
    * *(Lưu ý: `increase, decrease, change, open, close` là động từ lưỡng tính — có thể tự xảy ra hoặc bị tác động, cần xét nghĩa chủ ngữ).*
 2. **`be + V3 + giới từ` và `be + V3 + to V`:**
    * Cụm cố định: *be satisfied with, be equipped with, be located in, be interested in, be involved in, be associated with*.
-   * Khi thấy `to V` sau chỗ trống mà thiếu tân ngữ chỉ người (`require / ask / allow / encourage / invite / expect / remind + sb + to V`) $\rightarrow$ chọn **bị động** (*Employees **are required to wear** ID badges*).
+   * Khi thấy `to V` sau chỗ trống mà thiếu tân ngữ chỉ người (`require / ask / allow / encourage / invite / expect / remind + sb + to V`) → chọn **bị động** (*Employees **are required to wear** ID badges*).
 
 ---
 
-## 2. Câu điều kiện (Conditionals)
+## 2. Câu điều kiện (Conditionals) {#section-2-cau-dieu-kien-conditionals}
 
-### A. 3 loại câu điều kiện cơ bản (+ Hỗn hợp)
+### A. 3 loại câu điều kiện cơ bản (+ Hỗn hợp) {#a-3-loai-cau-dieu-kien-co-ban-hon-hop}
 
 | Loại | Vế `if` | Vế chính | Dùng khi |
 | :--- | :--- | :--- | :--- |
@@ -55,17 +69,17 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
 | **Loại 3** | `had + V3` (*had known*) | `would have + V3` | Không có thật trong quá khứ |
 | **Hỗn hợp** | `had + V3` | `would + V0` (kết quả ở hiện tại) | Ít gặp |
 
-* **Câu thần chú:** *Vế `if` không có `will`.* Thấy `will` ở vế chính thì vế `if` chọn Hiện tại đơn. (Dạng đặc biệt loại 1 có thể dùng HTTD hoặc HTHT ở vế `if` để nhấn mạnh hành động đang diễn ra hoặc hoàn thành trước).
+* **Lưu ý:** Trong điều kiện thông thường về tương lai, vế if dùng dạng hiện tại. Đây không phải lệnh cấm will trong mọi câu: will còn có thể chỉ sự sẵn lòng hoặc mang nghĩa khác.
 * **Bẫy `had` ở loại 2:** *If the company **had** more staff, it **could open** on weekends.* (`had` ở đây là quá khứ của *have* + danh từ, không phải `had + V3`).
 
-### B. Đảo ngữ câu điều kiện (`Should, Had, Were`)
+### B. Đảo ngữ câu điều kiện (`Should, Had, Were`) {#b-dao-ngu-cau-dieu-kien-should-had-were}
 Đảo ngữ là **bỏ `if`**, đưa trợ động từ lên đầu câu (nghĩa không đổi). Rất hay gặp trong email Part 6–7:
 * **Loại 1:** `Should + S + V0, S + will/please...` (*Should you have any questions, please contact me* — `should` ở đây nghĩa là "nếu").
 * **Loại 2:** `Were + S + ..., S + would V0` hoặc `Were + S + to V0, S + would V0` (*Were I the manager...* / *Were I to have enough time...*).
 * **Loại 3:** `Had + S + V3, S + would have V3` (*Had we known...*).
 * **Phủ định khi đảo ngữ:** Đặt **`not`** ngay sau chủ ngữ (*Had I **not** met him...*).
 
-### C. Từ nối điều kiện (`unless, provided that, in case, without, otherwise`)
+### C. Từ nối điều kiện (`unless, provided that, in case, without, otherwise`) {#c-tu-noi-dieu-kien-unless-provided-that-in-case-without-otherwise}
 
 | Nghĩa | Liên từ (+ mệnh đề `S + V`) | Giới từ (+ danh từ / `V-ing`) |
 | :--- | :--- | :--- |
@@ -74,14 +88,14 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
 | miễn là, với điều kiện là | `provided (that)`, `providing (that)`, `as long as`, `on condition that` | — |
 | phòng khi (làm trước để đề phòng) | `in case` | — |
 
-* **Bẫy `unless + not`:** `Unless` đã mang nghĩa "nếu không", nên sau `unless` dùng câu khẳng định (không dùng phủ định hai lần).
-* **Bẫy `otherwise`:** Khi đứng giữa dấu chấm phẩy `;` và dấu phẩy `,` (`; -------,`), đó là vị trí trạng từ nối $\rightarrow$ chọn **`otherwise`** ("nếu không thì"), không dùng `if / unless / without`.
+* **Lưu ý với unless:** Unless thường tương đương “if ... not”. Tránh thêm not chỉ do dịch từng chữ; mệnh đề phủ định vẫn có thể xuất hiện khi đúng ý nghĩa ngữ cảnh.
+* **Bẫy `otherwise`:** Khi đứng giữa dấu chấm phẩy `;` và dấu phẩy `,` (`; -------,`), đó là vị trí trạng từ nối → chọn **`otherwise`** ("nếu không thì"), không dùng `if / unless / without`.
 
 ---
 
-## 3. Câu giả định (Subjunctive)
+## 3. Câu giả định (Subjunctive) {#section-3-cau-gia-dinh-subjunctive}
 
-### Công thức: `Từ yêu cầu / đề nghị / cần thiết + that + S + (should) V nguyên mẫu (V0)`
+### Công thức: `Từ yêu cầu / đề nghị / cần thiết + that + S + (should) V nguyên mẫu (V0)` {#cong-thuc-tu-yeu-cau-de-nghi-can-thiet-that-s-should-v-nguyen-mau-v0}
 Động từ sau `that` luôn để **nguyên mẫu trần** (không `-s`, không `-ed`, không `to`, không `will`; với *to be* để nguyên là **`be`**), kể cả khi chủ ngữ số ít hay động từ chính chia quá khứ.
 
 | Nhóm kích hoạt | Từ hay gặp trong TOEIC |
@@ -90,7 +104,7 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
 | **Tính từ (`It is ... that`)** | `essential, important, necessary, imperative, vital, critical, urgent` |
 | **Danh từ + `that`** | `recommendation, request, requirement, suggestion, proposal, demand, advice` |
 
-### Biến thể & Bẫy thường gặp
+### Biến thể & Bẫy thường gặp {#bien-the-bay-thuong-gap}
 * **Phủ định:** Đặt **`not`** ngay trước V0, không mượn trợ động từ `do/don't` (*recommends that staff **not store** data...*).
 * **Bị động:** **`be + V3`** với `be` giữ nguyên (*insisted that the ladder **be removed***).
 * **`recommend that` vs. `recommend sb to V`:**
@@ -100,7 +114,7 @@ description: "Tổng hợp 5 cấu trúc câu đặc biệt trọng tâm trong T
 
 ---
 
-## 4. Câu cầu khiến (`have, get, make, let, help, allow`)
+## 4. Câu cầu khiến (`have, get, make, let, help, allow`) {#section-4-cau-cau-khien-have-get-make-let-help-allow}
 
 Trong Part 5, đề thường bỏ trống **động từ đứng sau tân ngữ**:
 
@@ -119,7 +133,7 @@ Trong Part 5, đề thường bỏ trống **động từ đứng sau tân ngữ
 
 ---
 
-## 5. Câu mệnh lệnh (Imperatives)
+## 5. Câu mệnh lệnh (Imperatives) {#section-5-cau-menh-lenh-imperatives}
 
 Câu mệnh lệnh ẩn chủ ngữ (`you`), động từ đứng đầu câu hoặc sau `Please / Kindly` luôn để **V nguyên mẫu (`V0`)**:
 * **5 dạng hay gặp:**
@@ -133,50 +147,263 @@ Câu mệnh lệnh ẩn chủ ngữ (`you`), động từ đứng đầu câu ho
 
 ---
 
-## 6. Bài tập thực hành tổng hợp Part 5 (10 câu có giải thích)
+## 6. Bài tập thực hành tổng hợp Part 5 (10 câu có giải thích) {#section-6-bai-tap-thuc-hanh-tong-hop-part-5-10-cau-co-giai-thich}
 
-**Câu 1.** A minor problem with the payment system ------- shortly after the update was installed.
-(A) occurred &nbsp;&nbsp; (B) was occurred &nbsp;&nbsp; (C) occurring &nbsp;&nbsp; (D) has been occurred
 
-**Câu 2.** Ms. Lee has been invited ------- at the opening ceremony next month.
-(A) speak &nbsp;&nbsp; (B) speaking &nbsp;&nbsp; (C) to speak &nbsp;&nbsp; (D) spoke
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "A minor problem with the payment system ------- shortly after the update was installed.",
+      "options": [
+        {
+          "id": "A",
+          "text": "occurred"
+        },
+        {
+          "id": "B",
+          "text": "was occurred"
+        },
+        {
+          "id": "C",
+          "text": "occurring"
+        },
+        {
+          "id": "D",
+          "text": "has been occurred"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "1. **(A) occurred** — `occur` là nội động từ nên không có dạng bị động (`was occurred`, `has been occurred` đều sai)."
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "Ms. Lee has been invited ------- at the opening ceremony next month.",
+      "options": [
+        {
+          "id": "A",
+          "text": "speak"
+        },
+        {
+          "id": "B",
+          "text": "speaking"
+        },
+        {
+          "id": "C",
+          "text": "to speak"
+        },
+        {
+          "id": "D",
+          "text": "spoke"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "2. **(C) to speak** — Cấu trúc bị động `be invited + to V`."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "If Ms. Lee had checked the traffic report, she ------- an earlier train.",
+      "options": [
+        {
+          "id": "A",
+          "text": "takes"
+        },
+        {
+          "id": "B",
+          "text": "will take"
+        },
+        {
+          "id": "C",
+          "text": "would have taken"
+        },
+        {
+          "id": "D",
+          "text": "has taken"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "3. **(C) would have taken** — Vế `if` là `had checked` (loại 3) → vế chính là `would have + V3`."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "------- you need any help connecting to your team, please contact an operator.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Should"
+        },
+        {
+          "id": "B",
+          "text": "Were"
+        },
+        {
+          "id": "C",
+          "text": "Had"
+        },
+        {
+          "id": "D",
+          "text": "Unless"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "4. **(A) Should** — Đảo ngữ điều kiện loại 1 (`Should + S + V0, please + V0`)."
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "Please print a copy of your boarding pass ------- the airline's mobile system is unavailable.",
+      "options": [
+        {
+          "id": "A",
+          "text": "in case"
+        },
+        {
+          "id": "B",
+          "text": "in case of"
+        },
+        {
+          "id": "C",
+          "text": "unless"
+        },
+        {
+          "id": "D",
+          "text": "provided that"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "5. **(A) in case** — Sau chỗ trống là mệnh đề `S + V` (loại `in case of`). Nghĩa \"phòng khi\" hợp lý."
+    },
+    {
+      "id": "q-6",
+      "promptMarkdown": "The legal team recommends that employees ------- customer data on personal devices.",
+      "options": [
+        {
+          "id": "A",
+          "text": "not storing"
+        },
+        {
+          "id": "B",
+          "text": "not store"
+        },
+        {
+          "id": "C",
+          "text": "not to store"
+        },
+        {
+          "id": "D",
+          "text": "don't stores"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "6. **(B) not store** — Câu giả định sau `recommends that`: phủ định là `not + V0`, không dùng `do`."
+    },
+    {
+      "id": "q-7",
+      "promptMarkdown": "Recent sales figures suggest that the new product line ------- well with younger buyers.",
+      "options": [
+        {
+          "id": "A",
+          "text": "sell"
+        },
+        {
+          "id": "B",
+          "text": "is selling"
+        },
+        {
+          "id": "C",
+          "text": "to sell"
+        },
+        {
+          "id": "D",
+          "text": "be sold"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "7. **(B) is selling** — Chủ ngữ là `Recent sales figures` (số liệu chỉ ra, không phải người đề nghị) → chia thì bình thường theo chủ ngữ số ít `the new product line`."
+    },
+    {
+      "id": "q-8",
+      "promptMarkdown": "Please have Mr. Diaz ------- me as soon as he finishes meeting with the client.",
+      "options": [
+        {
+          "id": "A",
+          "text": "call"
+        },
+        {
+          "id": "B",
+          "text": "to call"
+        },
+        {
+          "id": "C",
+          "text": "calls"
+        },
+        {
+          "id": "D",
+          "text": "called"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "8. **(A) call** — Câu cầu khiến `have + người + V0`."
+    },
+    {
+      "id": "q-9",
+      "promptMarkdown": "The new scheduling software ------- employees to swap shifts without contacting a manager.",
+      "options": [
+        {
+          "id": "A",
+          "text": "lets"
+        },
+        {
+          "id": "B",
+          "text": "makes"
+        },
+        {
+          "id": "C",
+          "text": "allows"
+        },
+        {
+          "id": "D",
+          "text": "has"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "9. **(C) allows** — Sau tân ngữ `employees` có `to swap` (`to V`); `lets, makes, has` đều đi với `V0` nên chỉ có `allows` đi với `to V`."
+    },
+    {
+      "id": "q-10",
+      "promptMarkdown": "Please be ------- that the east entrance will be closed for repairs until Monday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "advise"
+        },
+        {
+          "id": "B",
+          "text": "advised"
+        },
+        {
+          "id": "C",
+          "text": "advising"
+        },
+        {
+          "id": "D",
+          "text": "advisement"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "10. **(B) advised** — Câu mệnh lệnh bị động `Please be advised that...` (\"Xin lưu ý rằng...\")."
+    }
+  ]
+}
+```
 
-**Câu 3.** If Ms. Lee had checked the traffic report, she ------- an earlier train.
-(A) takes &nbsp;&nbsp; (B) will take &nbsp;&nbsp; (C) would have taken &nbsp;&nbsp; (D) has taken
+## Nguồn đối chiếu {#sources}
 
-**Câu 4.** ------- you need any help connecting to your team, please contact an operator.
-(A) Should &nbsp;&nbsp; (B) Were &nbsp;&nbsp; (C) Had &nbsp;&nbsp; (D) Unless
+- [British Council — Time and if clauses](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/verbs-time-clauses-if-clauses)
+- [British Council — Active and passive voice](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/active-passive-voice)
 
-**Câu 5.** Please print a copy of your boarding pass ------- the airline's mobile system is unavailable.
-(A) in case &nbsp;&nbsp; (B) in case of &nbsp;&nbsp; (C) unless &nbsp;&nbsp; (D) provided that
+- [British Council — Ngữ pháp tiếng Anh](https://learnenglish.britishcouncil.org/free-resources/grammar)
 
-**Câu 6.** The legal team recommends that employees ------- customer data on personal devices.
-(A) do not store &nbsp;&nbsp; (B) not store &nbsp;&nbsp; (C) not to store &nbsp;&nbsp; (D) don't stores
-
-**Câu 7.** Recent sales figures suggest that the new product line ------- well with younger buyers.
-(A) sell &nbsp;&nbsp; (B) is selling &nbsp;&nbsp; (C) to sell &nbsp;&nbsp; (D) be sold
-
-**Câu 8.** Please have Mr. Diaz ------- me as soon as he finishes meeting with the client.
-(A) call &nbsp;&nbsp; (B) to call &nbsp;&nbsp; (C) calls &nbsp;&nbsp; (D) called
-
-**Câu 9.** The new scheduling software ------- employees to swap shifts without contacting a manager.
-(A) lets &nbsp;&nbsp; (B) makes &nbsp;&nbsp; (C) allows &nbsp;&nbsp; (D) has
-
-**Câu 10.** Please be ------- that the east entrance will be closed for repairs until Monday.
-(A) advise &nbsp;&nbsp; (B) advised &nbsp;&nbsp; (C) advising &nbsp;&nbsp; (D) advisement
-
-<details>
-<summary>Xem đáp án & giải thích chi tiết</summary>
-
-1. **(A) occurred** — `occur` là nội động từ nên không có dạng bị động (`was occurred`, `has been occurred` đều sai).
-2. **(C) to speak** — Cấu trúc bị động `be invited + to V`.
-3. **(C) would have taken** — Vế `if` là `had checked` (loại 3) $\rightarrow$ vế chính là `would have + V3`.
-4. **(A) Should** — Đảo ngữ điều kiện loại 1 (`Should + S + V0, please + V0`).
-5. **(A) in case** — Sau chỗ trống là mệnh đề `S + V` (loại `in case of`). Nghĩa "phòng khi" hợp lý.
-6. **(B) not store** — Câu giả định sau `recommends that`: phủ định là `not + V0`, không dùng `do`.
-7. **(B) is selling** — Chủ ngữ là `Recent sales figures` (số liệu chỉ ra, không phải người đề nghị) $\rightarrow$ chia thì bình thường theo chủ ngữ số ít `the new product line`.
-8. **(A) call** — Câu cầu khiến `have + người + V0`.
-9. **(C) allows** — Sau tân ngữ `employees` có `to swap` (`to V`); `lets, makes, has` đều đi với `V0` nên chỉ có `allows` đi với `to V`.
-10. **(B) advised** — Câu mệnh lệnh bị động `Please be advised that...` ("Xin lưu ý rằng...").
-
-</details>
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

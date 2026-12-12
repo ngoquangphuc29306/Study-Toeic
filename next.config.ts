@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  // Worktrees may sit below unrelated lockfiles in the user's home directory.
+  // Trace this application only so standalone builds remain portable.
+  outputFileTracingRoot: process.cwd(),
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

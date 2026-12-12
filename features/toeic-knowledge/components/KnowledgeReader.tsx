@@ -1,0 +1,31 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, BookOpen, Check, ChevronDown, Heart, X } from 'lucide-react';
+import { CATEGORIES, type KnowledgeArticle, type KnowledgeArticleMeta } from '../types';
+import { useKnowledge } from './KnowledgeProvider';
+import { KnowledgeSyncStatus } from './KnowledgeSyncStatus';
+import { KnowledgeMarkdown } from './KnowledgeMarkdown';
+import { KnowledgeQuiz } from './KnowledgeQuiz';
+import { KnowledgeSelfCheck } from './KnowledgeSelfCheck';
+import { useReadingPosition } from '../hooks/useReadingPosition';
+export function KnowledgeReader({article,related,backHref='/app/knowledge'}:{article:KnowledgeArticle;related:KnowledgeArticleMeta[];backHref?:string}){
+ const {states,status,loading,mutate,conflict,acceptRemote}=useKnowledge();const a=article.meta;const s=states[a.id];const [tocOpen,setTocOpen]=useState(false);
+ const position=useReadingPosition({articleId:a.id,revision:a.revision,toc:article.toc,state:s,enabled:!loading&&status!=='error',save:mutate});
+ const busy=loading||status==='saving';
+ const toc=<nav aria-label="Mục lục bài viết" className="space-y-1">{article.toc.map(section=><a key={section.id} href={`#${section.id}`} onClick={()=>setTocOpen(false)} aria-current={position.activeSection===section.id?'location':undefined} className={`block rounded-lg px-2.5 py-2 text-[13px] leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${section.depth===3?'ml-3':''} ${position.activeSection===section.id?'bg-tint/65 font-medium text-accent-text':'text-ink-2 hover:bg-canvas-2 hover:text-ink'}`}>{section.title}</a>)}</nav>;
+ return <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4"><div className="flex items-center gap-3 text-xs text-ink-2"><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 text-sm text-ink hover:text-accent-text"><ArrowLeft size={16}/>Quay lại thư viện</Link><span className="hidden sm:inline">/ Kiến thức TOEIC › {CATEGORIES[a.category]}</span></div><KnowledgeSyncStatus/></div>
+  {position.restored&&<div role="status" className="mb-5 flex items-start justify-between gap-3 rounded-lg border border-accent/25 bg-tint/30 px-4 py-3 text-xs text-accent-text"><span>Đã đưa bạn về mục đang đọc: {position.restored}</span><button onClick={position.dismissRestore} aria-label="Đóng thông báo đọc tiếp"><X size={14}/></button></div>}
+  {conflict?.articleId===a.id&&<div role="alert" className="mb-5 rounded-lg border border-no-text/30 bg-no-bg p-4 text-sm text-no-text"><p>Vị trí đọc đã được cập nhật trên thiết bị khác. Bạn vẫn có thể tiếp tục đọc ở đây.</p><div className="mt-3 flex flex-wrap gap-3"><button className="rounded border border-current px-3 py-2" onClick={()=>void mutate({action:'position',articleId:a.id,revision:a.revision,sectionId:position.activeSection,expectedPositionVersion:conflict.state.positionVersion}).catch(()=>undefined)}>Lưu vị trí hiện tại</button><button className="underline" onClick={acceptRemote}>Giữ bản từ thiết bị khác</button></div></div>}
+  <div className="grid min-w-0 grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_248px] xl:gap-12">
+   <article className="min-w-0">
+    <header className="border-b border-line pb-6"><p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-2"><span className="font-semibold text-accent-text">{CATEGORIES[a.category]}</span>{a.parts.length>0&&<span>· Part {a.parts.join('–')}</span>}<span>· {a.estimated_minutes} phút đọc</span>{s?.readRevision&&a.revision>s.readRevision?<span className="text-no-text">· Có cập nhật</span>:null}</p><h1 className="mt-3 text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">{a.title}</h1><p className="mt-4 text-[15px] leading-relaxed text-ink-2">{a.description}</p><div className="mt-5 flex flex-wrap gap-2.5"><button disabled={busy} aria-pressed={!!s?.readAt} onClick={()=>void mutate({action:'read',articleId:a.id,value:!s?.readAt,revision:a.revision}).catch(()=>undefined)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent transition hover:bg-accent-hover disabled:opacity-50"><Check size={15}/>{s?.readAt?'Đã đọc — Bỏ đánh dấu':'Đánh dấu đã đọc'}</button><button disabled={busy} aria-pressed={!!s?.isFavorite} onClick={()=>void mutate({action:'favorite',articleId:a.id,value:!s?.isFavorite}).catch(()=>undefined)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-accent/25 bg-tint/25 px-4 text-sm font-medium text-accent-text hover:bg-tint disabled:opacity-50"><Heart size={16} fill={s?.isFavorite?'currentColor':'none'}/>{s?.isFavorite?'Đã yêu thích':'Yêu thích'}</button></div></header>
+    <div className="mt-5 rounded-xl border border-line bg-surface xl:hidden"><button onClick={()=>setTocOpen(v=>!v)} aria-expanded={tocOpen} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-sm font-semibold text-ink"><span className="inline-flex items-center gap-2"><BookOpen size={15} className="text-accent-text"/>Mục lục bài viết</span><ChevronDown size={16} className={tocOpen?'rotate-180':''}/></button>{tocOpen&&<div className="border-t border-line p-2">{toc}</div>}</div>
+    {article.blocks.map((block,i)=>block.type==='markdown'?<KnowledgeMarkdown key={i} markdown={block.markdown}/>:block.type==='quiz'?<KnowledgeQuiz key={block.quiz.id} block={block.quiz}/>:<KnowledgeSelfCheck key={block.id} {...block}/>)}
+    {related.length>0&&<section className="mt-9 border-t border-line pt-6"><h2 className="font-bold text-ink">Bài liên quan</h2><ul className="mt-3 space-y-2">{related.map(r=><li key={r.id}><Link href={`/app/knowledge/${r.slug}`} className="block rounded-lg border border-line bg-surface p-4 text-sm font-medium text-accent-text hover:bg-tint">{r.title}</Link></li>)}</ul></section>}
+   </article>
+   <aside className="sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl border border-line bg-surface p-4 xl:block"><p className="mb-3 flex items-center gap-2 border-b border-line pb-3 text-xs font-medium text-ink-2"><BookOpen size={14} className="text-accent-text"/>Mục lục</p>{toc}</aside>
+  </div>
+ </div>;
+}

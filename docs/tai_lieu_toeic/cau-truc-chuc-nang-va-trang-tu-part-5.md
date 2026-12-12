@@ -1,10 +1,31 @@
-# Cấu trúc Chức năng, Trạng từ Thời gian và Dấu câu (Part 5–6)
+---
+id: "cau-truc-chuc-nang-va-trang-tu-part-5"
+slug: "cau-truc-chuc-nang-va-trang-tu-part-5"
+aliases: []
+title: "Cấu trúc Chức năng, Trạng từ Thời gian và Dấu câu (Part 5–6)"
+description: "Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part 5–6: cụm chỉ kết quả (so/such/too/enough), nhóm trạng từ thời gian (already/still/yet, soon/shortly/recently/previously/formerly), nhóm "
+category: "grammar"
+kind: "concept"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["cau-truc-chuc-nang-va-trang-tu-part-5"]
+level: "intermediate"
+order: 7
+estimated_minutes: 10
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Ngữ pháp tiếng Anh", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
 Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part 5–6: cụm chỉ kết quả (`so/such/too/enough`), nhóm trạng từ thời gian (`already/still/yet`, `soon/shortly/recently/previously/formerly`), nhóm trạng từ bổ sung (`also/too/as well/either`), cụm chỉ tương lai gần (`be about to/be due to/be set to`), mệnh đề nhượng bộ (`no matter/whatever/however`), cụm thời gian (`on time/in time`, `at/in the end`), và quy tắc dấu câu.
 
 ---
 
-## 1. Cấu trúc chỉ kết quả: `so ... that` và `such ... that`
+## 1. Cấu trúc chỉ kết quả: `so ... that` và `such ... that` {#section-1-cau-truc-chi-ket-qua-so-that-va-such-that}
 
 - **`so + adj / adv + that + S + V`**: quá... đến nỗi mà.
   - *The room was **so crowded that** we couldn't find a seat.*
@@ -14,16 +35,16 @@ Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part
 
 ---
 
-## 2. Trạng từ thời gian: `already`, `still`, `yet` & nhóm chia theo thì
+## 2. Trạng từ thời gian: `already`, `still`, `yet` & nhóm chia theo thì {#section-2-trang-tu-thoi-gian-already-still-yet-nhom-chia-theo-thi}
 
-### 2.1. Phân biệt `already`, `still`, `yet`
+### 2.1. Phân biệt `already`, `still`, `yet` {#section-2-1-phan-biet-already-still-yet}
 | Từ | Nghĩa & Ngữ cảnh | Vị trí & Cấu trúc đặc biệt |
 | :--- | :--- | :--- |
 | **`still`** | vẫn còn (trạng thái tiếp diễn, hay đi với câu tương phản `although`) | Câu khẳng định: đứng sau `be` / trước V thường. Câu phủ định: đứng **trước** `not`. |
 | **`yet`** | chưa (câu phủ định, nghi vấn) | Cuối câu hoặc ngay sau `not`. Cấu trúc trang trọng: **`have / be yet to + V`** = "vẫn chưa" (*The finance department **has yet to approve**...* / *The winner **is yet to be announced***). |
 | **`already`** | rồi, đã rồi | Giữa câu (sau trợ động từ `have/be`, trước V3) hoặc cuối câu khẳng định. |
 
-### 2.2. Nhóm trạng từ chọn theo thì của động từ
+### 2.2. Nhóm trạng từ chọn theo thì của động từ {#section-2-2-nhom-trang-tu-chon-theo-thi-cua-dong-tu}
 | Từ | Nghĩa | Đi với thì nào? | Ví dụ |
 | :--- | :--- | :--- | :--- |
 | **`soon`** | sắp, chẳng bao lâu | Tương lai | *will soon open* |
@@ -34,7 +55,7 @@ Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part
 
 ---
 
-## 3. Nhóm từ mang nghĩa "cũng": `also`, `too`, `as well`, `either`
+## 3. Nhóm từ mang nghĩa "cũng": `also`, `too`, `as well`, `either` {#section-3-nhom-tu-mang-nghia-cung-also-too-as-well-either}
 
 | Từ | Vị trí trong câu | Loại câu | Ghi chú |
 | :--- | :--- | :--- | :--- |
@@ -44,11 +65,11 @@ Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part
 | **`either`** | Cuối câu | **Phủ định** | *She didn't call, and he didn't call **either**.* (Không dùng `too` ở câu phủ định). |
 
 - **Cặp liên từ tương quan:** `not only ... but also` (không những... mà còn).
-- **Lỗi hay gặp trong Writing:** Đặt `also` trước `be` (~~*I also am interested*~~ → *I **am also** interested*), hoặc dùng `too` trong câu phủ định (~~*I don't have the receipt too*~~ → *... **either***).
+- **Vị trí thường dùng:** “I am also interested” là trật tự trung hòa. “I also am interested” có thể dùng khi nhấn mạnh, nên không đánh dấu sai tuyệt đối. Dùng either ở cuối câu phủ định khi muốn nói “cũng không”.
 
 ---
 
-## 4. Cấu trúc tương lai: `be about to`, `be due to`, `be set to`
+## 4. Cấu trúc tương lai: `be about to`, `be due to`, `be set to` {#section-4-cau-truc-tuong-lai-be-about-to-be-due-to-be-set-to}
 
 Điểm chung của cả nhóm là khung **`be + [từ] + to + V nguyên mẫu`**:
 
@@ -66,7 +87,7 @@ Tài liệu này tổng hợp các cấu trúc chức năng hay gặp trong Part
 
 ---
 
-## 5. `No matter what`, `Whatever`, `Whichever`, `Whoever`, `However`
+## 5. `No matter what`, `Whatever`, `Whichever`, `Whoever`, `However` {#section-5-no-matter-what-whatever-whichever-whoever-however}
 
 Các đại từ quan hệ phức hợp có thể mở đầu **mệnh đề danh từ** hoặc **mệnh đề trạng ngữ nhượng bộ**:
 
@@ -84,7 +105,7 @@ Các đại từ quan hệ phức hợp có thể mở đầu **mệnh đề dan
 
 ---
 
-## 6. Cụm thời gian & Giới từ hay nhầm: `on time / in time`, `at / in the end`, `over`
+## 6. Cụm thời gian & Giới từ hay nhầm: `on time / in time`, `at / in the end`, `over` {#section-6-cum-thoi-gian-gioi-tu-hay-nham-on-time-in-time-at-in-the-end-over}
 
 1. **`on time` vs `in time`:**
    - **`on time`**: đúng giờ (theo lịch hẹn/giờ tàu xe) — *The 11:45 train left on time.*
@@ -97,7 +118,7 @@ Các đại từ quan hệ phức hợp có thể mở đầu **mệnh đề dan
 
 ---
 
-## 7. Quy tắc Dấu câu quan trọng trong TOEIC Part 5–6 & Writing
+## 7. Quy tắc Dấu câu quan trọng trong TOEIC Part 5–6 & Writing {#section-7-quy-tac-dau-cau-quan-trong-trong-toeic-part-5-6-writing}
 
 1. **Nối hai mệnh đề độc lập:** Không nối 2 câu hoàn chỉnh chỉ bằng dấu phẩy; phải dùng dấu chấm, dấu chấm phẩy, hoặc liên từ.
 2. **Dấu câu với `however`:** Trước `however` là **dấu chấm (.)** hoặc **dấu chấm phẩy (;)**. Sau `however` là **dấu phẩy (,)** (*The shipment arrived late. However, all items were in good condition.*).
@@ -109,24 +130,140 @@ Các đại từ quan hệ phức hợp có thể mở đầu **mệnh đề dan
 
 ---
 
-## 8. Câu hỏi luyện tập Part 5 (có giải thích)
+## 8. Câu hỏi luyện tập Part 5 (có giải thích) {#section-8-cau-hoi-luyen-tap-part-5-co-giai-thich}
 
-**Câu 1.** *The finance department has ------- to approve the new travel reimbursement policy.*
-(A) recently &nbsp;&nbsp; (B) yet &nbsp;&nbsp; (C) already &nbsp;&nbsp; (D) soon
-> **Đáp án: (B) yet.** Khung cố định `has/have + yet + to V` mang nghĩa "vẫn chưa".
 
-**Câu 2.** *The updated price list will be posted on our Web site -------.*
-(A) shortly &nbsp;&nbsp; (B) recently &nbsp;&nbsp; (C) previously &nbsp;&nbsp; (D) formerly
-> **Đáp án: (A) shortly.** Động từ `will be posted` ở thì tương lai, trong 4 đáp án chỉ có `shortly` đi với tương lai.
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "The finance department has ------- to approve the new travel reimbursement policy.",
+      "options": [
+        {
+          "id": "A",
+          "text": "recently"
+        },
+        {
+          "id": "B",
+          "text": "yet"
+        },
+        {
+          "id": "C",
+          "text": "already"
+        },
+        {
+          "id": "D",
+          "text": "soon"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "> **Đáp án: (B) yet.** Khung cố định `has/have + yet + to V` mang nghĩa \"vẫn chưa\"."
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "The updated price list will be posted on our Web site -------.",
+      "options": [
+        {
+          "id": "A",
+          "text": "shortly"
+        },
+        {
+          "id": "B",
+          "text": "recently"
+        },
+        {
+          "id": "C",
+          "text": "previously"
+        },
+        {
+          "id": "D",
+          "text": "formerly"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) shortly.** Động từ `will be posted` ở thì tương lai, trong 4 đáp án chỉ có `shortly` đi với tương lai."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "The training covers basic safety procedures. -------, participants will practice using the new equipment.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Also"
+        },
+        {
+          "id": "B",
+          "text": "Too"
+        },
+        {
+          "id": "C",
+          "text": "Either"
+        },
+        {
+          "id": "D",
+          "text": "As well"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) Also.** Chỗ trống đứng đầu câu, trước dấu phẩy để bổ sung ý mới; `Too` và `As well` không đứng đầu câu."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "Please return to your seats, as the second half of the presentation is ------- to begin.",
+      "options": [
+        {
+          "id": "A",
+          "text": "about"
+        },
+        {
+          "id": "B",
+          "text": "almost"
+        },
+        {
+          "id": "C",
+          "text": "nearly"
+        },
+        {
+          "id": "D",
+          "text": "around"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) about.** Cấu trúc `be about to V` (sắp sửa làm gì ngay bây giờ)."
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "------- tired he was, he managed to complete the weekly report by 5 P.M.",
+      "options": [
+        {
+          "id": "A",
+          "text": "In view of"
+        },
+        {
+          "id": "B",
+          "text": "However"
+        },
+        {
+          "id": "C",
+          "text": "Despite"
+        },
+        {
+          "id": "D",
+          "text": "Given that"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "> **Đáp án: (B) However.** Cấu trúc nhượng bộ `However + adj + S + V`."
+    }
+  ]
+}
+```
 
-**Câu 3.** *The training covers basic safety procedures. -------, participants will practice using the new equipment.*
-(A) Also &nbsp;&nbsp; (B) Too &nbsp;&nbsp; (C) Either &nbsp;&nbsp; (D) As well
-> **Đáp án: (A) Also.** Chỗ trống đứng đầu câu, trước dấu phẩy để bổ sung ý mới; `Too` và `As well` không đứng đầu câu.
+## Nguồn đối chiếu {#sources}
 
-**Câu 4.** *Please return to your seats, as the second half of the presentation is ------- to begin.*
-(A) about &nbsp;&nbsp; (B) almost &nbsp;&nbsp; (C) nearly &nbsp;&nbsp; (D) around
-> **Đáp án: (A) about.** Cấu trúc `be about to V` (sắp sửa làm gì ngay bây giờ).
+- [British Council — Ngữ pháp tiếng Anh](https://learnenglish.britishcouncil.org/free-resources/grammar)
 
-**Câu 5.** *------- tired he was, he managed to complete the weekly report by 5 P.M.*
-(A) In view of &nbsp;&nbsp; (B) However &nbsp;&nbsp; (C) Despite &nbsp;&nbsp; (D) Given that
-> **Đáp án: (B) However.** Cấu trúc nhượng bộ `However + adj + S + V`.
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

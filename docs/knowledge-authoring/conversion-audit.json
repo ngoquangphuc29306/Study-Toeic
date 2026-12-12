@@ -1,0 +1,483 @@
+[
+  {
+    "id": "bi-dong-dieu-kien-gia-dinh-cau-khien",
+    "quizGroups": 1,
+    "questions": 10,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cach-tinh-diem-va-le-phi-thi-toeic",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [
+      "Bỏ bảng giá/điểm ước lượng và sai số chưa kiểm chứng; dẫn cổng IIG, giải thích equating."
+    ],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://www.iibc-global.org/english/toeic/test/lr/guide05.html",
+      "https://www.ets.org/toeic/about/speaking-writing.html",
+      "https://online.iigvietnam.com/"
+    ]
+  },
+  {
+    "id": "cau-dieu-kien-gia-dinh-dao-ngu-va-cau-truc-dac-biet",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cau-so-sanh-toeic-part-5",
+    "quizGroups": 1,
+    "questions": 6,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cau-so-sanh-va-cau-truc-nang-cao",
+    "quizGroups": 1,
+    "questions": 10,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cau-truc-cau-co-ban-va-tu-loai",
+    "quizGroups": 1,
+    "questions": 4,
+    "selfChecks": 1,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cau-truc-chuc-nang-va-trang-tu-part-5",
+    "quizGroups": 1,
+    "questions": 5,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "cau-truc-de-thi-toeic",
+    "quizGroups": 1,
+    "questions": 4,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://www.iibc-global.org/english/toeic/test/lr/guide05.html",
+      "https://www.ets.org/toeic/about/speaking-writing.html"
+    ]
+  },
+  {
+    "id": "chien-luoc-tong-quan-va-quan-ly-thoi-gian-reading",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "cum-dong-tu-va-cap-tu-de-nham-part-5",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "dai-tu-va-tinh-tu-so-huu",
+    "quizGroups": 1,
+    "questions": 6,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "dang-thuc-dong-tu-va-hoa-hop-chu-vi",
+    "quizGroups": 1,
+    "questions": 10,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "danh-tu-trong-toeic",
+    "quizGroups": 1,
+    "questions": 6,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "gioi-tu-toeic-part-5",
+    "quizGroups": 1,
+    "questions": 8,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "gioi-tu-va-lien-tu",
+    "quizGroups": 1,
+    "questions": 10,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "he-thong-thi-dong-tu-toeic",
+    "quizGroups": 1,
+    "questions": 8,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "hoc-toeic-theo-doi-tuong-va-lech-diem",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "ky-nang-viet-email-va-giao-tiep-cong-so",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.ets.org/toeic/about/speaking-writing.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "lien-tu-va-phan-biet-gioi-tu-toeic",
+    "quizGroups": 1,
+    "questions": 8,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "lo-trinh-30-ngay-va-cap-toc-1-thang",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "lo-trinh-theo-moc-diem-450-den-990",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "lo-trinh-toeic-3-thang-va-6-thang",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "mao-tu-va-luong-tu-toeic-part-5",
+    "quizGroups": 1,
+    "questions": 4,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "menh-de-quan-he-va-rut-gon-toeic",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "menh-de-quan-he-va-rut-gon",
+    "quizGroups": 2,
+    "questions": 15,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "nen-tang-phat-am-ipa-va-giong-doc",
+    "quizGroups": 4,
+    "questions": 8,
+    "selfChecks": 1,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learningenglish.voanews.com/p/9392.html",
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-1-mo-ta-tranh",
+    "quizGroups": 3,
+    "questions": 12,
+    "selfChecks": 0,
+    "unconvertedCandidates": 1,
+    "changes": [
+      "Sửa quy tắc loại bị động tiếp diễn khi tranh không có người: cần bằng chứng hành động, không loại theo sự vắng mặt của tác nhân."
+    ],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-2-hoi-dap",
+    "quizGroups": 1,
+    "questions": 8,
+    "selfChecks": 0,
+    "unconvertedCandidates": 1,
+    "changes": [
+      "Bỏ quy tắc loại Yes/No chỉ theo từ mở đầu; yêu cầu xét toàn bộ phản hồi và ngữ cảnh."
+    ],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-3-hoi-thoai-ngan",
+    "quizGroups": 4,
+    "questions": 12,
+    "selfChecks": 1,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-4-bai-noi-ngan",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 1,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-5-va-part-6-chien-luoc-va-cau-chen-cau",
+    "quizGroups": 2,
+    "questions": 8,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-7-ky-thuat-doc-va-dang-cau-hoi",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 4,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "part-7-xu-ly-theo-loai-van-ban",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.iibc-global.org/english/toeic/test/lr/about/format.html"
+    ]
+  },
+  {
+    "id": "phan-biet-cap-tu-de-nham-nhom-danh-tinh-trang",
+    "quizGroups": 11,
+    "questions": 16,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "phan-biet-cap-tu-de-nham-nhom-dong-tu",
+    "quizGroups": 9,
+    "questions": 14,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "phuong-phap-ghi-nho-va-quan-ly-viec-hoc",
+    "quizGroups": 1,
+    "questions": 7,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "phuong-phap-hoc-tu-vung-va-tu-vung-nen",
+    "quizGroups": 4,
+    "questions": 9,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "phuong-phap-luyen-nghe-toeic-toan-dien",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "review-sach-va-cach-chua-de-toeic",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 1,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "tinh-tu-va-trang-tu",
+    "quizGroups": 1,
+    "questions": 10,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "toeic-writing-cau-phuc-va-loi-ngu-phap",
+    "quizGroups": 1,
+    "questions": 4,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.ets.org/toeic/about/speaking-writing.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  },
+  {
+    "id": "tong-quan-lo-trinh-speaking-writing",
+    "quizGroups": 0,
+    "questions": 0,
+    "selfChecks": 0,
+    "unconvertedCandidates": 0,
+    "changes": [],
+    "sources": [
+      "https://www.ets.org/toeic/about/speaking-writing.html",
+      "https://learnenglish.britishcouncil.org/free-resources/grammar"
+    ]
+  }
+]

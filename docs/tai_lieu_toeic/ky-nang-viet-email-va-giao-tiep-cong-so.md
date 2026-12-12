@@ -1,12 +1,33 @@
-# Kỹ năng Viết Email Công việc & Giao tiếp Công sở trong TOEIC
+---
+id: "ky-nang-viet-email-va-giao-tiep-cong-so"
+slug: "ky-nang-viet-email-va-giao-tiep-cong-so"
+aliases: []
+title: "Kỹ năng Viết Email Công việc & Giao tiếp Công sở trong TOEIC"
+description: " Mẹo Part 2: Người nói hiếm khi nói No, mà từ chối gián tiếp bằng lý do (Can you join us for lunch? → I have a client meeting at noon.)."
+category: "speaking-writing"
+kind: "concept"
+exam: "toeic-sw"
+parts: []
+skills: ["speaking", "writing"]
+level: "intermediate"
+order: 18
+estimated_minutes: 25
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "ETS — Speaking & Writing", "url": "https://www.ets.org/toeic/about/speaking-writing.html", "checked_at": "2026-12-12"}, {"title": "British Council — Ngữ pháp", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
 > **Mục tiêu:** Hệ thống hóa toàn bộ khung viết email công việc (TOEIC Writing Part 2, Reading Part 7, Listening Part 3–4) và 5 kỹ năng giao tiếp công sở cốt lõi (gọi điện thoại, đặt/dời/hủy lịch hẹn, chỉ đường, nêu ý kiến, xin lỗi), kèm bảng mẫu câu phân tầng lịch sự, lỗi ngữ pháp người Việt hay mắc và bài mẫu đối chiếu.
 
 ---
 
-## Phần I: Khung chung khi viết Email công việc
+## Phần I: Khung chung khi viết Email công việc {#phan-i-khung-chung-khi-viet-email-cong-viec}
 
-### 1. Khung 4 phần chuẩn cho mọi email công việc
+### 1. Khung 4 phần chuẩn cho mọi email công việc {#section-1-khung-4-phan-chuan-cho-moi-email-cong-viec}
 Email công việc (và đề TOEIC Writing Part 2 — câu 6–7, 10 phút/câu) đều đi theo 4 phần cố định:
 
 | Phần | Viết gì | Độ dài | Lưu ý quan trọng |
@@ -16,7 +37,7 @@ Email công việc (và đề TOEIC Writing Part 2 — câu 6–7, 10 phút/câu
 | **3. Chi tiết, yêu cầu** | Cần người ta làm gì, khi nào, vì sao | 2–4 câu | Mỗi việc nhờ một câu, có mốc thời gian cụ thể và lý do. |
 | **4. Kết** | Bước tiếp theo + lời chào kết + ký tên | 1–2 câu | Đừng chỉ viết *Thanks.* rồi thôi; nêu rõ bước tiếp theo (*Please reply by Friday.*). |
 
-### 2. Đặt tiêu đề email (Subject)
+### 2. Đặt tiêu đề email (Subject) {#section-2-dat-tieu-de-email-subject}
 Công thức dễ nhớ: **Việc gì + Mốc thời gian hoặc Hành động cần làm**. Nên viết xong thân bài rồi mới đặt tiêu đề.
 
 | Tiêu đề mơ hồ (Tránh) | Tiêu đề rõ ràng (Nên dùng) |
@@ -26,7 +47,7 @@ Công thức dễ nhớ: **Việc gì + Mốc thời gian hoặc Hành động c
 | *Question* | *Question about invoice #1048* |
 | *Urgent!!!* | *Action needed: contract signature by 5 p.m. today* |
 
-### 3. Chọn mức lịch sự theo người nhận
+### 3. Chọn mức lịch sự theo người nhận {#section-3-chon-muc-lich-su-theo-nguoi-nhan}
 Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc phản hồi gần với giọng người gửi đã dùng.
 
 | Thành phần | Đồng nghiệp thân | Quản lý, khách quen | Người lạ, đối tác mới |
@@ -35,7 +56,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 | **Nhờ việc** | *Can you send me…?* | *Could you send me…?* | *Would it be possible to send…?* |
 | **Kết** | *Thanks!* | *Best regards,* | *Kind regards,* |
 
-### 4. 6 lỗi ngữ pháp tiếng Anh người Việt hay mắc khi viết email
+### 4. 6 lỗi ngữ pháp tiếng Anh người Việt hay mắc khi viết email {#section-4-6-loi-ngu-phap-tieng-anh-nguoi-viet-hay-mac-khi-viet-email}
 
 | Viết sai | Viết đúng | Lý do |
 | :--- | :--- | :--- |
@@ -50,9 +71,9 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-## Phần II: 9 loại Email công việc chuyên biệt
+## Phần II: 9 loại Email công việc chuyên biệt {#phan-ii-9-loai-email-cong-viec-chuyen-biet}
 
-### 1. Email cảm ơn (Thank-you Email)
+### 1. Email cảm ơn (Thank-you Email) {#section-1-email-cam-on-thank-you-email}
 * **Trong đề TOEIC:** Thường là câu mở bài ở Writing Part 2 (*Thank you for your e-mail about…*); trong Part 7, mục đích hay được viết là *To express appreciation* hoặc *To thank a customer for…* (cẩn thận bẫy đoạn 1 cảm ơn, đoạn 2 mới là việc chính).
 * **Khung 3 bước (3–5 câu):**
   1. **Cảm ơn cụ thể** vì việc gì, lúc nào (*Thank you for meeting with me on Tuesday.*).
@@ -72,7 +93,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 2. Email đề xuất (Suggestion Email)
+### 2. Email đề xuất (Suggestion Email) {#section-2-email-de-xuat-suggestion-email}
 * **Trong đề TOEIC:** Gặp nhiều ở Writing Part 2 (*make TWO suggestions*, *give ONE piece of information and make TWO suggestions*).
 * **Công thức 1 gợi ý:** **Làm gì + Vì sao + Được lợi ích gì** (cụ thể đến mức người đọc làm theo được).
 * **Thang mẫu câu gợi ý:**
@@ -84,7 +105,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 3. Email hỏi thông tin (Inquiry Email)
+### 3. Email hỏi thông tin (Inquiry Email) {#section-3-email-hoi-thong-tin-inquiry-email}
 * **Trong đề TOEIC:** Writing Part 2 (*ask TWO questions*); Part 7 (*What does Mr. X want to know?*, mục đích *To inquire about…* / *To request information about…*).
 * **Khung 4 phần:**
   1. **Mở (1–2 câu):** Mình là ai, bối cảnh/vì sao hỏi (*I am planning a training day for 25 employees…*).
@@ -99,7 +120,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 4. Email nhờ giúp đỡ (Request for Help Email)
+### 4. Email nhờ giúp đỡ (Request for Help Email) {#section-4-email-nho-giup-do-request-for-help-email}
 * **Khung 4 bước:**
   1. **Bối cảnh (1 câu):** Mình là ai, đang làm việc gì.
   2. **Lời nhờ (1 câu):** Nhờ **đúng 1 việc** cụ thể.
@@ -118,7 +139,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 5. Email phàn nàn (Complaint Email)
+### 5. Email phàn nàn (Complaint Email) {#section-5-email-phan-nan-complaint-email}
 * **Trong đề TOEIC:** Writing Part 2 ("1 phàn nàn + 2 thông tin"); Part 7 (*To report a problem with an order* / *To complain about a service*); Part 3 (khách gọi báo lỗi/giao trễ).
 * **Khung 4 bước:**
   1. **Sự việc (1–2 câu):** Chuyện gì xảy ra, khi nào, đơn hàng nào (*I am writing to report a problem with order #58217…* / *I am writing to complain about…*).
@@ -130,7 +151,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 6. Email thông báo thay đổi (Announcement of Change Email)
+### 6. Email thông báo thay đổi (Announcement of Change Email) {#section-6-email-thong-bao-thay-doi-announcement-of-change-email}
 * **Trong đề TOEIC:** Rất quen ở Part 7 (*To announce a change in…* / *To inform staff of a new schedule*), Part 6 (điền bị động/thì/từ nối) và Part 4 (thông báo trên loa/cuộc họp).
 * **Khung 5 ý để người đọc không phải hỏi lại:**
   1. **Cái gì đổi (cũ → mới trong cùng 1 câu):** *The meeting has been moved from Room 204 to Room 310.*
@@ -146,7 +167,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 7. Email từ chối lịch sự (Polite Refusal Email)
+### 7. Email từ chối lịch sự (Polite Refusal Email) {#section-7-email-tu-choi-lich-su-polite-refusal-email}
 * **Khung 4 bước:**
   1. **Cảm ơn (1 câu):** *Thank you for inviting me to…* / *I really appreciate the offer.*
   2. **Từ chối rõ + Lý do ngắn (1–2 câu):** *Unfortunately, I won't be able to attend…* / *I'm afraid I can't make it on Friday…* + *due to a prior commitment* / *because…*
@@ -165,7 +186,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 8. Email xác nhận (Confirmation Email)
+### 8. Email xác nhận (Confirmation Email) {#section-8-email-xac-nhan-confirmation-email}
 * **Khung 3 bước:**
   1. **Xác nhận:** *I'm writing to confirm…* / *This is to confirm that…* / *As discussed on the phone, …* / *Just to confirm, …*
   2. **Nhắc lại chi tiết (quan trọng nhất — nên liệt kê gạch đầu dòng):** Ngày có thứ (*Friday, May 8*), giờ có A.M./P.M., nơi có tên phòng, số lượng, mã đặt chỗ (*booking reference*), giá.
@@ -176,7 +197,7 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-### 9. Email xin nghỉ phép (Leave Request Email)
+### 9. Email xin nghỉ phép (Leave Request Email) {#section-9-email-xin-nghi-phep-leave-request-email}
 * **4 câu hỏi quản lý cần biết:** Nghỉ ngày nào? Vì sao (1 cụm ngắn)? Việc ai lo (quan trọng nhất)? Có liên lạc được không?
 * **Từ vựng các loại nghỉ & 2 khung câu chính:**
   * *annual leave* (phép năm), *sick leave / a sick day* (nghỉ ốm), *personal leave / a personal day* (việc riêng), *unpaid leave* (không lương), *maternity / paternity leave* (thai sản), *a half day / the afternoon off* (nửa ngày), *work from home* (làm tại nhà).
@@ -188,16 +209,16 @@ Nếu không chắc, chọn mức ở giữa (lịch sự vừa phải); hoặc 
 
 ---
 
-## Phần III: 5 kỹ năng Giao tiếp Công sở & Ứng dụng trong Đề thi TOEIC
+## Phần III: 5 kỹ năng Giao tiếp Công sở & Ứng dụng trong Đề thi TOEIC {#phan-iii-5-ky-nang-giao-tiep-cong-so-ung-dung-trong-de-thi-toeic}
 
-### 1. Gọi điện thoại tiếng Anh công việc (5 bước)
+### 1. Gọi điện thoại tiếng Anh công việc (5 bước) {#section-1-goi-dien-thoai-tieng-anh-cong-viec-5-buoc}
 Xuất hiện xuyên suốt Part 2, Part 3 (hội thoại qua điện thoại), Part 4 (voicemail), Part 7 và Speaking Part 3–4.
 
 | Bước | Người gọi (Caller) | Người nghe máy (Receiver) |
 | :--- | :--- | :--- |
-| **1. Mở cuộc gọi** | *Hi, this is Minh from Sunrise Travel.* (Dùng *This is*, không dùng *I am*)<br>*I'm calling about + N / to + V…* (Chứa đáp án câu *Why is the speaker calling?*) | *Good morning, Harbor Hotel. Linh speaking.*<br>*How may I help you?* / *May I ask who's calling?* |
-| **2. Xin gặp / Chuyển máy** | *Could I speak to Mr. Lee, please?*<br>*Is Ms. Park available?* | *Speaking.* (Chính tôi đây)<br>*Could you hold, please?* / *I'll put you through.* / *Her line is busy.* / *He's in a meeting.* |
-| **3. Lời nhắn** | *Could you ask her to call me back?*<br>*Please tell him the delivery will be late.*<br>*She can reach me at 555-0172.* | *Can I take a message?* / *Would you like to leave a message?*<br>*Could you spell your last name, please?*<br>*Let me read that back to you.* |
+| **1. Mở cuộc gọi** | *Hi, this is Minh from Sunrise Travel.* (Dùng *This is*, không dùng *I am*) *I'm calling about + N / to + V…* (Chứa đáp án câu *Why is the speaker calling?*) | *Good morning, Harbor Hotel. Linh speaking.* *How may I help you?* / *May I ask who's calling?* |
+| **2. Xin gặp / Chuyển máy** | *Could I speak to Mr. Lee, please?* *Is Ms. Park available?* | *Speaking.* (Chính tôi đây) *Could you hold, please?* / *I'll put you through.* / *Her line is busy.* / *He's in a meeting.* |
+| **3. Lời nhắn** | *Could you ask her to call me back?* *Please tell him the delivery will be late.* *She can reach me at 555-0172.* | *Can I take a message?* / *Would you like to leave a message?* *Could you spell your last name, please?* *Let me read that back to you.* |
 | **4. Kết thúc** | *Thanks, I appreciate it.* | *I'll get back to you by Friday.* / *I'll call you back in ten minutes.* |
 
 * **Bẫy từ vựng & Paraphrase:** *call back* (gọi lại → *return a call*) ≠ *call off* (hủy → *cancel*); *out of the office* → *not available*; *put you through* (chuyển máy); *you're breaking up* (tiếng bị ngắt quãng).
@@ -205,7 +226,7 @@ Xuất hiện xuyên suốt Part 2, Part 3 (hội thoại qua điện thoại), 
 
 ---
 
-### 2. Đặt lịch hẹn: Hẹn – Xác nhận – Dời – Hủy
+### 2. Đặt lịch hẹn: Hẹn – Xác nhận – Dời – Hủy {#section-2-dat-lich-hen-hen-xac-nhan-doi-huy}
 Câu hỏi phổ biến nhất ở Part 2–4 & Part 7: **Cuối cùng gặp nhau lúc nào?** (Đáp án ở Part 3 thường là mốc được chốt ở cuối, không phải giờ cũ hay giờ bị từ chối).
 
 * **Hẹn & Hỏi giờ rảnh:** *I'd like to make an appointment with…* / *Are you available on…? / Would ten o'clock work for you?* / *Tuesday is a bit difficult for me.* (từ chối mềm). Lưu ý: *make an appointment* (hẹn gặp), còn *book / reserve* dùng cho phòng, bàn, vé.
@@ -219,7 +240,7 @@ Câu hỏi phổ biến nhất ở Part 2–4 & Part 7: **Cuối cùng gặp nha
 
 ---
 
-### 3. Chỉ đường bằng tiếng Anh (Ngoài phố & Trong tòa nhà)
+### 3. Chỉ đường bằng tiếng Anh (Ngoài phố & Trong tòa nhà) {#section-3-chi-duong-bang-tieng-anh-ngoai-pho-trong-toa-nha}
 * **Hỏi đường lịch sự:** Mở bằng *Excuse me*: *Excuse me, how do I get to the station?* / *Could you tell me where the post office is?* (Câu hỏi gián tiếp **không** đảo ngữ: *where the post office is*, không phải *where is the post office*).
 * **Chỉ đường ngoài phố (dùng câu mệnh lệnh ngắn):** *Go straight for two blocks.* / *Turn left at the traffic lights.* / *Take the second right.* / *Go past the bank.* / *Cross the street.* / *It's on your left / on the corner of… / across from (= opposite)…*
 * **Chỉ đường trong tòa nhà (Đề TOEIC dùng nhiều ở Part 2, 3 sơ đồ, 4):**
@@ -230,7 +251,7 @@ Câu hỏi phổ biến nhất ở Part 2–4 & Part 7: **Cuối cùng gặp nha
 
 ---
 
-### 4. Cách nêu ý kiến (Speaking câu 11 & Writing câu 8)
+### 4. Cách nêu ý kiến (Speaking câu 11 & Writing câu 8) {#section-4-cach-neu-y-kien-speaking-cau-11-writing-cau-8}
 Thay vì lặp mãi *In my opinion* hay *I think*, chọn cụm theo **mức độ chắc chắn** và **văn nói vs văn viết**:
 
 | Mức độ / Mục đích | Cụm nên dùng | Dùng khi nào |
@@ -249,7 +270,7 @@ Thay vì lặp mãi *In my opinion* hay *I think*, chọn cụm theo **mức đ�
 
 ---
 
-### 5. Cách xin lỗi & Đáp lại lời xin lỗi
+### 5. Cách xin lỗi & Đáp lại lời xin lỗi {#section-5-cach-xin-loi-dap-lai-loi-xin-loi}
 * **Thang xin lỗi:**
   * Nhẹ: *Excuse me.* (**trước** khi làm phiền: hỏi đường, xin đi qua) vs *Sorry!* (**sau** khi lỡ).
   * Vừa: *I'm so sorry about that.* / *Sorry, my mistake.*
@@ -264,3 +285,10 @@ Thay vì lặp mãi *In my opinion* hay *I think*, chọn cụm theo **mức đ�
   * Công việc: *That's all right. Thanks for letting me know.* (Nên kèm 1 bước tiếp theo: *No problem. I'll send you the file again.*).
   * Trang trọng: *I appreciate the apology.*
 * **Trong Writing Part 2:** Nếu đề yêu cầu xin lỗi (trả lời muộn, giao hàng trễ), viết 1 câu ở đầu (*I apologize for the late reply.*) rồi vào việc chính ngay.
+
+## Nguồn đối chiếu {#sources}
+
+- [ETS — Speaking & Writing](https://www.ets.org/toeic/about/speaking-writing.html)
+- [British Council — Ngữ pháp](https://learnenglish.britishcouncil.org/free-resources/grammar)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

@@ -1,38 +1,54 @@
-# TOEIC Part 5 & Part 6: Mẹo làm nhanh, điền từ theo mạch văn & Câu chèn câu
+---
+id: "part-5-va-part-6-chien-luoc-va-cau-chen-cau"
+slug: "part-5-va-part-6-chien-luoc-va-cau-chen-cau"
+aliases: []
+title: "TOEIC Part 5 & Part 6: Mẹo làm nhanh, điền từ theo mạch văn & Câu chèn câu"
+description: "Part 5 gồm 30 câu hỏi (từ câu 101 đến câu 130). Nhìn chung, câu hỏi Part 5 chia thành 4 nhóm chính:"
+category: "reading"
+kind: "part-guide"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["part-5-va-part-6-chien-luoc-va-cau-chen-cau"]
+level: "intermediate"
+order: 31
+estimated_minutes: 17
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "IIBC — Cấu trúc Listening & Reading", "url": "https://www.iibc-global.org/english/toeic/test/lr/about/format.html", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
-## PHẦN A: CHIẾN LƯỢC LÀM NHANH TOEIC PART 5 (30 CÂU)
+## PHẦN A: CHIẾN LƯỢC LÀM NHANH TOEIC PART 5 (30 CÂU) {#phan-a-chien-luoc-lam-nhanh-toeic-part-5-30-cau}
 
-### 1. Cấu trúc và tỉ lệ các dạng câu hỏi Part 5
+### 1. Cấu trúc và tỉ lệ các dạng câu hỏi Part 5 {#section-1-cau-truc-va-ti-le-cac-dang-cau-hoi-part-5}
 
 Part 5 gồm **30 câu hỏi** (từ câu 101 đến câu 130). Nhìn chung, câu hỏi Part 5 chia thành 4 nhóm chính:
 
-| Dạng câu hỏi | Đặc điểm nhận diện | Tỉ lệ thường gặp |
-|---|---|---|
-| **Ngữ pháp (Grammar)** | Chia thì động từ, chủ động – bị động, hòa hợp chủ – vị, giới từ, mệnh đề quan hệ, so sánh... | ~35% |
-| **Từ loại (Word Form)** | 4 đáp án cùng gốc từ, khác đuôi (ví dụ: *formal, formally, formality, formalize*) | ~30% |
-| **Từ vựng (Vocabulary)** | 4 đáp án là 4 từ khác nghĩa nhau, thường cùng từ loại | ~25% |
-| **Liên từ / Từ nối (Connectors)** | *However, therefore, although, despite, while, during...* | ~10% |
+| Dạng câu hỏi | Đặc điểm nhận diện |
+|---|---|
+| Ngữ pháp | Thì, thể, hòa hợp, giới từ, mệnh đề... |
+| Từ loại | Cùng gốc từ, khác dạng |
+| Từ vựng | Nghĩa và kết hợp từ trong ngữ cảnh |
+| Từ nối | Cấu trúc và quan hệ logic |
+
+Không coi tỷ lệ từng nhóm là cấu trúc cố định của mọi đề.
 
 ---
 
-### 2. Bảng thời gian làm Part 5 theo mức điểm & cách tự đo
+### 2. Bảng thời gian làm Part 5 theo mức điểm & cách tự đo {#section-2-bang-thoi-gian-lam-part-5-theo-muc-diem-cach-tu-do}
 
 Đề thi không quy định thời gian riêng cho Part 5, nhưng tốc độ làm 30 câu Part 5 phản ánh khá sát năng lực nền tảng và quyết định lượng thời gian còn lại cho Part 7:
 
-| Thời gian làm 30 câu Part 5 | Trung bình mỗi câu | Mức điểm tổng thường gặp |
-|---|---|---|
-| 18 – 20 phút | 36 – 40 giây | 400 – 500 |
-| 15 – 18 phút | 30 – 36 giây | 500 – 600 |
-| 13 – 15 phút | 26 – 30 giây | 600 – 700 |
-| 11 – 13 phút | 22 – 26 giây | 700 – 800 |
-| Khoảng 10 phút | ~20 giây | 800 – 900 |
-| Dưới 10 phút | Dưới 20 giây | 900+ |
+Không suy ra tổng điểm TOEIC từ thời gian làm Part 5. Chọn ngân sách thời gian thử nghiệm rồi điều chỉnh theo độ chính xác và số phút còn lại cho Part 6–7.
 
 **Cách tự đo thời gian đúng:** Làm liền mạch **30 câu** của một đề, không tra từ điển, không dừng giữa chừng. Ghi lại đồng thời **2 con số: tổng số phút** và **số câu đúng**. Nhanh mà sai nhiều thì chưa phải nhanh — cần giữ độ chính xác trước rồi mới rút ngắn thời gian.
 
 ---
 
-### 3. Vì sao làm Part 5 chậm & quy tắc phân bổ giây
+### 3. Vì sao làm Part 5 chậm & quy tắc phân bổ giây {#section-3-vi-sao-lam-part-5-cham-quy-tac-phan-bo-giay}
 
 Phần lớn người học làm Part 5 chậm không phải vì đọc chậm, mà vì **đọc những chỗ không cần đọc**:
 1. **Đọc và dịch từ đầu câu rồi mới nhìn đáp án:** Với câu từ loại, việc dịch cả câu làm lãng phí gần hết quỹ thời gian.
@@ -56,7 +72,7 @@ Phần lớn người học làm Part 5 chậm không phải vì đọc chậm, 
 
 ---
 
-### 4. Lộ trình 4 bước tăng tốc Part 5 & quy tắc bỏ câu
+### 4. Lộ trình 4 bước tăng tốc Part 5 & quy tắc bỏ câu {#section-4-lo-trinh-4-buoc-tang-toc-part-5-quy-tac-bo-cau}
 
 1. **Bước 1 — Học chắc ngữ pháp theo chủ điểm (chưa bấm giờ):** Học xong chủ điểm nào làm ngay bài tập chủ điểm đó để gặp câu ngữ pháp là nhận diện ngay không cần nghĩ.
 2. **Bước 2 — Học từ vựng theo cụm:** Với câu từ vựng, ưu tiên dịch quanh chỗ trống trước để bắt cụm từ quen thuộc (ví dụ: *conveniently located, evaluate your ability*).
@@ -72,9 +88,9 @@ Nên đi tiếp ngay khi gặp 1 trong 3 dấu hiệu:
 
 ---
 
-## PHẦN B: CHIẾN LƯỢC LÀM TOEIC PART 6 (16 CÂU)
+## PHẦN B: CHIẾN LƯỢC LÀM TOEIC PART 6 (16 CÂU) {#phan-b-chien-luoc-lam-toeic-part-6-16-cau}
 
-### 1. Cấu trúc và sai lầm phổ biến ở Part 6
+### 1. Cấu trúc và sai lầm phổ biến ở Part 6 {#section-1-cau-truc-va-sai-lam-pho-bien-o-part-6}
 
 Part 6 gồm **4 đoạn văn** (email, thông báo, quảng cáo, bài báo, thư nội bộ...), mỗi đoạn có **4 câu hỏi** (tổng 16 câu, từ 131–146):
 - **3 câu điền từ/cụm từ:** Kiểm tra từ loại, thì động từ, từ vựng, từ nối.
@@ -87,7 +103,7 @@ Part 6 gồm **4 đoạn văn** (email, thông báo, quảng cáo, bài báo, th
 - **Với câu từ vựng:** 4 đáp án có thể đều hợp nghĩa nếu chỉ đọc riêng câu chứa chỗ trống, nhưng chỉ có 1 từ hợp với **mạch văn của cả đoạn** (như danh từ tóm ý hoặc từ chỉ thời gian).
 - **Với câu từ nối / trạng từ liên kết (*However, Therefore, Alternatively, In addition*):** Phải đọc trọn câu trước để gọi tên đúng quan hệ logic (tương phản, kết quả, bổ sung, lựa chọn thay thế) rồi mới chọn.
 
-### 2. Quy trình xử lý từng dạng câu trong Part 6
+### 2. Quy trình xử lý từng dạng câu trong Part 6 {#section-2-quy-trinh-xu-ly-tung-dang-cau-trong-part-6}
 
 Không cần đọc thuộc lòng từ đầu đến cuối trước khi trả lời. Hãy liếc **4 đáp án trước** để nhận diện dạng câu, từ đó quyết định phạm vi cần đọc:
 
@@ -101,13 +117,13 @@ Không cần đọc thuộc lòng từ đầu đến cuối trước khi trả l
 
 ---
 
-## PHẦN C: CHUYÊN SÂU CÂU CHÈN CÂU PART 6
+## PHẦN C: CHUYÊN SÂU CÂU CHÈN CÂU PART 6 {#phan-c-chuyen-sau-cau-chen-cau-part-6}
 
 Câu chèn câu là câu tốn thời gian nhất của Part 6 (mỗi đề có khoảng 4 câu). Thời gian hợp lý cho mỗi câu chèn câu là **khoảng 1 phút**. Nếu quá 1 phút vẫn chưa chắc, hãy chọn phương án không mâu thuẫn với đoạn rồi đi tiếp để bảo toàn thời gian cho Part 7.
 
 > **Nguyên tắc cốt lõi — Kiểm hai đầu:** Cả 4 đáp án đều đúng ngữ pháp. Câu đúng phải **khớp với câu đứng trước VÀ dẫn mạch trôi sang câu đứng sau**. Chỉ khớp một đầu là bẫy.
 
-### 1. 4 loại manh mối để chọn câu chèn
+### 1. 4 loại manh mối để chọn câu chèn {#section-1-4-loai-manh-moi-de-chon-cau-chen}
 
 1. **Manh mối 1 — Đại từ và từ chỉ định (*it, they, this, these, such, the + N*):**
    - Nếu câu chèn có *these changes*, câu ngay trước phải vừa nhắc tới nhiều thay đổi. Nếu câu trước chỉ nói về một người hay một ngày khai trương thì *these changes* bị "treo" → loại.
@@ -124,7 +140,7 @@ Câu chèn câu là câu tốn thời gian nhất của Part 6 (mỗi đề có 
 4. **Manh mối 4 — Chủ đề và mục đích của đoạn:**
    - Dựa vào dòng dẫn (*e-mail, notice...*) và 1–2 câu đầu để biết đoạn viết để làm gì (báo thay đổi, xin lỗi, mời, nhắc hạn nộp), từ đó loại các câu lạc chủ đề.
 
-### 2. Chiến lược theo vị trí chỗ trống & thứ tự làm
+### 2. Chiến lược theo vị trí chỗ trống & thứ tự làm {#section-2-chien-luoc-theo-vi-tri-cho-trong-thu-tu-lam}
 
 - **Chỗ trống ở đầu đoạn:** Không có câu trước → dựa vào **câu sau** và **chủ đề đoạn**.
 - **Chỗ trống ở giữa đoạn:** Kiểm chặt **cả đầu trước lẫn đầu sau**.
@@ -135,56 +151,229 @@ Câu chèn câu là câu tốn thời gian nhất của Part 6 (mỗi đề có 
 
 ---
 
-## PHẦN D: BÀI TẬP LUYỆN TẬP PART 5 & PART 6 (CÓ GIẢI CHI TIẾT)
+## PHẦN D: BÀI TẬP LUYỆN TẬP PART 5 & PART 6 (CÓ GIẢI CHI TIẾT) {#phan-d-bai-tap-luyen-tap-part-5-part-6-co-giai-chi-tiet}
 
-### Bài tập Part 5 (Ngữ pháp, Từ loại, Liên từ/Giới từ)
+### Bài tập Part 5 (Ngữ pháp, Từ loại, Liên từ/Giới từ) {#bai-tap-part-5-ngu-phap-tu-loai-lien-tu-gioi-tu}
 
-**Câu 1:**
-> Ms. Lee ------- the board members that the project would be completed on schedule.
-> (A) assured | (B) ensured | (C) insured | (D) announced
 
-**Câu 2:**
-> The east wing of the museum will remain closed ------- the completion of the roof repairs.
-> (A) including | (B) concerning | (C) pending | (D) considering
-
-**Câu 3:**
-> ------- severe weather, the outdoor ceremony will be moved to the main hall.
-> (A) In the event of | (B) Provided that | (C) Unless | (D) If
-
-**Câu 4:**
-> ------- requested, the revised contract is attached to this e-mail for your review.
-> (A) Like | (B) As | (C) Such as | (D) So as
-
-**Câu 5:**
-> ------- the cost of materials rose sharply, the company kept its prices the same.
-> (A) Even though | (B) Despite | (C) Due to | (D) Owing to
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "> Ms. Lee ------- the board members that the project would be completed on schedule.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "assured"
+        },
+        {
+          "id": "B",
+          "text": "ensured"
+        },
+        {
+          "id": "C",
+          "text": "insured"
+        },
+        {
+          "id": "D",
+          "text": "announced"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "1. **(A) assured:** Sau chỗ trống là người (*the board members*) + *that*. Chỉ *assure sb that* (trấn an/bảo đảm với ai rằng) khớp khung này. *Ensure that* không đứng trực tiếp trước người; *insure* là mua bảo hiểm; *announce* phải đi với *to sb*."
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "> The east wing of the museum will remain closed ------- the completion of the roof repairs.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "including"
+        },
+        {
+          "id": "B",
+          "text": "concerning"
+        },
+        {
+          "id": "C",
+          "text": "pending"
+        },
+        {
+          "id": "D",
+          "text": "considering"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "2. **(C) pending:** Cả 4 đáp án đều là giới từ đuôi *-ing*. Dịch quanh chỗ trống: cánh phía đông sẽ vẫn đóng cửa **trong khi chờ** (*pending*) việc hoàn tất sửa mái."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "> ------- severe weather, the outdoor ceremony will be moved to the main hall.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "In the event of"
+        },
+        {
+          "id": "B",
+          "text": "Provided that"
+        },
+        {
+          "id": "C",
+          "text": "Unless"
+        },
+        {
+          "id": "D",
+          "text": "If"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "3. **(A) In the event of:** Sau chỗ trống là cụm danh từ *severe weather* (không có động từ) → cần giới từ. *Provided that, Unless, If* đều là liên từ → loại cả ba."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "> ------- requested, the revised contract is attached to this e-mail for your review.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "Like"
+        },
+        {
+          "id": "B",
+          "text": "As"
+        },
+        {
+          "id": "C",
+          "text": "Such as"
+        },
+        {
+          "id": "D",
+          "text": "So as"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "4. **(B) As:** Sau chỗ trống là V3 (*requested*), đây là mệnh đề rút gọn của *as (you) requested* (theo như yêu cầu). Cụm đầu email chỉ dùng *As requested*."
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "> ------- the cost of materials rose sharply, the company kept its prices the same.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "Even though"
+        },
+        {
+          "id": "B",
+          "text": "Despite"
+        },
+        {
+          "id": "C",
+          "text": "Due to"
+        },
+        {
+          "id": "D",
+          "text": "Owing to"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "5. **(A) Even though:** *the cost of materials rose sharply* có động từ chia thì *rose* → là mệnh đề. Cần liên từ chỉ sự tương phản → chọn *Even though*. *Despite, Due to, Owing to* là giới từ."
+    }
+  ]
+}
+```
 
 #### Đáp án & Giải thích Part 5:
-1. **(A) assured:** Sau chỗ trống là người (*the board members*) + *that*. Chỉ *assure sb that* (trấn an/bảo đảm với ai rằng) khớp khung này. *Ensure that* không đứng trực tiếp trước người; *insure* là mua bảo hiểm; *announce* phải đi với *to sb*.
-2. **(C) pending:** Cả 4 đáp án đều là giới từ đuôi *-ing*. Dịch quanh chỗ trống: cánh phía đông sẽ vẫn đóng cửa **trong khi chờ** (*pending*) việc hoàn tất sửa mái.
-3. **(A) In the event of:** Sau chỗ trống là cụm danh từ *severe weather* (không có động từ) → cần giới từ. *Provided that, Unless, If* đều là liên từ → loại cả ba.
-4. **(B) As:** Sau chỗ trống là V3 (*requested*), đây là mệnh đề rút gọn của *as (you) requested* (theo như yêu cầu). Cụm đầu email chỉ dùng *As requested*.
-5. **(A) Even though:** *the cost of materials rose sharply* có động từ chia thì *rose* → là mệnh đề. Cần liên từ chỉ sự tương phản → chọn *Even though*. *Despite, Due to, Owing to* là giới từ.
-
 ---
 
-### Bài tập Part 6 (Điền thì theo mạch văn & Câu chèn câu)
+### Bài tập Part 6 (Điền thì theo mạch văn & Câu chèn câu) {#bai-tap-part-6-dien-thi-theo-mach-van-cau-chen-cau}
 
-**Đoạn 1 (Chia thì / Bị động theo ngữ cảnh):**
-> Thank you for your order of six office chairs. Unfortunately, the model you selected is temporarily out of stock. Your order ------- as soon as new stock arrives at our warehouse.
-> (A) shipped | (B) was shipped | (C) will be shipped | (D) has shipped
-- **Đáp án: (C) will be shipped.** Câu trước báo mẫu ghế đang tạm hết hàng (*temporarily out of stock*) và câu có mệnh đề thời gian *as soon as new stock arrives* (hàng mới chưa về). Vì việc giao hàng chưa xảy ra và *order* không tự giao được → chọn bị động tương lai.
 
-**Đoạn 2 (Trạng từ liên kết ở Part 6):**
-> You may submit the completed form in person at our main office. -------, you can upload it through our online portal.
-> (A) Alternatively | (B) Alternately | (C) Consequently | (D) Nevertheless
-- **Đáp án: (A) Alternatively.** Câu trước nêu cách 1 (nộp trực tiếp), câu sau nêu cách 2 (tải lên cổng online). Hai phương án thay thế cho nhau → chọn *Alternatively* (hoặc là, cách khác là). *Alternately* nghĩa là lần lượt/thay phiên; *Consequently* (do đó) và *Nevertheless* (tuy nhiên) đều sai quan hệ logic.
+```toeic-quiz
+{
+  "id": "practice-2",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-6",
+      "promptMarkdown": "> Thank you for your order of six office chairs. Unfortunately, the model you selected is temporarily out of stock. Your order ------- as soon as new stock arrives at our warehouse.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "shipped"
+        },
+        {
+          "id": "B",
+          "text": "was shipped"
+        },
+        {
+          "id": "C",
+          "text": "will be shipped"
+        },
+        {
+          "id": "D",
+          "text": "has shipped"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "**Đáp án: (C) will be shipped.** Câu trước báo mẫu ghế đang tạm hết hàng (*temporarily out of stock*) và câu có mệnh đề thời gian *as soon as new stock arrives* (hàng mới chưa về). Vì việc giao hàng chưa xảy ra và *order* không tự giao được → chọn bị động tương lai."
+    },
+    {
+      "id": "q-7",
+      "promptMarkdown": "> You may submit the completed form in person at our main office. -------, you can upload it through our online portal.\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "Alternatively"
+        },
+        {
+          "id": "B",
+          "text": "Alternately"
+        },
+        {
+          "id": "C",
+          "text": "Consequently"
+        },
+        {
+          "id": "D",
+          "text": "Nevertheless"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "(A) Alternatively đưa ra phương án khác: nộp trực tiếp hoặc tải lên cổng trực tuyến. Alternately chỉ luân phiên; consequently và nevertheless không diễn tả lựa chọn thay thế."
+    },
+    {
+      "id": "q-8",
+      "promptMarkdown": "(Ngữ cảnh: Email thông báo loại giấy khách đặt đã hết, và đưa ra 2 lựa chọn: chờ giao muộn hơn hoặc đổi sang loại giấy khác tương đương.)*\n> Chỗ trống nằm ở **cuối thư** (không có câu sau).\n>",
+      "options": [
+        {
+          "id": "A",
+          "text": "Please reply to this e-mail to let us know which option you prefer."
+        },
+        {
+          "id": "B",
+          "text": "Thank you for visiting our new store location last weekend."
+        },
+        {
+          "id": "C",
+          "text": "Your printed cards were shipped yesterday and will arrive tomorrow."
+        },
+        {
+          "id": "D",
+          "text": "In addition, the paper is available in several bright colors."
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "(A) Thư đưa ra hai lựa chọn nên câu kết yêu cầu khách phản hồi phương án họ muốn chọn. Các câu còn lại lạc đề hoặc mâu thuẫn với tình trạng hết giấy."
+    }
+  ]
+}
+```
 
-**Đoạn 3 (Câu chèn câu cuối email):**
-*(Ngữ cảnh: Email thông báo loại giấy khách đặt đã hết, và đưa ra 2 lựa chọn: chờ giao muộn hơn hoặc đổi sang loại giấy khác tương đương.)*
-> Chỗ trống nằm ở **cuối thư** (không có câu sau).
-> (A) Please reply to this e-mail to let us know which option you prefer.
-> (B) Thank you for visiting our new store location last weekend.
-> (C) Your printed cards were shipped yesterday and will arrive tomorrow.
-> (D) In addition, the paper is available in several bright colors.
-- **Đáp án: (A).** Dựa vào mục đích cả thư là đưa ra 2 lựa chọn để khách quyết định, câu kết cần yêu cầu khách phản hồi chọn phương án nào. (B) lạc chủ đề; (C) mâu thuẫn mạch thời gian (giấy còn chưa có); (D) bẫy trùng từ *the paper* nhưng *In addition* không khớp mạch vì câu trước không liệt kê ưu điểm của giấy.
+## Nguồn đối chiếu {#sources}
+
+- [IIBC — Cấu trúc Listening & Reading](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

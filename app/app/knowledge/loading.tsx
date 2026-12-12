@@ -1,0 +1,1 @@
+export default function Loading(){return <div role="status" className="mx-auto max-w-5xl animate-pulse space-y-5 p-6"><p className="text-sm text-ink-2">Đang tải kiến thức TOEIC…</p><div className="h-24 rounded-xl bg-tint"/><div className="h-80 rounded-xl bg-tint/50"/></div>;}

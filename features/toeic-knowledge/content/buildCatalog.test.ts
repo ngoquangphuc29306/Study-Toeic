@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, cp, readFile, rename } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildKnowledgeCatalog } from './buildCatalog';
@@ -17,3 +17,13 @@ it('loads all source files, allows a 43rd article without code changes, and reje
   await writeFile(join(root,'docs/tai_lieu_toeic/broken.md'),'invalid');
   await expect(buildKnowledgeCatalog(root)).rejects.toThrow(/frontmatter/);
 });
+it('onboards the actual template as article 43 and preserves identity through a file rename',async()=>{
+ root=await mkdtemp(join(tmpdir(),'knowledge-author-'));await mkdir(join(root,'docs'),{recursive:true});
+ await cp('docs/tai_lieu_toeic',join(root,'docs/tai_lieu_toeic'),{recursive:true});
+ const template=(await readFile('docs/knowledge-authoring/article-template.md','utf8')).replace('status: draft','status: published');
+ const first=join(root,'docs/tai_lieu_toeic/43.md');await writeFile(first,template);
+ const before=await buildKnowledgeCatalog(root);expect(before.filter(a=>a.meta.status==='published')).toHaveLength(43);
+ await rename(first,join(root,'docs/tai_lieu_toeic/renamed.md'));
+ const after=await buildKnowledgeCatalog(root);expect(after.find(a=>a.meta.id==='new-lesson')?.meta.slug).toBe('new-lesson');
+ expect(after.find(a=>a.meta.id==='new-lesson')?.blocks.some(b=>b.type==='quiz')).toBe(true);
+},30000);

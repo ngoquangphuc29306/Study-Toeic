@@ -1,12 +1,33 @@
-# Cụm động từ và Các cặp từ dễ nhầm trong TOEIC Part 5–6
+---
+id: "cum-dong-tu-va-cap-tu-de-nham-part-5"
+slug: "cum-dong-tu-va-cap-tu-de-nham-part-5"
+aliases: []
+title: "Cụm động từ và Các cặp từ dễ nhầm trong TOEIC Part 5–6"
+description: "Phần lớn câu từ vựng trong TOEIC Part 5–6 kiểm tra cụm động từ công sở và các cặp/nhóm từ dễ nhầm (từ cùng gốc khác đuôi, từ nhìn giống nhau nhưng khác nghĩa, hoặc nhóm động từ gần nghĩa nhưng khác kh"
+category: "vocabulary"
+kind: "concept"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["cum-dong-tu-va-cap-tu-de-nham-part-5"]
+level: "intermediate"
+order: 10
+estimated_minutes: 11
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Ngữ pháp và cách dùng", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
 Phần lớn câu từ vựng trong TOEIC Part 5–6 kiểm tra **cụm động từ công sở** và **các cặp/nhóm từ dễ nhầm** (từ cùng gốc khác đuôi, từ nhìn giống nhau nhưng khác nghĩa, hoặc nhóm động từ gần nghĩa nhưng khác khung cấu trúc phía sau).
 
 ---
 
-## 1. Cụm động từ công sở (Phrasal Verbs)
+## 1. Cụm động từ công sở (Phrasal Verbs) {#section-1-cum-dong-tu-cong-so-phrasal-verbs}
 
-### 1.1. Cách ra đề ở Part 5 và Part 7
+### 1.1. Cách ra đề ở Part 5 và Part 7 {#section-1-1-cach-ra-de-o-part-5-va-part-7}
 - **Part 5:** Đề ra theo 3 kiểu: (1) 4 đáp án là 4 tiểu từ (`off, out, up, on`), (2) 4 đáp án là 4 động từ trước tiểu từ cho sẵn, hoặc (3) 4 cụm động từ hoàn chỉnh khác nghĩa.
 - **Part 7 (Câu hỏi từ đồng nghĩa):** Bài đọc dùng cụm động từ, đáp án đổi sang từ đơn (và ngược lại):
   - *look into the delay* ≈ *investigate* (điều tra)
@@ -14,7 +35,7 @@ Phần lớn câu từ vựng trong TOEIC Part 5–6 kiểm tra **cụm động 
   - *hand in the report* ≈ *submit* (nộp)
   - *take over the store* ≈ *assume control of* (tiếp quản)
 
-### 1.2. Bảng cụm động từ theo ngữ cảnh công sở
+### 1.2. Bảng cụm động từ theo ngữ cảnh công sở {#section-1-2-bang-cum-dong-tu-theo-ngu-canh-cong-so}
 | Ngữ cảnh | Cụm động từ | Nghĩa | Ví dụ |
 | :--- | :--- | :--- | :--- |
 | **Họp & Lịch hẹn** | `put off` | hoãn lại | *put off the call until Monday* |
@@ -45,14 +66,14 @@ Phần lớn câu từ vựng trong TOEIC Part 5–6 kiểm tra **cụm động 
 
 ---
 
-## 2. Cặp từ dễ nhầm theo thống kê Part 5
+## 2. Cặp từ dễ nhầm trong Part 5 {#section-2-cap-tu-de-nham-theo-thong-ke-part-5}
 
-Thống kê trên 1.800 câu Part 5 cho thấy 2 nhóm **cùng gốc khác đuôi** có tỷ lệ sai cao nhất:
-1. **Danh từ chỉ người vs chỉ vật** (`applicant / application`, `supervisor / supervision` — sai ~46%): Hỏi xem động từ trong câu đi với người hay vật (ví dụ: *All **applicants** must submit a résumé* — đơn không tự nộp được).
+Hai nhóm **cùng gốc khác đuôi** cần luyện phân biệt:
+1. **Danh từ chỉ người vs chỉ vật** (`applicant / application`, `supervisor / supervision`): Hỏi xem động từ trong câu đi với người hay vật (ví dụ: *All **applicants** must submit a résumé* — đơn không tự nộp được).
    - *Lưu ý:* `representative` đuôi `-ive` nhưng là **danh từ chỉ người** (người đại diện).
-2. **Tính từ đuôi `-ed` vs `-ing`** (`revised / revising` — sai ~51%): `-ed` mang nghĩa bị tác động (được/bị); `-ing` mang nghĩa chủ động, gây ra tính chất đó.
+2. **Tính từ đuôi `-ed` vs `-ing`** (`revised / revising`): `-ed` mang nghĩa bị tác động (được/bị); `-ing` mang nghĩa chủ động, gây ra tính chất đó.
 
-### Bảng cặp từ nhìn gần giống nhưng khác nghĩa (cần học theo cụm)
+### Bảng cặp từ nhìn gần giống nhưng khác nghĩa (cần học theo cụm) {#bang-cap-tu-nhin-gan-giong-nhung-khac-nghia-can-hoc-theo-cum}
 | Cặp từ | Phân biệt nhanh | Cụm hay gặp |
 | :--- | :--- | :--- |
 | `affect` / `effect` | `affect` (V: ảnh hưởng); `effect` (N: tác động, hiệu lực) | *take effect, in effect* |
@@ -66,7 +87,7 @@ Thống kê trên 1.800 câu Part 5 cho thấy 2 nhóm **cùng gốc khác đuô
 
 ---
 
-## 3. Các nhóm động từ gần nghĩa nhưng khác khung câu
+## 3. Các nhóm động từ gần nghĩa nhưng khác khung câu {#section-3-cac-nhom-dong-tu-gan-nghia-nhung-khac-khung-cau}
 
 1. **`agree with` / `agree to` / `agree on` & `approve`:**
    - `agree with` + **người / ý kiến**; `agree to` + **đề nghị / V nguyên mẫu**; `agree on` + **điểm chốt**.
@@ -105,7 +126,7 @@ Thống kê trên 1.800 câu Part 5 cho thấy 2 nhóm **cùng gốc khác đuô
 
 ---
 
-## 4. Nhóm tính từ, trạng từ, danh từ dễ nhầm
+## 4. Nhóm tính từ, trạng từ, danh từ dễ nhầm {#section-4-nhom-tinh-tu-trang-tu-danh-tu-de-nham}
 
 | Nhóm từ | Phân biệt chi tiết |
 | :--- | :--- |
@@ -118,3 +139,9 @@ Thống kê trên 1.800 câu Part 5 cho thấy 2 nhóm **cùng gốc khác đuô
 | **`alternate` / `alternative`** | `alternate` (V/adj: luân phiên, cách quãng — *on alternate days* = cách ngày); `alternative` (N/adj: thay thế — *an alternative to sth*). Đầu câu đưa phương án khác dùng `Alternatively`; thay phiên nhau dùng `alternately`. |
 | **`customer` / `client` / `guest` / `patron` / `consumer`** | `customer` (mua hàng hóa); `client` (thuê dịch vụ chuyên môn: luật, tư vấn); `guest` (khách sạn, khách mời); `patron` (khách quen thư viện, nhà hàng, rạp); `consumer` (người tiêu dùng nói chung). |
 | **`job` / `work` / `career` / `position`** | `job` (đếm được: *a job, two jobs*); `work` (không đếm được, không có *a work*); `career` (sự nghiệp lâu dài); `position` (vị trí công việc cụ thể). |
+
+## Nguồn đối chiếu {#sources}
+
+- [British Council — Ngữ pháp và cách dùng](https://learnenglish.britishcouncil.org/free-resources/grammar)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

@@ -1,6 +1,27 @@
-# Chiến lược làm TOEIC Reading & Phân bổ 75 phút cho 100 câu
+---
+id: "chien-luoc-tong-quan-va-quan-ly-thoi-gian-reading"
+slug: "chien-luoc-tong-quan-va-quan-ly-thoi-gian-reading"
+aliases: []
+title: "Chiến lược làm TOEIC Reading & Phân bổ 75 phút cho 100 câu"
+description: "Phần thi TOEIC Reading gồm 100 câu hỏi (từ câu 101 đến câu 200), làm trong thời gian 75 phút. Đề thi không chia giờ riêng cho từng Part mà bạn tự phân bổ trong tổng 75 phút:"
+category: "reading"
+kind: "study-method"
+exam: "toeic-lr"
+parts: [5, 6, 7]
+skills: ["chien-luoc-tong-quan-va-quan-ly-thoi-gian-reading"]
+level: "intermediate"
+order: 9
+estimated_minutes: 15
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "IIBC — Cấu trúc Listening & Reading", "url": "https://www.iibc-global.org/english/toeic/test/lr/about/format.html", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
-## 1. Tổng quan phần thi TOEIC Reading
+## 1. Tổng quan phần thi TOEIC Reading {#section-1-tong-quan-phan-thi-toeic-reading}
 
 Phần thi **TOEIC Reading** gồm **100 câu hỏi** (từ câu 101 đến câu 200), làm trong thời gian **75 phút**. Đề thi không chia giờ riêng cho từng Part mà bạn tự phân bổ trong tổng 75 phút:
 
@@ -14,9 +35,9 @@ Phần thi **TOEIC Reading** gồm **100 câu hỏi** (từ câu 101 đến câu
 
 ---
 
-## 2. Phân bổ 75 phút theo Part và theo mục tiêu điểm
+## 2. Phân bổ 75 phút theo Part và theo mục tiêu điểm {#section-2-phan-bo-75-phut-theo-part-va-theo-muc-tieu-diem}
 
-### 2.1. Khung thời gian gợi ý theo từng Part
+### 2.1. Khung thời gian gợi ý theo từng Part {#section-2-1-khung-thoi-gian-goi-y-theo-tung-part}
 
 Tùy vào nền tảng hiện tại, bạn có thể tham khảo khung phân bổ thời gian chuẩn để tránh tình trạng làm quá lâu ở Part 5–6 khiến Part 7 bị thiếu giờ:
 
@@ -29,18 +50,14 @@ Tùy vào nền tảng hiện tại, bạn có thể tham khảo khung phân b�
   - **Part 6:** 10 phút.
   - **Part 7:** 50 – 52 phút còn lại.
 
-### 2.2. Chiến lược chọn số câu làm theo mục tiêu điểm
+### 2.2. Chiến lược chọn số câu làm theo mục tiêu điểm {#section-2-2-chien-luoc-chon-so-cau-lam-theo-muc-tieu-diem}
 
 Không phải ai cũng cần cố làm hết 100 câu Reading. Nếu nền tảng chưa vững mà cố đọc vội cho hết cả 100 câu, bạn sẽ dễ sai hàng loạt ở những câu vốn làm được. Nguyên tắc: **Làm chậm mà đúng nhiều vẫn đạt điểm cao hơn làm nhanh mà sai lung tung.**
 
-| Mục tiêu điểm tổng | Số câu Reading cần đúng (ước lượng) | Chiến lược xử lý 100 câu |
-|---|---|---|
-| **500+** | Khoảng 55 câu | Làm kỹ từ câu 101 đến khoảng **câu 180**, phần còn lại chọn đều một đáp án. |
-| **600+** | Khoảng 65 câu | Làm kỹ đến khoảng **câu 185–190**, phần còn lại khoanh đủ. |
-| **700+** | Khoảng 75+ câu | Luyện làm gần hết đề, bỏ qua các câu quá hóc búa để giữ nhịp. |
-| **800+ / 900+** | 80 – 90+ câu | Hoàn thành trọn vẹn 100 câu trong 75 phút, tối ưu tốc độ Part 5–6 để dồn giờ cho đoạn ba. |
+Không quy đổi cố định số câu đúng thành điểm mục tiêu. Bảng quy đổi phụ thuộc đề; CEFR phải xét từng kỹ năng theo hướng dẫn ETS. Hãy ưu tiên nhóm lỗi và tốc độ xử lý của chính bạn.
 
-### 2.3. Kỹ thuật giữ sức và xử lý khi kẹt câu trong phòng thi
+
+### 2.3. Kỹ thuật giữ sức và xử lý khi kẹt câu trong phòng thi {#section-2-3-ky-thuat-giu-suc-va-xu-ly-khi-ket-cau-trong-phong-thi}
 
 Cuối Part 7 thường dễ tụt phong độ vì bạn đã ngồi liên tục gần 2 tiếng (sau 45 phút Listening) và đoạn ba lại dài nhất đề. Để giữ nhịp:
 1. **Chốt câu đang kẹt rồi bỏ lại:** Câu nào nghĩ quá mức thời gian cho phép mà chưa loại được đáp án, hãy chọn đáp án hợp lý nhất rồi đi tiếp. Không mang tâm lý tiếc nuối sang câu sau.
@@ -50,9 +67,9 @@ Cuối Part 7 thường dễ tụt phong độ vì bạn đã ngồi liên tục
 
 ---
 
-## 3. Vì sao đọc TOEIC không kịp giờ? 5 khâu hay kẹt & cách tự kiểm tra
+## 3. Vì sao đọc TOEIC không kịp giờ? 5 khâu hay kẹt & cách tự kiểm tra {#section-3-vi-sao-doc-toeic-khong-kip-gio-5-khau-hay-ket-cach-tu-kiem-tra}
 
-### 3.1. Bảng 5 khâu gây đọc chậm
+### 3.1. Bảng 5 khâu gây đọc chậm {#section-3-1-bang-5-khau-gay-doc-cham}
 
 Để làm đúng một câu Reading, bạn phải đi qua 5 khâu. Kẹt ở khâu nào thì câu đó sẽ chậm hoặc sai:
 
@@ -64,7 +81,7 @@ Cuối Part 7 thường dễ tụt phong độ vì bạn đã ngồi liên tục
 | **4. Không biết tìm thông tin** | Hiểu bài nhưng không biết đáp án nằm ở đâu | Đọc câu hỏi trước, dùng từ khóa mỏ neo, nhận diện **paraphrase** (từ bị viết lại) |
 | **5. Hết giờ / Chia giờ sai** | Làm lại không bấm giờ thì đúng, bấm giờ thì sai/thiếu | Xây nền vững trước (khâu 1–3), sau đó mới chia giờ và học cách bỏ câu |
 
-### 3.2. Bài tự kiểm tra 6 bước (tìm đúng khâu đang kẹt)
+### 3.2. Bài tự kiểm tra 6 bước (tìm đúng khâu đang kẹt) {#section-3-2-bai-tu-kiem-tra-6-buoc-tim-dung-khau-dang-ket}
 
 Lấy một bài đọc đơn Part 7 (thường 2–4 câu hỏi) và thực hiện đúng 6 bước sau:
 1. **Làm như thi, có bấm giờ:** Ghi lại số phút làm bài.
@@ -76,9 +93,9 @@ Lấy một bài đọc đơn Part 7 (thường 2–4 câu hỏi) và thực hi�
 
 ---
 
-## 4. Phương pháp khắc phục từng khâu & đọc 1 bài qua 7 vòng
+## 4. Phương pháp khắc phục từng khâu & đọc 1 bài qua 7 vòng {#section-4-phuong-phap-khac-phuc-tung-khau-doc-1-bai-qua-7-vong}
 
-### 4.1. Khắc phục khâu đọc chậm và dịch trong đầu (Khâu 2 & 3)
+### 4.1. Khắc phục khâu đọc chậm và dịch trong đầu (Khâu 2 & 3) {#section-4-1-khac-phuc-khau-doc-cham-va-dich-trong-dau-khau-2-3}
 
 - **Tìm động từ chính với câu dài:** Khi gặp câu nhiều mệnh đề, xác định chủ ngữ và động từ chính trước, rồi mới xem các cụm còn lại bổ nghĩa cho phần nào.
 - **Đọc theo cụm ý (Chunking):** Thay vì dịch từng chữ sang tiếng Việt rồi ghép lại, hãy ngắt câu thành từng cụm nghĩa và hiểu một lần, không nhìn ngược lại.
@@ -86,13 +103,13 @@ Lấy một bài đọc đơn Part 7 (thường 2–4 câu hỏi) và thực hi�
   - Mới đầu có thể dùng bút chì gạch chéo chia cụm; khi đọc quen, mắt sẽ tự chia.
 - **Đọc lại bài đã chữa kỹ:** Sau khi đã hiểu hết từ và cấu trúc của một bài, hãy đọc lại từ đầu đến cuối một mạch, không dừng, không dịch để rèn phản xạ hiểu trực tiếp bằng tiếng Anh.
 
-### 4.2. Khắc phục khâu tìm thông tin (Khâu 4)
+### 4.2. Khắc phục khâu tìm thông tin (Khâu 4) {#section-4-2-khac-phuc-khau-tim-thong-tin-khau-4}
 
 Đáp án đúng trong Part 7 gần như luôn được **viết lại bằng từ khác (paraphrase)**, còn đáp án lặp nguyên chữ trong bài thường là bẫy.
 - *Ví dụ:* Câu hỏi: *"When will the renovation of the lobby be finished?"* → Trong bài: *"Work on the lobby is expected to wrap up by the end of May."* → Đáp án đúng: *"In late May."*
   - Bạn dò bằng từ khóa ít đổi (`lobby`), nhận ra `be finished` được viết lại thành `wrap up` và `end of May` thành `late May`.
 
-### 4.3. Phương pháp "Một bài đọc, dùng lại nhiều vòng" (7 vòng)
+### 4.3. Phương pháp "Một bài đọc, dùng lại nhiều vòng" (7 vòng) {#section-4-3-phuong-phap-mot-bai-doc-dung-lai-nhieu-vong-7-vong}
 
 Làm lướt 10 bài đọc không hiệu quả bằng khai thác kỹ 1 bài đọc qua nhiều vòng:
 1. **Vòng 1 (Làm như thi):** Bấm giờ, chọn đáp án.
@@ -107,7 +124,7 @@ Làm lướt 10 bài đọc không hiệu quả bằng khai thác kỹ 1 bài đ
 
 ---
 
-## 5. Lộ trình 4 giai đoạn luyện TOEIC Reading theo năng lực
+## 5. Lộ trình 4 giai đoạn luyện TOEIC Reading theo năng lực {#section-5-lo-trinh-4-giai-doan-luyen-toeic-reading-theo-nang-luc}
 
 Nên đi từ **từ vựng → câu ngắn (Part 5) → đoạn ngắn/đề vừa sức → cả đề bấm giờ**, tránh nhảy thẳng vào giải đề khi nền chưa có:
 
@@ -122,11 +139,11 @@ Nên đi từ **từ vựng → câu ngắn (Part 5) → đoạn ngắn/đề v�
 
 ---
 
-## 6. Luyện đọc tiếng Anh qua báo để hỗ trợ TOEIC Reading
+## 6. Luyện đọc tiếng Anh qua báo để hỗ trợ TOEIC Reading {#section-6-luyen-doc-tieng-anh-qua-bao-de-ho-tro-toeic-reading}
 
 Đọc báo tiếng Anh giúp cải thiện **gián tiếp** khả năng đọc TOEIC: làm quen với các loại văn bản công sở ngoài đời và rèn thói quen **đọc một mạch theo cụm ý mà không dịch trong đầu** (vì không bị áp lực đồng hồ). Tuy nhiên, đọc báo **không thay thế được việc luyện đề**, vì các bẫy paraphrase, câu suy luận hay chèn câu chỉ có thể rèn qua đề TOEIC.
 
-### 6.1. Nên đọc mục nào và để sau mục nào?
+### 6.1. Nên đọc mục nào và để sau mục nào? {#section-6-1-nen-doc-muc-nao-va-de-sau-muc-nao}
 
 - **Nên đọc (sát văn phong công sở & tiêu dùng của Part 7):**
   - **Tin doanh nghiệp** (mục *Business* trên các trang báo tiếng Anh, hoặc mục kinh tế của báo tiếng Anh tại Việt Nam) → tương ứng dạng *Article*.
@@ -136,7 +153,7 @@ Nên đi từ **từ vựng → câu ngắn (Part 5) → đoạn ngắn/đề v�
   - **Bản tin, email dịch vụ** (email thông báo từ các hãng/dịch vụ) → tương ứng *Email / Notice*.
 - **Nên để sau:** Chính trị, bình luận chuyên sâu (câu quá dài, nhiều từ hiếm), thể thao/giải trí lá cải (nhiều tiếng lóng), khoa học chuyên ngành (nhiều thuật ngữ đặc thù).
 
-### 6.2. Chọn bài vừa sức & Quy trình đọc báo 3 vòng
+### 6.2. Chọn bài vừa sức & Quy trình đọc báo 3 vòng {#section-6-2-chon-bai-vua-suc-quy-trinh-doc-bao-3-vong}
 
 - **Chọn bài vừa sức:** Người mới có thể bắt đầu bằng các trang tin tức chia cấp độ (như *Breaking News English* từ Level 0–6) hoặc áp dụng **quy tắc 98%** (100 từ chỉ nên có khoảng 2 từ lạ, hoặc tổng thể chỉ khó hơn sức mình **10–20%**). Nếu đọc thử đoạn đầu mà gạch gần nửa đoạn không hiểu → hạ một cấp độ.
 - **Đọc một bài báo qua 3 vòng:**
@@ -144,7 +161,7 @@ Nên đi từ **từ vựng → câu ngắn (Part 5) → đoạn ngắn/đề v�
   - **Vòng 2 (Gạch cụm từ hay):** Không tra hết mọi từ lẻ; chỉ gạch và lưu các cụm từ công sở hữu ích (ví dụ: *applications will be accepted, create jobs*).
   - **Vòng 3 (Tóm tắt 2 câu tiếng Anh):** Gấp bài lại, tự viết 2 câu tiếng Anh tóm tắt nội dung bằng lời của mình để kiểm tra mức độ hiểu thật.
 
-### 6.3. Gợi ý lịch đọc báo kết hợp luyện Part 7 trong tuần
+### 6.3. Gợi ý lịch đọc báo kết hợp luyện Part 7 trong tuần {#section-6-3-goi-y-lich-doc-bao-ket-hop-luyen-part-7-trong-tuan}
 
 Đọc đều mỗi ngày 1 bài ngắn hiệu quả hơn dồn 5 bài vào cuối tuần (không để việc đọc báo lấn sang giờ học từ vựng và làm đề):
 - **Thứ 2, Thứ 5:** 1 tin doanh nghiệp (*Business*) → kết hợp làm bài tập Part 7 dạng **Bài báo**.
@@ -152,3 +169,9 @@ Nên đi từ **từ vựng → câu ngắn (Part 5) → đoạn ngắn/đề v�
 - **Thứ 4:** Vài tin tuyển dụng → kết hợp luyện Part 7 nhóm **Tuyển dụng**.
 - **Thứ 7:** Đọc đánh giá khách hàng → kết hợp nhóm **Trang web & Đánh giá**.
 - **Chủ nhật:** Đọc lại bài hay nhất trong tuần.
+
+## Nguồn đối chiếu {#sources}
+
+- [IIBC — Cấu trúc Listening & Reading](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

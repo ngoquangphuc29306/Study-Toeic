@@ -1,19 +1,33 @@
 ---
+id: "danh-tu-trong-toeic"
+slug: "danh-tu-trong-toeic"
+aliases: []
 title: "Chuyên đề Danh từ (Nouns): Vị trí, chức năng, đếm được & Danh từ ghép"
+description: "Danh từ là chủ điểm \"gỡ điểm\" nhanh nhất trong TOEIC Reading Part 5. Với phần lớn câu hỏi thuộc nhóm này, bạn chỉ cần quan sát vị trí trước và sau chỗ trống (từ hạn định, giới từ, động từ chính) là có"
 category: "grammar"
-skill: "reading"
-description: "Hệ thống kiến thức trọng tâm TOEIC Part 5 về Danh từ: cách nhận diện 5 vị trí danh từ trong câu/cụm danh từ, bảng hậu tố và bẫy người/vật, phân biệt danh từ đếm được/không đếm được, bảng từ hạn định và các cụm danh từ ghép hay gặp trong TOEIC."
+kind: "concept"
+exam: "toeic-lr"
+parts: [5, 6]
+skills: ["danh-tu-trong-toeic"]
+level: "intermediate"
+order: 13
+estimated_minutes: 16
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Ngữ pháp tiếng Anh", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
 ---
-
-# Chuyên đề Danh từ (Nouns): Vị trí, chức năng, đếm được & Danh từ ghép
 
 Danh từ là chủ điểm "gỡ điểm" nhanh nhất trong TOEIC Reading Part 5. Với phần lớn câu hỏi thuộc nhóm này, bạn chỉ cần quan sát vị trí trước và sau chỗ trống (từ hạn định, giới từ, động từ chính) là có thể chọn đáp án chính xác trong 3–5 giây mà chưa cần dịch hết cả câu.
 
 ---
 
-## 1. Chức năng, Hậu tố & 5 vị trí của Danh từ trong Part 5
+## 1. Chức năng, Hậu tố & 5 vị trí của Danh từ trong Part 5 {#section-1-chuc-nang-hau-to-5-vi-tri-cua-danh-tu-trong-part-5}
 
-### Chức năng và 5 vị trí hay ra nhất trong đề
+### Chức năng và 5 vị trí hay ra nhất trong đề {#chuc-nang-va-5-vi-tri-hay-ra-nhat-trong-de}
 Danh từ dùng để chỉ người, sự vật, sự việc, địa điểm hoặc khái niệm. Trong Part 5, danh từ xuất hiện ở 5 vị trí cốt lõi:
 
 1. **Làm chủ ngữ (Subject):** Đứng đầu câu hoặc trước động từ chính (thường đứng trước cụm giới từ `of / in`).
@@ -30,7 +44,7 @@ Danh từ dùng để chỉ người, sự vật, sự việc, địa điểm ho
    * Sau `a, an, the, this, that, my, his, her, their, our, its, each...`: *Her **team** works very cooperatively.*
    * Sau sở hữu cách `'s`: *The manager's **confidence** made a strong impression.*
 
-### Hậu tố nhận diện nhanh Danh từ
+### Hậu tố nhận diện nhanh Danh từ {#hau-to-nhan-dien-nhanh-danh-tu}
 
 | Nhóm | Hậu tố | Ví dụ quen thuộc |
 | :--- | :--- | :--- |
@@ -50,18 +64,18 @@ Danh từ dùng để chỉ người, sự vật, sự việc, địa điểm ho
 | **Ngoại lệ hay bẫy** | `-al` (từ `V + al`) | *removal, proposal, renewal, denial* (là **danh từ**, không phải tính từ) |
 | | `-ive` | *representative* (người đại diện), *initiative* (sáng kiến) |
 
-### Bẫy danh từ chỉ người vs. danh từ chỉ vật
-Trong Part 5, các cặp cùng gốc như *applicant / application*, *assistant / assistance*, *supervisor / supervision*, *inspector / inspection*, *consultant / consultation* rất hay nằm cạnh nhau (tỉ lệ sai lên tới ~46%). Có 2 cách xử lý nhanh:
+### Bẫy danh từ chỉ người vs. danh từ chỉ vật {#bay-danh-tu-chi-nguoi-vs-danh-tu-chi-vat}
+Trong Part 5, các cặp cùng gốc như *applicant / application*, *assistant / assistance*, *supervisor / supervision*, *inspector / inspection*, *consultant / consultation* rất hay nằm cạnh nhau (cần xét cả cấu trúc và nghĩa). Có 2 cách xử lý nhanh:
 * **Cách 1 — Kiểm tra từ hạn định (khi danh từ là số ít):** Danh từ chỉ người đếm được số ít **không được đứng một mình** (không có *a, an, the, each...* ở trước thì loại ngay danh từ chỉ người).
-  * *Ví dụ:* *Please ask for ------- if you have trouble logging in.* $\rightarrow$ Trước chỗ trống là giới từ `for`, không có `an` $\rightarrow$ loại *assistant*, chọn *assistance* (không đếm được).
+  * *Ví dụ:* *Please ask for ------- if you have trouble logging in.* → Trước chỗ trống là giới từ `for`, không có `an` → loại *assistant*, chọn *assistance* (không đếm được).
 * **Cách 2 — Xét nghĩa với động từ (khi danh từ là số nhiều hoặc đều có mạo từ):** Hỏi xem hành động trong câu do **người** làm hay **vật** nhận.
-  * *Ví dụ:* *All ------- must submit a résumé...* $\rightarrow$ Động từ *submit* (nộp hồ sơ) do người thực hiện $\rightarrow$ chọn *applicants* (ứng viên), loại *applications* (đơn xin việc).
+  * *Ví dụ:* *All ------- must submit a résumé...* → Động từ *submit* (nộp hồ sơ) do người thực hiện → chọn *applicants* (ứng viên), loại *applications* (đơn xin việc).
 
 ---
 
-## 2. Cụm danh từ & Danh từ ghép (Compound Nouns)
+## 2. Cụm danh từ & Danh từ ghép (Compound Nouns) {#section-2-cum-danh-tu-danh-tu-ghep-compound-nouns}
 
-### Cấu trúc đầy đủ của Cụm danh từ
+### Cấu trúc đầy đủ của Cụm danh từ {#cau-truc-day-du-cua-cum-danh-tu}
 Công thức chuẩn để khoanh vùng một cụm danh từ (kết thúc trước giới từ, `to V`, hoặc động từ chính):
 
 > **`(Từ hạn định) + (Trạng từ) + (Tính từ) + (Danh từ phụ) + Danh từ chính`**
@@ -78,13 +92,13 @@ Công thức chuẩn để khoanh vùng một cụm danh từ (kết thúc trư�
 2. **Mệnh đề quan hệ:** *The book **that I bought yesterday***
 3. **`to V`:** *Thomas gave me a chance **to explain everything**.*
 
-### Danh từ ghép: Khi nào trước danh từ là một danh từ khác?
+### Danh từ ghép: Khi nào trước danh từ là một danh từ khác? {#danh-tu-ghep-khi-nao-truoc-danh-tu-la-mot-danh-tu-khac}
 Danh từ ghép gồm 2 danh từ đứng cạnh nhau: **danh từ đứng sau là danh từ chính**, **danh từ đứng trước là danh từ phụ** nói rõ *loại gì, của bộ phận nào, về lĩnh vực gì hay chức năng gì* (ví dụ: *customer satisfaction, product review, information technology*).
 
 * **Quy tắc số ít của danh từ phụ:** Danh từ đứng trước đóng vai trò như tính từ nên thường **ở dạng số ít, không thêm `s`** (*a product launch*, *employee performance*).
   * *Ngoại lệ hay gặp có `s`:* *sales* (*sales department*), *savings* (*savings account*), *human resources*, *customs*, *electronics*.
 
-### Cách phân biệt Tính từ vs. Danh từ ghép trước Danh từ chính
+### Cách phân biệt Tính từ vs. Danh từ ghép trước Danh từ chính {#cach-phan-biet-tinh-tu-vs-danh-tu-ghep-truoc-danh-tu-chinh}
 Đừng chọn tính từ theo thói quen mỗi khi thấy chỗ trống đứng trước danh từ. Hãy thử ghép tính từ vào dịch nghĩa; nếu nghĩa bị lệch thành *"có tính chất..."* vô lý thì phải chọn danh từ ghép:
 
 | Danh từ ghép đúng | Bẫy tính từ hay nhầm | Lý do loại bẫy tính từ |
@@ -102,9 +116,9 @@ Danh từ ghép gồm 2 danh từ đứng cạnh nhau: **danh từ đứng sau l
 
 ---
 
-## 3. Danh từ đếm được, Không đếm được & Từ hạn định
+## 3. Danh từ đếm được, Không đếm được & Từ hạn định {#section-3-danh-tu-dem-duoc-khong-dem-duoc-tu-han-dinh}
 
-### Khác biệt cốt lõi
+### Khác biệt cốt lõi {#khac-biet-cot-loi}
 
 | Tiêu chí | Danh từ đếm được (Countable) | Danh từ không đếm được (Uncountable) |
 | :--- | :--- | :--- |
@@ -113,9 +127,9 @@ Danh từ ghép gồm 2 danh từ đứng cạnh nhau: **danh từ đứng sau l
 | **Động từ chia theo** | Số ít hoặc số nhiều tùy dạng | Luôn chia **số ít** (*The information **is**...*) |
 | **Đứng một mình** | Số ít **KHÔNG** được đứng một mình (bắt buộc có từ hạn định ở trước); số nhiều đứng được | Đứng một mình thoải mái (*I found work*) |
 
-* **Quy tắc chuyển sang số nhiều (danh từ đếm được):** Thêm `-s` (*cats*); thêm `-es` sau âm `s, sh, ch` (*buses, places*); `-f/-fe` $\rightarrow$ `-ves` (*leaves*); phụ âm + `y` $\rightarrow$ `-ies` (*babies*); bất quy tắc (*man $\rightarrow$ men, child $\rightarrow$ children, person $\rightarrow$ people*).
+* **Quy tắc chuyển sang số nhiều (danh từ đếm được):** Thêm `-s` (*cats*); thêm `-es` sau âm `s, sh, ch` (*buses, places*); `-f/-fe` → `-ves` (*leaves*); phụ âm + `y` → `-ies` (*babies*); bất quy tắc (*man → men, child → children, person → people*).
 
-### Bảng tra danh từ không đếm được hay gặp trong TOEIC
+### Bảng tra danh từ không đếm được hay gặp trong TOEIC {#bang-tra-danh-tu-khong-dem-duoc-hay-gap-trong-toeic}
 Mẹo nhận diện: **từ chỉ cả một nhóm đồ hoặc khái niệm chung thường không đếm được** (ví dụ *chair* đếm được nhưng *furniture* không đếm được; *machine* đếm được nhưng *machinery* không đếm được; *suitcase* đếm được nhưng *luggage* không đếm được).
 
 | Từ | Nghĩa hay gặp | Muốn đếm / từ thay thế đếm được |
@@ -140,7 +154,7 @@ Mẹo nhận diện: **từ chỉ cả một nhóm đồ hoặc khái niệm chu
   * *Staff* (đội ngũ nhân viên): không thêm `s` với nghĩa này; muốn đếm từng người dùng *three staff members* hoặc *employees*.
   * *Personnel* (nhân sự): mang nghĩa số nhiều sẵn (*Personnel are...*), không thêm `s`; khi chỉ phòng nhân sự có thể chia số ít hoặc số nhiều.
 
-### Bảng Từ hạn định (Determiners) đi với từng loại danh từ
+### Bảng Từ hạn định (Determiners) đi với từng loại danh từ {#bang-tu-han-dinh-determiners-di-voi-tung-loai-danh-tu}
 
 | Từ hạn định | Loại danh từ đi sau | Ví dụ |
 | :--- | :--- | :--- |
@@ -159,63 +173,164 @@ Mẹo nhận diện: **từ chỉ cả một nhóm đồ hoặc khái niệm chu
 
 ---
 
-## 4. Bài tập thực hành Part 5 (6 câu có giải thích)
+## 4. Bài tập thực hành Part 5 (6 câu có giải thích) {#section-4-bai-tap-thuc-hanh-part-5-6-cau-co-giai-thich}
 
-**Câu 1.** For further ------- about the new parking policy, please contact the facilities office.
-* (A) inform
-* (B) informative
-* (C) information
-* (D) informant
 
-**Câu 2.** All visitors must pass through a ------- check before entering the research building.
-* (A) secure
-* (B) securely
-* (C) security
-* (D) secured
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "For further ------- about the new parking policy, please contact the facilities office.",
+      "options": [
+        {
+          "id": "A",
+          "text": "inform"
+        },
+        {
+          "id": "B",
+          "text": "informative"
+        },
+        {
+          "id": "C",
+          "text": "information"
+        },
+        {
+          "id": "D",
+          "text": "informant"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "1. **Đáp án: (C) information**\n   * Sau tính từ *further* và trước giới từ *about* cần danh từ. *Inform* (V) và *informative* (Adj) loại. Còn 2 danh từ *information* (không đếm được) và *informant* (người cung cấp tin — đếm được số ít). Vì trước chỗ trống không có *a/an* nên loại *informant*, chọn **information**."
+    },
+    {
+      "id": "q-2",
+      "promptMarkdown": "All visitors must pass through a ------- check before entering the research building.",
+      "options": [
+        {
+          "id": "A",
+          "text": "secure"
+        },
+        {
+          "id": "B",
+          "text": "securely"
+        },
+        {
+          "id": "C",
+          "text": "security"
+        },
+        {
+          "id": "D",
+          "text": "secured"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "2. **Đáp án: (C) security**\n   * Cụm danh từ *a ------- check* có danh từ chính là *check*. Ghép tính từ *secure check* (đợt kiểm tra \"chắc chắn\") không hợp nghĩa bằng danh từ ghép **security check** (kiểm tra an ninh)."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "The candidates sent the completed ------- form to the human resources department.",
+      "options": [
+        {
+          "id": "A",
+          "text": "apply"
+        },
+        {
+          "id": "B",
+          "text": "applicable"
+        },
+        {
+          "id": "C",
+          "text": "application"
+        },
+        {
+          "id": "D",
+          "text": "applications"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "3. **Đáp án: (C) application**\n   * Cụm *the completed ------- form* có *completed* là tính từ, *form* là danh từ chính → vị trí danh từ phụ. Loại *applicable* (áp dụng được) và *apply* (V). Danh từ phụ trong danh từ ghép để số ít nên chọn **application** (*application form*: mẫu đơn ứng tuyển)."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "Each ------- must complete the safety training before operating the new equipment.",
+      "options": [
+        {
+          "id": "A",
+          "text": "employee"
+        },
+        {
+          "id": "B",
+          "text": "employees"
+        },
+        {
+          "id": "C",
+          "text": "employment"
+        },
+        {
+          "id": "D",
+          "text": "employing"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "4. **Đáp án: (A) employee**\n   * Trước chỗ trống có từ hạn định *Each* → bắt buộc đi với danh từ đếm được số ít. Loại *employees* (số nhiều), *employing* (V-ing) và *employment* (việc làm — không hợp nghĩa)."
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "The marketing team received ------- positive feedback after the product launch.",
+      "options": [
+        {
+          "id": "A",
+          "text": "many"
+        },
+        {
+          "id": "B",
+          "text": "several"
+        },
+        {
+          "id": "C",
+          "text": "a great deal of"
+        },
+        {
+          "id": "D",
+          "text": "a number of"
+        }
+      ],
+      "answerId": "C",
+      "explanationMarkdown": "5. **Đáp án: (C) a great deal of**\n   * Danh từ chính là *feedback* (không đếm được). *Many, several, a number of* chỉ đi với danh từ đếm được số nhiều nên loại. Chỉ có **a great deal of** đi với danh từ không đếm được."
+    },
+    {
+      "id": "q-6",
+      "promptMarkdown": "All of the office furniture on the third floor ------- replaced last month.",
+      "options": [
+        {
+          "id": "A",
+          "text": "was"
+        },
+        {
+          "id": "B",
+          "text": "were"
+        },
+        {
+          "id": "C",
+          "text": "have been"
+        },
+        {
+          "id": "D",
+          "text": "are"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "6. **Đáp án: (A) was**\n   * Bỏ cụm giới từ *on the third floor*. Danh từ chính là *furniture* (không đếm được → chia động từ số ít). Kết hợp *last month* (quá khứ) → chọn **was**. (Tránh bẫy thấy *All of the* mà chia số nhiều)."
+    }
+  ]
+}
+```
 
-**Câu 3.** The candidates sent the completed ------- form to the human resources department.
-* (A) apply
-* (B) applicable
-* (C) application
-* (D) applications
+## Nguồn đối chiếu {#sources}
 
-**Câu 4.** Each ------- must complete the safety training before operating the new equipment.
-* (A) employee
-* (B) employees
-* (C) employment
-* (D) employing
+- [British Council — Ngữ pháp tiếng Anh](https://learnenglish.britishcouncil.org/free-resources/grammar)
 
-**Câu 5.** The marketing team received ------- positive feedback after the product launch.
-* (A) many
-* (B) several
-* (C) a great deal of
-* (D) a number of
-
-**Câu 6.** All of the office furniture on the third floor ------- replaced last month.
-* (A) was
-* (B) were
-* (C) have been
-* (D) are
-
-<details>
-<summary>Xem đáp án & giải thích chi tiết</summary>
-
-1. **Đáp án: (C) information**
-   * Sau tính từ *further* và trước giới từ *about* cần danh từ. *Inform* (V) và *informative* (Adj) loại. Còn 2 danh từ *information* (không đếm được) và *informant* (người cung cấp tin — đếm được số ít). Vì trước chỗ trống không có *a/an* nên loại *informant*, chọn **information**.
-
-2. **Đáp án: (C) security**
-   * Cụm danh từ *a ------- check* có danh từ chính là *check*. Ghép tính từ *secure check* (đợt kiểm tra "chắc chắn") không hợp nghĩa bằng danh từ ghép **security check** (kiểm tra an ninh).
-
-3. **Đáp án: (C) application**
-   * Cụm *the completed ------- form* có *completed* là tính từ, *form* là danh từ chính $\rightarrow$ vị trí danh từ phụ. Loại *applicable* (áp dụng được) và *apply* (V). Danh từ phụ trong danh từ ghép để số ít nên chọn **application** (*application form*: mẫu đơn ứng tuyển).
-
-4. **Đáp án: (A) employee**
-   * Trước chỗ trống có từ hạn định *Each* $\rightarrow$ bắt buộc đi với danh từ đếm được số ít. Loại *employees* (số nhiều), *employing* (V-ing) và *employment* (việc làm — không hợp nghĩa).
-
-5. **Đáp án: (C) a great deal of**
-   * Danh từ chính là *feedback* (không đếm được). *Many, several, a number of* chỉ đi với danh từ đếm được số nhiều nên loại. Chỉ có **a great deal of** đi với danh từ không đếm được.
-
-6. **Đáp án: (A) was**
-   * Bỏ cụm giới từ *on the third floor*. Danh từ chính là *furniture* (không đếm được $\rightarrow$ chia động từ số ít). Kết hợp *last month* (quá khứ) $\rightarrow$ chọn **was**. (Tránh bẫy thấy *All of the* mà chia số nhiều).
-
-</details>
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

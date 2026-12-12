@@ -1,12 +1,35 @@
-# Quy trình học từ vựng TOEIC nhớ lâu, Phrasal Verbs & Từ vựng công sở
+---
+id: "phuong-phap-hoc-tu-vung-va-tu-vung-nen"
+slug: "phuong-phap-hoc-tu-vung-va-tu-vung-nen"
+aliases: []
+title: "Quy trình học từ vựng TOEIC nhớ lâu, Phrasal Verbs & Từ vựng công sở"
+description: "Tài liệu tổng hợp toàn bộ phương pháp học từ vựng TOEIC hiệu quả (từ mất gốc đến 900+ TOEIC tổng), kỹ năng tra từ điển chuẩn TOEIC, cách tận dụng game ôn tập, nền tảng từ vựng A1, 40 cụm động từ công sở "
+category: "study-method"
+kind: "study-method"
+exam: "toeic-lr"
+parts: []
+skills: ["phuong-phap-hoc-tu-vung-va-tu-vung-nen"]
+level: "intermediate"
+order: 37
+estimated_minutes: 24
+status: "published"
+revision: 1
+content_origin: "original"
+related_lessons: []
+prerequisites: []
+sources: [{"title": "British Council — Tài liệu học tiếng Anh", "url": "https://learnenglish.britishcouncil.org/free-resources/grammar", "checked_at": "2026-12-12"}]
+last_verified_at: "2026-12-12"
+---
 
-Tài liệu tổng hợp toàn bộ phương pháp học từ vựng TOEIC hiệu quả (từ mất gốc đến 900+ Reading), kỹ năng tra từ điển chuẩn TOEIC, cách tận dụng game ôn tập, nền tảng từ vựng A1, 40 cụm động từ công sở theo ngữ cảnh, 14 động từ không đi với giới từ và hệ thống chức danh tiếng Anh trong doanh nghiệp.
+> **Gợi ý tự học:** Các mốc thời gian, cách chia buổi và thứ tự ưu tiên dưới đây là khung tham khảo, cần điều chỉnh theo năng lực và thời gian thực tế; không cam kết tăng điểm.
+
+Tài liệu tổng hợp toàn bộ phương pháp học từ vựng TOEIC hiệu quả (từ mất gốc đến 900+ TOEIC tổng), kỹ năng tra từ điển chuẩn TOEIC, cách tận dụng game ôn tập, nền tảng từ vựng A1, 40 cụm động từ công sở theo ngữ cảnh, 14 động từ không đi với giới từ và hệ thống chức danh tiếng Anh trong doanh nghiệp.
 
 ---
 
-## Phần 1: Quy trình học từ vựng TOEIC hiệu quả từ A đến Z
+## Phần 1: Quy trình học từ vựng TOEIC hiệu quả từ A đến Z {#phan-1-quy-trinh-hoc-tu-vung-toeic-hieu-qua-tu-a-den-z}
 
-### 1. Vì sao học từ vựng hoài mà vẫn hay quên?
+### 1. Vì sao học từ vựng hoài mà vẫn hay quên? {#section-1-vi-sao-hoc-tu-vung-hoai-ma-van-hay-quen}
 
 Nhiều người học từ vựng theo kiểu chép một danh sách dài rồi đọc đi đọc lại, nhưng chỉ vài ngày sau là quên sạch. Để khắc phục, cần tuân thủ 3 nguyên tắc cốt lõi:
 
@@ -14,26 +37,26 @@ Nhiều người học từ vựng theo kiểu chép một danh sách dài rồi
 2. **Áp dụng Lặp lại ngắt quãng (Spaced Repetition) & Gợi nhớ chủ động (Active Recall):** Thay vì đọc thụ động, hãy buộc não bộ phải tự lục tìm thông tin (qua flashcard, trắc nghiệm, gõ từ) và ôn lại đúng thời điểm sắp quên (thông qua các ứng dụng như Anki hoặc hệ thống thẻ từ tự động nhắc lịch).
 3. **Luôn ưu tiên ôn từ cũ trước khi học từ mới:** Nếu còn từ đến hạn chưa ôn, tuyệt đối không nạp thêm từ mới để tránh tình trạng "học trước quên sau".
 
-### 2. Quy trình 3 bước học từ vựng chuẩn TOEIC
+### 2. Quy trình 3 bước học từ vựng chuẩn TOEIC {#section-2-quy-trinh-3-buoc-hoc-tu-vung-chuan-toeic}
 
 | Bước | Nội dung thực hiện | Mục tiêu & Lưu ý |
 |---|---|---|
 | **Bước 1: Thu thập từ nên học** | Rút từ mới trực tiếp từ các bài nghe chép Part 1–4, bài ngữ pháp và đề Reading Part 5–7 đã làm (hoặc học theo bộ 600 từ hay gặp). | **Đừng ghi nghĩa tiếng Việt ngay trên chữ** trong bài đọc; hãy ghi ra góc khác hoặc đưa vào app/giỏ từ để lần đọc lại phải tự nhớ trước. |
-| **Bước 2: Học từ theo 7 bước nhỏ** | **4 bước nhớ mặt chữ & âm:** (1) Học từ → (2) Trắc nghiệm từ → (3) Gõ từ → (4) Phát âm từ.<br>**3 bước hiểu ngữ cảnh:** (5) Cụm từ 1 → (6) Cụm từ 2 → (7) Câu hoàn chỉnh. | Kết hợp cả nghe, nhìn, gõ và đọc thành tiếng để từ bám sâu vào trí nhớ. |
+| **Bước 2: Học từ theo 7 bước nhỏ** | **4 bước nhớ mặt chữ & âm:** (1) Học từ → (2) Trắc nghiệm từ → (3) Gõ từ → (4) Phát âm từ. **3 bước hiểu ngữ cảnh:** (5) Cụm từ 1 → (6) Cụm từ 2 → (7) Câu hoàn chỉnh. | Kết hợp cả nghe, nhìn, gõ và đọc thành tiếng để từ bám sâu vào trí nhớ. |
 | **Bước 3: Ôn tập đúng lịch** | Vào ôn **3 lần/ngày (sáng, chiều, tối)** theo lịch nhắc tự động. | Luôn **ôn trước khi học từ mới**. Có thể bật chiều học **Việt → Anh** để rèn thêm kỹ năng Nghe, Nói, Viết. |
 
 ---
 
-## Phần 2: Cách tra từ điển tiếng Anh đúng nghĩa (6 bước cho TOEIC)
+## Phần 2: Cách tra từ điển tiếng Anh đúng nghĩa (6 bước cho TOEIC) {#phan-2-cach-tra-tu-dien-tieng-anh-dung-nghia-6-buoc-cho-toeic}
 
 Tra từ điển không chỉ để biết nghĩa tiếng Việt. Trong Part 5 TOEIC, nhiều câu có 4 đáp án nghĩa na ná nhau (ví dụ: *inform, explain, say, announce*), chọn được hay không nằm ở **khung câu và giới từ đi kèm** mà từ điển cung cấp.
 
-### 1. Nên dùng từ điển Anh–Việt hay Anh–Anh?
+### 1. Nên dùng từ điển Anh–Việt hay Anh–Anh? {#section-1-nen-dung-tu-dien-anh-viet-hay-anh-anh}
 
 - **Giai đoạn mất gốc / mới bắt đầu:** Dùng từ điển Anh–Việt uy tín để hiểu nhanh nghĩa cốt lõi, tránh nản.
 - **Mục tiêu 600+ trở lên:** Kết hợp từ điển **Anh–Anh** (như Oxford, Cambridge, Longman) để đọc giải thích sắc thái nghĩa, xem **ký hiệu ngữ pháp** và **câu ví dụ chuẩn**.
 
-### 2. Ý nghĩa các ký hiệu quan trọng trong từ điển
+### 2. Ý nghĩa các ký hiệu quan trọng trong từ điển {#section-2-y-nghia-cac-ky-hieu-quan-trong-trong-tu-dien}
 
 | Ký hiệu | Ý nghĩa | Tác dụng trong bài thi TOEIC |
 |---|---|---|
@@ -42,7 +65,7 @@ Tra từ điển không chỉ để biết nghĩa tiếng Việt. Trong Part 5 T
 | **[T]** *(Transitive)* | Ngoại động từ | Cần tân ngữ trực tiếp phía sau, **không** chèn giới từ thừa (*discuss the plan*). |
 | **[I]** *(Intransitive)* | Nội động từ | Không có tân ngữ trực tiếp; muốn nối danh từ phải mượn giới từ (*arrive at/in*) và **không có bị động**. |
 
-### 3. Quy trình 6 bước tra một từ mới
+### 3. Quy trình 6 bước tra một từ mới {#section-3-quy-trinh-6-buoc-tra-mot-tu-moi}
 
 1. **Xác định loại từ trong câu gốc** (danh từ, động từ, tính từ hay trạng từ) trước khi mở từ điển.
 2. **Nghe và đọc phiên âm IPA** để phát âm đúng ngay từ đầu (hỗ trợ Listening).
@@ -51,27 +74,51 @@ Tra từ điển không chỉ để biết nghĩa tiếng Việt. Trong Part 5 T
 5. **Xem collocation (cụm từ đi quen)** trong phần ví dụ của từ điển.
 6. **Lưu cả cụm + một câu ví dụ ngắn** vào sổ hoặc app ôn tập, không lưu từ đơn lẻ.
 
-### 4. Thực hành: Tra kỹ khung câu để giải Part 5
+### 4. Thực hành: Tra kỹ khung câu để giải Part 5 {#section-4-thuc-hanh-tra-ky-khung-cau-de-giai-part-5}
 
-**Câu 1:** Ms. Ortiz will ------- the staff of the schedule change by e-mail.
-- (A) inform
-- (B) explain
-- (C) say
-- (D) announce
 
-> **Đáp án: (A) inform.** Sau chỗ trống là *the staff* (người) + *of* + sự việc. Khung chuẩn là **inform sb of sth**. *Explain, say, announce* không đi với cấu trúc `[người] + of [việc]` như vậy.
+```toeic-quiz
+{
+  "id": "practice-1",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-1",
+      "promptMarkdown": "Ms. Ortiz will ------- the staff of the schedule change by e-mail.",
+      "options": [
+        {
+          "id": "A",
+          "text": "inform"
+        },
+        {
+          "id": "B",
+          "text": "explain"
+        },
+        {
+          "id": "C",
+          "text": "say"
+        },
+        {
+          "id": "D",
+          "text": "announce"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) inform.** Sau chỗ trống là *the staff* (người) + *of* + sự việc. Khung chuẩn là **inform sb of sth**. *Explain, say, announce* không đi với cấu trúc `[người] + of [việc]` như vậy."
+    }
+  ]
+}
+```
 
----
+## Phần 3: Game học từ vựng TOEIC — Chơi trò nào, lúc nào thì nhớ? {#phan-3-game-hoc-tu-vung-toeic-choi-tro-nao-luc-nao-thi-nho}
 
-## Phần 3: Game học từ vựng TOEIC — Chơi trò nào, lúc nào thì nhớ?
-
-### 1. Nguyên tắc vàng: "Ôn trước, chơi sau"
+### 1. Nguyên tắc vàng: "Ôn trước, chơi sau" {#section-1-nguyen-tac-vang-on-truoc-choi-sau}
 
 - **Chơi game có hiệu quả không?** **Có**, nếu dùng để **ôn lại** từ đã học (giúp ép não gợi nhớ chủ động). **Không**, nếu dùng để **học từ mới hoàn toàn** (vì rất dễ đoán mò theo đáp án có sẵn).
 - **Khi nào nên chơi?** Vừa học xong một bài từ vựng; đã ôn hết từ đến hạn và còn sức; hoặc những hôm mệt/chán không muốn mở flashcard (chơi 1 ván vẫn tốt hơn bỏ học cả ngày).
 - **Tránh bẫy:** Không chỉ chơi mãi một trò dễ (như Trắc nghiệm, Ghép cặp) khiến điểm cao ảo mà vào đề vẫn không nhận ra từ. Cần xen kẽ trò **gõ chính tả** và trò **theo đúng định dạng câu hỏi TOEIC**.
 
-### 2. Chọn trò chơi theo từng Part TOEIC
+### 2. Chọn trò chơi theo từng Part TOEIC {#section-2-chon-tro-choi-theo-tung-part-toeic}
 
 | Mục tiêu cải thiện | Trò chơi phù hợp | Kỹ năng được rèn |
 |---|---|---|
@@ -84,7 +131,7 @@ Tra từ điển không chỉ để biết nghĩa tiếng Việt. Trong Part 5 T
 
 ---
 
-## Phần 4: Nền tảng Từ vựng tiếng Anh A1 (CEFR)
+## Phần 4: Nền tảng Từ vựng tiếng Anh A1 (CEFR) {#phan-4-nen-tang-tu-vung-tieng-anh-a1-cefr}
 
 Đối với người mất gốc, việc nắm vững **từ vựng trình độ A1 theo khung CEFR** là bước đệm bắt buộc để tạo đà trước khi chuyển sang từ vựng học thuật và công sở TOEIC.
 
@@ -93,11 +140,11 @@ Tra từ điển không chỉ để biết nghĩa tiếng Việt. Trong Part 5 T
 
 ---
 
-## Phần 5: 40 Cụm động từ TOEIC (Phrasal Verbs) theo ngữ cảnh công sở
+## Phần 5: 40 Cụm động từ TOEIC (Phrasal Verbs) theo ngữ cảnh công sở {#phan-5-40-cum-dong-tu-toeic-phrasal-verbs-theo-ngu-canh-cong-so}
 
 Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over...*). Nghĩa của cụm **không phải** phép cộng nghĩa từng từ (ví dụ: *turn down* = từ chối, không liên quan đến "vặn xuống"). Trong đề TOEIC, cụm động từ xuất hiện dày đặc ở **hội thoại Part 2, 3, 4** và **câu hỏi đồng nghĩa Part 7** (ví dụ: *look into* ≈ *investigate*, *call off* ≈ *cancel*, *hand in* ≈ *submit*, *take over* ≈ *assume control of*).
 
-### 1. Họp và lịch hẹn
+### 1. Họp và lịch hẹn {#section-1-hop-va-lich-hen}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -111,7 +158,7 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 
 > *Mẹo nhận diện:* `put off`, `push back`, `bring forward` rất hay đi kèm mốc thời gian phía sau (*until Monday, by two weeks, to 9 a.m.*).
 
-### 2. Dự án và công việc
+### 2. Dự án và công việc {#section-2-du-an-va-cong-viec}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -126,7 +173,7 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 
 > *Cặp đi quen:* `carry out` + *survey / research / inspection / checks*; `draw up` + *contract / plan / list*.
 
-### 3. Tuyển dụng và nhân sự
+### 3. Tuyển dụng và nhân sự {#section-3-tuyen-dung-va-nhan-su}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -140,7 +187,7 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 
 > *Bẫy hay gặp:* `fill in for` + **người** (làm thay ai) khác hoàn toàn `fill out` + **form** (điền đơn).
 
-### 4. Khách hàng và dịch vụ
+### 4. Khách hàng và dịch vụ {#section-4-khach-hang-va-dich-vu}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -151,7 +198,7 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 | **check in** | làm thủ tục nhận phòng | *Guests can check in from 2 p.m.* |
 | **check out** | trả phòng | *Please check out before 11 a.m.* |
 
-### 5. Mua bán, kho và giao hàng
+### 5. Mua bán, kho và giao hàng {#section-5-mua-ban-kho-va-giao-hang}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -163,7 +210,7 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 | **cut back on** | cắt giảm | *We need to cut back on shipping costs.* |
 | **send out** | gửi đi (cho nhiều người) | *The invitations will be sent out next week.* |
 
-### 6. Thiết bị văn phòng
+### 6. Thiết bị văn phòng {#section-6-thiet-bi-van-phong}
 
 | Cụm động từ | Nghĩa tiếng Việt | Ví dụ công sở |
 |---|---|---|
@@ -173,33 +220,121 @@ Cụm động từ = **Động từ + Tiểu từ** (*up, out, off, on, in, over
 | **print out** | in ra | *Print out your boarding pass before you go.* |
 | **turn off** | tắt | *Turn off the projector after the meeting.* |
 
-### 7. Bài tập áp dụng Part 5
+### 7. Bài tập áp dụng Part 5 {#section-7-bai-tap-ap-dung-part-5}
 
-**Câu 1:** Because of the heavy snow, the board meeting has been put ------- until next Thursday.
-- (A) off &nbsp;&nbsp; (B) out &nbsp;&nbsp; (C) up &nbsp;&nbsp; (D) on
-> **Đáp án: (A) off.** Có *until next Thursday* (mốc thời gian mới) + lý do tuyết rơi → hoãn cuộc họp (**put off**).
 
-**Câu 2:** Ms. Ortega promised to look ------- the cause of the billing error and reply by Friday.
-- (A) after &nbsp;&nbsp; (B) into &nbsp;&nbsp; (C) down &nbsp;&nbsp; (D) forward
-> **Đáp án: (B) into.** Phía sau là *the cause of the billing error* → tìm hiểu, điều tra (**look into**). *Look forward* thiếu *to* nên sai ngữ pháp.
+```toeic-quiz
+{
+  "id": "practice-2",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-2",
+      "promptMarkdown": "Because of the heavy snow, the board meeting has been put ------- until next Thursday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "off"
+        },
+        {
+          "id": "B",
+          "text": "out"
+        },
+        {
+          "id": "C",
+          "text": "up"
+        },
+        {
+          "id": "D",
+          "text": "on"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) off.** Có *until next Thursday* (mốc thời gian mới) + lý do tuyết rơi → hoãn cuộc họp (**put off**)."
+    },
+    {
+      "id": "q-3",
+      "promptMarkdown": "Ms. Ortega promised to look ------- the cause of the billing error and reply by Friday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "after"
+        },
+        {
+          "id": "B",
+          "text": "into"
+        },
+        {
+          "id": "C",
+          "text": "down"
+        },
+        {
+          "id": "D",
+          "text": "forward"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "> **Đáp án: (B) into.** Phía sau là *the cause of the billing error* → tìm hiểu, điều tra (**look into**). *Look forward* thiếu *to* nên sai ngữ pháp."
+    },
+    {
+      "id": "q-4",
+      "promptMarkdown": "The marketing team will ------- out a short survey to find out why online sales dropped.",
+      "options": [
+        {
+          "id": "A",
+          "text": "carry"
+        },
+        {
+          "id": "B",
+          "text": "take"
+        },
+        {
+          "id": "C",
+          "text": "bring"
+        },
+        {
+          "id": "D",
+          "text": "run"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) carry.** Đi với *a short survey* là cụm cố định **carry out a survey** (tiến hành khảo sát)."
+    },
+    {
+      "id": "q-5",
+      "promptMarkdown": "Westfield Bank plans to ------- on fifteen new tellers when its downtown branch opens.",
+      "options": [
+        {
+          "id": "A",
+          "text": "take"
+        },
+        {
+          "id": "B",
+          "text": "try"
+        },
+        {
+          "id": "C",
+          "text": "turn"
+        },
+        {
+          "id": "D",
+          "text": "carry"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) take.** Mở chi nhánh mới + *fifteen new tellers* → tuyển thêm nhân viên (**take on**)."
+    }
+  ]
+}
+```
 
-**Câu 3:** The marketing team will ------- out a short survey to find out why online sales dropped.
-- (A) carry &nbsp;&nbsp; (B) take &nbsp;&nbsp; (C) bring &nbsp;&nbsp; (D) run
-> **Đáp án: (A) carry.** Đi với *a short survey* là cụm cố định **carry out a survey** (tiến hành khảo sát).
-
-**Câu 4:** Westfield Bank plans to ------- on fifteen new tellers when its downtown branch opens.
-- (A) take &nbsp;&nbsp; (B) try &nbsp;&nbsp; (C) turn &nbsp;&nbsp; (D) carry
-> **Đáp án: (A) take.** Mở chi nhánh mới + *fifteen new tellers* → tuyển thêm nhân viên (**take on**).
-
----
-
-## Phần 6: 14 Động từ không đi với giới từ (Bẫy tiếng Việt dịch từng chữ)
+## Phần 6: 14 Động từ không đi với giới từ (Bẫy tiếng Việt dịch từng chữ) {#phan-6-14-dong-tu-khong-di-voi-gioi-tu-bay-tieng-viet-dich-tung-chu}
 
 Người Việt thường dịch "thảo luận **về**" (*discuss about*), "liên lạc **với**" (*contact with*), "đến **chỗ**" (*reach to*) rồi tự thêm giới từ thừa. Trong tiếng Anh, đây là **ngoại động từ** — tân ngữ đứng **ngay sau** động từ.
 
 **Mẹo kiểm tra nhanh:** Thay tân ngữ phía sau bằng *it* hoặc *him*. Nếu nói `discuss it`, `contact him`, `reach it` nghe trọn nghĩa thì **không cần giới từ**.
 
-### 1. Bảng 14 động từ không đi với giới từ hay gặp nhất
+### 1. Bảng 14 động từ không đi với giới từ hay gặp nhất {#section-1-bang-14-dong-tu-khong-di-voi-gioi-tu-hay-gap-nhat}
 
 | Động từ | Lỗi hay viết sai | Cách viết đúng |
 |---|---|---|
@@ -223,7 +358,7 @@ Người Việt thường dịch "thảo luận **về**" (*discuss about*), "li
 > - `enter into` = bắt đầu tham gia (*enter into a contract/negotiations*).
 > - `reach out to` = chủ động liên hệ (*reach out to our team*).
 
-### 2. Quy tắc vàng: "Động từ trần, danh từ mang giới từ"
+### 2. Quy tắc vàng: "Động từ trần, danh từ mang giới từ" {#section-2-quy-tac-vang-dong-tu-tran-danh-tu-mang-gioi-tu}
 
 Cùng một gốc từ, khi dùng ở dạng **động từ** thì đi thẳng, nhưng khi chuyển sang **danh từ** (có *a/an/the* phía trước) thì **bắt buộc phải có giới từ** làm cầu nối:
 
@@ -239,27 +374,95 @@ Cùng một gốc từ, khi dùng ở dạng **động từ** thì đi thẳng, 
 | *emphasize quality* | **an emphasis on** quality |
 | *lack funding* | **a lack of** funding |
 
-### 3. Bài tập áp dụng Part 5
+### 3. Bài tập áp dụng Part 5 {#section-3-bai-tap-ap-dung-part-5}
 
-**Câu 1:** All new employees are required to ------- the safety training session on Monday.
-- (A) participate &nbsp;&nbsp; (B) attend &nbsp;&nbsp; (C) register &nbsp;&nbsp; (D) enroll
-> **Đáp án: (B) attend.** Sau chỗ trống là danh từ đi thẳng không giới từ. *Participate* cần *in*, *register* cần *for*, *enroll* cần *in*.
 
-**Câu 2:** The committee held a lengthy discussion ------- the new travel policy.
-- (A) about &nbsp;&nbsp; (B) to &nbsp;&nbsp; (C) at &nbsp;&nbsp; (D) for
-> **Đáp án: (A) about.** Trước chỗ trống là *a lengthy discussion* (danh từ) → cần giới từ **about**.
+```toeic-quiz
+{
+  "id": "practice-3",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-6",
+      "promptMarkdown": "All new employees are required to ------- the safety training session on Monday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "participate"
+        },
+        {
+          "id": "B",
+          "text": "attend"
+        },
+        {
+          "id": "C",
+          "text": "register"
+        },
+        {
+          "id": "D",
+          "text": "enroll"
+        }
+      ],
+      "answerId": "B",
+      "explanationMarkdown": "> **Đáp án: (B) attend.** Sau chỗ trống là danh từ đi thẳng không giới từ. *Participate* cần *in*, *register* cần *for*, *enroll* cần *in*."
+    },
+    {
+      "id": "q-7",
+      "promptMarkdown": "The committee held a lengthy discussion ------- the new travel policy.",
+      "options": [
+        {
+          "id": "A",
+          "text": "about"
+        },
+        {
+          "id": "B",
+          "text": "to"
+        },
+        {
+          "id": "C",
+          "text": "at"
+        },
+        {
+          "id": "D",
+          "text": "for"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) about.** Trước chỗ trống là *a lengthy discussion* (danh từ) → cần giới từ **about**."
+    },
+    {
+      "id": "q-8",
+      "promptMarkdown": "Visitors may ------- the building only through the main entrance on Pine Street.",
+      "options": [
+        {
+          "id": "A",
+          "text": "enter"
+        },
+        {
+          "id": "B",
+          "text": "access to"
+        },
+        {
+          "id": "C",
+          "text": "arrive"
+        },
+        {
+          "id": "D",
+          "text": "get"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) enter.** *Access* đi thẳng không có *to*, *arrive* cần *at/in*, *get* cần *into*."
+    }
+  ]
+}
+```
 
-**Câu 3:** Visitors may ------- the building only through the main entrance on Pine Street.
-- (A) enter &nbsp;&nbsp; (B) access to &nbsp;&nbsp; (C) arrive &nbsp;&nbsp; (D) get
-> **Đáp án: (A) enter.** *Access* đi thẳng không có *to*, *arrive* cần *at/in*, *get* cần *into*.
-
----
-
-## Phần 7: Chức danh tiếng Anh trong công ty & Mẹo đoán nghề Part 3, 4
+## Phần 7: Chức danh tiếng Anh trong công ty & Mẹo đoán nghề Part 3, 4 {#phan-7-chuc-danh-tieng-anh-trong-cong-ty-meo-doan-nghe-part-3-4}
 
 Chức danh xuất hiện ở **dòng chữ ký cuối email (Part 7)**, **bẫy từ loại chỉ người/vật (Part 5)** và câu hỏi **"Who most likely is the speaker?" (Part 3, 4)**.
 
-### 1. Chức danh theo công việc hay gặp nhất trong đề TOEIC
+### 1. Chức danh theo công việc hay gặp nhất trong đề TOEIC {#section-1-chuc-danh-theo-cong-viec-hay-gap-nhat-trong-de-toeic}
 
 Đề TOEIC ít hỏi CEO là ai mà tập trung vào những người làm công việc cụ thể:
 
@@ -277,11 +480,11 @@ Chức danh xuất hiện ở **dòng chữ ký cuối email (Part 7)**, **bẫy
 | **spokesperson** | người phát ngôn | *company spokesperson* |
 
 > **Hai lưu ý dễ nhầm:**
-> 1. **representative** có đuôi *-ive* nhưng là **danh từ chỉ người** (không phải tính từ).
-> 2. **Assistant Manager** là **phó phòng** (cấp dưới trưởng phòng), còn trợ lý của trưởng phòng là **assistant to the manager**.
+> 1. **representative** có thể là danh từ chỉ người hoặc tính từ; xét chức năng trong câu.
+> 2. **Assistant Manager** là **phó quản lý** (chức danh cụ thể tùy tổ chức) (cấp dưới trưởng phòng), còn trợ lý của trưởng phòng là **assistant to the manager**.
 > 3. **Intern** là sinh viên thực tập ngắn hạn; **trainee** là nhân viên mới đang được đào tạo để làm chính thức.
 
-### 2. Mẹo nghe việc đoán nghề ở Part 3, Part 4
+### 2. Mẹo nghe việc đoán nghề ở Part 3, Part 4 {#section-2-meo-nghe-viec-doan-nghe-o-part-3-part-4}
 
 Người nói hiếm khi tự giới thiệu *"I'm a technician"*. Hãy gom **2–3 manh mối cùng một nghề** để chốt đáp án (1 chữ chưa đủ vì dễ dính bẫy lặp từ):
 
@@ -295,8 +498,44 @@ Người nói hiếm khi tự giới thiệu *"I'm a technician"*. Hãy gom **2�
 | *your itinerary, booked your flight* | **travel agent** |
 | *the patient, your next checkup* | **nhân viên phòng khám** |
 
-### 3. Câu hỏi tự luyện
+### 3. Câu hỏi tự luyện {#section-3-cau-hoi-tu-luyen}
 
-**Câu 1 (Part 5):** All ------- must submit a résumé and two letters of reference by June 15.
-- (A) applicants &nbsp;&nbsp; (B) applications &nbsp;&nbsp; (C) applying &nbsp;&nbsp; (D) applied
-> **Đáp án: (A) applicants.** Chỗ trống là chủ ngữ trước *must submit* (cần danh từ). Cả *applicants* (người nộp đơn) và *applications* (đơn ứng tuyển) đều là danh từ, nhưng chỉ **người** mới có thể thực hiện hành động *submit* (nộp).
+
+```toeic-quiz
+{
+  "id": "practice-4",
+  "instruction": "Chọn đáp án phù hợp, kiểm tra rồi đọc giải thích.",
+  "questions": [
+    {
+      "id": "q-9",
+      "promptMarkdown": "All ------- must submit a résumé and two letters of reference by June 15.",
+      "options": [
+        {
+          "id": "A",
+          "text": "applicants"
+        },
+        {
+          "id": "B",
+          "text": "applications"
+        },
+        {
+          "id": "C",
+          "text": "applying"
+        },
+        {
+          "id": "D",
+          "text": "applied"
+        }
+      ],
+      "answerId": "A",
+      "explanationMarkdown": "> **Đáp án: (A) applicants.** Chỗ trống là chủ ngữ trước *must submit* (cần danh từ). Cả *applicants* (người nộp đơn) và *applications* (đơn ứng tuyển) đều là danh từ, nhưng chỉ **người** mới có thể thực hiện hành động *submit* (nộp)."
+    }
+  ]
+}
+```
+
+## Nguồn đối chiếu {#sources}
+
+- [British Council — Tài liệu học tiếng Anh](https://learnenglish.britishcouncil.org/free-resources/grammar)
+
+Nội dung và ví dụ do tác giả biên soạn. Hướng dẫn học là gợi ý áp dụng, không phải cam kết kết quả thi.

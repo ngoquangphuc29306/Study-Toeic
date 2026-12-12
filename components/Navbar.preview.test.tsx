@@ -9,6 +9,13 @@ vi.mock('@/lib/studyTimeTracker', () => ({ addTodayStudySeconds: mock.tick, getS
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/app/progress' }));
 import { Navbar } from './Navbar';
 let dom: Awaited<ReturnType<typeof mount>> | undefined;
+it('routes knowledge through the supplied navigation guard',async()=>{
+ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);mock.profile.mockResolvedValue(null);const navigate=vi.fn();
+ dom=await mount(<Navbar activeTab="knowledge" setActiveTab={vi.fn()} currentStreak={0} onNavigate={navigate}/>);
+ const link=[...dom.container.querySelectorAll('button')].find(a=>a.textContent?.includes('Kiến thức TOEIC'))!;
+ await act(async()=>link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));
+ expect(navigate).toHaveBeenCalledWith('/app/knowledge');
+});
 afterEach(async () => { await dom?.unmount(); dom = undefined; vi.useRealTimers(); vi.clearAllMocks(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 it.each([
   ['development', 'owner', true], ['development', 'other', false],
