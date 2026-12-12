@@ -27,3 +27,27 @@ it('reading and scrolling never marks read; only explicit read click does',async
  await act(async()=>button.click());expect(mutate).toHaveBeenCalledWith({action:'read',articleId:'article-one',value:true,revision:1});
  expect(dom.container.querySelector('#first')).not.toBeNull();
 });
+it('groups by topic and omits empty groups after filtering',async()=>{
+ const articles=[article.meta,{...article.meta,id:'article-two',slug:'article-two',title:'Động từ'}, {...article.meta,id:'overview',slug:'overview',title:'Cấu trúc đề thi',category:'exam-overview' as const,parts:[]}];
+ dom=await mount(<KnowledgeContext.Provider value={state()}><KnowledgeLibrary articles={articles}/></KnowledgeContext.Provider>);
+ const groups=()=>[...dom.container.querySelectorAll('section[data-knowledge-topic]')];
+ expect(groups().map(g=>[g.querySelector('h2')?.textContent,g.querySelectorAll('li').length])).toEqual([['Tổng quan kỳ thi',1],['Ngữ pháp',2]]);
+ const part=dom.container.querySelector<HTMLSelectElement>('#knowledge-part')!;
+ await act(async()=>{part.value='5';part.dispatchEvent(new Event('change',{bubbles:true}));});
+ expect(groups()).toHaveLength(1);expect(groups()[0].querySelector('h2')?.textContent).toBe('Ngữ pháp');
+ const favorite=[...dom.container.querySelectorAll('button')].find(b=>b.textContent?.startsWith('Yêu thích'))!;
+ await act(async()=>favorite.click());expect(groups()).toHaveLength(0);expect(dom.container.textContent).toContain('Chưa có bài yêu thích');
+});
+it.each([
+ ['favorite','Yêu thích',[['Ngữ pháp',1]]],
+ ['read','Đã đọc',[['Tổng quan kỳ thi',1]]],
+ ['unread','Chưa đọc',[['Ngữ pháp',2]]],
+] as const)('groups the %s tab using only matching articles',async(_status,label,expected)=>{
+ const articles=[article.meta,{...article.meta,id:'article-two',slug:'article-two',title:'Động từ'},{...article.meta,id:'overview',slug:'overview',title:'Cấu trúc đề thi',category:'exam-overview' as const,parts:[]}];
+ const row={isFavorite:false,readAt:null,readRevision:null,sectionId:null,positionRevision:null,positionVersion:0,positionSavedAt:null,updatedAt:'now'};
+ const context={...state(),states:{'article-one':{...row,articleId:'article-one',isFavorite:true},overview:{...row,articleId:'overview',readAt:'now',readRevision:1}}};
+ dom=await mount(<KnowledgeContext.Provider value={context}><KnowledgeLibrary articles={articles}/></KnowledgeContext.Provider>);
+ const tab=[...dom.container.querySelectorAll('button')].find(b=>b.textContent?.startsWith(label))!;await act(async()=>tab.click());
+ const groups=[...dom.container.querySelectorAll('section[data-knowledge-topic]')];
+ expect(groups.map(g=>[g.querySelector('h2')?.textContent,g.querySelectorAll('li').length])).toEqual(expected);
+});

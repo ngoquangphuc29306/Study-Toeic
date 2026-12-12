@@ -65,3 +65,17 @@ Lần toàn suite có hai timeout 5 giây tại `QuickMatchPage.test.tsx`. Root 
 3. Nếu rollback frontend: giữ bảng/state; sửa schema bằng migration bù. Nội dung cập nhật qua Git theo README.
 
 Audit chuyên môn và giới hạn xác minh nằm trong [editorial-audit.md](editorial-audit.md).
+
+## Supabase: đã áp dụng và xác minh
+
+Sau khi người dùng yêu cầu đưa migration lên, đã triển khai đúng project website kết nối: `ToeicProject-dev` (`inqaojzmwmmpvlvhrvoq`). CLI 3.6.0 dry-run xác nhận chỉ một file pending; push áp dụng `20261212010000_toeic_knowledge_user_state.sql` thành công. Dry-run sau push trả up-to-date, không còn migration pending.
+
+Schema thực: đúng một migration history record; RLS bật; policy owner có USING/WITH CHECK; RPC SECURITY INVOKER; authenticated có quyền cần thiết; anon không đọc bảng/gọi RPC. Transaction trên DB thật đã kiểm tra favorite, manual read/unread, bảo toàn từng trường, stale position CAS, chặn đọc/update khác owner và chặn anon, sau đó ROLLBACK; xác nhận không còn row thử. Script tái chạy: `supabase/tests/toeic_knowledge_migration_verification.sql`. Security advisors không nêu bảng/hàm knowledge.
+
+Trên local dùng DB Supabase thật, API `/api/knowledge/state` đã trả 200 và thư viện hiện “Đã đồng bộ”. Gate apply migration ở phần trên đã hoàn thành; kiểm tra đồng thời hai kết nối/thiết bị và các minor UI còn là mục nghiệm thu riêng.
+
+## Điều chỉnh thư viện theo phản hồi UI
+
+Mỗi bài là một thẻ riêng có viền, bo góc và khoảng cách 12 px. Cả bốn mục Tất cả / Yêu thích / Chưa đọc / Đã đọc đều chia theo chủ đề, giữ thứ tự category hiện tại, hiện số bài của từng nhóm sau lọc và bỏ nhóm rỗng. Dùng design token sẵn có, không sửa CSS toàn cục. Kiểm tra browser mobile: nhóm Chưa đọc đủ 42 bài trong 8 chủ đề, không tràn ngang; dark card dùng đúng màu surface hiện tại. Test hồi quy knowledge, QuickMatch/GameChrome và Navbar: 13 file, 42 test đạt; lint hai file UI/test đạt.
+
+Build production sau thay đổi UI đạt (bao gồm kiểm tra TypeScript và kiểm tra/generate đủ 42 bài, 237 câu quiz).
