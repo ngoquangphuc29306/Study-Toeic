@@ -12,7 +12,11 @@
     "test:watch": "vitest",
     "toeic:import": "node --experimental-strip-types scripts/import-toeic-test.ts",
     "toeic:audit-media": "node --experimental-default-type=module --experimental-strip-types scripts/audit-toeic-media-urls.ts",
-    "toeic:r2": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/upload-toeic-r2.mjs"
+    "toeic:r2": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/upload-toeic-r2.mjs",
+    "knowledge:check": "node --experimental-strip-types scripts/check-toeic-knowledge.ts",
+    "knowledge:build": "node --experimental-strip-types scripts/build-toeic-knowledge.ts",
+    "predev": "npm run knowledge:check && npm run knowledge:build",
+    "prebuild": "npm run knowledge:check && npm run knowledge:build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
