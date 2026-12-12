@@ -7,6 +7,9 @@ import { GameNavigationGuard, type GameLeave } from '../hooks/useGameNavigationG
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
+// App Router keeps its router identity across renders. A fresh object here
+// recreates applyLobby and repeatedly re-runs the join effect.
+const mockRouter = { push: mockPush, replace: mockReplace };
 const mockJoinQuick = vi.fn();
 const mockGetLobby = vi.fn();
 const mockLeaveLobby = vi.fn();
@@ -14,7 +17,7 @@ const mockStartNow = vi.fn();
 const mockSendMsg = vi.fn();
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useRouter: () => mockRouter,
 }));
 
 vi.mock('../server/matchmaking', () => ({
@@ -90,6 +93,7 @@ describe('QuickMatchPage (Phase 13)', () => {
 
       expect(dom.container.textContent).toContain('Đang tìm bạn chơi...');
       expect(dom.container.textContent).toContain('So tài Ngữ pháp (10 câu)');
+      expect(mockJoinQuick).toHaveBeenCalledTimes(1);
 
       const cancelBtn = Array.from(dom.container.querySelectorAll<HTMLButtonElement>('button')).find(
         (b) => b.textContent?.includes('Huỷ'),
@@ -149,6 +153,7 @@ describe('QuickMatchPage (Phase 13)', () => {
       expect(dom.container.textContent).toContain('Chat sảnh chờ');
       expect(dom.container.textContent).toContain('Bắt đầu ngay');
       expect(dom.container.textContent).toContain('Chào cả nhà!');
+      expect(mockJoinQuick).toHaveBeenCalledTimes(1);
     } finally {
       await dom.unmount();
       vi.unstubAllGlobals();
