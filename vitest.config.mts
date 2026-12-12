@@ -11,7 +11,7 @@ export default defineConfig({
     globals: true,
     include: ['**/*.test.{ts,tsx}'],
     // Agent worktrees under .claude/ hold stale copies of the source tree.
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    exclude: [...configDefaults.exclude, '.claude/**', 'references/**'],
   },
   resolve: {
     alias: {

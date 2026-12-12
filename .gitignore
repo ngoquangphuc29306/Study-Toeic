@@ -13,3 +13,5 @@ Thumbs.db
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 reports/toeic/
+
+features/toeic-knowledge/generated/
